@@ -12,7 +12,7 @@ import asyncio
 import logging
 import socket
 
-from aiohikvision import Device, DoorStation, HikvisionError, NotADoorStation
+from aiohikvision import HikvisionError, NotADoorStation, connect
 from aiohikvision.isapi.wire.faults import BadCredentials, LockedOut
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
@@ -70,19 +70,21 @@ async def async_setup_entry(
 ) -> bool:
     """Reach the door station, then hear its calls."""
     host: str = entry.data[CONF_HOST]
-    door = DoorStation(
-        async_get_clientsession(hass),
-        host,
-        entry.data[CONF_USERNAME],
-        entry.data[CONF_PASSWORD],
-        port=entry.data.get(CONF_PORT, DEFAULT_PORT),
-        trusted=True,
-    )
     try:
-        info = await door.read_info()
-        # On the door station's own link: one link, one count of failed logins
-        device = await Device.from_link(door.link)
-        streams = await device.streaming.streams() if device.streaming else ()
+        # One link for everything: one count of failed logins
+        hik = await connect(
+            host,
+            entry.data[CONF_USERNAME],
+            entry.data[CONF_PASSWORD],
+            session=async_get_clientsession(hass),
+            port=entry.data.get(CONF_PORT, DEFAULT_PORT),
+            trusted=True,
+        )
+        door = hik.door_station
+        if door is None:
+            raise NotADoorStation(f"{hik.model} is no video intercom")
+        info, device = door.info, hik.device
+        streams = hik.camera.streams if hik.camera else ()
         load = await door.read_health()
         # What it offers is read once (its capabilities); their values are followed
         settings = await door.read_settings()

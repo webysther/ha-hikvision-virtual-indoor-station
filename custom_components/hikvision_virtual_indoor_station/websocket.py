@@ -15,7 +15,7 @@ import base64
 from collections.abc import Callable
 from typing import Any
 
-from aiohikvision import CallState, DoorCall, TalkEnd, TalkError
+from aiohikvision import Call, CallState, TalkEnd, TalkError
 from homeassistant.components import websocket_api
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
@@ -102,7 +102,7 @@ def ws_listen(
         return
 
     @callback
-    def heard(call: DoorCall, payload: bytes) -> None:
+    def heard(call: Call, payload: bytes) -> None:
         if call.id != msg["call_id"] or call.talkback is None:
             return
         connection.send_message(
@@ -259,12 +259,12 @@ class _Talk:
 
 
 def _talk_with_call(
-    talk: _Talk, station: IndoorStation, call: DoorCall, codec: str
+    talk: _Talk, station: IndoorStation, call: Call, codec: str
 ) -> None:
     """Send the microphone with the answered call (SIP)."""
 
     @callback
-    def call_changed(changed: DoorCall) -> None:
+    def call_changed(changed: Call) -> None:
         if changed is call and changed.state is CallState.ENDED:
             talk.finish("call_ended")
 
@@ -286,7 +286,7 @@ async def _talk_through_speaker(talk: _Talk, station: IndoorStation) -> None:
         return
 
     @callback
-    def answered_meanwhile(changed: DoorCall) -> None:
+    def answered_meanwhile(changed: Call) -> None:
         # The speaker is mute during a call: the card talks with the call instead
         if changed.state is CallState.ANSWERED:
             talk.finish("call_answered")

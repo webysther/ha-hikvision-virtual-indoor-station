@@ -12,7 +12,8 @@ phones, and its doors open. Each door station is a config entry.
 Everything that talks to the devices lives in
 [aiohikvision](https://github.com/webysther/aio-hikvision), maintained alongside
 this repository: the SIP side of the calls (`aiohikvision.sip`, `.rtp`) and the
-ISAPI side of the door station (`aiohikvision.DoorStation`). This repository
+ISAPI side of the door station (`aiohikvision.connect(...)`, whose `door_station`
+is an `aiohikvision.DoorStation`). This repository
 holds the Home Assistant side only. It can be installed next to Hikvision Bridge
 (`hikvision_bridge`): every name differs.
 
@@ -107,7 +108,7 @@ custom_components/hikvision_virtual_indoor_station/
   strings.json, translations/ (en, it, pt-BR), icons.json, quality_scale.yaml,
   manifest.json, version.py, brand/ (original art, not Hikvision's)
 tests/             pytest-homeassistant-custom-component; aiohikvision mocked
-                   at its boundary (DoorStation, CallServer)
+                   at its boundary (connect, CallServer)
 tests/frontend/    node --test of the card and the strategy (fixtures.mjs: door
                    stations as the frontend has them)
 release.sh         releases, run by the maintainer
@@ -179,7 +180,9 @@ Users' automations and dashboards depend on what the integration exposes.
 
 ## Tests
 
-- Never reach the network nor a device: `DoorStation` is mocked (`door` fixture) and
+- Never reach the network nor a device: `aiohikvision.connect` is mocked (`door`
+  fixture: the door station, its device and its streams; what a test makes
+  `door.read_info` raise, connecting raises) and
   `CallServer` replaced by `FakeCallServer` (tests/conftest.py), whose calls the
   tests ring, answer and end. The library tests the protocol against its own doubles.
 - Never depend on the clock: move it with `freezer` (asked for first, before the

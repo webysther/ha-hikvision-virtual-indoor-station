@@ -247,3 +247,15 @@ async def test_changing_a_phone(hass: HomeAssistant, loaded: MockConfigEntry) ->
         CONF_DO_NOT_DISTURB: True,
         CONF_OPEN_DOOR: False,
     }
+
+
+async def test_a_camera_is_refused(hass: HomeAssistant, door: MagicMock) -> None:
+    """A device that answers, but is no door station, shows why."""
+    door.hik.door_station = None
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], USER_INPUT
+    )
+    assert result["errors"] == {"base": "not_door_station"}

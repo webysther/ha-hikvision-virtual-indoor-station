@@ -6,7 +6,7 @@ from collections.abc import Mapping
 import logging
 from typing import Any
 
-from aiohikvision import DoorStation, DoorStationInfo, HikvisionError, NotADoorStation
+from aiohikvision import DoorStationInfo, HikvisionError, NotADoorStation, connect
 from aiohikvision.isapi.wire.faults import (
     BadCredentials,
     LockedOut,
@@ -100,15 +100,17 @@ class IndoorStationConfigFlow(ConfigFlow, domain=DOMAIN):
         self, data: Mapping[str, Any]
     ) -> tuple[DoorStationInfo | None, str | None]:
         """Read what the door station is, or the error to show."""
-        door = DoorStation(
-            async_get_clientsession(self.hass),
-            data[CONF_HOST],
-            data[CONF_USERNAME],
-            data[CONF_PASSWORD],
-            port=data.get(CONF_PORT, DEFAULT_PORT),
-        )
         try:
-            return await door.read_info(), None
+            hik = await connect(
+                data[CONF_HOST],
+                data[CONF_USERNAME],
+                data[CONF_PASSWORD],
+                session=async_get_clientsession(self.hass),
+                port=data.get(CONF_PORT, DEFAULT_PORT),
+            )
+            if hik.door_station is None:
+                raise NotADoorStation(f"{hik.model} is no video intercom")
+            return hik.door_station.info, None
         except HikvisionError as err:
             for fault, error in ERRORS:
                 if isinstance(err, fault):

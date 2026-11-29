@@ -14,13 +14,14 @@ import logging
 from typing import TYPE_CHECKING
 
 from aiohikvision import (
+    Call,
     CallError,
     CallServer,
     CallState,
-    DoorCall,
-    DoorRegistrar,
-    DoorTransport,
+    Registrar,
     Registration,
+    SipPeerProfile,
+    Transport,
 )
 from homeassistant.components.network import async_get_source_ip
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
@@ -50,10 +51,10 @@ class SipServer:
     ) -> None:
         """Build the server; ``advertise`` is our address as the doors reach it."""
         self.hass = hass
-        self.transport = DoorTransport(
+        self.transport = Transport(
             local_addr=(host, port), allowed_hosts=set(), on_keepalive=self._keepalive
         )
-        self.registrar = DoorRegistrar(
+        self.registrar = Registrar(
             max_expires=SIP_MAX_EXPIRES, on_change=self._registered
         )
         self.calls = CallServer(
@@ -111,6 +112,11 @@ class SipServer:
         """Hear a door station, and tell its station what is already known of it."""
         self._stations[station.door_ip] = station
         self.transport.allowed_hosts.add(station.door_ip)
+        if station.device is not None:  # pragma: no branch  # set before it rings
+            # How its device wants calls: the sound of each packet (DS-KD8003: 40 ms)
+            self.calls.profiles[station.door_ip] = SipPeerProfile.of(
+                station.device.behaviours
+            )
         if registration := self.registrar.registration(station.door_ip):
             station.registration_changed(registration)
         if call := self.calls.current(station.door_ip):
@@ -121,6 +127,7 @@ class SipServer:
         if self._stations.get(station.door_ip) is station:
             del self._stations[station.door_ip]
             self.transport.allowed_hosts.discard(station.door_ip)
+            self.calls.profiles.pop(station.door_ip, None)
             if call := self.calls.current(station.door_ip):
                 try:
                     if call.state is CallState.ANSWERED:
@@ -137,12 +144,12 @@ class SipServer:
             station.heard()
 
     @callback
-    def _changed(self, call: DoorCall) -> None:
+    def _changed(self, call: Call) -> None:
         if station := self._stations.get(call.door):
             station.call_changed(call)
 
     @callback
-    def _door_audio(self, call: DoorCall, payload: bytes) -> None:
+    def _door_audio(self, call: Call, payload: bytes) -> None:
         if station := self._stations.get(call.door):
             station.door_audio(call, payload)
 

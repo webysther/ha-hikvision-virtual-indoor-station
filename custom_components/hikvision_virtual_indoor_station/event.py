@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from aiohikvision import CallState, DoorCall, EndReason
+from aiohikvision import Call, CallState, EndReason
 from homeassistant.components.event import EventDeviceClass, EventEntity
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -31,7 +31,7 @@ async def async_setup_entry(
     async_add_entities([DoorbellEvent(entry.runtime_data)])
 
 
-def event_type(call: DoorCall) -> str:
+def event_type(call: Call) -> str:
     """Return what a change of a call tells."""
     if call.state is CallState.RINGING:
         return EVENT_RING
@@ -58,7 +58,7 @@ class DoorbellEvent(IndoorStationEntity, EventEntity):
         self.async_on_remove(self.station.async_add_call_listener(self._call_changed))
 
     @callback
-    def _call_changed(self, call: DoorCall) -> None:
+    def _call_changed(self, call: Call) -> None:
         self._trigger_event(
             event_type(call),
             {

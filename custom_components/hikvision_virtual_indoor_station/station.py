@@ -16,9 +16,9 @@ import time
 from typing import TYPE_CHECKING, Final, overload
 
 from aiohikvision import (
+    Call,
     CallError,
     CallState,
-    DoorCall,
     DoorStation,
     DoorStationInfo,
     HikvisionError,
@@ -92,7 +92,7 @@ class IndoorStation:
         self.info = info
         self.door_ip = door_ip
         self.sip: SipServer | None = None
-        self.call: DoorCall | None = None
+        self.call: Call | None = None
         self.registration: Registration | None = None
         self.health: HealthCoordinator | None = None
         # The device over ISAPI (its report), and its streams, each a camera
@@ -106,8 +106,8 @@ class IndoorStation:
         self._unheard_since = time.monotonic()
         self._was_registered = False
         self._listeners: list[Callable[[], None]] = []
-        self._call_listeners: list[Callable[[DoorCall], None]] = []
-        self._audio_listeners: list[Callable[[DoorCall, bytes], None]] = []
+        self._call_listeners: list[Callable[[Call], None]] = []
+        self._audio_listeners: list[Callable[[Call, bytes], None]] = []
 
     @property
     def unique_id(self) -> str:
@@ -240,7 +240,7 @@ class IndoorStation:
 
     @callback
     def async_add_call_listener(
-        self, listener: Callable[[DoorCall], None]
+        self, listener: Callable[[Call], None]
     ) -> Callable[[], None]:
         """Be told of each change of a call; returns the way to stop."""
         self._call_listeners.append(listener)
@@ -248,20 +248,20 @@ class IndoorStation:
 
     @callback
     def async_add_audio_listener(
-        self, listener: Callable[[DoorCall, bytes], None]
+        self, listener: Callable[[Call, bytes], None]
     ) -> Callable[[], None]:
         """Hear the door's sound of the answered calls; return what stops it."""
         self._audio_listeners.append(listener)
         return lambda: self._audio_listeners.remove(listener)
 
     @callback
-    def door_audio(self, call: DoorCall, payload: bytes) -> None:
+    def door_audio(self, call: Call, payload: bytes) -> None:
         """Hand on 40 ms of the door's sound of a call (G.711, as it came)."""
         for listener in list(self._audio_listeners):
             listener(call, payload)
 
     @callback
-    def call_changed(self, call: DoorCall) -> None:
+    def call_changed(self, call: Call) -> None:
         """Take a change of a call of this door: it rang, was answered or ended."""
         self.call = call
         self.visits.record(call, wall_clock(call.started_at))
@@ -338,9 +338,7 @@ class IndoorStation:
 
     # ------------------------------------------------------------ commands
 
-    def _live_call(
-        self, call_id: str | None, state: CallState, missing: str
-    ) -> DoorCall:
+    def _live_call(self, call_id: str | None, state: CallState, missing: str) -> Call:
         call = self.call
         if call is None or (call_id is None and call.state is not state):
             raise ServiceValidationError(
@@ -359,7 +357,7 @@ class IndoorStation:
             )
         return self.sip
 
-    async def async_answer(self, call_id: str | None = None) -> DoorCall:
+    async def async_answer(self, call_id: str | None = None) -> Call:
         """Answer the ringing call; the first who answers takes it."""
         call = self._live_call(call_id, CallState.RINGING, "no_ringing_call")
         try:
@@ -371,7 +369,7 @@ class IndoorStation:
                 translation_placeholders={"error": str(err)},
             ) from err
 
-    async def async_reject(self, call_id: str | None = None) -> DoorCall:
+    async def async_reject(self, call_id: str | None = None) -> Call:
         """Refuse the ringing call: the door shows "busy"."""
         call = self._live_call(call_id, CallState.RINGING, "no_ringing_call")
         try:
@@ -381,7 +379,7 @@ class IndoorStation:
                 translation_domain=DOMAIN, translation_key="call_gone"
             ) from err
 
-    async def async_hangup(self, call_id: str | None = None) -> DoorCall:
+    async def async_hangup(self, call_id: str | None = None) -> Call:
         """End the answered call."""
         call = self._live_call(call_id, CallState.ANSWERED, "no_answered_call")
         try:

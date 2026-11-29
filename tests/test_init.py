@@ -110,10 +110,10 @@ async def test_a_sub_stream_turned_on(
 
 
 async def test_a_door_station_that_does_not_list_its_streams(
-    hass: HomeAssistant, entry: MockConfigEntry, door: MagicMock, streaming: MagicMock
+    hass: HomeAssistant, entry: MockConfigEntry, door: MagicMock
 ) -> None:
     """Without a list of streams, the camera of its main stream is still there."""
-    streaming.streams.return_value = ()
+    door.hik.camera.streams = ()
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
@@ -126,15 +126,25 @@ async def test_a_door_station_without_video(
     hass: HomeAssistant, entry: MockConfigEntry, door: MagicMock
 ) -> None:
     """A door station whose capabilities show no video has no camera."""
-    with patch(
-        "custom_components.hikvision_virtual_indoor_station.Device.from_link",
-        return_value=MagicMock(streaming=None),
-    ):
-        entry.add_to_hass(hass)
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
+    door.hik.device.streaming = None
+    door.hik.camera = None
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
     assert hass.states.get("camera.door_station") is None
     assert hass.states.get("sensor.door_station_call") is not None
+
+
+async def test_a_device_that_is_no_door_station(
+    hass: HomeAssistant, entry: MockConfigEntry, door: MagicMock
+) -> None:
+    """The address reaches a camera: the entry fails, with the reason."""
+    door.hik.door_station = None
+    entry.add_to_hass(hass)
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    reason = "The device at this address is no longer a video door station"
+    assert entry.reason == reason
 
 
 def jpeg(width: int, height: int) -> bytes:

@@ -10,13 +10,14 @@ from __future__ import annotations
 from collections.abc import Generator
 import time
 from typing import Any, ClassVar
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, create_autospec, patch
 
 from aiohikvision import (
     AudioCodec,
+    Call,
     CallError,
     CallState,
-    DoorCall,
+    DoorStation,
     DoorStationHealth,
     DoorStationInfo,
     EndReason,
@@ -129,10 +130,11 @@ class FakeCallServer:
         self.advertise: str = kwargs["advertise"]
         self._on_change = on_change
         self._on_audio = kwargs.get("on_audio")
-        self.calls: dict[str, DoorCall] = {}
+        self.calls: dict[str, Call] = {}
         self.rejected: list[tuple[str, int]] = []
         self.started = False
         self.stopped = False
+        self.profiles: dict[str, Any] = {}
         FakeCallServer.instances.append(self)
 
     async def start(self) -> None:
@@ -148,7 +150,7 @@ class FakeCallServer:
             if call.state is not CallState.ENDED:
                 self.end(call, EndReason.STOPPED)
 
-    def current(self, door: str) -> DoorCall | None:
+    def current(self, door: str) -> Call | None:
         """Return the call of a door that has not ended."""
         return next(
             (
@@ -159,20 +161,20 @@ class FakeCallServer:
             None,
         )
 
-    def ring(self, door: str = DOOR_IP, call_id: str = "call-1") -> DoorCall:
+    def ring(self, door: str = DOOR_IP, call_id: str = "call-1") -> Call:
         """Have the door station call."""
-        call = DoorCall(id=call_id, door=door, callee="REDACTED", caller="Door Station")
+        call = Call(id=call_id, door=door, callee="REDACTED", caller="Door Station")
         self.calls[call_id] = call
         self._on_change(call)
         return call
 
-    def _live(self, call_id: str, state: CallState) -> DoorCall:
+    def _live(self, call_id: str, state: CallState) -> Call:
         call = self.calls.get(call_id)
         if call is None or call.state is not state:
             raise CallError(f"Call {call_id} is not {state.value}")
         return call
 
-    async def answer(self, call_id: str) -> DoorCall:
+    async def answer(self, call_id: str) -> Call:
         """Answer: the microphone is ready."""
         call = self._live(call_id, CallState.RINGING)
         call.talkback = FakeTalkback()  # type: ignore[assignment]  # a double of Talkback
@@ -181,25 +183,25 @@ class FakeCallServer:
         self._on_change(call)
         return call
 
-    async def reject(self, call_id: str, code: int = 486) -> DoorCall:
+    async def reject(self, call_id: str, code: int = 486) -> Call:
         """Refuse a ringing call."""
         call = self._live(call_id, CallState.RINGING)
         self.rejected.append((call_id, code))
         self.end(call, EndReason.REJECTED)
         return call
 
-    async def hangup(self, call_id: str) -> DoorCall:
+    async def hangup(self, call_id: str) -> Call:
         """Hang up an answered call."""
         call = self._live(call_id, CallState.ANSWERED)
         self.end(call, EndReason.HUNG_UP)
         return call
 
-    def sound(self, call: DoorCall, payload: bytes) -> None:
+    def sound(self, call: Call, payload: bytes) -> None:
         """Have the door send 40 ms of its sound in a call."""
         assert self._on_audio is not None  # the integration listens to the door
         self._on_audio(call, payload)
 
-    def end(self, call: DoorCall, reason: EndReason) -> None:
+    def end(self, call: Call, reason: EndReason) -> None:
         """End the call (the door hung up, the visitor left...)."""
         call.state = CallState.ENDED
         call.end_reason = reason
@@ -227,33 +229,42 @@ def rtsp_url(stream: StreamId, *, credentials: bool = True) -> str:
 
 
 @pytest.fixture
-def streaming() -> Generator[MagicMock]:
-    """Mock the streams of the door station (aiohikvision's Device and Streaming)."""
-    with patch(f"{PACKAGE}.Device") as device_class:
-        service = MagicMock(spec=Streaming)
-        service.streams.return_value = STREAMS
-        service.snapshot.return_value = b"\xff\xd8jpeg\xff\xd9"
-        service.rtsp_url.side_effect = rtsp_url
-        service.rtsp_port.return_value = 554
-        device = MagicMock(streaming=service)
-        # The report of the device, as aiohikvision makes it (anonymized), in short
-        device.report = AsyncMock(
-            return_value=MagicMock(as_dict=MagicMock(return_value={"library": "0.2.0"}))
-        )
-        device_class.from_link = AsyncMock(return_value=device)
-        yield service
+def streaming() -> MagicMock:
+    """Mock the streams of the door station (aiohikvision's Streaming)."""
+    service = MagicMock(spec=Streaming)
+    service.streams.return_value = STREAMS
+    service.snapshot.return_value = b"\xff\xd8jpeg\xff\xd9"
+    service.rtsp_url.side_effect = rtsp_url
+    service.rtsp_port.return_value = 554
+    return service
 
 
 @pytest.fixture
 def door(streaming: MagicMock) -> Generator[MagicMock]:
-    """Mock the DoorStation of aiohikvision, and its streams."""
+    """Mock what aiohikvision.connect gives: the door station, its device, its streams.
+
+    Connecting reads the door station: what a test makes ``read_info`` raise or
+    return, connecting raises or reads.
+    """
+    station = create_autospec(DoorStation, instance=True)
+    device = MagicMock(streaming=streaming)
+    # The report of the device, as aiohikvision makes it (anonymized), in short
+    device.report = AsyncMock(
+        return_value=MagicMock(as_dict=MagicMock(return_value={"library": "0.2.0"}))
+    )
+    hik = MagicMock(device=device, door_station=station, model=INFO.identity.model)
+    hik.camera.streams = STREAMS
+
+    async def connecting(*args: Any, **kwargs: Any) -> MagicMock:
+        station.info = await station.read_info()
+        return hik
+
     with (
-        patch(f"{PACKAGE}.DoorStation", autospec=True) as door_class,
-        patch(f"{PACKAGE}.config_flow.DoorStation", new=door_class),
+        patch(f"{PACKAGE}.connect", AsyncMock(side_effect=connecting)),
+        patch(f"{PACKAGE}.config_flow.connect", AsyncMock(side_effect=connecting)),
     ):
-        station = door_class.return_value
         station.read_info.return_value = INFO
-        # Its link, which the Device of its streams shares
+        station.hik = hik  # what connecting gave, for the tests that change it
         station.link = MagicMock()
         station.info = INFO
         station.read_outputs.return_value = INFO.outputs

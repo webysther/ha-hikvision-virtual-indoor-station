@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 from enum import StrEnum
 from typing import Final, TypedDict
 
-from aiohikvision import CallState, DoorCall, EndReason
+from aiohikvision import Call, CallState, EndReason
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
@@ -38,7 +38,7 @@ class Outcome(StrEnum):
     MISSED = "missed"
 
     @classmethod
-    def of(cls, call: DoorCall) -> Outcome:
+    def of(cls, call: Call) -> Outcome:
         """Return how a call that is over ended, as the doorbell tells it."""
         if call.answered_at is not None:
             return cls.ANSWERED
@@ -92,7 +92,7 @@ class VisitLog:
         )
         self._visits: list[Visit] = []
         self._totals: Counter[Outcome] = Counter()
-        self._last_call: DoorCall | None = None
+        self._last_call: Call | None = None
         self._listeners: list[Callable[[], None]] = []
 
     async def async_load(self) -> None:
@@ -124,7 +124,7 @@ class VisitLog:
         return lambda: self._listeners.remove(listener)
 
     @callback
-    def record(self, call: DoorCall, rang_at: datetime) -> None:
+    def record(self, call: Call, rang_at: datetime) -> None:
         """Add the visit of a call once it is over (once, however often it is told)."""
         if call.state is not CallState.ENDED or call is self._last_call:
             return

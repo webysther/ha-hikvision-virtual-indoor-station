@@ -21,7 +21,7 @@ from dataclasses import dataclass
 import logging
 from typing import TYPE_CHECKING, Any, Final
 
-from aiohikvision import CallState, DoorCall
+from aiohikvision import Call, CallState
 from homeassistant.const import CONF_DEVICE_ID, Platform
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
@@ -205,7 +205,7 @@ class Phones:
     # ------------------------------------------------------------ the calls
 
     @callback
-    def _call_changed(self, call: DoorCall) -> None:
+    def _call_changed(self, call: Call) -> None:
         if call.state is CallState.RINGING:
             if call.id not in self._rung:
                 self._ring(call)
@@ -217,7 +217,7 @@ class Phones:
                     service, {"message": CLEAR_NOTIFICATION, "data": {"tag": tag}}
                 )
 
-    def _ring(self, call: DoorCall) -> None:
+    def _ring(self, call: Call) -> None:
         token = call_token(call.id)
         services: list[str] = []
         for extension in extensions_of(self.station.entry):
