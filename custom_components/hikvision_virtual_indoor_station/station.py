@@ -22,8 +22,11 @@ from aiohikvision import (
     DoorStation,
     DoorStationInfo,
     HikvisionError,
+    LiveHub,
+    LiveView,
     Setting,
     SettingValue,
+    StreamId,
 )
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant, callback
@@ -99,6 +102,10 @@ class IndoorStation:
         self.device: Device | None = None
         self.streaming: Streaming | None = None
         self.streams: tuple[Stream, ...] = ()
+        # One hub shares a single RTSP session of each stream between all cards.  It is
+        # deliberately separate from Home Assistant's camera player: that player cannot
+        # hand its H.264 packets to a browser WebCodecs decoder.
+        self.live: LiveHub | None = None
         self.settings: SettingsCoordinator | None = None
         self.visits = VisitLog(hass, entry.entry_id)
         # When the door's last keepalive arrived, and since when it is unheard
@@ -231,6 +238,17 @@ class IndoorStation:
                 "ended_at": _iso(wall_clock(call.ended_at)),
             },
         }
+
+    def live_view(self, stream: StreamId) -> LiveView | None:
+        """Return a shared WebCodecs view of a listed stream, or None when unavailable."""
+        if self.streaming is None:
+            return None
+        # Devices that do not enumerate their streams still have their main stream.
+        if self.streams and stream not in {item.id for item in self.streams}:
+            return None
+        if self.live is None:
+            self.live = LiveHub()
+        return self.live.view(lambda: self.streaming.rtsp_url(stream))
 
     @callback
     def async_add_listener(self, listener: Callable[[], None]) -> Callable[[], None]:
@@ -429,8 +447,10 @@ class IndoorStation:
         self.settings.async_set_updated_data(replace(self.settings.data, values=values))
 
     async def async_close(self) -> None:
-        """End the talk through the speaker and drop the repair issue."""
+        """End the talk and every shared RTSP session, then drop the repair issue."""
         ir.async_delete_issue(self.hass, DOMAIN, self.issue_id)
+        if self.live is not None:
+            await self.live.close()
         await self.door.close()
 
 

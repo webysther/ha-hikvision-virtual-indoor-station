@@ -11,11 +11,21 @@ cannot play from the camera.
 
 from __future__ import annotations
 
+import asyncio
 import base64
 from collections.abc import Callable
 from typing import Any
 
-from aiohikvision import Call, CallState, TalkEnd, TalkError
+from aiohikvision import (
+    Call,
+    CallState,
+    DecoderConfig,
+    HikvisionError,
+    StreamId,
+    TalkEnd,
+    TalkError,
+    VideoChunk,
+)
 from homeassistant.components import websocket_api
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
@@ -35,6 +45,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_open_door)
     websocket_api.async_register_command(hass, ws_talk)
     websocket_api.async_register_command(hass, ws_listen)
+    websocket_api.async_register_command(hass, ws_live)
 
 
 def _station(
@@ -117,6 +128,103 @@ def ws_listen(
 
     connection.subscriptions[msg["id"]] = station.async_add_audio_listener(heard)
     connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): f"{DOMAIN}/live",
+        probatio.Required("entry_id"): str,
+        # The card uses the main stream. Keeping this explicit lets another card select
+        # a sub stream without exposing an RTSP URL or its account to the browser.
+        probatio.Optional("stream", default="101"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_live(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Send one stream's H.264 pictures for a browser WebCodecs decoder.
+
+    Home Assistant's websocket is text-only on its outgoing side, so the binary picture
+    is base64 inside an event.  The browser hands the decoded bytes straight to its worker;
+    it never sees the device's RTSP URL or credentials.
+    """
+    station = _station(hass, connection, msg)
+    if station is None:
+        return
+    try:
+        stream = StreamId.parse(msg["stream"])
+    except ValueError:
+        connection.send_error(
+            msg["id"], websocket_api.ERR_INVALID_FORMAT, "Invalid stream"
+        )
+        return
+    view = station.live_view(stream)
+    if view is None:
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "No such stream")
+        return
+    live = _Live(hass, connection, msg["id"], view)
+    connection.subscriptions[msg["id"]] = live.stop
+    connection.send_result(msg["id"])
+    live.task = hass.async_create_task(live.run())
+
+
+class _Live:
+    """One websocket subscriber reading a shared :class:`aiohikvision.LiveView`."""
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        connection: websocket_api.ActiveConnection,
+        msg_id: int,
+        view: Any,
+    ) -> None:
+        self.hass = hass
+        self.connection = connection
+        self.msg_id = msg_id
+        self.view = view
+        self.task: Any = None
+        self.stopped = False
+
+    @callback
+    def stop(self) -> None:
+        """Stop this viewer when its client unsubscribes or disconnects."""
+        self.stopped = True
+        if self.task is not None:
+            self.task.cancel()
+
+    async def run(self) -> None:
+        """Turn library packets into websocket events until this viewer leaves."""
+        try:
+            async with self.view:
+                async for item in self.view:
+                    if isinstance(item, DecoderConfig):
+                        self.connection.send_event(
+                            self.msg_id, {"type": "config", "codec": item.codec}
+                        )
+                    elif isinstance(item, VideoChunk):
+                        self.connection.send_event(
+                            self.msg_id,
+                            {
+                                "type": "video",
+                                "timestamp": item.timestamp_us,
+                                "keyframe": item.keyframe,
+                                "data": base64.b64encode(item.data).decode(),
+                            },
+                        )
+        except asyncio.CancelledError:
+            raise
+        except HikvisionError as err:
+            if not self.stopped:
+                self.connection.send_event(
+                    self.msg_id, {"type": "error", "message": str(err)}
+                )
+        finally:
+            if not self.stopped:
+                self.connection.send_event(self.msg_id, {"type": "ended"})
+            # A stream that ended is not an active subscription any longer. This avoids
+            # retaining a view until the browser happens to navigate away.
+            self.connection.subscriptions.pop(self.msg_id, None)
 
 
 @websocket_api.websocket_command(

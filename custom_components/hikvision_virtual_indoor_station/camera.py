@@ -26,6 +26,7 @@ MAIN: Final = StreamId(1, 1)
 
 # The entities of the other streams, by their place in the channel
 TRANSLATION_KEYS: Final = {
+    StreamKind.MAIN: "main_stream",
     StreamKind.SUB: "sub_stream",
     StreamKind.THIRD: "third_stream",
 }
@@ -97,12 +98,10 @@ class StreamCamera(IndoorStationEntity, Camera):
         Camera.__init__(self)
         self.streaming = streaming
         self.door_stream = door_stream
+        self._attr_translation_key = TRANSLATION_KEYS.get(door_stream.kind, "stream")
         if main:
             self._attr_name = None
         else:
-            self._attr_translation_key = TRANSLATION_KEYS.get(
-                door_stream.kind, "stream"
-            )
             self._attr_translation_placeholders = {"stream": door_stream.id.isapi}
             self._attr_entity_registry_enabled_default = False
 

@@ -122,6 +122,9 @@
             }
         },
         "camera": {
+            "main_stream": {
+                "name": "Main stream"
+            },
             "sub_stream": {
                 "name": "Sub stream"
             },

@@ -124,6 +124,94 @@ export const SOUND_CHECK_MS = 2000;
 /** HTMLMediaElement.HAVE_CURRENT_DATA: the video shows a frame, it is no longer loading. */
 const HAVE_CURRENT_DATA = 2;
 
+/** Return whether this browser can draw a WebCodecs stream in a worker. */
+export function webCodecsAvailable() {
+  return Boolean(
+    globalThis.VideoDecoder &&
+      globalThis.EncodedVideoChunk &&
+      globalThis.Worker &&
+      HTMLCanvasElement.prototype.transferControlToOffscreen,
+  );
+}
+
+/** Return a byte buffer from the base64 payload of a websocket video event. */
+export function videoBytes(data) {
+  return Uint8Array.from(atob(data), (character) => character.charCodeAt(0)).buffer;
+}
+
+/**
+ * One WebCodecs screen. The integration's websocket owns the stream; this object owns
+ * its canvas and worker. Any failure calls ``failed`` once so the card can use the
+ * normal Home Assistant camera player instead.
+ */
+export class LiveVideo {
+  /** @param {Hass} hass @param {string} entryId @param {() => void} failed */
+  constructor(hass, entryId, failed) {
+    this.hass = hass;
+    this.entryId = entryId;
+    this.failed = failed;
+    this.canvas = document.createElement("canvas");
+    this.canvas.className = "live";
+    this.worker = null;
+    this.unsubscribe = null;
+    this.stopped = false;
+    this.failedOnce = false;
+  }
+
+  async start() {
+    if (!webCodecsAvailable() || !this.hass.connection) return this.#fail();
+    try {
+      const canvas = this.canvas.transferControlToOffscreen();
+      this.worker = new Worker(new URL("./live-worker.js", import.meta.url), { type: "module" });
+      this.worker.onmessage = ({ data }) => data.type === "error" && this.#fail();
+      this.worker.onerror = () => this.#fail();
+      this.worker.postMessage({ type: "canvas", canvas }, [canvas]);
+      const unsubscribe = await this.hass.connection.subscribeMessage(
+        (/** @type {{ type: string, codec?: string, timestamp?: number, keyframe?: boolean, data?: string }} */ event) =>
+          this.#message(event),
+        { type: `${PLATFORM}/live`, entry_id: this.entryId },
+      );
+      if (this.stopped) unsubscribe();
+      else this.unsubscribe = unsubscribe;
+    } catch (_error) {
+      this.#fail();
+    }
+  }
+
+  /** @param {{ type: string, codec?: string, timestamp?: number, keyframe?: boolean, data?: string }} event */
+  #message(event) {
+    if (!this.worker || this.stopped) return;
+    if (event.type === "config" && event.codec) {
+      this.worker.postMessage({ type: "config", codec: event.codec });
+    } else if (event.type === "video" && event.data && event.timestamp !== undefined) {
+      const data = videoBytes(event.data);
+      this.worker.postMessage(
+        { type: "video", timestamp: event.timestamp, keyframe: event.keyframe, data },
+        [data],
+      );
+    } else if (event.type === "error" || event.type === "ended") {
+      this.#fail();
+    }
+  }
+
+  stop() {
+    if (this.stopped) return;
+    this.stopped = true;
+    this.unsubscribe?.();
+    this.unsubscribe = null;
+    this.worker?.postMessage({ type: "close" });
+    this.worker?.terminate();
+    this.worker = null;
+  }
+
+  #fail() {
+    if (this.failedOnce || this.stopped) return;
+    this.failedOnce = true;
+    this.stop();
+    this.failed();
+  }
+}
+
 /**
  * Return the state of the call the card shows: an ended call leaves the station idle.
  *
@@ -915,6 +1003,10 @@ if (typeof customElements !== "undefined") {
     #parts = null;
     /** @type {any} The live camera, kept while it plays: rebuilding it restarts the stream. */
     #stream = null;
+    /** @type {LiveVideo | null} The WebCodecs picture, while ringing or in a call. */
+    #live = null;
+    /** Whether this live session must use Home Assistant's player after a failure. */
+    #liveFailed = false;
     /**
      * @type {boolean | null} Whether the frontend defined its camera stream; null until
      * the card asks for it, as soon as it shows a camera, so that it is ready to play
@@ -1069,6 +1161,8 @@ if (typeof customElements !== "undefined") {
       this.#monitoring = false;
       this.#stream?.remove();
       this.#stream = null;
+      this.#live?.stop();
+      this.#live = null;
       if (this.#clock) clearInterval(this.#clock);
       this.#clock = null;
       if (this.#soundCheck) clearTimeout(this.#soundCheck);
@@ -1360,8 +1454,33 @@ if (typeof customElements !== "undefined") {
       const { media } = /** @type {Parts} */ (this.#parts);
       const camera = station.camera ? hass.states[station.camera] : undefined;
       if (!camera) {
+        this.#live?.stop();
+        this.#live = null;
         media.replaceChildren();
         return;
+      }
+      // Monitoring stays with HA's player because it also carries the camera's sound.
+      // A ringing/answered call receives sound by SIP, so WebCodecs can share one RTSP
+      // session across every card without opening a camera player for each of them.
+      const useWebCodecs = screen.source !== "camera" && webCodecsAvailable();
+      if (screen.live && useWebCodecs && !this.#live && !this.#liveFailed && station.entry_id) {
+        const live = new LiveVideo(hass, station.entry_id, () => {
+          if (this.#live === live) {
+            this.#live = null;
+            this.#liveFailed = true;
+            this.#render();
+          }
+        });
+        this.#live = live;
+        media.replaceChildren(live.canvas);
+        live.start();
+        return;
+      }
+      if (this.#live) {
+        if (screen.live && useWebCodecs) return;
+        this.#live.stop();
+        this.#live = null;
+        this.#liveFailed = false;
       }
       if (this.#streamDefined === null) {
         // Once, before any call: the frontend defines its camera stream with its

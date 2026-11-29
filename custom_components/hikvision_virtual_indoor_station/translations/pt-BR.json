@@ -122,6 +122,9 @@
             }
         },
         "camera": {
+            "main_stream": {
+                "name": "Fluxo principal"
+            },
             "sub_stream": {
                 "name": "Fluxo secundário"
             },

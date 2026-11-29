@@ -18,6 +18,9 @@ export const STRATEGY = "hikvision-indoor-station";
 /** The custom element of the card: `type: custom:hikvision-indoor-station-card`. */
 export const CARD = "hikvision-indoor-station-card";
 
+/** The dashboard's suggestion in Home Assistant's Add dashboard dialog. */
+export const DASHBOARD_ICON = "mdi:doorbell-video";
+
 /**
  * The entities of a door station the card and the dashboard use, by translation key
  * (the camera has none: it is the entity of the device).
@@ -123,6 +126,11 @@ export function stationOf(stations, config) {
   return config.device_id
     ? stations.find((station) => station.device_id === config.device_id)
     : stations[0];
+}
+
+/** Return the localized title and icon Home Assistant shows before creating a dashboard. */
+export function dashboardSuggestion(language) {
+  return { title: "Hikvision Virtual Indoor Station", icon: DASHBOARD_ICON };
 }
 
 /**
@@ -364,9 +372,9 @@ export function stationView(station, hass, path = viewPath(station.name, new Set
   return {
     title: station.name,
     path,
-    icon: "mdi:doorbell-video",
+    icon: DASHBOARD_ICON,
     type: "sections",
-    max_columns: 2,
+    max_columns: 3,
     sections: [
       { type: "grid", cards: [{ type: `custom:${CARD}`, device_id: station.device_id }] },
       {
@@ -401,14 +409,25 @@ export function generateDashboard(hass) {
 if (typeof customElements !== "undefined") {
   /** The dashboard: `strategy: { type: custom:hikvision-indoor-station }`. */
   class IndoorStationDashboardStrategy extends HTMLElement {
+    static registryDependencies = ["entities", "devices"];
+
+    static noEditor = true;
+
     /** @param {object} _config @param {Hass} hass */
     static async generate(_config, hass) {
       return generateDashboard(await withTexts(hass));
+    }
+
+    /** @param {Hass} hass */
+    static getCreateSuggestions(hass) {
+      return dashboardSuggestion(hass.locale?.language ?? hass.language);
     }
   }
 
   /** A view of one door station: `strategy: { type: ..., device_id }`. */
   class IndoorStationViewStrategy extends HTMLElement {
+    static registryDependencies = ["entities", "devices"];
+
     /** @param {{ device_id?: string }} config @param {Hass} hass */
     static async generate(config, hass) {
       const station = stationOf(findStations(hass), config);
