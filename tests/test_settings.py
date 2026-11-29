@@ -65,7 +65,9 @@ VALUES = {
     ("day_night", "1"): SettingValue("IrcutFilterType", "auto"),
     ("brightness", "1"): SettingValue("brightnessLevel", "50"),
     ("power_line_frequency", "1"): SettingValue("powerLineFrequencyMode", "60hz"),
-    ("output_volume", "1"): SettingValue("AudioOutVolumelist/AudioOutVlome/volume", "7"),
+    ("output_volume", "1"): SettingValue(
+        "AudioOutVolumelist/AudioOutVlome/volume", "7"
+    ),
     ("open_time", "1"): SettingValue("openDuration", "1"),
     ("open_time", "2"): SettingValue("openDuration", "7"),
     ("door_voice_prompt", "1"): SettingValue("openDoorVoicePromptEnabled", "true"),
@@ -160,7 +162,7 @@ async def test_changing_the_settings(
     settings.write_setting.assert_awaited_with(
         by_ref[("door_voice_prompt_type", "1")],
         "doorIsOpen",
-        current=VALUES[("door_voice_prompt_type", "1")],
+        current=SettingValue("openDoorVoicePromptType", "short"),
     )
 
     await hass.services.async_call(
@@ -173,7 +175,7 @@ async def test_changing_the_settings(
     settings.write_setting.assert_awaited_with(
         by_ref[("door_voice_prompt", "1")],
         True,
-        current=VALUES[("door_voice_prompt", "1")],
+        current=SettingValue("openDoorVoicePromptEnabled", "false"),
     )
     assert hass.states.get(PROMPT).state == STATE_ON
 

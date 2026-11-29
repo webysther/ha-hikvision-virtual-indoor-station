@@ -24,7 +24,8 @@ async def async_setup_entry(
     """Add a switch for each on/off setting the door station offers."""
     station = entry.runtime_data
     async_add_entities(
-        SettingSwitch(station, setting) for setting in settings_of(station, SettingKind.SWITCH)
+        SettingSwitch(station, setting)
+        for setting in settings_of(station, SettingKind.SWITCH)
     )
 
 

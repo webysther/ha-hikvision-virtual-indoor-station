@@ -75,7 +75,9 @@ async def async_get_config_entry_diagnostics(
         "call": async_redact_data(station.snapshot()["call"] or {}, TO_REDACT),
         "call_audio": {
             "packets": sound.stats.packets,
-            "dropped": {reason.value: count for reason, count in sound.stats.dropped.items()},
+            "dropped": {
+                reason.value: count for reason, count in sound.stats.dropped.items()
+            },
         }
         if sound is not None
         else None,

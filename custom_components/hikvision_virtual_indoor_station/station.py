@@ -407,7 +407,9 @@ class IndoorStation:
                 translation_placeholders={"door": str(door), "error": str(err)},
             ) from err
 
-    async def async_set_setting(self, setting: Setting, value: bool | int | str) -> None:
+    async def async_set_setting(
+        self, setting: Setting, value: bool | int | str
+    ) -> None:
         """Change a setting of the door station (it is read back); show it at once."""
         assert self.settings is not None  # created before the platforms
         current = self.settings.data.values.get(setting.ref)

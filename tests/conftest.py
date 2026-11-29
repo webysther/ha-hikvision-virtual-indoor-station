@@ -28,8 +28,6 @@ from aiohikvision import (
     Output,
     OutputUse,
     ReceiverStats,
-    SettingCapability,
-    SettingValue,
     Stream,
     StreamId,
     Streaming,
@@ -50,7 +48,7 @@ HA_IP = "192.0.2.20"
 PACKAGE = "custom_components.hikvision_virtual_indoor_station"
 
 IDENTITY = Identity(
-    serial="REDACTED",
+    serial="TEST-SERIAL",
     model="DS-KD8003-IME1(B)",
     name="Door Station",
     firmware=Firmware.parse("V3.7.3", "build 260915"),
@@ -123,6 +121,7 @@ class FakeSound:
     """The received RTP sound of a call, with its packet counters."""
 
     def __init__(self) -> None:
+        """Start with empty packet counters."""
         self.stats = ReceiverStats()
 
 
