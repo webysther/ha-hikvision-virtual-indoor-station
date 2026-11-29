@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from aiohikvision import Setting
+from aiohikvision import Setting, SettingKind
 from homeassistant.components.number import NumberDeviceClass, NumberEntity, NumberMode
 from homeassistant.const import UnitOfTime
 from homeassistant.core import HomeAssistant
@@ -24,7 +24,7 @@ async def async_setup_entry(
     """Add a number for each level the door station offers."""
     station = entry.runtime_data
     async_add_entities(
-        SettingNumber(station, setting) for setting in settings_of(station, "number")
+        SettingNumber(station, setting) for setting in settings_of(station, SettingKind.NUMBER)
     )
 
 
@@ -51,12 +51,9 @@ class SettingNumber(SettingEntity, NumberEntity):
     @property
     def native_value(self) -> float | None:
         """The level now; None when the door station says something else."""
-        current = self.current
-        try:
-            return float(current.value) if current is not None else None
-        except ValueError:
-            return None
+        value = self.setting.read(self.current) if self.current is not None else None
+        return float(value) if isinstance(value, int) else None
 
     async def async_set_native_value(self, value: float) -> None:
         """Change the level."""
-        await self.async_change(str(round(value)))
+        await self.async_change(round(value))

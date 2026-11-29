@@ -8,11 +8,11 @@ from unittest.mock import MagicMock
 
 from aiohikvision import (
     DoorStationHealth,
-    ImageCapability,
-    ImageValue,
     Input,
     InputUse,
     Setting,
+    SettingCapability,
+    SettingValue,
 )
 from aiohikvision.isapi.wire.faults import BadCredentials, DeviceRejected, Unreachable
 from freezegun.api import FrozenDateTimeFactory
@@ -46,7 +46,7 @@ from .conftest import INFO
 
 
 def _setting(key: str, channel: str = "1", **capability: object) -> Setting:
-    return Setting(key, channel, ImageCapability(key, **capability))  # type: ignore[arg-type]
+    return Setting(key, channel, SettingCapability(key, **capability))
 
 
 # As a DS-KD8003 (V3.7.3) offers them, with one setting that is no entity
@@ -62,17 +62,17 @@ SETTINGS = (
     _setting("white_balance", options=("auto", "manual")),
 )
 VALUES = {
-    ("day_night", "1"): ImageValue("IrcutFilterType", "auto"),
-    ("brightness", "1"): ImageValue("brightnessLevel", "50"),
-    ("power_line_frequency", "1"): ImageValue("powerLineFrequencyMode", "60hz"),
-    ("output_volume", "1"): ImageValue("AudioOutVolumelist/AudioOutVlome/volume", "7"),
-    ("open_time", "1"): ImageValue("openDuration", "1"),
-    ("open_time", "2"): ImageValue("openDuration", "7"),
-    ("door_voice_prompt", "1"): ImageValue("openDoorVoicePromptEnabled", "true"),
-    ("door_voice_prompt_type", "1"): ImageValue(
+    ("day_night", "1"): SettingValue("IrcutFilterType", "auto"),
+    ("brightness", "1"): SettingValue("brightnessLevel", "50"),
+    ("power_line_frequency", "1"): SettingValue("powerLineFrequencyMode", "60hz"),
+    ("output_volume", "1"): SettingValue("AudioOutVolumelist/AudioOutVlome/volume", "7"),
+    ("open_time", "1"): SettingValue("openDuration", "1"),
+    ("open_time", "2"): SettingValue("openDuration", "7"),
+    ("door_voice_prompt", "1"): SettingValue("openDoorVoicePromptEnabled", "true"),
+    ("door_voice_prompt_type", "1"): SettingValue(
         "openDoorVoicePromptType", "doorIsOpen"
     ),
-    ("white_balance", "1"): ImageValue("WhiteBalanceStyle", "auto"),
+    ("white_balance", "1"): SettingValue("WhiteBalanceStyle", "auto"),
 }
 BRIGHTNESS = "number.door_station_brightness"
 SPEAKER = "number.door_station_speaker_volume"
@@ -140,7 +140,7 @@ async def test_changing_the_settings(
         blocking=True,
     )
     settings.write_setting.assert_awaited_with(
-        by_ref[("brightness", "1")], "brightnessLevel", "70"
+        by_ref[("brightness", "1")], 70, current=VALUES[("brightness", "1")]
     )
     assert hass.states.get(BRIGHTNESS).state == "70.0"
 
@@ -158,7 +158,9 @@ async def test_changing_the_settings(
     )
     # The door station takes its own spelling back
     settings.write_setting.assert_awaited_with(
-        by_ref[("door_voice_prompt_type", "1")], "openDoorVoicePromptType", "doorIsOpen"
+        by_ref[("door_voice_prompt_type", "1")],
+        "doorIsOpen",
+        current=VALUES[("door_voice_prompt_type", "1")],
     )
 
     await hass.services.async_call(
@@ -169,7 +171,9 @@ async def test_changing_the_settings(
         "switch", SERVICE_TURN_ON, {ATTR_ENTITY_ID: PROMPT}, blocking=True
     )
     settings.write_setting.assert_awaited_with(
-        by_ref[("door_voice_prompt", "1")], "openDoorVoicePromptEnabled", "true"
+        by_ref[("door_voice_prompt", "1")],
+        True,
+        current=VALUES[("door_voice_prompt", "1")],
     )
     assert hass.states.get(PROMPT).state == STATE_ON
 
@@ -200,8 +204,8 @@ async def test_a_setting_without_a_value_yet(
     assert hass.states.get(BRIGHTNESS).state == STATE_UNAVAILABLE
     station = entry.runtime_data
     setting = next(s for s in SETTINGS if s.key == "brightness")
-    await station.async_set_setting(setting, "60")
-    settings.write_setting.assert_awaited_with(setting, "brightnessLevel", "60")
+    await station.async_set_setting(setting, 60)
+    settings.write_setting.assert_awaited_with(setting, 60, current=None)
     assert hass.states.get(BRIGHTNESS).state == "60.0"
 
 
@@ -210,8 +214,8 @@ async def test_values_the_entities_do_not_take(
 ) -> None:
     """A level that is no number, a choice it does not offer: their state is unknown."""
     settings.read_setting_values.return_value |= {
-        ("brightness", "1"): ImageValue("brightnessLevel", "high"),
-        ("day_night", "1"): ImageValue("IrcutFilterType", "eventTrigger"),
+        ("brightness", "1"): SettingValue("brightnessLevel", "high"),
+        ("day_night", "1"): SettingValue("IrcutFilterType", "eventTrigger"),
     }
     await _set_up(hass, entry)
     assert hass.states.get(BRIGHTNESS).state == STATE_UNKNOWN
@@ -228,7 +232,7 @@ async def test_the_settings_follow_the_door_station(
     await _set_up(hass, entry)
     settings.read_setting_values.return_value = {
         **VALUES,
-        ("day_night", "1"): ImageValue("IrcutFilterType", "night"),
+        ("day_night", "1"): SettingValue("IrcutFilterType", "night"),
     }
     settings.read_inputs.return_value = (
         replace(INFO.inputs[1], use=InputUse.DOOR_CONTACT),

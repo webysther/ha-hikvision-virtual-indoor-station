@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Final
 
-from aiohikvision import ImageValue, Setting
+from aiohikvision import Setting, SettingKind, SettingValue
 from homeassistant.const import EntityCategory
 
 from .entity import IndoorStationEntity
@@ -48,13 +48,13 @@ SETTING_KEYS: Final = {
 DOOR_SOURCE: Final = "door"
 
 
-def settings_of(station: IndoorStation, platform: str) -> list[Setting]:
+def settings_of(station: IndoorStation, kind: SettingKind) -> list[Setting]:
     """Return the settings of a platform that the door station offers, as entities."""
     assert station.settings is not None  # created before the platforms
     return [
         setting
         for setting in station.settings.settings
-        if setting.key in SETTING_KEYS and setting.spec.platform == platform
+        if setting.key in SETTING_KEYS and setting.spec.kind is kind
     ]
 
 
@@ -80,7 +80,7 @@ class SettingEntity(IndoorStationEntity):
         self._attr_entity_registry_enabled_default = setting.spec.enabled_default
 
     @property
-    def current(self) -> ImageValue | None:
+    def current(self) -> SettingValue | None:
         """The value of the setting, as last read or written."""
         assert self.station.settings is not None
         return self.station.settings.data.values.get(self.setting.ref)
@@ -104,6 +104,6 @@ class SettingEntity(IndoorStationEntity):
             self.station.settings.async_add_listener(self.async_write_ha_state)
         )
 
-    async def async_change(self, value: str) -> None:
+    async def async_change(self, value: bool | int | str) -> None:
         """Change the setting on the door station."""
         await self.station.async_set_setting(self.setting, value)

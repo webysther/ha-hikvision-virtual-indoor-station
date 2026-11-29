@@ -136,6 +136,9 @@ station.
 
 ### Changed since 2026.11.0b1
 
+- Requires aiohikvision 0.2.0 beta 2 with its ISAPI, RTP, RTSP and SIP extras. Calls use the
+  library's microphone and received sound streams; settings use its typed capabilities and values.
+
 - The visitor's voice comes from the call itself once answered, in every browser:
   an iPad, whose camera player (Home Assistant's HLS) has no G.711 sound, now
   hears them. The camera's sound is muted during the call, so that the visitor is
@@ -146,7 +149,7 @@ station.
 - The card goes live as soon as the door rings, also in a panel just opened from a
   notification: it loads the camera player as soon as it shows, and no longer
   keeps the picture when the frontend takes more than 5 seconds to load it.
-- Requires aiohikvision 0.2.0 (its isapi, rtp and sip parts): door stations
+- Requires aiohikvision 0.2.0 beta 2 (its ISAPI, RTP, RTSP and SIP extras): door stations
   reached over HTTPS keep the TLS settings of Home Assistant's session; what the
   outputs and inputs are wired for, the settings and the load are read; the
   door's sound comes with the call; the streams are listed.

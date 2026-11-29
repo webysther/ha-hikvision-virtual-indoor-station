@@ -353,7 +353,7 @@ async def test_diagnostics(
     assert data["sip"]["user_agent"] == "HKVS/2.0"
     assert data["call"]["state"] == "answered"
     assert data["call"]["caller"] == "**REDACTED**"
-    assert data["talkback"] == {"packets": 0, "bursts": 0, "frames_dropped": 0}
+    assert data["call_audio"] == {"packets": 0, "dropped": {}}
     # The SIP Call-ID can carry the door's address: the token stands for it
     assert data["call"]["id"] == "**REDACTED**"
     assert data["call"]["token"]

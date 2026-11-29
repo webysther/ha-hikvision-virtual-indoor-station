@@ -22,8 +22,8 @@ from aiohikvision import (
     DoorStation,
     DoorStationInfo,
     HikvisionError,
-    ImageValue,
     Setting,
+    SettingValue,
 )
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant, callback
@@ -170,10 +170,10 @@ class IndoorStation:
         if (
             call is None
             or call.state is not CallState.ANSWERED
-            or call.talkback is None
+            or call.microphone is None
         ):
             return None
-        return call.talkback.codec
+        return call.microphone.codec
 
     def summary(self) -> list[str]:
         """Return what was set up for the door station, in a few lines for a debug log.
@@ -407,20 +407,23 @@ class IndoorStation:
                 translation_placeholders={"door": str(door), "error": str(err)},
             ) from err
 
-    async def async_set_setting(self, setting: Setting, value: str) -> None:
+    async def async_set_setting(self, setting: Setting, value: bool | int | str) -> None:
         """Change a setting of the door station (it is read back); show it at once."""
         assert self.settings is not None  # created before the platforms
         current = self.settings.data.values.get(setting.ref)
-        field = current.field if current is not None else setting.spec.fields[0]
         try:
-            await self.door.write_setting(setting, field, value)
+            await self.door.write_setting(setting, value, current=current)
         except HikvisionError as err:
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
                 translation_key="setting_failed",
                 translation_placeholders={"error": str(err)},
             ) from err
-        values = {**self.settings.data.values, setting.ref: ImageValue(field, value)}
+        field = current.field if current is not None else setting.spec.fields[0]
+        values = {
+            **self.settings.data.values,
+            setting.ref: SettingValue(field, setting.written(value)),
+        }
         self.settings.async_set_updated_data(replace(self.settings.data, values=values))
 
     async def async_close(self) -> None:

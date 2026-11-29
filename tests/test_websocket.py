@@ -184,7 +184,7 @@ async def test_talking_with_the_call(
     """During an answered call the microphone goes with the call (SIP)."""
     call = server.ring()
     await server.answer(call.id)
-    talkback = call.talkback
+    talkback = call.microphone
     assert isinstance(talkback, FakeTalkback)
     client = await hass_ws_client(hass)
     _, started = await start_talk(client, loaded.entry_id)

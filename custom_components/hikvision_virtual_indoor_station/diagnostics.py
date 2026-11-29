@@ -38,7 +38,7 @@ async def async_get_config_entry_diagnostics(
     identity = info.identity
     registration = station.registration
     call = station.call
-    talkback = call.talkback if call is not None else None
+    sound = call.sound if call is not None else None
     assert station.device is not None
     try:
         report = (await station.device.report()).as_dict()
@@ -73,7 +73,12 @@ async def async_get_config_entry_diagnostics(
             else None,
         },
         "call": async_redact_data(station.snapshot()["call"] or {}, TO_REDACT),
-        "talkback": asdict(talkback.stats) if talkback is not None else None,
+        "call_audio": {
+            "packets": sound.stats.packets,
+            "dropped": {reason.value: count for reason, count in sound.stats.dropped.items()},
+        }
+        if sound is not None
+        else None,
         "phones": [
             {
                 "do_not_disturb": extension.do_not_disturb,

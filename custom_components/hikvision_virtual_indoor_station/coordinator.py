@@ -23,10 +23,10 @@ from aiohikvision import (
     DoorStation,
     DoorStationHealth,
     HikvisionError,
-    ImageValue,
     Input,
     Output,
     Setting,
+    SettingValue,
 )
 from aiohikvision.isapi.wire.faults import BadCredentials, LockedOut
 from homeassistant.exceptions import ConfigEntryAuthFailed
@@ -58,7 +58,7 @@ class Health:
 class Settings:
     """The values of the door station's settings, by ``Setting.ref``, and its inputs."""
 
-    values: dict[tuple[str, str], ImageValue]
+    values: dict[tuple[str, str], SettingValue]
     inputs: tuple[Input, ...] = ()
 
 

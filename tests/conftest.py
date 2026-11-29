@@ -23,16 +23,20 @@ from aiohikvision import (
     EndReason,
     Firmware,
     Identity,
+    Input,
+    InputUse,
+    Output,
+    OutputUse,
+    ReceiverStats,
+    SettingCapability,
+    SettingValue,
     Stream,
     StreamId,
     Streaming,
-    TalkbackStats,
     VideoCodec,
     VideoFormat,
 )
-from aiohikvision.isapi.model.features.inputs import Input, InputUse
-from aiohikvision.isapi.model.features.outputs import Output, OutputUse
-from aiohikvision.isapi.model.features.talk import TalkChannel
+from aiohikvision.services.intercom.talk import TalkChannel
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_PORT, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 import pytest
@@ -46,7 +50,7 @@ HA_IP = "192.0.2.20"
 PACKAGE = "custom_components.hikvision_virtual_indoor_station"
 
 IDENTITY = Identity(
-    serial="DS-KD8003-IME1(B)0120250101ENFX0000001",
+    serial="REDACTED",
     model="DS-KD8003-IME1(B)",
     name="Door Station",
     firmware=Firmware.parse("V3.7.3", "build 260915"),
@@ -109,12 +113,17 @@ class FakeTalkback:
     def __init__(self) -> None:
         """Start empty."""
         self.frames: list[bytes] = []
-        self.stats = TalkbackStats()
 
     def push(self, frame: bytes) -> None:
         """Keep a frame."""
         self.frames.append(frame)
-        self.stats.packets += 1
+
+
+class FakeSound:
+    """The received RTP sound of a call, with its packet counters."""
+
+    def __init__(self) -> None:
+        self.stats = ReceiverStats()
 
 
 class FakeCallServer:
@@ -177,7 +186,8 @@ class FakeCallServer:
     async def answer(self, call_id: str) -> Call:
         """Answer: the microphone is ready."""
         call = self._live(call_id, CallState.RINGING)
-        call.talkback = FakeTalkback()  # type: ignore[assignment]  # a double of Talkback
+        call.microphone = FakeTalkback()  # type: ignore[assignment]  # a double of AudioSender
+        call.sound = FakeSound()  # type: ignore[assignment]  # a double of RtpReceiver
         call.state = CallState.ANSWERED
         call.answered_at = time.monotonic()
         self._on_change(call)
@@ -206,7 +216,8 @@ class FakeCallServer:
         call.state = CallState.ENDED
         call.end_reason = reason
         call.ended_at = time.monotonic()
-        call.talkback = None
+        call.microphone = None
+        call.sound = None
         self._on_change(call)
 
 

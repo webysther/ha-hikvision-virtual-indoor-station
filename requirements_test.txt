@@ -5,4 +5,5 @@ ruff==0.14.4
 # Requirement of Home Assistant's camera, not installed by the test harness
 PyTurboJPEG==1.8.3
 # Requirement of the integration (manifest.json), not installed by the test harness.
-aiohikvision==0.1.7
+aiohikvision[isapi,rtp,rtsp,sip]==0.2.0b2
+aiosipua==0.7.1

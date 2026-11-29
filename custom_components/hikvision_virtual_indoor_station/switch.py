@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from aiohikvision import SettingKind
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -23,7 +24,7 @@ async def async_setup_entry(
     """Add a switch for each on/off setting the door station offers."""
     station = entry.runtime_data
     async_add_entities(
-        SettingSwitch(station, setting) for setting in settings_of(station, "switch")
+        SettingSwitch(station, setting) for setting in settings_of(station, SettingKind.SWITCH)
     )
 
 
@@ -33,13 +34,13 @@ class SettingSwitch(SettingEntity, SwitchEntity):
     @property
     def is_on(self) -> bool | None:
         """Whether it is on."""
-        current = self.current
-        return current.value.lower() == "true" if current is not None else None
+        value = self.setting.read(self.current) if self.current is not None else None
+        return value if isinstance(value, bool) else None
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn it on."""
-        await self.async_change("true")
+        await self.async_change(True)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn it off."""
-        await self.async_change("false")
+        await self.async_change(False)

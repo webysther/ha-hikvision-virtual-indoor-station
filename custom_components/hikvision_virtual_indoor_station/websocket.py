@@ -103,14 +103,14 @@ def ws_listen(
 
     @callback
     def heard(call: Call, payload: bytes) -> None:
-        if call.id != msg["call_id"] or call.talkback is None:
+        if call.id != msg["call_id"] or call.sound is None or call.microphone is None:
             return
         connection.send_message(
             websocket_api.event_message(
                 msg["id"],
                 {
                     "audio": base64.b64encode(payload).decode(),
-                    "codec": call.talkback.codec,
+                    "codec": call.microphone.codec,
                 },
             )
         )
