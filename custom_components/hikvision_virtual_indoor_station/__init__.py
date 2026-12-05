@@ -32,7 +32,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
-from . import sip, websocket
+from . import live, sip, websocket
 from .const import DEFAULT_PORT, DOMAIN
 from .coordinator import Health, HealthCoordinator, Settings, SettingsCoordinator
 from .dashboard import async_offer_the_frontend
@@ -61,6 +61,8 @@ type IndoorStationConfigEntry = ConfigEntry[IndoorStation]
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the commands of the cards, and offer the card and the dashboard."""
     websocket.async_register_commands(hass)
+    if "http" in hass.config.components:
+        live.async_register(hass)
     await async_offer_the_frontend(hass)
     return True
 

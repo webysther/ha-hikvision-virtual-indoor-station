@@ -22,6 +22,7 @@ from aiohikvision import (
     Registration,
     SipPeerProfile,
     Transport,
+    VideoSource,
 )
 from homeassistant.components.network import async_get_source_ip
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
@@ -63,6 +64,9 @@ class SipServer:
             rtp_host=host,
             on_change=self._changed,
             on_audio=self._door_audio,
+            # The door's video of a call, when a card asks for it on answering: read
+            # with PyAV, which Home Assistant ships, not aiortc, which holds PyAV back
+            video_source=VideoSource.PYAV,
             registrar=self.registrar,
         )
         self._stations: dict[str, IndoorStation] = {}
@@ -125,9 +129,7 @@ class SipServer:
     async def remove(self, station: IndoorStation) -> bool:
         """Stop hearing a door station, ending its call; True while others remain."""
         if self._stations.get(station.door_ip) is station:
-            del self._stations[station.door_ip]
-            self.transport.allowed_hosts.discard(station.door_ip)
-            self.calls.profiles.pop(station.door_ip, None)
+            # Its call ends while the station still hears it: the visit is kept
             if call := self.calls.current(station.door_ip):
                 try:
                     if call.state is CallState.ANSWERED:
@@ -136,6 +138,9 @@ class SipServer:
                         await self.calls.reject(call.id, 480)
                 except CallError:
                     pass  # it ended meanwhile
+            del self._stations[station.door_ip]
+            self.transport.allowed_hosts.discard(station.door_ip)
+            self.calls.profiles.pop(station.door_ip, None)
         return bool(self._stations)
 
     @callback

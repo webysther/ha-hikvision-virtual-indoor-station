@@ -8,13 +8,19 @@ let context = null;
 /** @type {VideoDecoder | null} */
 let decoder = null;
 let failed = false;
+let drawn = false;
+
+/** Close the decoder, unless it closed itself (it does on an error). */
+function closeDecoder() {
+  if (decoder && decoder.state !== "closed") decoder.close();
+  decoder = null;
+}
 
 /** @param {unknown} error */
 function fail(error) {
   if (failed) return;
   failed = true;
-  decoder?.close();
-  decoder = null;
+  closeDecoder();
   self.postMessage({ type: "error", message: String(error) });
 }
 
@@ -30,11 +36,16 @@ function draw(frame) {
   }
   context.drawImage(frame, 0, 0, canvas.width, canvas.height);
   frame.close();
+  if (!drawn) {
+    // The card falls back to Home Assistant's player if this never comes
+    drawn = true;
+    self.postMessage({ type: "picture" });
+  }
 }
 
 /** @param {string} codec */
 function configure(codec) {
-  decoder?.close();
+  closeDecoder();
   decoder = new VideoDecoder({ output: draw, error: fail });
   try {
     decoder.configure({ codec, optimizeForLatency: true });
@@ -63,6 +74,6 @@ self.onmessage = ({ data }) => {
       fail(error);
     }
   } else if (data.type === "close") {
-    decoder?.close();
+    closeDecoder();
   }
 };

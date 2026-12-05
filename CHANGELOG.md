@@ -136,9 +136,6 @@ station.
 
 ### Changed since 2026.11.0b1
 
-- Requires aiohikvision 0.2.0 beta 2 with its ISAPI, RTP, RTSP and SIP extras. Calls use the
-  library's microphone and received sound streams; settings use its typed capabilities and values.
-
 - The visitor's voice comes from the call itself once answered, in every browser:
   an iPad, whose camera player (Home Assistant's HLS) has no G.711 sound, now
   hears them. The camera's sound is muted during the call, so that the visitor is
@@ -148,19 +145,49 @@ station.
   with fewer keys is centred instead of spread across the card.
 - The card's video starts faster while the door rings and during a call, where the
   browser can decode it (WebCodecs: Chrome, Edge, Safari 16.4+, Firefox 130+, the
-  companion apps): Home Assistant reads the door's stream once for every card and
-  hands each new card the pictures from the last key picture, without WebRTC
-  or HLS. Monitoring keeps the camera player, which carries the door's sound; a
-  browser without WebCodecs, or a stream that fails, falls back to it too.
+  companion apps): Home Assistant reads the door's sub stream once for every card
+  and hands each new card the pictures from the last key picture, without WebRTC
+  or HLS. The pictures go over a connection of their own: a slow phone skips ahead
+  to the next key picture instead of slowing Home Assistant's connection. Monitoring
+  keeps the camera player, which carries the door's sound; a browser without
+  WebCodecs, a stream that fails, or one that shows nothing within 5 seconds falls
+  back to it, and the next call tries the live video again.
+- The card's `video` chooses how it shows the door while it rings and during a
+  call (**Video while ringing and in a call** in its editor): `webcodecs` (the
+  default, as above), `player` (Home Assistant's camera player, WebRTC or HLS) or
+  `sip` (the video of the call itself once answered: the card asks for it when
+  it answers, and shows the door's stream while it rings). Each falls back to
+  the next: the call's video to the stream, the stream to the player. The video
+  of a call is read with PyAV, which Home Assistant ships: nothing more to
+  install. Monitoring keeps the camera player whatever the choice, for its
+  sound.
 - With the sub stream enabled, the card and the dashboard still show the main
   stream.
+- The visits are written as the door station unloads: a visit right before a reload
+  is no longer lost, and a door station removed right after a visit leaves no file
+  behind. A call ended by unloading is still a visit, and the chart of the hours
+  leaves out visits older than 8 weeks even when no new one came.
+- The doorbell fires one `ring` per ring: a DS-KD8003 tells its call again right
+  after ringing, which fired it twice.
+- The camera and the diagnostics no longer fail while the door station does not
+  answer: the camera has no stream address until it does.
+- The door's sound in a call stays closer to the visitor (at most 0.25 s behind),
+  plays on an iPhone with the silent switch on (Safari 17 and later), and keeps
+  playing when the dashboard moves the card (a tablet turned).
 - The card goes live as soon as the door rings, also in a panel just opened from a
   notification: it loads the camera player as soon as it shows, and no longer
   keeps the picture when the frontend takes more than 5 seconds to load it.
-- Requires aiohikvision 0.2.0 beta 2 (its ISAPI, RTP, RTSP and SIP extras): door stations
+- Requires aiohikvision 0.2.0 beta 3 (its ISAPI, RTP, RTSP and SIP extras): door stations
   reached over HTTPS keep the TLS settings of Home Assistant's session; what the
   outputs and inputs are wired for, the settings and the load are read; the
-  door's sound comes with the call; the streams are listed.
+  door's sound comes with the call; the streams are listed. Every door station gets
+  the microphone in 40 ms packets again (beta 2 sent 20 ms to all but the DS-KD8003,
+  which slows the sound of a door station); an account the door's video refuses
+  stops every request, as one its API refuses does, so retries cannot lock it; a
+  password is no longer shown in the log of a video error; a snapshot the door
+  station is briefly too busy for is asked again; a call ended from both sides
+  at once ends once; and the video of a call is asked for per call, and read with
+  PyAV alone.
 - The door station is asked what its outputs drive and how loaded it is once a
   minute, in place of who it is.
 - The integration is in the **Doorbells and intercoms** category.

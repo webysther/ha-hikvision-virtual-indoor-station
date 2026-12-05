@@ -27,6 +27,7 @@ from aiohikvision import (
     Setting,
     SettingValue,
     StreamId,
+    VideoAnswer,
 )
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant, callback
@@ -233,6 +234,8 @@ class IndoorStation:
                 "caller": call.caller,
                 "callee": call.callee,
                 "end_reason": call.end_reason.value if call.end_reason else None,
+                # The door's video comes with the call (asked for on answering)
+                "video": call.receives_video,
                 "started_at": _iso(wall_clock(call.started_at)),
                 "answered_at": _iso(wall_clock(call.answered_at)),
                 "ended_at": _iso(wall_clock(call.ended_at)),
@@ -249,7 +252,23 @@ class IndoorStation:
             return None
         if self.live is None:
             self.live = LiveHub()
-        return self.live.view(lambda: streaming.rtsp_url(stream))
+        # An account the RTSP refuses stops the link, as one ISAPI refuses does: no more
+        # failed logins (the door station locks it after a few), and the next check of
+        # the door station asks to sign in again
+        return self.live.view(
+            lambda: streaming.rtsp_url(stream), on_refused=streaming.rtsp_refused
+        )
+
+    def call_video(self) -> LiveView | None:
+        """Return a view of the answered call's video; None when it has none."""
+        call = self.call
+        if (
+            call is None
+            or call.state is not CallState.ANSWERED
+            or not call.receives_video
+        ):
+            return None
+        return call.watch()
 
     @callback
     def async_add_listener(self, listener: Callable[[], None]) -> Callable[[], None]:
@@ -376,11 +395,19 @@ class IndoorStation:
             )
         return self.sip
 
-    async def async_answer(self, call_id: str | None = None) -> Call:
-        """Answer the ringing call; the first who answers takes it."""
+    async def async_answer(
+        self, call_id: str | None = None, *, video: bool = False
+    ) -> Call:
+        """Answer the ringing call; the first who answers takes it.
+
+        ``video`` asks for the door's video with the call (SIP), for a card that shows
+        it; the call is answered without it when it cannot come.
+        """
         call = self._live_call(call_id, CallState.RINGING, "no_ringing_call")
         try:
-            return await self._server().calls.answer(call.id)
+            return await self._server().calls.answer(
+                call.id, video=VideoAnswer.RECEIVE if video else None
+            )
         except CallError as err:
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
@@ -448,8 +475,9 @@ class IndoorStation:
         self.settings.async_set_updated_data(replace(self.settings.data, values=values))
 
     async def async_close(self) -> None:
-        """End the talk and every shared RTSP session, then drop the repair issue."""
+        """End the talk and the RTSP sessions, write the visits, drop the issue."""
         ir.async_delete_issue(self.hass, DOMAIN, self.issue_id)
+        await self.visits.async_flush()
         if self.live is not None:
             await self.live.close()
         await self.door.close()

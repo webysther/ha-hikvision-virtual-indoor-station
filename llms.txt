@@ -30,7 +30,7 @@ This file is an overview for language models. The README is the user guide; AGEN
 
 ## Card, dashboard and panel
 
-- Card `custom:hikvision-indoor-station-card`, keys `device_id`, `talk_mode` (`hold` or `toggle`), `shortcuts` (entities, or `{entity, name, icon}`), `show_name` (false: icons only), `show_state` (false: no name and call state over the camera), `show_monitor`, `show_talk`, `show_ringer` (false: that key hidden), `columns` (keys per row, 1 to 12), `rows` (rows of keys, 1 to 4; `columns` wins). A standard card laid out like an indoor station: the camera, then one row of keys (Answer, Hang up or Reject, Monitor, Push to talk, the ringer) with a key per door that opens and the shortcuts on its right.
+- Card `custom:hikvision-indoor-station-card`, keys `device_id`, `talk_mode` (`hold` or `toggle`), `video` (`webcodecs`, the default: the door's stream decoded by the browser; `player`: the camera player, WebRTC or HLS; `sip`: the call's own video once answered; each falls back to the next, and monitoring always uses the player), `shortcuts` (entities, or `{entity, name, icon}`), `show_name` (false: icons only), `show_state` (false: no name and call state over the camera), `show_monitor`, `show_talk`, `show_ringer` (false: that key hidden), `columns` (keys per row, 1 to 12), `rows` (rows of keys, 1 to 4; `columns` wins). A standard card laid out like an indoor station: the camera, then one row of keys (Answer, Hang up or Reject, Monitor, Push to talk, the ringer) with a key per door that opens and the shortcuts on its right.
 - Dashboard strategy `custom:hikvision-indoor-station`: one view per door station, with its card, its activity, and its visits (the two charts and a weekly statistics graph of the counters over a quarter).
 - Panel `/hikvision-indoor-station?entry=<entry_id>&call=<token>&answer=1`, out of the sidebar: a door station's card on its own page, opened by the phones' notifications.
 
@@ -44,11 +44,14 @@ This file is an overview for language models. The README is the user guide; AGEN
 ## Websocket commands (for cards)
 
 - `hikvision_virtual_indoor_station/subscribe` `{entry_id}`: the state of the door station (registration, doors, locks, speaker, the latest call), pushed on every change.
-- `hikvision_virtual_indoor_station/call` `{entry_id, call_id, action}`, with `action` one of `answer`, `reject`, `hangup`.
+- `hikvision_virtual_indoor_station/call` `{entry_id, call_id, action, video?}`, with `action` one of `answer`, `reject`, `hangup`; `video: true` answers with the door's video (SIP), and the call then says `video: true`.
 - `hikvision_virtual_indoor_station/open_door` `{entry_id, door}`.
 - `hikvision_virtual_indoor_station/talk` `{entry_id}`: binary G.711 frames go to the answered call, or to the door's speaker outside a call.
 - `hikvision_virtual_indoor_station/listen` `{entry_id, call_id}`: the door's sound of an answered call, 40 ms of G.711 an event (base64).
-- `hikvision_virtual_indoor_station/live` `{entry_id, stream?}`: the pictures of a stream (`101` by default) for a WebCodecs decoder: `config` (the codec), `video` (base64, key or not, time in microseconds), then `ended` or `error`. Every card shares one RTSP session of a stream.
+
+## Live video (for cards)
+
+- `GET /api/hikvision_virtual_indoor_station/live/<entry_id>[?stream=<ISAPI id>]`, a websocket reached by a path signed with `auth/sign_path`: the pictures of a stream (the sub stream by default) for a WebCodecs decoder; `?source=call` gives the video of the answered call instead (404 when it came without one). Text `{"type": "config", "codec"}`, then binary pictures (1 byte of flags, bit 0 = key picture; 8 bytes of time in microseconds, big-endian; the picture in Annex B), then `{"type": "ended"}` or `{"type": "error"}`. Every card shares one RTSP session of a stream; a slow card skips to the next key picture.
 
 ## Known limits
 

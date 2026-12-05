@@ -7,7 +7,8 @@
  * The door sends its packets in a burst of about 200 ms at the start, then one every 33 ms
  * (median), up to 106 ms late (the measures of aiohikvision's DEVICE_FINDINGS): the sound
  * plays a little behind (LEAD), and a backlog beyond MAX_LEAD is dropped so that it stays
- * close to the visitor.
+ * close to the visitor: part of the opening burst, which would otherwise keep the sound
+ * that much behind for the whole call.
  */
 
 import { RATE } from "./talk-audio.js";
@@ -15,8 +16,11 @@ import { RATE } from "./talk-audio.js";
 /** Seconds the sound plays behind its arrival: room for the door's late packets. */
 export const LEAD = 0.12;
 
-/** Seconds ahead beyond which a piece is dropped, to keep the sound close to the visitor. */
-export const MAX_LEAD = 0.4;
+/**
+ * Seconds ahead beyond which a piece is dropped, to keep the sound close to the visitor:
+ * LEAD and the door's latest packets (106 ms), rounded up.
+ */
+export const MAX_LEAD = 0.25;
 
 /**
  * Return a μ-law byte as a 16-bit sample, as ITU-T G.711 decodes it.
@@ -109,6 +113,19 @@ export class Upsampler {
 }
 
 /**
+ * Have the page's sound play as media (`navigator.audioSession`, Safari 17 and later),
+ * which the silent switch of an iPhone does not mute; or let the browser choose again,
+ * as it must while the microphone is open.
+ *
+ * @param {boolean} media
+ */
+export function playAsMedia(media) {
+  const session = /** @type {{ audioSession?: { type: string } }} */ (globalThis.navigator ?? {})
+    .audioSession;
+  if (session) session.type = media ? "playback" : "auto";
+}
+
+/**
  * Return when a piece plays on the clock of the player: right after the one before, LEAD
  * from now when the sound starts or ran out, or null when it is too far ahead.
  *
@@ -143,8 +160,14 @@ export class DoorSpeaker {
     return this.context?.state !== "running";
   }
 
-  /** Let the sound play: within a tap, the only place browsers allow it. */
-  unlock() {
+  /**
+   * Let the sound play: within a tap, the only place browsers allow it. On an iPhone it
+   * plays as media, not as a sound of the page that the silent switch mutes.
+   *
+   * @param {() => void} [playing] Called once the sound plays (it starts a moment later).
+   */
+  unlock(playing) {
+    playAsMedia(true);
     if (!this.context) {
       const context = this.createContext();
       this.context = context;
@@ -153,7 +176,10 @@ export class DoorSpeaker {
       this.upsampler = new Upsampler(context.sampleRate);
       this.mute(this.muted);
     }
-    this.context.resume().catch(() => {});
+    this.context
+      .resume()
+      .then(() => playing?.())
+      .catch(() => {});
   }
 
   /**
@@ -192,6 +218,11 @@ export class DoorSpeaker {
   reset() {
     this.end = 0;
     if (this.context) this.upsampler = new Upsampler(this.context.sampleRate);
+  }
+
+  /** Pause the sound, keeping what the tap allowed: the card may be put back. */
+  suspend() {
+    this.context?.suspend().catch(() => {});
   }
 
   close() {

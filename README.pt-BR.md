@@ -173,6 +173,11 @@ type: custom:hikvision-indoor-station-card
 device_id: 0123456789abcdef0123456789abcdef
 # hold (o padrão) ou toggle: aperte uma vez para falar, outra para parar
 talk_mode: hold
+# O vídeo com a porta tocando e na chamada: webcodecs (o padrão, decodificado
+# pelo navegador, o que começa mais rápido), player (o player da câmera,
+# WebRTC ou HLS) ou sip (o vídeo da própria chamada, depois de atender). Cada
+# um cai para o seguinte; monitorar usa sempre o player da câmera, pelo som
+video: webcodecs
 # Outras entidades: botões são pressionados, cenas e scripts ligados,
 # automações disparadas, o resto alternado
 shortcuts:

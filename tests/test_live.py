@@ -3,26 +3,38 @@
 from __future__ import annotations
 
 import asyncio
-import base64
-from collections.abc import Awaitable, Callable, Generator
+from collections.abc import AsyncGenerator, Awaitable, Callable
 from typing import Any, Self
-from unittest.mock import patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from aiohikvision import (
     AudioConfig,
     DecoderConfig,
+    EndReason,
     HikvisionError,
     StreamId,
+    VideoAnswer,
     VideoChunk,
 )
+from aiohttp import ClientWebSocketResponse, WSMsgType, web
 from homeassistant.core import HomeAssistant
+from homeassistant.setup import async_setup_component
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.typing import WebSocketGenerator
+from pytest_homeassistant_custom_component.typing import (
+    ClientSessionGenerator,
+    WebSocketGenerator,
+)
 
 from custom_components.hikvision_virtual_indoor_station.const import DOMAIN
+from custom_components.hikvision_virtual_indoor_station.live import (
+    HEADER,
+    KEY_PICTURE,
+    SOURCE_CALL,
+    _send,
+)
 
-from .conftest import DOOR_IP, PACKAGE
+from .conftest import DOOR_IP, PACKAGE, FakeCallServer
 
 CONFIG = DecoderConfig("avc1.640032")
 KEY = VideoChunk(0, True, b"\x00\x00\x00\x01key")
@@ -75,8 +87,11 @@ class FakeHub:
         self.views: list[FakeView] = []
         self.closed = False
 
-    def view(self, url: Callable[[], Awaitable[str]]) -> FakeView:
+    def view(
+        self, url: Callable[[], Awaitable[str]], on_refused: Any = None
+    ) -> FakeView:
         """Return a viewer of the stream at the address the coroutine gives."""
+        self.on_refused = on_refused
         self.views.append(FakeView(url, self))
         return self.views[-1]
 
@@ -86,8 +101,13 @@ class FakeHub:
 
 
 @pytest.fixture
-def hub() -> Generator[FakeHub]:
-    """Replace the library's hub of live sessions."""
+async def hub(hass: HomeAssistant) -> AsyncGenerator[FakeHub]:
+    """Replace the library's hub of live sessions; the card signs its path.
+
+    Asked for before the entry is loaded: the socket is served once HTTP runs.
+    """
+    assert await async_setup_component(hass, "http", {})
+    assert await async_setup_component(hass, "auth", {})
     fake = FakeHub()
     with patch(f"{PACKAGE}.station.LiveHub", return_value=fake):
         yield fake
@@ -96,143 +116,257 @@ def hub() -> Generator[FakeHub]:
 async def watch(
     hass: HomeAssistant,
     hass_ws_client: WebSocketGenerator,
-    entry: MockConfigEntry,
-    **fields: Any,
-) -> Any:
-    """Start watching live; return the client, after its reply."""
+    hass_client_no_auth: ClientSessionGenerator,
+    entry_id: str,
+    query: str = "",
+) -> ClientWebSocketResponse:
+    """Watch live as the card does: sign the path, then open its socket."""
+    path = f"/api/{DOMAIN}/live/{entry_id}{query}"
     client = await hass_ws_client(hass)
-    await client.send_json_auto_id(
-        {"type": f"{DOMAIN}/live", "entry_id": entry.entry_id, **fields}
-    )
-    reply = await client.receive_json()
-    return client, reply
+    await client.send_json_auto_id({"type": "auth/sign_path", "path": path})
+    signed = (await client.receive_json())["result"]["path"]
+    session = await hass_client_no_auth()
+    return await session.ws_connect(signed)
 
 
-async def test_the_pictures_of_the_main_stream(
+async def left(socket: ClientWebSocketResponse, view: FakeView) -> None:
+    """Close the card's socket, and wait until the server left the stream."""
+    await socket.close()
+    for _ in range(100):
+        # A moment more, for the server to close its side too
+        await asyncio.sleep(0.01)
+        if view.left:
+            return
+    raise AssertionError("the server kept watching")
+
+
+def picture(data: bytes) -> tuple[bool, int, bytes]:
+    """Read a picture's binary message: key or not, its time, the picture."""
+    flags, timestamp = HEADER.unpack_from(data)
+    return bool(flags & KEY_PICTURE), timestamp, data[HEADER.size :]
+
+
+async def test_the_pictures_of_the_sub_stream(
     hass: HomeAssistant,
-    hass_ws_client: WebSocketGenerator,
-    loaded: MockConfigEntry,
     hub: FakeHub,
+    hass_ws_client: WebSocketGenerator,
+    hass_client_no_auth: ClientSessionGenerator,
+    loaded: MockConfigEntry,
 ) -> None:
-    """The codec, then each picture, then the end; the browser gets no address."""
-    client, reply = await watch(hass, hass_ws_client, loaded)
-    assert reply["success"]
-    events = [(await client.receive_json())["event"] for _ in range(4)]
-    assert events == [
-        {"type": "config", "codec": "avc1.640032"},
-        {
-            "type": "video",
-            "timestamp": 0,
-            "keyframe": True,
-            "data": base64.b64encode(KEY.data).decode(),
-        },
-        {
-            "type": "video",
-            "timestamp": 33_333,
-            "keyframe": False,
-            "data": base64.b64encode(DELTA.data).decode(),
-        },
-        {"type": "ended"},
-    ]
+    """The codec, each picture (binary), then the end; the browser gets no address."""
+    socket = await watch(hass, hass_ws_client, hass_client_no_auth, loaded.entry_id)
+    assert await socket.receive_json() == {"type": "config", "codec": "avc1.640032"}
+    assert picture(await socket.receive_bytes()) == (True, 0, KEY.data)
+    assert picture(await socket.receive_bytes()) == (False, 33_333, DELTA.data)
+    assert await socket.receive_json() == {"type": "ended"}
+    assert (await socket.receive()).type is WSMsgType.CLOSE
+    # The server closed it: its close is answered as the card leaves
+    await left(socket, hub.views[0])
     [view] = hub.views
+    # A card watches the sub stream when there is one: lighter, the same in a card
     assert (
-        view.address == f"rtsp://admin:s3cret-pass@{DOOR_IP}:554/Streaming/Channels/101"
+        view.address == f"rtsp://admin:s3cret-pass@{DOOR_IP}:554/Streaming/Channels/102"
     )
     assert view.left
-    # Ended by itself: nothing left to unsubscribe
-    await client.send_json_auto_id(
-        {"type": "unsubscribe_events", "subscription": reply["id"]}
-    )
-    assert (await client.receive_json())["error"]["code"] == "not_found"
+    # An account the RTSP refuses stops the link, as ISAPI's refusal does
+    assert hub.on_refused == loaded.runtime_data.streaming.rtsp_refused
 
 
 async def test_another_stream(
     hass: HomeAssistant,
-    hass_ws_client: WebSocketGenerator,
-    loaded: MockConfigEntry,
     hub: FakeHub,
+    hass_ws_client: WebSocketGenerator,
+    hass_client_no_auth: ClientSessionGenerator,
+    loaded: MockConfigEntry,
 ) -> None:
-    """A stream the door station has is named by its id; the cards share the hub."""
-    client, reply = await watch(hass, hass_ws_client, loaded, stream="102")
-    assert reply["success"]
-    while (await client.receive_json())["event"]["type"] != "ended":
-        pass
-    _, again = await watch(hass, hass_ws_client, loaded)
-    assert again["success"]
-    await hass.async_block_till_done(wait_background_tasks=True)
-    assert [view.address.rsplit("/", 1)[1] for view in hub.views] == ["102", "101"]
+    """A stream the door station has is named by its id."""
+    socket = await watch(
+        hass, hass_ws_client, hass_client_no_auth, loaded.entry_id, "?stream=101"
+    )
+    assert await socket.receive_json() == {"type": "config", "codec": "avc1.640032"}
+    assert hub.views[0].address.endswith("/101")
+    await left(socket, hub.views[0])
 
 
-async def test_streams_it_does_not_have(
+async def test_the_main_stream_without_others(
     hass: HomeAssistant,
-    hass_ws_client: WebSocketGenerator,
-    loaded: MockConfigEntry,
     hub: FakeHub,
+    hass_ws_client: WebSocketGenerator,
+    hass_client_no_auth: ClientSessionGenerator,
+    loaded: MockConfigEntry,
 ) -> None:
-    """Nothing to watch in a stream that is not there, nor in an unknown door."""
-    _, reply = await watch(hass, hass_ws_client, loaded, stream="103")
-    assert reply["error"]["code"] == "not_found"
-    _, reply = await watch(hass, hass_ws_client, loaded, stream="main")
-    assert reply["error"]["code"] == "invalid_format"
-    client = await hass_ws_client(hass)
-    await client.send_json_auto_id({"type": f"{DOMAIN}/live", "entry_id": "nope"})
-    assert (await client.receive_json())["error"]["code"] == "not_found"
+    """A door station that lists no sub stream is watched on its main stream."""
+    loaded.runtime_data.streams = ()
+    socket = await watch(hass, hass_ws_client, hass_client_no_auth, loaded.entry_id)
+    await socket.receive_json()
+    assert hub.views[0].address.endswith("/101")
+    await left(socket, hub.views[0])
+
+
+async def test_what_cannot_be_watched(
+    hass: HomeAssistant,
+    hub: FakeHub,
+    hass_ws_client: WebSocketGenerator,
+    hass_client_no_auth: ClientSessionGenerator,
+    loaded: MockConfigEntry,
+) -> None:
+    """No socket for a stream it does not have, an unknown door, or without signing."""
+    for entry_id, query, status in (
+        (loaded.entry_id, "?stream=103", 404),
+        (loaded.entry_id, "?stream=main", 400),
+        ("nope", "", 404),
+    ):
+        path = f"/api/{DOMAIN}/live/{entry_id}{query}"
+        client = await hass_ws_client(hass)
+        await client.send_json_auto_id({"type": "auth/sign_path", "path": path})
+        signed = (await client.receive_json())["result"]["path"]
+        response = await (await hass_client_no_auth()).get(signed)
+        assert response.status == status, query
+    unsigned = await (await hass_client_no_auth()).get(
+        f"/api/{DOMAIN}/live/{loaded.entry_id}"
+    )
+    assert unsigned.status == 401
     assert hub.views == []
 
 
-async def test_a_door_station_that_does_not_list_its_streams(
-    hass: HomeAssistant, loaded: MockConfigEntry, hub: FakeHub
+async def test_a_door_station_without_video(
+    hass: HomeAssistant, hub: FakeHub, loaded: MockConfigEntry
 ) -> None:
-    """Its main stream is still there; without streaming, nothing is."""
+    """Without streaming, there is nothing to watch; the cards share one hub."""
     station = loaded.runtime_data
-    station.streams = ()
     assert station.live_view(StreamId(1, 1)) is not None
+    assert station.live_view(StreamId(1, 2)) is not None
+    assert len(hub.views) == 2
     station.streaming = None
     assert station.live_view(StreamId(1, 1)) is None
 
 
 async def test_a_stream_that_fails(
     hass: HomeAssistant,
-    hass_ws_client: WebSocketGenerator,
-    loaded: MockConfigEntry,
     hub: FakeHub,
+    hass_ws_client: WebSocketGenerator,
+    hass_client_no_auth: ClientSessionGenerator,
+    loaded: MockConfigEntry,
 ) -> None:
     """The card is told, without the address the error names."""
     hub.items = []
-    hub.error = HikvisionError(f"rtsp://{DOOR_IP}:554/Streaming/Channels/101 failed")
-    client, reply = await watch(hass, hass_ws_client, loaded)
-    assert reply["success"]
-    assert (await client.receive_json())["event"] == {"type": "error"}
+    hub.error = HikvisionError(f"rtsp://{DOOR_IP}:554/Streaming/Channels/102 failed")
+    socket = await watch(hass, hass_ws_client, hass_client_no_auth, loaded.entry_id)
+    assert await socket.receive_json() == {"type": "error"}
+    await left(socket, hub.views[0])
 
 
-async def test_the_card_stops_watching(
+async def test_the_card_leaves(
     hass: HomeAssistant,
-    hass_ws_client: WebSocketGenerator,
-    loaded: MockConfigEntry,
     hub: FakeHub,
+    hass_ws_client: WebSocketGenerator,
+    hass_client_no_auth: ClientSessionGenerator,
+    loaded: MockConfigEntry,
 ) -> None:
-    """Unsubscribing leaves the stream at once, with nothing more sent."""
+    """Closing the socket leaves the stream, while it waits for pictures."""
     hub.endless = True
-    client, reply = await watch(hass, hass_ws_client, loaded)
+    socket = await watch(hass, hass_ws_client, hass_client_no_auth, loaded.entry_id)
     for _ in range(3):
-        await client.receive_json()
-    await client.send_json_auto_id(
-        {"type": "unsubscribe_events", "subscription": reply["id"]}
-    )
-    assert (await client.receive_json())["success"]
-    await hass.async_block_till_done(wait_background_tasks=True)
-    assert hub.views[0].left
-    await client.send_json_auto_id({"type": "ping"})
-    assert (await client.receive_json())["type"] == "pong"
+        await socket.receive()
+    await socket.send_str("ignored")
+    await left(socket, hub.views[0])
 
 
 async def test_unloading_ends_the_sessions(
     hass: HomeAssistant,
-    hass_ws_client: WebSocketGenerator,
-    loaded: MockConfigEntry,
     hub: FakeHub,
+    hass_ws_client: WebSocketGenerator,
+    hass_client_no_auth: ClientSessionGenerator,
+    loaded: MockConfigEntry,
 ) -> None:
     """The door station's live sessions end with its entry."""
-    await watch(hass, hass_ws_client, loaded)
+    socket = await watch(hass, hass_ws_client, hass_client_no_auth, loaded.entry_id)
+    await socket.receive_json()
     await hass.config_entries.async_unload(loaded.entry_id)
     assert hub.closed
+    await left(socket, hub.views[0])
+
+
+async def test_a_card_gone_while_a_picture_is_sent(hass: HomeAssistant) -> None:
+    """Its connection reset: the sending stops, with nothing more to tell it."""
+    socket = MagicMock(spec=web.WebSocketResponse)
+    socket.send_json = AsyncMock()
+    socket.send_bytes = AsyncMock(side_effect=ConnectionResetError)
+    hub = FakeHub()
+    await _send(socket, hub.view(AsyncMock(return_value="rtsp://192.0.2.1/x")))
+    socket.send_json.assert_awaited_once_with(
+        {"type": "config", "codec": "avc1.640032"}
+    )
+
+
+async def test_the_video_of_the_call(
+    hass: HomeAssistant,
+    hub: FakeHub,
+    hass_ws_client: WebSocketGenerator,
+    hass_client_no_auth: ClientSessionGenerator,
+    loaded: MockConfigEntry,
+) -> None:
+    """A card that answered with the video watches the call's (SIP), until it ends."""
+    station = loaded.runtime_data
+    server = FakeCallServer.instances[0]
+    call = server.ring()
+    await hass.async_block_till_done()
+    query = f"?source={SOURCE_CALL}"
+    assert station.call_video() is None  # not answered yet
+
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(
+        {
+            "type": f"{DOMAIN}/call",
+            "entry_id": loaded.entry_id,
+            "call_id": call.id,
+            "action": "answer",
+            "video": True,
+        }
+    )
+    answered = await client.receive_json()
+    assert answered["success"]
+    assert answered["result"]["video"] is True
+    assert server.answered_with is VideoAnswer.RECEIVE
+
+    feed = call._video_feed
+    assert feed is not None
+    feed.take(CONFIG)
+    feed.take(KEY)
+    socket = await watch(
+        hass, hass_ws_client, hass_client_no_auth, loaded.entry_id, query
+    )
+    assert await socket.receive_json() == {"type": "config", "codec": "avc1.640032"}
+    assert picture(await socket.receive_bytes()) == (True, 0, KEY.data)
+    feed.take(DELTA)
+    assert picture(await socket.receive_bytes()) == (False, 33_333, DELTA.data)
+    server.end(call, EndReason.DOOR_HUNG_UP)
+    assert await socket.receive_json() == {"type": "ended"}
+    assert (await socket.receive()).type is WSMsgType.CLOSE
+    await socket.close()
+    for _ in range(10):
+        await asyncio.sleep(0.01)  # the server closes its side
+    assert hub.views == []  # the door's stream was not opened
+
+
+async def test_no_video_of_the_call(
+    hass: HomeAssistant,
+    hub: FakeHub,
+    hass_ws_client: WebSocketGenerator,
+    hass_client_no_auth: ClientSessionGenerator,
+    loaded: MockConfigEntry,
+) -> None:
+    """Answered without it, or with a source unknown: no socket."""
+    station = loaded.runtime_data
+    server = FakeCallServer.instances[0]
+    call = server.ring()
+    await station.async_answer(call.id)
+    assert server.answered_with is None
+    assert station.snapshot()["call"]["video"] is False  # type: ignore[index]
+    for query, status in ((f"?source={SOURCE_CALL}", 404), ("?source=nope", 400)):
+        path = f"/api/{DOMAIN}/live/{loaded.entry_id}{query}"
+        client = await hass_ws_client(hass)
+        await client.send_json_auto_id({"type": "auth/sign_path", "path": path})
+        signed = (await client.receive_json())["result"]["path"]
+        response = await (await hass_client_no_auth()).get(signed)
+        assert response.status == status, query

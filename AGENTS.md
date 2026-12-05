@@ -50,11 +50,13 @@ The design is hybrid (aiohikvision's `docs/ADR-0001-hybrid-call.md` and
   command sends them to the cards, and the card plays them with Web Audio
   (frontend/door-sound.js), the camera muted meanwhile. Home Assistant's HLS,
   which an iPad falls back to, keeps no G.711 sound.
-- **The door's picture comes over RTSP**: while ringing and in a call, the `live`
-  command sends its H.264 pictures to the card, which decodes them with WebCodecs
-  in a worker (frontend/live-worker.js); every card shares one RTSP session of a
-  stream (aiohikvision's `LiveHub`). While monitoring, or without WebCodecs, the
-  camera entity plays it (WebRTC or HLS), with its sound. Outside a call, the microphone goes
+- **The door's picture comes over RTSP**: while ringing and in a call, live.py
+  sends its H.264 pictures to the card over a websocket of its own (binary, with
+  backpressure: never Home Assistant's websocket, which the video would flood),
+  and the card decodes them with WebCodecs in a worker (frontend/live-worker.js);
+  every card shares one RTSP session of a stream (aiohikvision's `LiveHub`). While
+  monitoring, or without WebCodecs, the camera entity plays it (WebRTC or HLS),
+  with its sound. Outside a call, the microphone goes
   through the door's speaker (ISAPI two-way audio).
 
 ## Layout
@@ -90,8 +92,12 @@ custom_components/hikvision_virtual_indoor_station/
                    each door; answer, hang up, reject), camera.py (RTSP)
   websocket.py     the commands of the cards: subscribe, call, open_door, talk
                    (binary frames routed to the call or to the speaker), listen
-                   (the door's sound of an answered call, base64 G.711), live
-                   (the pictures of a stream for WebCodecs, base64)
+                   (the door's sound of an answered call, base64 G.711)
+  live.py          the live video for the cards: a websocket of its own, by a
+                   signed path, the pictures of a stream (the sub stream by
+                   default) or of the answered call (`?source=call`: its SIP
+                   video, asked for by `call` with `video: true`, read with
+                   PyAV) as binary messages, for WebCodecs
   phones.py        the phones ring with the door: a notification through the
                    app's notify action, its buttons (answer in the panel, open
                    the door, reject) valid while their call lasts, taken back
@@ -153,7 +159,7 @@ Users' automations and dashboards depend on what the integration exposes.
   `setting.py`; a door's setting ends with `_<door number>`).
 - Never rename the custom elements (`custom:hikvision-indoor-station-card`, the strategy
   `custom:hikvision-indoor-station`) nor the keys of the card's configuration
-  (`device_id`, `talk_mode`, `shortcuts`, `show_name`, `show_state`, `show_monitor`,
+  (`device_id`, `talk_mode`, `video`, `shortcuts`, `show_name`, `show_state`, `show_monitor`,
   `show_talk`, `show_ringer`, `columns`, `rows`): they are in users' dashboards.
 - Never rename the states of the call sensor (`CALL_STATES`), the event types of the
   doorbell (`EVENT_TYPES`), nor the fields of the websocket commands and of the
@@ -202,7 +208,7 @@ aiohikvision is pinned exactly in `manifest.json` (`requirements`) and in
 `requirements_test.txt`. Bump both together, and only once the release is on PyPI.
 
 From 0.2 each part of the library is an extra: pin
-`aiohikvision[isapi,rtp,sip]==X` and, next to it, `aiosipua` at the version the
+`aiohikvision[isapi,rtp,rtsp,sip]==X` and, next to it, `aiosipua` at the version the
 library pins. Home Assistant checks only the name and version of a requirement,
 not its extras: an aiohikvision installed without `[sip]` (by another
 integration) would leave aiosipua out.

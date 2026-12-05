@@ -105,9 +105,16 @@ class StreamCamera(IndoorStationEntity, Camera):
             self._attr_translation_placeholders = {"stream": door_stream.id.isapi}
             self._attr_entity_registry_enabled_default = False
 
-    async def stream_source(self) -> str:
-        """Return the RTSP address of the stream (played with WebRTC)."""
-        return await self.streaming.rtsp_url(self.door_stream.id)
+    async def stream_source(self) -> str | None:
+        """Return the RTSP address of the stream (played with WebRTC).
+
+        Its port is asked of the door station the first time: None while it does not
+        answer, or while its account is refused (each attempt would be a failed login).
+        """
+        try:
+            return await self.streaming.rtsp_url(self.door_stream.id)
+        except HikvisionError:
+            return None
 
     async def async_camera_image(
         self, width: int | None = None, height: int | None = None

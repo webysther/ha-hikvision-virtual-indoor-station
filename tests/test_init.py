@@ -77,6 +77,9 @@ async def test_the_cameras_of_the_streams(
     streaming.snapshot.side_effect = Unreachable("busy")
     with pytest.raises(HomeAssistantError):
         await async_get_image(hass, "camera.door_station")
+    # A door station that does not answer, or refuses the account: no address
+    streaming.rtsp_url.side_effect = Unreachable("busy")
+    assert await async_get_stream_source(hass, "camera.door_station") is None
     sub = entity_registry.async_get("camera.door_station_sub_stream")
     assert sub is not None
     assert sub.unique_id == f"{UNIQUE_ID}_camera_102"
@@ -133,6 +136,8 @@ async def test_a_door_station_without_video(
     await hass.async_block_till_done()
     assert hass.states.get("camera.door_station") is None
     assert hass.states.get("sensor.door_station_call") is not None
+    data = await async_get_config_entry_diagnostics(hass, entry)
+    assert data["rtsp_port"] is None
 
 
 async def test_a_device_that_is_no_door_station(
@@ -386,8 +391,10 @@ async def test_diagnostics_of_a_device_that_does_not_answer(
     """The report of a door station that does not answer says why."""
     device = loaded.runtime_data.device
     device.report.side_effect = Unreachable("timeout")
+    loaded.runtime_data.streaming.rtsp_port.side_effect = Unreachable("timeout")
     data = await async_get_config_entry_diagnostics(hass, loaded)
     assert data["report"] == {"error": "Unreachable"}
+    assert data["rtsp_port"] == "Unreachable"
 
 
 async def test_what_the_debug_log_says_of_the_setup(

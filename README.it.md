@@ -176,6 +176,11 @@ type: custom:hikvision-indoor-station-card
 device_id: 0123456789abcdef0123456789abcdef
 # hold (predefinito) o toggle: premi una volta per parlare, una per smettere
 talk_mode: hold
+# Il video mentre la porta squilla e durante la chiamata: webcodecs (predefinito,
+# decodificato dal browser, parte prima), player (il lettore della telecamera,
+# WebRTC o HLS) o sip (il video della chiamata stessa, dopo la risposta). Ognuno
+# ripiega sul successivo; il monitoraggio usa sempre il lettore, per l'audio
+video: webcodecs
 # Altre entità: i pulsanti vengono premuti, le scene e gli script accesi,
 # le automazioni avviate, il resto commutato
 shortcuts:

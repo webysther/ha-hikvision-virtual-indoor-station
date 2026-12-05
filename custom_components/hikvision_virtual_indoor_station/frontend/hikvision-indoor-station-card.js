@@ -29,7 +29,7 @@ import {
   translated,
   withTexts,
 } from "./hikvision-indoor-station-dashboard.js";
-import { DoorSpeaker, bytesOf } from "./door-sound.js";
+import { DoorSpeaker, bytesOf, playAsMedia } from "./door-sound.js";
 import { Microphone } from "./talk.js";
 
 export { CARD };
@@ -49,7 +49,9 @@ export { CARD };
  *   started_at?: string | null,
  *   answered_at?: string | null,
  *   ended_at?: string | null,
- * }} Call A call of the door station, as `subscribe` gives it.
+ *   video?: boolean,
+ * }} Call A call of the door station, as `subscribe` gives it (`video`: the door's
+ *   video comes with the call, asked for on answering).
  * @typedef {{ registered: boolean, doors: number[], locks?: number[], speaker: boolean,
  *   call: Call | null }} Snapshot
  *   The state of a door station, as `subscribe` gives it (IndoorStation.snapshot).
@@ -61,7 +63,11 @@ export { CARD };
  *   from one press to the next.
  * @typedef {{ entity: string, name?: string, icon?: string }} Shortcut A button of the card
  *   for another entity: a light, a scene, another door.
- * @typedef {{ type: string, device_id?: string, talk_mode?: TalkMode,
+ * @typedef {"webcodecs" | "player" | "sip"} VideoChoice How the card shows the door
+ *   while it rings and during a call (see VIDEO_CHOICES).
+ * @typedef {"stream" | "call"} LiveSource What the live video decodes: the door's
+ *   stream (RTSP), or the video of the answered call (SIP).
+ * @typedef {{ type: string, device_id?: string, talk_mode?: TalkMode, video?: VideoChoice,
  *   shortcuts?: Array<string | Shortcut>, show_name?: boolean, show_state?: boolean,
  *   show_monitor?: boolean, show_talk?: boolean, show_ringer?: boolean,
  *   columns?: number, rows?: number }} CardConfig
@@ -86,6 +92,39 @@ export const PANEL = "hikvision-indoor-station-panel";
  * made by the browser: no recording is played.
  */
 export const RING = { tones: [880, 660], tone: 0.4, period: 2.5, volume: 0.25 };
+
+/**
+ * How the card shows the door while it rings and during a call (`video`), a strategy:
+ * - `webcodecs` (the default): the browser decodes the door's stream (RTSP), which Home
+ *   Assistant reads once for every card: no WebRTC or HLS to set up, so it starts fast;
+ * - `player`: Home Assistant's camera player (WebRTC, or HLS);
+ * - `sip`: the video of the call itself once answered (the card asks for it on
+ *   answering), decoded as `webcodecs` decodes the stream, which it shows while ringing.
+ * Each falls back to the next (the call's video to the stream, the stream to the
+ * player). Monitoring keeps the player whatever the choice: it carries the door's sound.
+ */
+export const VIDEO_CHOICES = /** @type {const} */ (["webcodecs", "player", "sip"]);
+
+/**
+ * Return what the live video decodes, or null for Home Assistant's player.
+ *
+ * @param {VideoChoice} video The card's `video`.
+ * @param {{ live: boolean, source: "call" | "camera" | null }} screen What the screen shows.
+ * @param {{ webCodecs: boolean, callVideo: boolean, failed: ReadonlySet<LiveSource> }} state
+ *   Whether the browser decodes video, the answered call brings its video, and the
+ *   sources that failed in this call.
+ * @returns {LiveSource | null}
+ */
+export function liveSourceOf(video, screen, { webCodecs, callVideo, failed }) {
+  // Monitoring stays with HA's player: it also carries the camera's sound
+  if (!screen.live || screen.source === "camera" || video === "player" || !webCodecs) {
+    return null;
+  }
+  if (video === "sip" && screen.source === "call" && callVideo && !failed.has("call")) {
+    return "call";
+  }
+  return failed.has("stream") ? null : "stream";
+}
 
 /** The options that show or hide a part of the card; each one is shown unless false. */
 export const SHOW_OPTIONS = /** @type {const} */ ([
@@ -121,6 +160,12 @@ export const AUTO = "auto";
  * sound (ms): long enough for Home Assistant's player to start or give up.
  */
 export const SOUND_CHECK_MS = 2000;
+/**
+ * How long the sound of a card taken out of the page is kept (ms): a dashboard puts a
+ * card back when it rearranges (a tablet turned, the window resized), and the sound a
+ * tap allowed on an iPhone would need another tap if it were closed.
+ */
+export const SPEAKER_KEEP_MS = 30000;
 /** HTMLMediaElement.HAVE_CURRENT_DATA: the video shows a frame, it is no longer loading. */
 const HAVE_CURRENT_DATA = 2;
 
@@ -134,72 +179,151 @@ export function webCodecsAvailable() {
   );
 }
 
-/** Return a byte buffer from the base64 payload of a websocket video event. */
-export function videoBytes(data) {
-  return Uint8Array.from(atob(data), (character) => character.charCodeAt(0)).buffer;
+/** The live video's socket, by its entry: `live.py` of the integration serves it. */
+export const LIVE_PATH = `/api/${PLATFORM}/live`;
+/** How long a signed path to the live video stays valid (s): only to open it. */
+export const LIVE_SIGN_SECONDS = 30;
+/** Bytes before each picture: its flags (1 byte) and its time in µs (8, big-endian). */
+export const PICTURE_HEADER = 9;
+/** The flag of a key picture, where a decoder can start. */
+export const KEY_PICTURE = 0x01;
+/**
+ * How long the live video may take to draw its first picture (ms) before the card
+ * falls back to Home Assistant's player: the door's key pictures come 2 s apart, and
+ * a decoder that accepts the pictures but draws none must not leave the screen black.
+ */
+export const FIRST_PICTURE_MS = 5000;
+
+/**
+ * Return the websocket address of a signed path, on Home Assistant's address.
+ *
+ * @param {string} hassUrl Home Assistant's address (`hass.hassUrl()`)
+ * @param {string} signed The path `auth/sign_path` gave
+ */
+export function liveSocketUrl(hassUrl, signed) {
+  const url = new URL(signed, hassUrl);
+  url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+  return url.toString();
 }
 
 /**
- * One WebCodecs screen. The integration's websocket owns the stream; this object owns
- * its canvas and worker. Any failure calls ``failed`` once so the card can use the
- * normal Home Assistant camera player instead.
+ * Return the path of the live video of a door station: its stream, or its call's video.
+ *
+ * @param {string} entryId
+ * @param {LiveSource} source
+ */
+export function livePath(entryId, source = "stream") {
+  const path = `${LIVE_PATH}/${entryId}`;
+  return source === "call" ? `${path}?source=call` : path;
+}
+
+/**
+ * Return a picture of the live video from its binary message.
+ *
+ * @param {ArrayBuffer} message
+ * @returns {{ keyframe: boolean, timestamp: number, data: ArrayBuffer }}
+ */
+export function pictureOf(message) {
+  const header = new DataView(message, 0, PICTURE_HEADER);
+  return {
+    keyframe: (header.getUint8(0) & KEY_PICTURE) !== 0,
+    timestamp: Number(header.getBigUint64(1)),
+    data: message.slice(PICTURE_HEADER),
+  };
+}
+
+/**
+ * The live video of a door station, decoded with WebCodecs in a worker and drawn on
+ * its canvas. It comes over a socket of its own (not Home Assistant's websocket), so
+ * a slow network slows only the video. Any failure, or no picture drawn in
+ * FIRST_PICTURE_MS, calls `failed` once: the card then uses Home Assistant's player.
  */
 export class LiveVideo {
-  /** @param {Hass} hass @param {string} entryId @param {() => void} failed */
-  constructor(hass, entryId, failed) {
+  /**
+   * @param {Hass} hass
+   * @param {string} entryId
+   * @param {() => void} failed
+   * @param {LiveSource} source The door's stream, or the video of the answered call.
+   */
+  constructor(hass, entryId, failed, source = "stream") {
     this.hass = hass;
     this.entryId = entryId;
     this.failed = failed;
+    this.source = source;
     this.canvas = document.createElement("canvas");
     this.canvas.className = "live";
+    /** @type {Worker | null} */
     this.worker = null;
-    this.unsubscribe = null;
+    /** @type {WebSocket | null} */
+    this.socket = null;
+    /** @type {ReturnType<typeof setTimeout> | null} */
+    this.watchdog = null;
     this.stopped = false;
     this.failedOnce = false;
   }
 
   async start() {
-    if (!webCodecsAvailable() || !this.hass.connection) return this.#fail();
+    if (!webCodecsAvailable() || !this.hass.callWS || !this.hass.hassUrl) {
+      return this.#fail();
+    }
     try {
       const canvas = this.canvas.transferControlToOffscreen();
       this.worker = new Worker(new URL("./live-worker.js", import.meta.url), { type: "module" });
-      this.worker.onmessage = ({ data }) => data.type === "error" && this.#fail();
+      this.worker.onmessage = ({ data }) => {
+        if (data.type === "error") this.#fail();
+        else if (data.type === "picture") this.#drawn();
+      };
       this.worker.onerror = () => this.#fail();
       this.worker.postMessage({ type: "canvas", canvas }, [canvas]);
-      const unsubscribe = await this.hass.connection.subscribeMessage(
-        (
-          /** @type {{ type: string, codec?: string, timestamp?: number, keyframe?: boolean, data?: string }} */ event,
-        ) => this.#message(event),
-        { type: `${PLATFORM}/live`, entry_id: this.entryId },
-      );
-      if (this.stopped) unsubscribe();
-      else this.unsubscribe = unsubscribe;
+      this.watchdog = setTimeout(() => this.#fail(), FIRST_PICTURE_MS);
+      const { path } = await this.hass.callWS({
+        type: "auth/sign_path",
+        path: livePath(this.entryId, this.source),
+        expires: LIVE_SIGN_SECONDS,
+      });
+      if (this.stopped) return;
+      const socket = new WebSocket(liveSocketUrl(this.hass.hassUrl(), path));
+      socket.binaryType = "arraybuffer";
+      socket.onmessage = ({ data }) => this.#message(data);
+      // Closed without saying why (the network, Home Assistant restarting): a failure
+      socket.onclose = () => this.#fail();
+      this.socket = socket;
     } catch (_error) {
       this.#fail();
     }
   }
 
-  /** @param {{ type: string, codec?: string, timestamp?: number, keyframe?: boolean, data?: string }} event */
-  #message(event) {
+  /** @param {string | ArrayBuffer} message */
+  #message(message) {
     if (!this.worker || this.stopped) return;
+    if (typeof message !== "string") {
+      const picture = pictureOf(message);
+      this.worker.postMessage({ type: "video", ...picture }, [picture.data]);
+      return;
+    }
+    const event = JSON.parse(message);
     if (event.type === "config" && event.codec) {
       this.worker.postMessage({ type: "config", codec: event.codec });
-    } else if (event.type === "video" && event.data && event.timestamp !== undefined) {
-      const data = videoBytes(event.data);
-      this.worker.postMessage(
-        { type: "video", timestamp: event.timestamp, keyframe: event.keyframe, data },
-        [data],
-      );
     } else if (event.type === "error" || event.type === "ended") {
       this.#fail();
     }
   }
 
+  /** The first picture is on the screen: the video works. */
+  #drawn() {
+    if (this.watchdog) clearTimeout(this.watchdog);
+    this.watchdog = null;
+  }
+
   stop() {
     if (this.stopped) return;
     this.stopped = true;
-    this.unsubscribe?.();
-    this.unsubscribe = null;
+    this.#drawn();
+    if (this.socket) {
+      this.socket.onclose = null;
+      this.socket.close();
+      this.socket = null;
+    }
     this.worker?.postMessage({ type: "close" });
     this.worker?.terminate();
     this.worker = null;
@@ -381,6 +505,16 @@ export function videoIn(root) {
 }
 
 /**
+ * Return the video of Home Assistant's camera stream: its own getter (2026.12), or found
+ * in its shadow roots (2026.10 and 2026.11).
+ *
+ * @param {(Element & { videoElement?: HTMLVideoElement }) | null} stream
+ */
+export function streamVideo(stream) {
+  return stream?.videoElement ?? videoIn(stream);
+}
+
+/**
  * Return whether the browser keeps the door silent while it should be heard: phones play
  * a video with sound only after a tap, and keep it muted (or pause it) when the sound is
  * turned on later, as when a call is answered from a notification. A video still loading
@@ -454,14 +588,16 @@ export function answerFor(snapshot, token) {
  * @param {string} entryId
  * @param {Call} call
  * @param {"answer" | "reject" | "hang_up"} key
+ * @param {VideoChoice} video The card's `video`: `sip` answers with the door's video.
  */
-export function callMessage(entryId, call, key) {
-  return {
+export function callMessage(entryId, call, key, video = "webcodecs") {
+  const message = {
     type: `${PLATFORM}/call`,
     entry_id: entryId,
     call_id: call.id,
     action: CALL_ACTIONS[key],
   };
+  return key === "answer" && video === "sip" ? { ...message, video: true } : message;
 }
 
 /**
@@ -534,6 +670,9 @@ export function checkConfig(config) {
   }
   if (config.talk_mode !== undefined && !["hold", "toggle"].includes(config.talk_mode)) {
     throw new Error("talk_mode must be hold or toggle");
+  }
+  if (config.video !== undefined && !VIDEO_CHOICES.includes(config.video)) {
+    throw new Error(`video must be one of ${VIDEO_CHOICES.join(", ")}`);
   }
   for (const option of SHOW_OPTIONS) {
     if (config[option] !== undefined && typeof config[option] !== "boolean") {
@@ -653,6 +792,7 @@ export function editorData(config) {
   return {
     device_id: config.device_id,
     talk_mode: config.talk_mode ?? "hold",
+    video: config.video ?? "webcodecs",
     shortcuts: shortcutsOf(config).map((shortcut) => shortcut.entity),
     ...Object.fromEntries(SHOW_OPTIONS.map((option) => [option, config[option] ?? true])),
     columns: config.columns ? String(config.columns) : AUTO,
@@ -674,7 +814,8 @@ function chosenNumber(choice) {
  * given in YAML, and the defaults are left out.
  *
  * @param {CardConfig} config
- * @param {{ device_id?: string, talk_mode?: TalkMode, shortcuts?: string[],
+ * @param {{ device_id?: string, talk_mode?: TalkMode, video?: VideoChoice,
+ *   shortcuts?: string[],
  *   show_name?: boolean, show_state?: boolean, show_monitor?: boolean,
  *   show_talk?: boolean, show_ringer?: boolean, columns?: string, rows?: string }} value
  * @returns {CardConfig}
@@ -685,6 +826,7 @@ export function configFromEditor(config, value) {
   const result = { type: config.type };
   if (value.device_id) result.device_id = value.device_id;
   if (value.talk_mode && value.talk_mode !== "hold") result.talk_mode = value.talk_mode;
+  if (value.video && value.video !== "webcodecs") result.video = value.video;
   const shortcuts = (value.shortcuts ?? []).map((entity) => {
     const shortcut = given.get(entity);
     return shortcut && (shortcut.name || shortcut.icon) ? shortcut : entity;
@@ -741,6 +883,16 @@ export function editorSchema(hass) {
             { value: "hold", label: texts.talk_hold },
             { value: "toggle", label: texts.talk_toggle },
           ],
+        },
+      },
+    },
+    {
+      name: "video",
+      label: texts.editor_video,
+      selector: {
+        select: {
+          mode: "dropdown",
+          options: VIDEO_CHOICES.map((value) => ({ value, label: texts[`video_${value}`] })),
         },
       },
     },
@@ -1006,8 +1158,8 @@ if (typeof customElements !== "undefined") {
     #stream = null;
     /** @type {LiveVideo | null} The WebCodecs picture, while ringing or in a call. */
     #live = null;
-    /** Whether this live session must use Home Assistant's player after a failure. */
-    #liveFailed = false;
+    /** @type {Set<LiveSource>} The live sources that failed in this call: not tried again. */
+    #liveFailed = new Set();
     /**
      * @type {boolean | null} Whether the frontend defined its camera stream; null until
      * the card asks for it, as soon as it shows a camera, so that it is ready to play
@@ -1026,6 +1178,8 @@ if (typeof customElements !== "undefined") {
     #soundHeld = false;
     /** The door's sound of an answered call, from the call itself. */
     #speaker = new DoorSpeaker();
+    /** @type {ReturnType<typeof setTimeout> | null} Closes the sound of a card taken out. */
+    #speakerClose = null;
     /** @type {{ callId: string, unsubscribe: (() => void) | null } | null} What it hears. */
     #listening = null;
     /** @type {ReturnType<typeof setTimeout> | null} The next look at the sound. */
@@ -1060,9 +1214,15 @@ if (typeof customElements !== "undefined") {
      */
     #hearDoor(source) {
       if (source === "call") {
-        this.#speaker.unlock();
+        // The sound starts a moment after the tap: the warning goes once it plays
+        this.#speaker.unlock(() => {
+          if (this.#soundHeld && !this.#heldNow()) {
+            this.#soundHeld = false;
+            this.#render();
+          }
+        });
       } else {
-        const video = videoIn(this.#stream);
+        const video = streamVideo(this.#stream);
         if (this.#stream) this.#stream.muted = false;
         if (video) {
           video.muted = false;
@@ -1079,7 +1239,9 @@ if (typeof customElements !== "undefined") {
     #heldNow() {
       const screen = this.#screen();
       if (!screen.audible) return false;
-      return screen.source === "call" ? this.#speaker.held : soundHeld(videoIn(this.#stream), true);
+      return screen.source === "call"
+        ? this.#speaker.held
+        : soundHeld(streamVideo(this.#stream), true);
     }
 
     /**
@@ -1152,6 +1314,8 @@ if (typeof customElements !== "undefined") {
     }
 
     connectedCallback() {
+      if (this.#speakerClose) clearTimeout(this.#speakerClose);
+      this.#speakerClose = null;
       this.#follow();
     }
 
@@ -1170,7 +1334,11 @@ if (typeof customElements !== "undefined") {
       this.#soundCheck = null;
       this.#soundHeld = false;
       this.#listen(null);
-      this.#speaker.close();
+      this.#speaker.suspend();
+      this.#speakerClose = setTimeout(() => {
+        this.#speakerClose = null;
+        this.#speaker.close();
+      }, SPEAKER_KEEP_MS);
     }
 
     /** Subscribe to the state of the door station of the card, once. */
@@ -1260,7 +1428,7 @@ if (typeof customElements !== "undefined") {
         rememberRingMuted(this.#ringMuted);
         this.#render();
       } else if ((key === "answer" || key === "reject" || key === "hang_up") && entry && call) {
-        this.#send(key, callMessage(entry, call, key));
+        this.#send(key, callMessage(entry, call, key, this.#config?.video));
       }
     }
 
@@ -1277,6 +1445,8 @@ if (typeof customElements !== "undefined") {
       });
       this.#microphone = microphone;
       this.#render();
+      // An iPhone opens the microphone only with the sound in the browser's hands
+      playAsMedia(false);
       try {
         await microphone.start();
       } catch (err) {
@@ -1290,6 +1460,7 @@ if (typeof customElements !== "undefined") {
       const microphone = this.#microphone;
       if (!microphone) return;
       this.#microphone = null;
+      if (this.#speaker.context) playAsMedia(true);
       this.#render();
       microphone.stop();
     }
@@ -1386,6 +1557,10 @@ if (typeof customElements !== "undefined") {
         parts.keys.hidden = true;
         parts.extra.replaceChildren();
         this.#ringer.stop();
+        // A door station gone during a call: its video and sound stop with it
+        this.#listen(null);
+        this.#stopScreen();
+        parts.media.replaceChildren();
         return;
       }
       const texts = textsIn(hass.language);
@@ -1455,34 +1630,46 @@ if (typeof customElements !== "undefined") {
       const { media } = /** @type {Parts} */ (this.#parts);
       const camera = station.camera ? hass.states[station.camera] : undefined;
       if (!camera) {
-        this.#live?.stop();
-        this.#live = null;
+        this.#stopScreen();
         media.replaceChildren();
         return;
       }
-      // Monitoring stays with HA's player because it also carries the camera's sound.
-      // A ringing/answered call receives sound by SIP, so WebCodecs can share one RTSP
-      // session across every card without opening a camera player for each of them.
-      const useWebCodecs = screen.source !== "camera" && webCodecsAvailable();
-      if (screen.live && useWebCodecs && !this.#live && !this.#liveFailed && station.entry_id) {
-        const live = new LiveVideo(hass, station.entry_id, () => {
-          if (this.#live === live) {
-            this.#live = null;
-            this.#liveFailed = true;
-            this.#render();
-          }
-        });
+      // A failed live video is retried with the next call, not for the page's life
+      if (!screen.live) this.#liveFailed.clear();
+      // While ringing and in a call the sound comes by SIP, so the video can be decoded
+      // here: the door's stream, which every card shares, or the call's own video
+      const source = liveSourceOf(this.#config?.video ?? "webcodecs", screen, {
+        webCodecs: webCodecsAvailable(),
+        callVideo: this.#snapshot?.call?.video === true,
+        failed: this.#liveFailed,
+      });
+      if (this.#live && this.#live.source !== source) {
+        this.#live.stop();
+        this.#live = null;
+      }
+      if (source && !this.#live && station.entry_id) {
+        const live = new LiveVideo(
+          hass,
+          station.entry_id,
+          () => {
+            if (this.#live === live) {
+              this.#live = null;
+              this.#liveFailed.add(source);
+              this.#render();
+            }
+          },
+          source,
+        );
         this.#live = live;
+        // Home Assistant's player, if it played (monitoring before the ring), is let
+        // go: the fallback makes a new one rather than keep one out of the page
+        this.#stream?.remove();
+        this.#stream = null;
         media.replaceChildren(live.canvas);
         live.start();
         return;
       }
-      if (this.#live) {
-        if (screen.live && useWebCodecs) return;
-        this.#live.stop();
-        this.#live = null;
-        this.#liveFailed = false;
-      }
+      if (this.#live) return;
       if (this.#streamDefined === null) {
         // Once, before any call: the frontend defines its camera stream with its
         // picture cards, and the screen goes live the moment it is there
@@ -1502,7 +1689,7 @@ if (typeof customElements !== "undefined") {
         if (picture && image.getAttribute("src") !== picture) image.src = picture;
         return;
       }
-      if (!this.#stream) {
+      if (!this.#stream || !this.#stream.isConnected) {
         this.#stream = document.createElement("ha-camera-stream");
         media.replaceChildren(this.#stream);
       }
@@ -1510,6 +1697,14 @@ if (typeof customElements !== "undefined") {
       // During a call the door is heard from the call: the camera would play it twice
       this.#stream.muted = !screen.audible || screen.source !== "camera";
       this.#stream.fitMode = "cover";
+    }
+
+    /** Stop the live video and Home Assistant's player. */
+    #stopScreen() {
+      this.#live?.stop();
+      this.#live = null;
+      this.#stream?.remove();
+      this.#stream = null;
     }
 
     /** @param {Hass} hass @param {CallState} state @param {boolean} talkable */

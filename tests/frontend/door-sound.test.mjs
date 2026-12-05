@@ -11,6 +11,7 @@ import {
   bytesOf,
   decodeFrame,
   muLawSample,
+  playAsMedia,
   startOf,
 } from "../../custom_components/hikvision_virtual_indoor_station/frontend/door-sound.js";
 import {
@@ -94,6 +95,10 @@ function fakeContext(state = "running") {
       context.state = "running";
       return Promise.resolve();
     },
+    suspend() {
+      context.state = "suspended";
+      return Promise.resolve();
+    },
     close: () => Promise.resolve(),
     createGain: () => ({ gain: { value: 1 }, connect() {} }),
     createBuffer: (_channels, length) => ({ length, copyToChannel() {} }),
@@ -135,5 +140,37 @@ describe("DoorSpeaker", () => {
     assert.equal(speaker.gain?.gain.value, 0);
     speaker.mute(false);
     assert.equal(speaker.gain?.gain.value, 1);
+  });
+});
+
+describe("on an iPhone", () => {
+  it("the door plays as media, but the microphone opens with the browser's choice", async () => {
+    const session = { type: "auto" };
+    Object.defineProperty(globalThis.navigator, "audioSession", {
+      value: session,
+      configurable: true,
+    });
+    try {
+      const speaker = new DoorSpeaker(() => /** @type {any} */ (fakeContext("suspended")));
+      let playing = false;
+      speaker.unlock(() => (playing = true));
+      assert.equal(session.type, "playback");
+      await Promise.resolve();
+      await Promise.resolve();
+      assert.ok(playing);
+      playAsMedia(false);
+      assert.equal(session.type, "auto");
+    } finally {
+      delete (/** @type {any} */ (globalThis.navigator).audioSession);
+    }
+  });
+
+  it("a card put back keeps the sound a tap allowed", () => {
+    const speaker = new DoorSpeaker(() => /** @type {any} */ (fakeContext()));
+    speaker.unlock();
+    speaker.suspend();
+    assert.ok(speaker.held);
+    speaker.unlock();
+    assert.equal(speaker.held, false);
   });
 });

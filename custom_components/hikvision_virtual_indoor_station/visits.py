@@ -67,6 +67,11 @@ class StoredVisits(TypedDict):
     totals: dict[str, int]
 
 
+def _oldest() -> datetime:
+    """Return when the oldest visit kept may have come."""
+    return dt_util.utcnow() - timedelta(days=HISTORY_DAYS)
+
+
 def storage_key(entry_id: str) -> str:
     """Return the name of the storage of the visits of an entry."""
     return f"{DOMAIN}.{entry_id}.visits"
@@ -108,8 +113,13 @@ class VisitLog:
         self._prune()
 
     def recent(self) -> tuple[Visit, ...]:
-        """Return the visits of the last HISTORY_DAYS, the oldest first."""
-        return tuple(self._visits)
+        """Return the visits of the last HISTORY_DAYS, the oldest first.
+
+        Those that grew older since the last visit are left out: a quiet door station
+        adds none for weeks.
+        """
+        oldest = _oldest()
+        return tuple(visit for visit in self._visits if visit.rang_at >= oldest)
 
     def total(self, outcome: Outcome | None = None) -> int:
         """Return how many visits ever came, or ended in an outcome."""
@@ -141,12 +151,20 @@ class VisitLog:
         for listener in list(self._listeners):
             listener()
 
+    async def async_flush(self) -> None:
+        """Write the visits now, not SAVE_DELAY later: the entry unloads.
+
+        A reload reads the storage at once, and a removed entry's storage must not be
+        written again after it is removed.
+        """
+        await self._store.async_save(self._stored())
+
     async def async_remove(self) -> None:
         """Forget the visits: the door station is removed."""
         await self._store.async_remove()
 
     def _prune(self) -> None:
-        oldest = dt_util.utcnow() - timedelta(days=HISTORY_DAYS)
+        oldest = _oldest()
         self._visits = sorted(
             (visit for visit in self._visits if visit.rang_at >= oldest),
             key=lambda visit: visit.rang_at,

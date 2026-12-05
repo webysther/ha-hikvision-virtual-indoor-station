@@ -31,13 +31,18 @@ import {
   screenLabel,
   screenOf,
   soundHeld,
+  streamVideo,
   shortcutService,
   shortcutView,
   shortcutsOf,
   stubConfig,
   talkAllowed,
   talkMessage,
-  videoBytes,
+  liveSocketUrl,
+  livePath,
+  liveSourceOf,
+  VIDEO_CHOICES,
+  pictureOf,
   webCodecsAvailable,
 } from "../../custom_components/hikvision_virtual_indoor_station/frontend/hikvision-indoor-station-card.js";
 import { TEXTS } from "../../custom_components/hikvision_virtual_indoor_station/frontend/hikvision-indoor-station-dashboard.js";
@@ -210,6 +215,10 @@ describe("talking", () => {
   it("is held by default, or toggled", () => {
     assert.deepEqual(checkConfig({ type: CARD, talk_mode: "toggle" }).talk_mode, "toggle");
     assert.throws(() => checkConfig({ type: CARD, talk_mode: "shout" }));
+    for (const video of VIDEO_CHOICES) {
+      assert.equal(checkConfig({ type: CARD, video }).video, video);
+    }
+    assert.throws(() => checkConfig({ type: CARD, video: "hls" }), /webcodecs, player, sip/);
   });
 });
 
@@ -352,6 +361,7 @@ describe("the editor", () => {
     assert.deepEqual(editorData(config), {
       device_id: "device_front",
       talk_mode: "hold",
+      video: "webcodecs",
       shortcuts: ["light.porch", "scene.welcome"],
       show_name: true,
       show_state: true,
@@ -425,6 +435,36 @@ describe("the editor", () => {
     assert.equal(editorData(byRows).rows, "2");
   });
 
+  it("chooses the video, leaving out the default", () => {
+    assert.deepEqual(configFromEditor({ type: CARD }, { video: "sip" }), {
+      type: CARD,
+      video: "sip",
+    });
+    assert.deepEqual(configFromEditor({ type: CARD }, { video: "webcodecs" }), { type: CARD });
+    const field = editorSchema({ ...homeAssistant(["front"]), language: "pt-BR" }).find(
+      (item) => item.name === "video",
+    );
+    assert.deepEqual(
+      field.selector.select.options.map((option) => option.value),
+      [...VIDEO_CHOICES],
+    );
+    assert.ok(field.selector.select.options.every((option) => option.label));
+  });
+
+  it("answers with the call's video only for the sip video", () => {
+    const call = { id: "call-1", state: "ringing", caller: null, callee: null, end_reason: null };
+    const answer = callMessage("e", call, "answer", "sip");
+    assert.deepEqual(answer, {
+      type: "hikvision_virtual_indoor_station/call",
+      entry_id: "e",
+      call_id: "call-1",
+      action: "answer",
+      video: true,
+    });
+    assert.equal("video" in callMessage("e", call, "answer"), false);
+    assert.equal("video" in callMessage("e", call, "reject", "sip"), false);
+  });
+
   it("offers only the door stations of the integration, in the language of the user", () => {
     const schema = editorSchema({ ...homeAssistant(["front"]), language: "pt-BR" });
     assert.deepEqual(
@@ -432,6 +472,7 @@ describe("the editor", () => {
       [
         "device_id",
         "talk_mode",
+        "video",
         "shortcuts",
         "show_name",
         "show_state",
@@ -458,10 +499,10 @@ describe("the editor", () => {
     assert.equal(columns.at(-1), String(MAX_COLUMNS));
     assert.deepEqual(rows, [AUTO, "1", "2", "3", "4"]);
     assert.equal(layout.schema[0].selector.select.options[0].label, "Automático");
-    assert.equal(schema[3].label, "Mostrar nome");
-    assert.equal(schema[4].label, "Mostrar estado");
+    assert.equal(schema[4].label, "Mostrar nome");
+    assert.equal(schema[5].label, "Mostrar estado");
+    assert.deepEqual(schema[5].selector, { boolean: {} });
     assert.deepEqual(schema[4].selector, { boolean: {} });
-    assert.deepEqual(schema[3].selector, { boolean: {} });
     assert.deepEqual(schema[0].selector.device.filter, {
       integration: "hikvision_virtual_indoor_station",
     });
@@ -619,9 +660,65 @@ describe("the live video", () => {
     }
   });
 
-  it("comes as base64, and goes to the worker as bytes", () => {
-    const bytes = new Uint8Array([0, 0, 0, 1, 0x65, 0xff]);
-    const data = Buffer.from(bytes).toString("base64");
-    assert.deepEqual(new Uint8Array(videoBytes(data)), bytes);
+  it("is reached on Home Assistant's address, by its signed path", () => {
+    assert.equal(
+      liveSocketUrl("https://ha.example:8123", "/api/x/live/e?authSig=s"),
+      "wss://ha.example:8123/api/x/live/e?authSig=s",
+    );
+    assert.equal(liveSocketUrl("http://192.0.2.10:8123/", "/api/x"), "ws://192.0.2.10:8123/api/x");
+  });
+
+  it("is the door's stream, or the video of the answered call", () => {
+    assert.equal(livePath("e"), "/api/hikvision_virtual_indoor_station/live/e");
+    assert.equal(livePath("e", "call"), "/api/hikvision_virtual_indoor_station/live/e?source=call");
+  });
+
+  it("follows the card's video, falling back to the stream, then to the player", () => {
+    const none = new Set();
+    const ringing = { live: true, source: null };
+    const answered = { live: true, source: "call" };
+    const monitoring = { live: true, source: "camera" };
+    const idle = { live: false, source: null };
+    const state = { webCodecs: true, callVideo: true, failed: none };
+    // webcodecs: the stream while ringing and in a call
+    assert.equal(liveSourceOf("webcodecs", ringing, state), "stream");
+    assert.equal(liveSourceOf("webcodecs", answered, state), "stream");
+    // Monitoring and an idle door station keep the player (its sound, its picture)
+    assert.equal(liveSourceOf("webcodecs", monitoring, state), null);
+    assert.equal(liveSourceOf("sip", monitoring, state), null);
+    assert.equal(liveSourceOf("webcodecs", idle, state), null);
+    // player: always the player; nor without WebCodecs
+    assert.equal(liveSourceOf("player", ringing, state), null);
+    assert.equal(liveSourceOf("webcodecs", ringing, { ...state, webCodecs: false }), null);
+    // sip: the stream while ringing, the call's video once answered with it
+    assert.equal(liveSourceOf("sip", ringing, state), "stream");
+    assert.equal(liveSourceOf("sip", answered, state), "call");
+    assert.equal(liveSourceOf("sip", answered, { ...state, callVideo: false }), "stream");
+    // A failed source falls back: the call's video to the stream, the stream to the player
+    assert.equal(liveSourceOf("sip", answered, { ...state, failed: new Set(["call"]) }), "stream");
+    assert.equal(
+      liveSourceOf("sip", answered, { ...state, failed: new Set(["call", "stream"]) }),
+      null,
+    );
+    assert.equal(
+      liveSourceOf("webcodecs", ringing, { ...state, failed: new Set(["stream"]) }),
+      null,
+    );
+  });
+
+  it("comes as binary pictures: key or not, their time, the picture", () => {
+    const message = new Uint8Array([1, 0, 0, 0, 0, 0, 0, 0x82, 0x35, 0, 0, 0, 1, 0x65]);
+    const picture = pictureOf(message.buffer);
+    assert.equal(picture.keyframe, true);
+    assert.equal(picture.timestamp, 33_333);
+    assert.deepEqual(new Uint8Array(picture.data), new Uint8Array([0, 0, 0, 1, 0x65]));
+    message[0] = 0;
+    assert.equal(pictureOf(message.buffer).keyframe, false);
+  });
+
+  it("uses the camera stream's own video, else finds it", () => {
+    const video = { localName: "video" };
+    assert.equal(streamVideo(/** @type {any} */ ({ videoElement: video })), video);
+    assert.equal(streamVideo(null), null);
   });
 });

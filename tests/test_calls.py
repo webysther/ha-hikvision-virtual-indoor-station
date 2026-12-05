@@ -7,8 +7,8 @@ from unittest.mock import MagicMock
 from aiohikvision import CallError, EndReason
 from aiohikvision.isapi.wire.faults import DeviceRejected
 from homeassistant.components.button import DOMAIN as BUTTON_DOMAIN, SERVICE_PRESS
-from homeassistant.const import ATTR_ENTITY_ID
-from homeassistant.core import HomeAssistant
+from homeassistant.const import ATTR_ENTITY_ID, EVENT_STATE_CHANGED
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -55,6 +55,25 @@ async def test_ring_answer_hang_up(hass: HomeAssistant, server: FakeCallServer) 
     event, attributes = last_event(hass)
     assert event == "ended"
     assert attributes["end_reason"] == "hung_up"
+
+
+async def test_a_call_told_again_rings_once(
+    hass: HomeAssistant, server: FakeCallServer
+) -> None:
+    """The doorbell fires once for each change of a call, not for each message."""
+    fired: list[str] = []
+
+    @callback
+    def changed(event: Event[EventStateChangedData]) -> None:
+        if event.data["entity_id"] == DOORBELL and (state := event.data["new_state"]):
+            fired.append(state.attributes.get("event_type"))
+
+    unsubscribe = hass.bus.async_listen(EVENT_STATE_CHANGED, changed)
+    call = server.ring()
+    server.tell(call)
+    await hass.async_block_till_done()
+    unsubscribe()
+    assert fired == ["ring"]
 
 
 async def test_reject(hass: HomeAssistant, server: FakeCallServer) -> None:
@@ -115,7 +134,7 @@ async def test_an_answer_the_server_refuses(
     """The door offers no G.711, or the call ended meanwhile: say why."""
     server.ring()
 
-    async def refuse(call_id: str) -> None:
+    async def refuse(call_id: str, *, video: object = None) -> None:
         raise CallError("The door station offers no G.711")
 
     server.answer = refuse  # type: ignore[method-assign]  # the server refuses

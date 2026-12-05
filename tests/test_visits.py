@@ -23,6 +23,7 @@ from custom_components.hikvision_virtual_indoor_station.visits import (
     SAVE_DELAY,
     STORAGE_VERSION,
     Outcome,
+    Visit,
     storage_key,
 )
 
@@ -166,6 +167,52 @@ async def test_the_charts_move_on_at_midnight(
     days = await drawn(hass, BY_DAY)
     assert ">28</text>" in days
     assert ">27</text>" not in days
+
+
+async def test_a_reload_right_after_a_visit_keeps_it(
+    hass: HomeAssistant, loaded: MockConfigEntry, server: FakeCallServer
+) -> None:
+    """The visits are written as the entry unloads, not SAVE_DELAY later."""
+    await visit(hass, server, "call-1", Outcome.MISSED)
+    assert await hass.config_entries.async_reload(loaded.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get(VISITS).state == "1"
+
+
+async def test_a_visit_is_kept_when_the_entry_unloads_during_its_call(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    loaded: MockConfigEntry,
+    server: FakeCallServer,
+) -> None:
+    """The call the unloading ends is still a visit."""
+    server.ring()
+    assert await hass.config_entries.async_unload(loaded.entry_id)
+    assert stored(hass_storage, loaded)["totals"] == {"rejected": 1}
+
+
+async def test_old_visits_leave_the_charts_without_a_new_one(
+    freezer: FrozenDateTimeFactory, hass: HomeAssistant, loaded: MockConfigEntry
+) -> None:
+    """A quiet door station's visits grow older than HISTORY_DAYS and are left out."""
+    visits = loaded.runtime_data.visits
+    visits.add(Visit(dt_util.utcnow(), Outcome.MISSED))
+    assert len(visits.recent()) == 1
+    freezer.tick(timedelta(days=HISTORY_DAYS, seconds=1))
+    assert visits.recent() == ()
+
+
+async def test_a_removed_door_station_forgets_its_visits_at_once(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    loaded: MockConfigEntry,
+    server: FakeCallServer,
+) -> None:
+    """Removing it right after a visit writes nothing afterwards."""
+    await visit(hass, server, "call-1", Outcome.MISSED)
+    await hass.config_entries.async_remove(loaded.entry_id)
+    await saved(hass)
+    assert storage_key(loaded.entry_id) not in hass_storage
 
 
 async def test_a_removed_door_station_forgets_its_visits(

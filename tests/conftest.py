@@ -31,10 +31,12 @@ from aiohikvision import (
     Stream,
     StreamId,
     Streaming,
+    VideoAnswer,
     VideoCodec,
     VideoFormat,
 )
 from aiohikvision.services.intercom.talk import TalkChannel
+from aiohikvision.sip.call_video import CallVideo
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_PORT, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 import pytest
@@ -143,6 +145,7 @@ class FakeCallServer:
         self.started = False
         self.stopped = False
         self.profiles: dict[str, Any] = {}
+        self.answered_with: VideoAnswer | None = None
         FakeCallServer.instances.append(self)
 
     async def start(self) -> None:
@@ -176,15 +179,23 @@ class FakeCallServer:
         self._on_change(call)
         return call
 
+    def tell(self, call: Call) -> None:
+        """Tell a call again, unchanged: a DS-KD8003 sends its lock's MESSAGE."""
+        self._on_change(call)
+
     def _live(self, call_id: str, state: CallState) -> Call:
         call = self.calls.get(call_id)
         if call is None or call.state is not state:
             raise CallError(f"Call {call_id} is not {state.value}")
         return call
 
-    async def answer(self, call_id: str) -> Call:
-        """Answer: the microphone is ready."""
+    async def answer(self, call_id: str, *, video: VideoAnswer | None = None) -> Call:
+        """Answer: the microphone is ready, and the door's video when asked for."""
+        self.answered_with = video
         call = self._live(call_id, CallState.RINGING)
+        if video is VideoAnswer.RECEIVE:
+            # The library's own: the tests hand it the pictures the door would send
+            call._video_feed = CallVideo(lambda: None)
         call.microphone = FakeTalkback()  # type: ignore[assignment]  # a double of AudioSender
         call.sound = FakeSound()  # type: ignore[assignment]  # a double of RtpReceiver
         call.state = CallState.ANSWERED
@@ -217,6 +228,9 @@ class FakeCallServer:
         call.ended_at = time.monotonic()
         call.microphone = None
         call.sound = None
+        if call._video_feed is not None:
+            call._video_feed.end()
+            call._video_feed = None
         self._on_change(call)
 
 

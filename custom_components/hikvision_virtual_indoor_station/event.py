@@ -52,6 +52,9 @@ class DoorbellEvent(IndoorStationEntity, EventEntity):
     def __init__(self, station: IndoorStation) -> None:
         """Create the doorbell of a station."""
         super().__init__(station, "doorbell")
+        # The last event of a call: the door station tells a call again without a change
+        # (a DS-KD8003 sends the MESSAGE of its lock right after ringing)
+        self._last_event: tuple[str, str] | None = None
 
     async def async_added_to_hass(self) -> None:
         """Hear the calls; the state is written only when an event is triggered."""
@@ -59,8 +62,12 @@ class DoorbellEvent(IndoorStationEntity, EventEntity):
 
     @callback
     def _call_changed(self, call: Call) -> None:
+        event = (call.id, event_type(call))
+        if event == self._last_event:
+            return
+        self._last_event = event
         self._trigger_event(
-            event_type(call),
+            event[1],
             {
                 "call_id": call.id,
                 "caller": call.caller,

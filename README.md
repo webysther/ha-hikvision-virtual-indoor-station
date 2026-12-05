@@ -170,6 +170,11 @@ type: custom:hikvision-indoor-station-card
 device_id: 0123456789abcdef0123456789abcdef
 # hold (the default) or toggle: press once to talk, once to stop
 talk_mode: hold
+# The video while the door rings and during a call: webcodecs (the default,
+# decoded by the browser, fastest to start), player (the camera player,
+# WebRTC or HLS) or sip (the call's own video once answered). Each falls
+# back to the next; monitoring always uses the camera player, for its sound
+video: webcodecs
 # Other entities: buttons are pressed, scenes and scripts turned on,
 # automations triggered, the rest toggled
 shortcuts:
