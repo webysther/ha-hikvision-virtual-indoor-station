@@ -37,6 +37,8 @@ import {
   stubConfig,
   talkAllowed,
   talkMessage,
+  videoBytes,
+  webCodecsAvailable,
 } from "../../custom_components/hikvision_virtual_indoor_station/frontend/hikvision-indoor-station-card.js";
 import { TEXTS } from "../../custom_components/hikvision_virtual_indoor_station/frontend/hikvision-indoor-station-dashboard.js";
 import { STATIONS, homeAssistant } from "./fixtures.mjs";
@@ -595,5 +597,31 @@ describe("the door's sound on phones", () => {
     assert.equal(soundHeld({ muted: true, paused: true, readyState: 0 }, true), false);
     assert.equal(soundHeld({ ...playing, muted: true }, false), false);
     assert.equal(soundHeld(null, true), false);
+  });
+});
+
+describe("the live video", () => {
+  it("is drawn with WebCodecs only where a worker can draw it", () => {
+    assert.equal(webCodecsAvailable(), false);
+    const parts = {
+      VideoDecoder: class {},
+      EncodedVideoChunk: class {},
+      Worker: class {},
+      HTMLCanvasElement: class {},
+    };
+    Object.assign(globalThis, parts);
+    try {
+      assert.equal(webCodecsAvailable(), false);
+      globalThis.HTMLCanvasElement.prototype.transferControlToOffscreen = () => null;
+      assert.equal(webCodecsAvailable(), true);
+    } finally {
+      for (const name of Object.keys(parts)) delete globalThis[name];
+    }
+  });
+
+  it("comes as base64, and goes to the worker as bytes", () => {
+    const bytes = new Uint8Array([0, 0, 0, 1, 0x65, 0xff]);
+    const data = Buffer.from(bytes).toString("base64");
+    assert.deepEqual(new Uint8Array(videoBytes(data)), bytes);
   });
 });

@@ -4,7 +4,9 @@ import { describe, it } from "node:test";
 
 import {
   CARD,
+  DASHBOARD_ICON,
   TEXTS,
+  dashboardSuggestion,
   findStations,
   generateDashboard,
   stationOf,
@@ -25,6 +27,7 @@ describe("findStations", () => {
     const front = stations[1];
     assert.equal(front.device_id, STATIONS.front.device);
     assert.equal(front.entry_id, STATIONS.front.entry);
+    // The camera of the main stream, not the sub stream the user enabled
     assert.equal(front.camera, STATIONS.front.camera);
     assert.equal(front.entities.call, STATIONS.front.entities.call);
     assert.equal(front.entities.answer, STATIONS.front.entities.answer);
@@ -83,6 +86,15 @@ describe("texts", () => {
     });
     assert.equal(loaded.localize("k"), "entity:hikvision_virtual_indoor_station:k");
     assert.equal(await withTexts(hass), hass);
+  });
+});
+
+describe("dashboardSuggestion", () => {
+  it("is the name of the integration and its icon", () => {
+    assert.deepEqual(dashboardSuggestion(), {
+      title: "Hikvision Virtual Indoor Station",
+      icon: DASHBOARD_ICON,
+    });
   });
 });
 

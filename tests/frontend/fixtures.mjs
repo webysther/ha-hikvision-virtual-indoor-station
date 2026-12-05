@@ -4,7 +4,7 @@ const PLATFORM = "hikvision_virtual_indoor_station";
 
 /**
  * The door stations: the device, its config entry, its name and the object IDs of
- * its entities by translation key (the camera has none).
+ * its entities by translation key (the camera, of the main stream, apart).
  */
 export const STATIONS = {
   front: {
@@ -70,7 +70,14 @@ export function homeAssistant(names = ["front"], texts = {}) {
       entity_id: station.camera,
       device_id: station.device,
       platform: PLATFORM,
-      translation_key: null,
+      translation_key: "main_stream",
+    };
+    // Its sub stream, which the user enabled: listed after the main one
+    entities[`${station.camera}_sub_stream`] = {
+      entity_id: `${station.camera}_sub_stream`,
+      device_id: station.device,
+      platform: PLATFORM,
+      translation_key: "sub_stream",
     };
     for (const [key, entityId] of Object.entries(station.entities)) {
       entities[entityId] = {

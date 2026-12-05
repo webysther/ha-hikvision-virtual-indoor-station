@@ -146,6 +146,14 @@ station.
 - The card's editor chooses the columns from a list (Automatic, then 2 to 12)
   and the rows of keys too (`rows`); full rows of keys line up, and a last row
   with fewer keys is centred instead of spread across the card.
+- The card's video starts faster while the door rings and during a call, where the
+  browser can decode it (WebCodecs: Chrome, Edge, Safari 16.4+, Firefox 130+, the
+  companion apps): Home Assistant reads the door's stream once for every card and
+  hands each new card the pictures from the last key picture, without WebRTC
+  or HLS. Monitoring keeps the camera player, which carries the door's sound; a
+  browser without WebCodecs, or a stream that fails, falls back to it too.
+- With the sub stream enabled, the card and the dashboard still show the main
+  stream.
 - The card goes live as soon as the door rings, also in a panel just opened from a
   notification: it loads the camera player as soon as it shows, and no longer
   keeps the picture when the frontend takes more than 5 seconds to load it.

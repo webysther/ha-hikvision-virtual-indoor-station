@@ -130,7 +130,7 @@ export function webCodecsAvailable() {
     globalThis.VideoDecoder &&
       globalThis.EncodedVideoChunk &&
       globalThis.Worker &&
-      HTMLCanvasElement.prototype.transferControlToOffscreen,
+      globalThis.HTMLCanvasElement?.prototype.transferControlToOffscreen,
   );
 }
 
@@ -167,8 +167,9 @@ export class LiveVideo {
       this.worker.onerror = () => this.#fail();
       this.worker.postMessage({ type: "canvas", canvas }, [canvas]);
       const unsubscribe = await this.hass.connection.subscribeMessage(
-        (/** @type {{ type: string, codec?: string, timestamp?: number, keyframe?: boolean, data?: string }} */ event) =>
-          this.#message(event),
+        (
+          /** @type {{ type: string, codec?: string, timestamp?: number, keyframe?: boolean, data?: string }} */ event,
+        ) => this.#message(event),
         { type: `${PLATFORM}/live`, entry_id: this.entryId },
       );
       if (this.stopped) unsubscribe();

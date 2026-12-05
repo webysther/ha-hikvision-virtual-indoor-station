@@ -47,6 +47,8 @@ This file is an overview for language models. The README is the user guide; AGEN
 - `hikvision_virtual_indoor_station/call` `{entry_id, call_id, action}`, with `action` one of `answer`, `reject`, `hangup`.
 - `hikvision_virtual_indoor_station/open_door` `{entry_id, door}`.
 - `hikvision_virtual_indoor_station/talk` `{entry_id}`: binary G.711 frames go to the answered call, or to the door's speaker outside a call.
+- `hikvision_virtual_indoor_station/listen` `{entry_id, call_id}`: the door's sound of an answered call, 40 ms of G.711 an event (base64).
+- `hikvision_virtual_indoor_station/live` `{entry_id, stream?}`: the pictures of a stream (`101` by default) for a WebCodecs decoder: `config` (the codec), `video` (base64, key or not, time in microseconds), then `ended` or `error`. Every card shares one RTSP session of a stream.
 
 ## Known limits
 

@@ -7,20 +7,25 @@ browser sends 20 ms G.711 frames either way, in the variant the "started" event 
 Listening to an answered call gets the door's sound as it sends it over SIP: 40 ms of
 G.711 an event, which browsers whose camera player has no G.711 (Home Assistant's HLS)
 cannot play from the camera.
+
+Watching live gets the door's pictures as the RTSP session brings them, for the
+browser's WebCodecs decoder: every card shares one session of a stream, and starts at
+its last key picture instead of opening a camera player of its own.
 """
 
 from __future__ import annotations
 
-import asyncio
 import base64
 from collections.abc import Callable
-from typing import Any
+import logging
+from typing import TYPE_CHECKING, Any, Final
 
 from aiohikvision import (
     Call,
     CallState,
     DecoderConfig,
     HikvisionError,
+    LiveView,
     StreamId,
     TalkEnd,
     TalkError,
@@ -34,7 +39,14 @@ import probatio
 from .const import DOMAIN
 from .station import IndoorStation
 
+if TYPE_CHECKING:
+    from aiohikvision.rtsp.live import LiveItem
+
+_LOGGER = logging.getLogger(__name__)
+
 ACTIONS = ("answer", "hangup", "reject")
+# The stream the cards watch unless told another: the main one, by its ISAPI id
+MAIN_STREAM: Final = "101"
 
 
 @callback
@@ -134,20 +146,22 @@ def ws_listen(
     {
         probatio.Required("type"): f"{DOMAIN}/live",
         probatio.Required("entry_id"): str,
-        # The card uses the main stream. Keeping this explicit lets another card select
-        # a sub stream without exposing an RTSP URL or its account to the browser.
-        probatio.Optional("stream", default="101"): str,
+        # The card watches the main stream; another stream is named by its ISAPI id, so
+        # the browser never needs the RTSP address nor the account in it
+        probatio.Optional("stream", default=MAIN_STREAM): str,
     }
 )
-@websocket_api.async_response
-async def ws_live(
+@callback
+def ws_live(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Send one stream's H.264 pictures for a browser WebCodecs decoder.
+    """Send the pictures of a stream as they come, for a browser's WebCodecs decoder.
 
-    Home Assistant's websocket is text-only on its outgoing side, so the binary picture
-    is base64 inside an event.  The browser hands the decoded bytes straight to its worker;
-    it never sees the device's RTSP URL or credentials.
+    A ``config`` event names the codec before the first picture and when it changes;
+    each ``video`` event is a picture (base64, as the websocket sends only text), key
+    or not, with its time in microseconds. ``ended`` says the stream stopped, and
+    ``error`` that it could not play: the card then falls back to the camera player.
+    Every card of a stream shares one RTSP session with the door station.
     """
     station = _station(hass, connection, msg)
     if station is None:
@@ -156,75 +170,61 @@ async def ws_live(
         stream = StreamId.parse(msg["stream"])
     except ValueError:
         connection.send_error(
-            msg["id"], websocket_api.ERR_INVALID_FORMAT, "Invalid stream"
+            msg["id"], websocket_api.ERR_INVALID_FORMAT, "No such stream"
         )
         return
     view = station.live_view(stream)
     if view is None:
         connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "No such stream")
         return
-    live = _Live(hass, connection, msg["id"], view)
-    connection.subscriptions[msg["id"]] = live.stop
     connection.send_result(msg["id"])
-    live.task = hass.async_create_task(live.run())
+    # A viewer lasts as long as its card: in the background, so that nothing waits on
+    # it. Not started at once: the card is subscribed before the first event
+    task = hass.async_create_background_task(
+        _watch(connection, msg["id"], view),
+        f"{DOMAIN} live {stream.isapi}",
+        eager_start=False,
+    )
+    # The card unsubscribed or its connection closed: cancelling leaves the stream
+    connection.subscriptions[msg["id"]] = task.cancel
 
 
-class _Live:
-    """One websocket subscriber reading a shared :class:`aiohikvision.LiveView`."""
+async def _watch(
+    connection: websocket_api.ActiveConnection, msg_id: int, view: LiveView
+) -> None:
+    """Send what the stream brings until it ends; cancelled when the card stops."""
+    end: dict[str, Any] = {"type": "ended"}
+    try:
+        async with view:
+            async for item in view:
+                event = _live_event(item)
+                if event is not None:
+                    connection.send_event(msg_id, event)
+    except HikvisionError as err:
+        # Its message has the address of the door station: kept to the log
+        _LOGGER.debug("The live stream stopped: %s", err)
+        end = {"type": "error"}
+    connection.send_event(msg_id, end)
+    # Ended by itself: the card needs no unsubscribing
+    connection.subscriptions.pop(msg_id, None)
 
-    def __init__(
-        self,
-        hass: HomeAssistant,
-        connection: websocket_api.ActiveConnection,
-        msg_id: int,
-        view: Any,
-    ) -> None:
-        self.hass = hass
-        self.connection = connection
-        self.msg_id = msg_id
-        self.view = view
-        self.task: Any = None
-        self.stopped = False
 
-    @callback
-    def stop(self) -> None:
-        """Stop this viewer when its client unsubscribes or disconnects."""
-        self.stopped = True
-        if self.task is not None:
-            self.task.cancel()
+def _live_event(item: LiveItem) -> dict[str, Any] | None:
+    """Return the event of what the stream brought; None for its sound.
 
-    async def run(self) -> None:
-        """Turn library packets into websocket events until this viewer leaves."""
-        try:
-            async with self.view:
-                async for item in self.view:
-                    if isinstance(item, DecoderConfig):
-                        self.connection.send_event(
-                            self.msg_id, {"type": "config", "codec": item.codec}
-                        )
-                    elif isinstance(item, VideoChunk):
-                        self.connection.send_event(
-                            self.msg_id,
-                            {
-                                "type": "video",
-                                "timestamp": item.timestamp_us,
-                                "keyframe": item.keyframe,
-                                "data": base64.b64encode(item.data).decode(),
-                            },
-                        )
-        except asyncio.CancelledError:
-            raise
-        except HikvisionError as err:
-            if not self.stopped:
-                self.connection.send_event(
-                    self.msg_id, {"type": "error", "message": str(err)}
-                )
-        finally:
-            if not self.stopped:
-                self.connection.send_event(self.msg_id, {"type": "ended"})
-            # A stream that ended is not an active subscription any longer. This avoids
-            # retaining a view until the browser happens to navigate away.
-            self.connection.subscriptions.pop(self.msg_id, None)
+    The door's sound comes over SIP during a call (``listen``), and with the camera
+    player while monitoring: the views are opened without it.
+    """
+    if isinstance(item, DecoderConfig):
+        return {"type": "config", "codec": item.codec}
+    if isinstance(item, VideoChunk):
+        return {
+            "type": "video",
+            "timestamp": item.timestamp_us,
+            "keyframe": item.keyframe,
+            "data": base64.b64encode(item.data).decode(),
+        }
+    return None
 
 
 @websocket_api.websocket_command(

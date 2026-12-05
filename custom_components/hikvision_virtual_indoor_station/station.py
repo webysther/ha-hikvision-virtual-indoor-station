@@ -240,15 +240,16 @@ class IndoorStation:
         }
 
     def live_view(self, stream: StreamId) -> LiveView | None:
-        """Return a shared WebCodecs view of a listed stream, or None when unavailable."""
-        if self.streaming is None:
+        """Return a shared WebCodecs view of a stream it has; None when it has none."""
+        streaming = self.streaming
+        if streaming is None:
             return None
-        # Devices that do not enumerate their streams still have their main stream.
+        # Devices that do not list their streams still have their main stream
         if self.streams and stream not in {item.id for item in self.streams}:
             return None
         if self.live is None:
             self.live = LiveHub()
-        return self.live.view(lambda: self.streaming.rtsp_url(stream))
+        return self.live.view(lambda: streaming.rtsp_url(stream))
 
     @callback
     def async_add_listener(self, listener: Callable[[], None]) -> Callable[[], None]:

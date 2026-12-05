@@ -26,6 +26,9 @@
             }
         },
         "camera": {
+            "main_stream": {
+                "default": "mdi:cctv"
+            },
             "sub_stream": {
                 "default": "mdi:cctv"
             },

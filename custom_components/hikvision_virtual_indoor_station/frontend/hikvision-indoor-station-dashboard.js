@@ -18,6 +18,9 @@ export const STRATEGY = "hikvision-indoor-station";
 /** The custom element of the card: `type: custom:hikvision-indoor-station-card`. */
 export const CARD = "hikvision-indoor-station-card";
 
+/** The translation key of the camera of the main stream (the others are sub streams). */
+export const MAIN_STREAM = "main_stream";
+
 /** The dashboard's suggestion in Home Assistant's Add dashboard dialog. */
 export const DASHBOARD_ICON = "mdi:doorbell-video";
 
@@ -108,7 +111,9 @@ export function findStations(hass) {
       stations.set(device.id, station);
     }
     if (entry.entity_id.startsWith("camera.")) {
-      station.camera = entry.entity_id;
+      // Its main stream, the camera of the device; another stream only without it
+      if (!station.camera || entry.translation_key === MAIN_STREAM)
+        station.camera = entry.entity_id;
     } else if (entry.translation_key && KEYS.includes(entry.translation_key)) {
       station.entities[entry.translation_key] = entry.entity_id;
     }
@@ -128,8 +133,11 @@ export function stationOf(stations, config) {
     : stations[0];
 }
 
-/** Return the localized title and icon Home Assistant shows before creating a dashboard. */
-export function dashboardSuggestion(language) {
+/**
+ * Return the title and icon Home Assistant suggests in its "Add dashboard" dialog (the
+ * name of the integration: it is not translated).
+ */
+export function dashboardSuggestion() {
   return { title: "Hikvision Virtual Indoor Station", icon: DASHBOARD_ICON };
 }
 
@@ -418,9 +426,8 @@ if (typeof customElements !== "undefined") {
       return generateDashboard(await withTexts(hass));
     }
 
-    /** @param {Hass} hass */
-    static getCreateSuggestions(hass) {
-      return dashboardSuggestion(hass.locale?.language ?? hass.language);
+    static getCreateSuggestions() {
+      return dashboardSuggestion();
     }
   }
 

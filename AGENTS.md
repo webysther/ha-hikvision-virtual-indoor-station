@@ -50,8 +50,11 @@ The design is hybrid (aiohikvision's `docs/ADR-0001-hybrid-call.md` and
   command sends them to the cards, and the card plays them with Web Audio
   (frontend/door-sound.js), the camera muted meanwhile. Home Assistant's HLS,
   which an iPad falls back to, keeps no G.711 sound.
-- **The door's picture comes over RTSP** (the camera entity, played with
-  WebRTC), and its sound while monitoring. Outside a call, the microphone goes
+- **The door's picture comes over RTSP**: while ringing and in a call, the `live`
+  command sends its H.264 pictures to the card, which decodes them with WebCodecs
+  in a worker (frontend/live-worker.js); every card shares one RTSP session of a
+  stream (aiohikvision's `LiveHub`). While monitoring, or without WebCodecs, the
+  camera entity plays it (WebRTC or HLS), with its sound. Outside a call, the microphone goes
   through the door's speaker (ISAPI two-way audio).
 
 ## Layout
@@ -87,7 +90,8 @@ custom_components/hikvision_virtual_indoor_station/
                    each door; answer, hang up, reject), camera.py (RTSP)
   websocket.py     the commands of the cards: subscribe, call, open_door, talk
                    (binary frames routed to the call or to the speaker), listen
-                   (the door's sound of an answered call, base64 G.711)
+                   (the door's sound of an answered call, base64 G.711), live
+                   (the pictures of a stream for WebCodecs, base64)
   phones.py        the phones ring with the door: a notification through the
                    app's notify action, its buttons (answer in the panel, open
                    the door, reject) valid while their call lasts, taken back
@@ -103,7 +107,9 @@ custom_components/hikvision_virtual_indoor_station/
                    its keys have colors), hikvision-indoor-station-dashboard.js (the
                    dashboard strategy, a view per door station, and the
                    helpers the card shares), door-sound.js (the door's sound
-                   of a call: G.711 decoded, played with Web Audio), talk.js,
+                   of a call: G.711 decoded, played with Web Audio),
+                   live-worker.js (the live video: WebCodecs, drawn on an
+                   OffscreenCanvas away from the page), talk.js,
                    talk-audio.js and talk-worklet.js (the microphone)
   strings.json, translations/ (en, it, pt-BR), icons.json, quality_scale.yaml,
   manifest.json, version.py, brand/ (original art, not Hikvision's)
