@@ -19,6 +19,7 @@ from aiohikvision import (
     Call,
     CallError,
     CallState,
+    DoorMode,
     DoorStation,
     DoorStationInfo,
     HikvisionError,
@@ -62,7 +63,7 @@ if TYPE_CHECKING:
     )
     from homeassistant.config_entries import ConfigEntry
 
-    from .coordinator import HealthCoordinator, SettingsCoordinator
+    from .coordinator import AccessCoordinator, HealthCoordinator, SettingsCoordinator
     from .screen import ScreenCoordinator
     from .sip import SipServer
 
@@ -138,6 +139,8 @@ class IndoorStation:
         # hand its H.264 packets to a browser WebCodecs decoder.
         self.live: LiveHub | None = None
         self.settings: SettingsCoordinator | None = None
+        # Its access log, when it keeps one: how its doors opened, its alarms
+        self.access: AccessCoordinator | None = None
         # Its events (the alert stream) and, of them, the motion of its camera
         self.events: EventMonitor | None = None
         self.motion: EventSource | None = None
@@ -572,6 +575,23 @@ class IndoorStation:
         address, port = self.sip_contact
         await self.door.point_voip_line(address, port)
         self._unheard_since = time.monotonic()
+
+    async def async_hold_door_open(self, door: int, *, held: bool) -> None:
+        """Hold a door open, or bring it back to normal; show it at once."""
+        assert self.settings is not None  # created before the platforms
+        try:
+            await self.door.hold_door_open(door, held=held)
+        except HikvisionError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="hold_door_failed",
+                translation_placeholders={"door": str(door), "error": str(err)},
+            ) from err
+        mode = DoorMode.ALWAYS_OPEN if held else DoorMode.NORMAL
+        settings = self.settings.data
+        self.settings.async_set_updated_data(
+            replace(settings, door_modes={**settings.door_modes, door: mode})
+        )
 
     async def async_set_setting(
         self, setting: Setting, value: bool | int | str

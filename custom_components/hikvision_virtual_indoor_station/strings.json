@@ -152,6 +152,28 @@
                         }
                     }
                 }
+            },
+            "access": {
+                "name": "Access",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "card": "Opened by card",
+                            "password": "Opened with the password",
+                            "exit_button": "Exit button",
+                            "remote": "Opened remotely",
+                            "indoor_station": "Opened from an indoor station",
+                            "held_open": "Held open",
+                            "forced_open": "Forced open",
+                            "not_closed": "Not closed",
+                            "open_too_long": "Open too long",
+                            "tamper": "Tampered with"
+                        }
+                    },
+                    "door": {
+                        "name": "Door"
+                    }
+                }
             }
         },
         "image": {
@@ -351,6 +373,12 @@
             },
             "screen_text_shown": {
                 "name": "Show text"
+            },
+            "hold_open": {
+                "name": "Hold door open"
+            },
+            "hold_open_numbered": {
+                "name": "Hold door {door} open"
             }
         },
         "text": {
@@ -419,6 +447,9 @@
         },
         "unknown_picture": {
             "message": "The touch screen keeps no picture named {picture}"
+        },
+        "hold_door_failed": {
+            "message": "The door station did not change door {door}: {error}"
         }
     },
     "issues": {

@@ -73,6 +73,9 @@ atende, fala, desliga ou recusa a chamada, e abre a porta.
   porta, mesmo em modo foco, com **Atender**, **Abrir porta** e **Recusar**.
 - **Sabe quando a porta não consegue chamar**: um sensor do registro SIP e um
   reparo que aponta a linha VoIP do porteiro para o Home Assistant.
+- **Diz como as portas dele abrem**: por cartão, senha, botão de saída ou
+  remotamente, e os alarmes dele (arrombada, não fechada, violado), como um
+  evento; uma porta pode ser mantida aberta.
 - **Mostra o quanto ele está carregado**: a CPU e quantos clientes transmitem o
   vídeo dele, e para que serve cada entrada e cada saída.
 - **Veja quando as visitas chegam**: cada visita é contada (atendida, perdida,
@@ -352,8 +355,11 @@ das fotos adicionadas à tela touch dele.
   ficam indisponíveis enquanto ele não responde. Uma porta cuja saída deixou de
   acionar uma fechadura perde o botão, e o recupera com a fechadura (a entrada
   recarrega).
-- **A cada 5 minutos** as configurações e as entradas dele são lidas, e as fotos
-  e o texto da tela touch: um porteiro transmitindo o vídeo fica com a CPU alta,
+- **A cada 10 segundos** o log de acesso dele é lido atrás do que aconteceu nas
+  portas (uma busca): o porteiro não o envia, e o evento de acessos mostra isso
+  dentro desse tempo.
+- **A cada 5 minutos** as configurações e as entradas dele são lidas, se cada
+  porta está mantida aberta, e as fotos e o texto da tela touch: um porteiro transmitindo o vídeo fica com a CPU alta,
   então o que muda pouco é lido com menos frequência. Uma configuração alterada
   pelo Home Assistant é relida na hora.
 - **O registro**: o porteiro se registra a cada 10 minutos no máximo, e manda um
@@ -400,9 +406,12 @@ das fotos adicionadas à tela touch dele.
   G.711.
 - **A chamada cai sozinha depois de 90 segundos.** É o tempo de conversa do
   porteiro: aumente-o pela entidade **Maximum call duration** dele.
-- **O botão da porta 2 está indisponível.** A saída dela aciona uma campainha ou
+- **A porta 2 não tem o botão Open door.** A saída dela aciona uma campainha ou
   nada (veja o sensor **Output** dela): mude para Electric Lock na página web do
-  porteiro (Access Control → I/O Settings).
+  porteiro (Access Control → I/O Settings), e o botão volta.
+- **Acessos diz Não fechada depois de cada abertura.** A entrada do contato da
+  porta (entrada 1) está ligada sem um sensor nela, então o porteiro nunca vê a
+  porta fechar: ligue um sensor, ou desligue a entrada na página web dele.
 - **Um celular não toca.** Permita as notificações do app do Home Assistant nele,
   e veja se ele não está em **Não perturbe** para este porteiro. O app dele
   precisa estar conectado: aí o Home Assistant tem a ação de notificação dele
@@ -462,6 +471,8 @@ com o modelo e o firmware, tendo funcionado ou não, e ele entra na tabela.
 | SIP registration (diagnóstico) | Ligado enquanto o porteiro consegue chamar o Home Assistant |
 | Motion (sensor binário) | Ligado enquanto a câmera do porteiro vê movimento; só quando o porteiro avisa o movimento |
 | Open door (botão) | Um por porta cuja saída aciona uma fechadura, numerado quando o porteiro tem mais de uma porta; uma porta cuja saída toca uma campainha, ou não aciona nada, não tem |
+| Hold door open (interruptor, desativado por padrão; um por porta com fechadura, numerado quando há mais de uma) | Mantém a porta aberta: a fechadura dela fica aberta até o interruptor ser desligado; só quando o controle remoto do porteiro faz isso |
+| Access (evento) | O que o log de acesso do porteiro diz, com a porta: `card`, `password`, `exit_button`, `remote`, `indoor_station` (como uma porta abriu), `held_open`, `forced_open`, `not_closed`, `open_too_long`, `tamper`; quem estava com o cartão fica de fora |
 | Output (diagnóstico) | O que uma saída configurável aciona: `electric_lock`, `doorbell`, `disabled` |
 | Input (diagnóstico) | Para que serve uma entrada configurável: `door_contact`, `exit_button`, `disabled` |
 | CPU usage, Video sessions (diagnóstico) | O quanto o porteiro está carregado: a CPU, e quantos clientes transmitem o vídeo dele |

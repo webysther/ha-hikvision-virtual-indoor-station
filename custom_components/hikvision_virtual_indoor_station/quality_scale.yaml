@@ -12,7 +12,8 @@ rules:
       outputs drive and how loaded it is (three small ISAPI requests), to know whether
       it answers and whether a door gained or lost its lock. Its settings and inputs,
       which rarely change, are read every 5 minutes: a door station streaming its
-      video runs its CPU high.
+      video runs its CPU high. Its access log, which it does not push, is searched
+      every 10 seconds for what happened at its doors, as its own web page does.
   brands:
     status: done
     comment: >-
@@ -112,7 +113,8 @@ rules:
     comment: >-
       The settings of the camera image that are rarely changed (day/night sensitivity,
       WDR level, backlight compensation and its area, power line frequency) are
-      disabled by default.
+      disabled by default, and so is holding a door open: a door left open by
+      mistake stays unlocked.
   entity-translations: done
   exception-translations: done
   icon-translations: done

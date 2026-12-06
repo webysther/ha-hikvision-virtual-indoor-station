@@ -12,8 +12,15 @@ import asyncio
 import logging
 import socket
 
-from aiohikvision import EventMonitor, HikvisionError, NotADoorStation, connect
-from aiohikvision.isapi.wire.faults import BadCredentials, LockedOut
+from aiohikvision import (
+    DoorStation,
+    EventMonitor,
+    HikvisionError,
+    NotADoorStation,
+    Setting,
+    connect,
+)
+from aiohikvision.isapi.wire.faults import BadCredentials, LockedOut, Unsupported
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     CONF_HOST,
@@ -38,7 +45,14 @@ from homeassistant.helpers.typing import ConfigType
 
 from . import live, services, sip, websocket
 from .const import DEFAULT_PORT, DOMAIN
-from .coordinator import Health, HealthCoordinator, Settings, SettingsCoordinator
+from .coordinator import (
+    AccessCoordinator,
+    Health,
+    HealthCoordinator,
+    Settings,
+    SettingsCoordinator,
+    read_door_modes,
+)
 from .dashboard import async_offer_the_frontend
 from .phones import Phones
 from .screen import ScreenCoordinator, ScreenCopies, read_screen
@@ -98,6 +112,8 @@ async def async_setup_entry(
         # What it offers is read once (its capabilities); their values are followed
         settings = await door.read_settings()
         values = await door.read_setting_values(settings)
+        door_modes = await read_door_modes(door)
+        access = await _access_log(door)
         # The pictures of its touch screen, when it shows any
         screen_limits = await door.screen.limits()
         screen = await read_screen(door) if screen_limits is not None else None
@@ -130,16 +146,13 @@ async def async_setup_entry(
     station.device, station.streaming = device, device.streaming
     station.streams = streams
     await station.visits.async_load()
-    station.health = HealthCoordinator(hass, entry, door)
-    # The door station just answered: no second request before the first interval
-    station.health.async_set_updated_data(Health(info.outputs, load))
-    entry.async_on_unload(
-        station.health.async_add_listener(station.async_check_presence)
+    _poll(
+        station,
+        Health(info.outputs, load),
+        settings,
+        Settings(values, info.inputs, door_modes),
+        access=access,
     )
-    entry.async_on_unload(station.health.async_add_listener(station.outputs_changed))
-    station.settings = SettingsCoordinator(hass, entry, door, settings)
-    station.settings.async_set_updated_data(Settings(values, info.inputs))
-    entry.async_on_unload(station.settings.async_add_listener(station.inputs_changed))
     if screen_limits is not None and screen is not None:
         station.screen = ScreenCoordinator(hass, entry, door, screen_limits)
         station.screen.async_set_updated_data(screen)
@@ -167,6 +180,42 @@ async def async_setup_entry(
     entry.async_on_unload(await Phones(hass, station).async_start())
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _LOGGER.debug("%s", "\n  ".join(station.summary()))
+    return True
+
+
+def _poll(
+    station: IndoorStation,
+    health: Health,
+    settings: tuple[Setting, ...],
+    values: Settings,
+    *,
+    access: bool,
+) -> None:
+    """Follow what is polled: its health, its settings, and its access log if any.
+
+    Each starts from what was just read: no second request before its first interval.
+    """
+    hass, entry, door = station.hass, station.entry, station.door
+    station.health = HealthCoordinator(hass, entry, door)
+    station.health.async_set_updated_data(health)
+    entry.async_on_unload(
+        station.health.async_add_listener(station.async_check_presence)
+    )
+    entry.async_on_unload(station.health.async_add_listener(station.outputs_changed))
+    station.settings = SettingsCoordinator(hass, entry, door, settings)
+    station.settings.async_set_updated_data(values)
+    entry.async_on_unload(station.settings.async_add_listener(station.inputs_changed))
+    if access:
+        station.access = AccessCoordinator(hass, entry, door)
+        station.access.async_set_updated_data(())
+
+
+async def _access_log(door: DoorStation) -> bool:
+    """Mark where its access log stands; False when the door station keeps none."""
+    try:
+        await door.read_access_events()
+    except Unsupported:
+        return False
     return True
 
 

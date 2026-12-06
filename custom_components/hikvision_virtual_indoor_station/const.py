@@ -54,6 +54,11 @@ HEALTH_INTERVAL: Final = timedelta(seconds=60)
 # (V3.7.3) runs near its limit (88% of CPU measured with five video clients), so they
 # are not asked for every minute. A change made here is seen at once.
 SETTINGS_INTERVAL: Final = timedelta(minutes=5)
+# How often its access log is read for what happened at its doors (a card, the exit
+# button, an alarm): the door station does not push it (DEVICE_FINDINGS of aiohikvision,
+# "Access event log"), and its own web page reads it every few seconds. One search a
+# time; what happened shows within this delay.
+ACCESS_INTERVAL: Final = timedelta(seconds=10)
 
 DEFAULT_USERNAME: Final = "admin"
 DEFAULT_PORT: Final = 80
@@ -71,6 +76,21 @@ EVENT_TYPES: Final = [
     EVENT_REJECTED,
     EVENT_MISSED,
     EVENT_ENDED,
+]
+
+# What the access event entity tells (aiohikvision's AccessKind): how a door opened,
+# or an alarm. A kind a newer aiohikvision adds is left out until it is named here.
+ACCESS_EVENT_TYPES: Final = [
+    "card",
+    "password",
+    "exit_button",
+    "remote",
+    "indoor_station",
+    "held_open",
+    "forced_open",
+    "not_closed",
+    "open_too_long",
+    "tamper",
 ]
 
 # The states of the call sensor (an ended call is idle again).

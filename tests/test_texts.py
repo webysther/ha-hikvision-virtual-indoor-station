@@ -102,13 +102,16 @@ def test_every_setting_has_a_name() -> None:
     named = [*entities["number"], *entities["select"], *entities["switch"]]
 
     assert len(named) == len(set(named))
-    # Besides the settings, the picture the touch screen shows and whether its text does
+    # Besides the settings, the picture the touch screen shows and whether its text
+    # does, and the doors held open
     assert set(named) == {
         *SETTING_KEYS.values(),
         "open_time_numbered",
         "call_button_number_numbered",
         "screen_picture",
         "screen_text_shown",
+        "hold_open",
+        "hold_open_numbered",
     }
     assert "{door}" in entities["number"]["open_time_numbered"]["name"]
     # The options of the selects are the door station's, in lower case

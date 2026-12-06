@@ -84,8 +84,10 @@ custom_components/hikvision_virtual_indoor_station/
                    drive and how loaded it is once a minute; the entities are
                    unavailable while it does not answer, and the station checks
                    whether the door still calls (the repair issue
-                   door_unheard). SettingsCoordinator: its settings and inputs,
-                   every 5 minutes
+                   door_unheard). SettingsCoordinator: its settings, inputs and
+                   whether each door is held open, every 5 minutes.
+                   AccessCoordinator: what its access log tells since the last
+                   read, every 10 seconds (the access event)
   setting.py       SettingEntity: a setting the door station offers (the image
                    of its camera, volumes, door open time, voice prompt, its
                    touch screen's), as number.py, select.py or switch.py
@@ -104,9 +106,11 @@ custom_components/hikvision_virtual_indoor_station/
                    the totals the counters read (sensor.py); charts.py draws
                    them as SVG without words (pure), image.py serves them
   entity.py        the device of the door station; event.py (the doorbell:
-                   ring, answered, rejected, missed, ended), sensor.py (the
+                   ring, answered, rejected, missed, ended; the access: how a
+                   door opened, the alarms), sensor.py (the
                    call; outputs, inputs, CPU, video sessions), binary_sensor.py (SIP registration; motion, from the alert stream), button.py (open
-                   each door; answer, hang up, reject), camera.py (RTSP)
+                   each door; answer, hang up, reject), switch.py (the settings;
+                   hold each door open), camera.py (RTSP)
   websocket.py     the commands of the cards: subscribe, call, open_door, talk
                    (binary frames routed to the call or to the speaker), listen
                    (the door's sound of an answered call, base64 G.711), log
@@ -179,7 +183,8 @@ Users' automations and dashboards depend on what the integration exposes.
   (`Identity.stable_id`), as its device; entities are `<serial>_<key>`, with the
   keys `call`, `doorbell`, `sip_registered`, `motion`, `camera` (the main stream), `camera_<stream id>`
   (the other streams, `camera_102`), `answer`, `hang_up`,
-  `reject`, `open_door_<number>`, `output_<number>`, `input_<number>`,
+  `reject`, `open_door_<number>`, `hold_open_<number>`, `access`,
+  `output_<number>`, `input_<number>`,
   `cpu_usage`, `video_sessions`, `visits`, `missed_visits`, `visits_by_hour`,
   `visits_by_day`, `screen_picture` (select and image), `screen_text`,
   `screen_text_shown`, and the settings (`SETTING_KEYS` of
@@ -192,8 +197,9 @@ Users' automations and dashboards depend on what the integration exposes.
   `show_state`, `show_monitor`, `show_talk`, `show_ringer`, `columns`, `rows`): they
   are in users' dashboards.
 - Never rename the states of the call sensor (`CALL_STATES`), the event types of the
-  doorbell (`EVENT_TYPES`), nor the fields of the websocket commands and of the
-  doorbell's events (`call_id`, `caller`, `callee`, `end_reason`), nor the actions
+  doorbell (`EVENT_TYPES`) and of the access (`ACCESS_EVENT_TYPES`), nor the fields
+  of the websocket commands and of the events (the doorbell's `call_id`, `caller`,
+  `callee`, `end_reason`; the access's `door`), nor the actions
   and their fields (`services.yaml`).
 - Changing the shape of entry data needs a migration and a new `MINOR_VERSION`,
   and so does the data of the phones (subentry `extension`) and the options

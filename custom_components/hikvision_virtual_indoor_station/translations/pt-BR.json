@@ -152,6 +152,28 @@
                         }
                     }
                 }
+            },
+            "access": {
+                "name": "Acessos",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "card": "Aberta por cartão",
+                            "password": "Aberta pela senha",
+                            "exit_button": "Botão de saída",
+                            "remote": "Aberta remotamente",
+                            "indoor_station": "Aberta por um monitor interno",
+                            "held_open": "Mantida aberta",
+                            "forced_open": "Arrombada",
+                            "not_closed": "Não fechada",
+                            "open_too_long": "Aberta por muito tempo",
+                            "tamper": "Violado"
+                        }
+                    },
+                    "door": {
+                        "name": "Porta"
+                    }
+                }
             }
         },
         "image": {
@@ -351,6 +373,12 @@
             },
             "screen_text_shown": {
                 "name": "Mostrar texto"
+            },
+            "hold_open": {
+                "name": "Manter porta aberta"
+            },
+            "hold_open_numbered": {
+                "name": "Manter porta {door} aberta"
             }
         },
         "text": {
@@ -419,6 +447,9 @@
         },
         "unknown_picture": {
             "message": "A tela touch não guarda nenhuma foto chamada {picture}"
+        },
+        "hold_door_failed": {
+            "message": "O porteiro não mudou a porta {door}: {error}"
         }
     },
     "issues": {

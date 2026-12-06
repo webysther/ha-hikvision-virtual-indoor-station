@@ -59,6 +59,25 @@
                         }
                     }
                 }
+            },
+            "access": {
+                "default": "mdi:door",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "card": "mdi:card-account-details",
+                            "password": "mdi:dialpad",
+                            "exit_button": "mdi:gesture-tap-button",
+                            "remote": "mdi:cellphone-key",
+                            "indoor_station": "mdi:tablet-dashboard",
+                            "held_open": "mdi:door-open",
+                            "forced_open": "mdi:shield-alert",
+                            "not_closed": "mdi:alert-circle-outline",
+                            "open_too_long": "mdi:timer-alert-outline",
+                            "tamper": "mdi:alert"
+                        }
+                    }
+                }
             }
         },
         "image": {
@@ -249,6 +268,18 @@
                 "default": "mdi:text-box-check-outline",
                 "state": {
                     "off": "mdi:text-box-remove-outline"
+                }
+            },
+            "hold_open": {
+                "default": "mdi:door-open",
+                "state": {
+                    "off": "mdi:door-closed-lock"
+                }
+            },
+            "hold_open_numbered": {
+                "default": "mdi:door-open",
+                "state": {
+                    "off": "mdi:door-closed-lock"
                 }
             }
         },

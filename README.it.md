@@ -74,6 +74,9 @@ parli, riagganci o rifiuti la chiamata, e apri la porta.
   **Rifiuta**.
 - **Sa quando la porta non può chiamare**: un sensore della registrazione SIP, e
   una riparazione che punta la linea VoIP del citofono su Home Assistant.
+- **Dice come si aprono le sue porte**: con la tessera, la password, il pulsante
+  di uscita o da remoto, e i suoi allarmi (forzata, non chiusa, manomesso), come
+  un evento; una porta si può tenere aperta.
 - **Mostra quanto è carico**: la sua CPU e quanti client trasmettono il suo
   video, e a cosa è collegato ogni ingresso e ogni uscita.
 - **Vedi quando arrivano le visite**: ogni visita è contata (risposta, persa,
@@ -358,8 +361,11 @@ suo schermo touch.
   disponibili finché non risponde. Una porta la cui uscita non comanda più una
   serratura perde il suo pulsante, e lo riottiene con la serratura (la voce si
   ricarica).
-- **Ogni 5 minuti** vengono letti le sue impostazioni e i suoi ingressi, e le
-  immagini e il testo del suo schermo touch: un citofono che trasmette il suo
+- **Ogni 10 secondi** viene letto il suo registro degli accessi per ciò che è
+  successo alle sue porte (una ricerca): il citofono non lo invia, e l'evento
+  degli accessi lo mostra entro quel tempo.
+- **Ogni 5 minuti** vengono letti le sue impostazioni e i suoi ingressi, se ogni
+  porta è tenuta aperta, e le immagini e il testo del suo schermo touch: un citofono che trasmette il suo
   video ha la CPU alta, quindi ciò che cambia di rado viene letto meno spesso.
   Un'impostazione cambiata da Home Assistant viene riletta subito.
 - **La registrazione**: il citofono si registra al massimo ogni 10 minuti, e
@@ -408,9 +414,14 @@ suo schermo touch.
   citofono solo su G.711.
 - **La chiamata si chiude da sola dopo 90 secondi.** È il tempo di conversazione
   del citofono: aumentalo con la sua entità **Maximum call duration**.
-- **Il pulsante della porta 2 non è disponibile.** La sua uscita comanda un
+- **La porta 2 non ha il pulsante Open door.** La sua uscita comanda un
   campanello o niente (vedi il suo sensore **Output**): impostala su Electric
-  Lock nella pagina web del citofono (Access Control → I/O Settings).
+  Lock nella pagina web del citofono (Access Control → I/O Settings), e il
+  pulsante torna.
+- **Gli accessi dicono Non chiusa dopo ogni apertura.** L'ingresso del contatto
+  della porta (ingresso 1) è attivo senza un sensore collegato, quindi il
+  citofono non vede mai la porta chiudersi: collegane uno, o disattiva l'ingresso
+  nella sua pagina web.
 - **Un telefono non suona.** Consenti le notifiche dell'app di Home Assistant sul
   telefono, e controlla che non sia in **Non disturbare** per questo citofono. La
   sua app deve aver fatto l'accesso: Home Assistant ha allora la sua azione di
@@ -472,6 +483,8 @@ con il modello e il firmware, che abbia funzionato o no, ed entra nella tabella.
 | SIP registration (diagnostica) | Acceso finché il citofono può chiamare Home Assistant |
 | Motion (sensore binario) | Acceso finché la telecamera del citofono vede movimento; solo quando il citofono segnala il movimento |
 | Open door (pulsante) | Uno per porta la cui uscita comanda una serratura, numerati quando il citofono ha più porte; una porta la cui uscita suona un campanello, o non comanda nulla, non ne ha |
+| Hold door open (interruttore, disattivato di default; uno per porta con serratura, numerati quando sono più d'una) | Tiene aperta la porta: la sua serratura resta aperta finché l'interruttore non viene spento; solo quando il controllo remoto del citofono lo fa |
+| Access (evento) | Ciò che dice il registro degli accessi del citofono, con la porta: `card`, `password`, `exit_button`, `remote`, `indoor_station` (come si è aperta una porta), `held_open`, `forced_open`, `not_closed`, `open_too_long`, `tamper`; chi aveva la tessera resta fuori |
 | Output (diagnostica) | Cosa comanda un'uscita configurabile: `electric_lock`, `doorbell`, `disabled` |
 | Input (diagnostica) | A cosa è collegato un ingresso configurabile: `door_contact`, `exit_button`, `disabled` |
 | CPU usage, Video sessions (diagnostica) | Quanto è carico il citofono: la sua CPU, e quanti client trasmettono il suo video |

@@ -39,6 +39,14 @@ are `YEAR.MONTH.PATCH`.
   **Submit** points it at Home Assistant (the line turned on, P2P off; its
   number, name and password stay as they are), then reads it back. Requires
   aiohikvision 0.2.2.
+- **Access**, an event of what the door station's access log tells, read every
+  10 seconds: how a door opened (by card, with the password, by its exit button,
+  remotely or from an indoor station), a door held open, and the alarms (forced
+  open, not closed, open too long, tampered with), with the door. Who held the
+  card is left out. Requires aiohikvision 0.2.2.
+- **Hold door open**, disabled by default: a switch per door with a lock that
+  holds it open, its lock open until the switch is turned off. Requires
+  aiohikvision 0.2.2.
 
 ### Changed
 

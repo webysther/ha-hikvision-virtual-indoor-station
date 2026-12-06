@@ -152,6 +152,28 @@
                         }
                     }
                 }
+            },
+            "access": {
+                "name": "Accessi",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "card": "Aperta con la tessera",
+                            "password": "Aperta con la password",
+                            "exit_button": "Pulsante di uscita",
+                            "remote": "Aperta da remoto",
+                            "indoor_station": "Aperta da un posto interno",
+                            "held_open": "Tenuta aperta",
+                            "forced_open": "Forzata",
+                            "not_closed": "Non chiusa",
+                            "open_too_long": "Aperta troppo a lungo",
+                            "tamper": "Manomesso"
+                        }
+                    },
+                    "door": {
+                        "name": "Porta"
+                    }
+                }
             }
         },
         "image": {
@@ -351,6 +373,12 @@
             },
             "screen_text_shown": {
                 "name": "Mostra il testo"
+            },
+            "hold_open": {
+                "name": "Tieni aperta la porta"
+            },
+            "hold_open_numbered": {
+                "name": "Tieni aperta la porta {door}"
             }
         },
         "text": {
@@ -419,6 +447,9 @@
         },
         "unknown_picture": {
             "message": "Lo schermo touch non conserva nessuna immagine chiamata {picture}"
+        },
+        "hold_door_failed": {
+            "message": "Il posto esterno non ha cambiato la porta {door}: {error}"
         }
     },
     "issues": {

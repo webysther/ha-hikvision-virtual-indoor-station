@@ -70,6 +70,9 @@ hang up or refuse the call, and open the door.
   through focus modes, with **Answer**, **Open door** and **Reject** on it.
 - **Knows when the door cannot call**: a sensor of the SIP registration, and a
   repair issue whose fix points the door station's VoIP line at Home Assistant.
+- **Tells how its doors open**: by card, password, exit button or from afar, and
+  its alarms (forced open, not closed, tampered with), as an event; a door can be
+  held open.
 - **Shows how loaded it is**: its CPU and how many clients stream its video, and
   what each input and output is wired for.
 - **See when visitors come**: every visit is counted (answered, missed, refused),
@@ -341,8 +344,11 @@ added to its touch screen.
   loaded it is (three small requests): its entities are unavailable while it does
   not answer. A door whose output no longer drives a lock loses its button, and
   gets it back with its lock (the entry reloads).
-- **Every 5 minutes** its settings and inputs are read, and the pictures and text
-  of its touch screen: a door station streaming its video runs its CPU high, so
+- **Every 10 seconds** its access log is read for what happened at its doors (one
+  search): the door station does not push it, and the access event shows it within
+  that delay.
+- **Every 5 minutes** its settings and inputs are read, whether each door is held
+  open, and the pictures and text of its touch screen: a door station streaming its video runs its CPU high, so
   what rarely changes is read less often. A setting changed from Home Assistant
   is read back at once.
 - **The registration**: the door station registers every 10 minutes at most, and
@@ -387,9 +393,12 @@ added to its touch screen.
   to G.711 only.
 - **The call ends by itself after 90 seconds.** That is the talk time of the door
   station: raise it with its **Maximum call duration** entity.
-- **The button of door 2 is unavailable.** Its output rings a doorbell or drives
+- **Door 2 has no Open door button.** Its output rings a doorbell or drives
   nothing (see its **Output** sensor): set it to Electric Lock in the web page of
-  the door station (Access Control → I/O Settings).
+  the door station (Access Control → I/O Settings), and the button comes back.
+- **Access says Not closed after every opening.** The door contact input (input
+  1) is on with no sensor wired to it, so the door station never sees the door
+  close: wire one, or turn the input off in its web page.
 - **A phone does not ring.** Allow the notifications of the Home Assistant app on
   it, and check that it is not in **Do not disturb** for this door station. Its
   app must be signed in: Home Assistant then has its notify action
@@ -449,6 +458,8 @@ with its model and firmware, whether it worked or not, and it joins the table.
 | SIP registration (diagnostic) | On while the door station can call Home Assistant |
 | Motion (binary sensor) | On while the door station's camera sees motion; only when the door station notifies it |
 | Open door (button) | One per door whose output drives a lock, numbered when the door station has several doors; a door whose output rings a doorbell, or drives nothing, has none |
+| Hold door open (switch, disabled by default; one per door with a lock, numbered when there are several) | Holds the door open: its lock stays open until the switch is turned off; only when the door station's remote control does it |
+| Access (event) | What the door station's access log tells, with the door: `card`, `password`, `exit_button`, `remote`, `indoor_station` (how a door opened), `held_open`, `forced_open`, `not_closed`, `open_too_long`, `tamper`; who held the card stays out |
 | Output (diagnostic) | What a changeable output drives: `electric_lock`, `doorbell`, `disabled` |
 | Input (diagnostic) | What a changeable input is wired for: `door_contact`, `exit_button`, `disabled` |
 | CPU usage, Video sessions (diagnostic) | How loaded the door station is: its CPU, and how many clients stream its video |

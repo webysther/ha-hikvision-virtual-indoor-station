@@ -1,14 +1,20 @@
-"""The doorbell: an event at each step of a call (rang, answered, refused, ended...)."""
+"""The doorbell, and the access log.
+
+The doorbell: an event at each step of a call (rang, answered, refused, ended...). The
+access: what the door station's access log tells, read every few seconds (how a door
+opened, an alarm), with the door it names.
+"""
 
 from __future__ import annotations
 
-from aiohikvision import Call, CallState, EndReason
+from aiohikvision import AccessEvent, Call, CallState, EndReason
 from homeassistant.components.event import EventDeviceClass, EventEntity
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import IndoorStationConfigEntry
 from .const import (
+    ACCESS_EVENT_TYPES,
     EVENT_ANSWERED,
     EVENT_ENDED,
     EVENT_MISSED,
@@ -16,6 +22,7 @@ from .const import (
     EVENT_RING,
     EVENT_TYPES,
 )
+from .coordinator import AccessCoordinator
 from .entity import IndoorStationEntity
 from .station import IndoorStation
 
@@ -27,8 +34,12 @@ async def async_setup_entry(
     entry: IndoorStationConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add the doorbell of the door station."""
-    async_add_entities([DoorbellEvent(entry.runtime_data)])
+    """Add the doorbell of the door station, and its access when it keeps a log."""
+    station = entry.runtime_data
+    entities: list[EventEntity] = [DoorbellEvent(station)]
+    if station.access is not None:
+        entities.append(AccessLogEvent(station, station.access))
+    async_add_entities(entities)
 
 
 def event_type(call: Call) -> str:
@@ -75,4 +86,40 @@ class DoorbellEvent(IndoorStationEntity, EventEntity):
                 "end_reason": call.end_reason.value if call.end_reason else None,
             },
         )
+        self.async_write_ha_state()
+
+
+class AccessLogEvent(IndoorStationEntity, EventEntity):
+    """What the door station's access log tells: how a door opened, or an alarm."""
+
+    _attr_event_types = ACCESS_EVENT_TYPES
+    _attr_translation_key = "access"
+
+    def __init__(self, station: IndoorStation, access: AccessCoordinator) -> None:
+        """Create the access event of a station, on the reads of its access log."""
+        super().__init__(station, "access")
+        self.access = access
+
+    @property
+    def available(self) -> bool:
+        """Available while the door station answers and its log is read."""
+        return super().available and self.access.last_update_success
+
+    async def async_added_to_hass(self) -> None:
+        """Hear each read of the access log."""
+        await super().async_added_to_hass()
+        self.async_on_remove(self.access.async_add_listener(self._read))
+
+    @callback
+    def _read(self) -> None:
+        """Tell each new entry, in the order it happened."""
+        for event in self.access.data:
+            self._tell(event)
+        self.async_write_ha_state()
+
+    @callback
+    def _tell(self, event: AccessEvent) -> None:
+        if event.kind.value not in ACCESS_EVENT_TYPES:
+            return
+        self._trigger_event(event.kind.value, {"door": event.door})
         self.async_write_ha_state()

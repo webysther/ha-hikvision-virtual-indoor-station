@@ -7,8 +7,11 @@ The calls are pushed over SIP; the rest is polled:
   (its CPU, how many clients stream its video). Its entities are unavailable while the
   door station does not answer, and the station checks whether its door still calls.
 - SettingsCoordinator, every few minutes (SETTINGS_INTERVAL): the values of its settings
-  (image, volumes, how long each door stays open, its voice prompt) and what its inputs
-  read. They change only when someone changes them, here or on its web page.
+  (image, volumes, how long each door stays open, its voice prompt), what its inputs
+  read and whether each door is held open. They change only when someone changes them,
+  here or on its web page.
+- AccessCoordinator, every few seconds (ACCESS_INTERVAL): what its access log tells
+  since the last read (a door opened by card, an alarm), for the access event entity.
 """
 
 from __future__ import annotations
@@ -20,6 +23,8 @@ import logging
 from typing import TYPE_CHECKING
 
 from aiohikvision import (
+    AccessEvent,
+    DoorMode,
     DoorStation,
     DoorStationHealth,
     HikvisionError,
@@ -32,7 +37,7 @@ from aiohikvision.isapi.wire.faults import BadCredentials, LockedOut
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .const import DOMAIN, HEALTH_INTERVAL, SETTINGS_INTERVAL
+from .const import ACCESS_INTERVAL, DOMAIN, HEALTH_INTERVAL, SETTINGS_INTERVAL
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
@@ -56,10 +61,14 @@ class Health:
 
 @dataclass(frozen=True, slots=True)
 class Settings:
-    """The values of the door station's settings, by ``Setting.ref``, and its inputs."""
+    """The values of the door station's settings, by ``Setting.ref``, and its inputs.
+
+    And whether each door follows its lock or is held, when it holds doors open.
+    """
 
     values: dict[tuple[str, str], SettingValue]
     inputs: tuple[Input, ...] = ()
+    door_modes: dict[int, DoorMode] = field(default_factory=dict)
 
 
 @contextmanager
@@ -130,4 +139,34 @@ class SettingsCoordinator(DataUpdateCoordinator[Settings]):
             return Settings(
                 await self.door.read_setting_values(self.settings),
                 await self.door.read_inputs(),
+                await read_door_modes(self.door),
             )
+
+
+async def read_door_modes(door: DoorStation) -> dict[int, DoorMode]:
+    """Read whether each door is held open, when the door station holds doors."""
+    return await door.read_door_modes() if door.info.holds_doors_open else {}
+
+
+class AccessCoordinator(DataUpdateCoordinator[tuple[AccessEvent, ...]]):
+    """Read what the door station's access log tells since the last read."""
+
+    def __init__(
+        self, hass: HomeAssistant, entry: ConfigEntry, door: DoorStation
+    ) -> None:
+        """Follow the access log of one door station (its first read is done)."""
+        super().__init__(
+            hass,
+            _POLLING,
+            config_entry=entry,
+            name=f"{DOMAIN} {entry.title} access",
+            update_interval=ACCESS_INTERVAL,
+            # Each read is news: the same events are never read twice
+            always_update=True,
+        )
+        self.door = door
+
+    async def _async_update_data(self) -> tuple[AccessEvent, ...]:
+        """Read the new entries."""
+        with reading():
+            return await self.door.read_access_events()
