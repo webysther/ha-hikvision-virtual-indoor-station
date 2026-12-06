@@ -1,98 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 950" width="560" height="950" role="img" aria-label="How video and sound reach you: the door station sends its camera's video and its sound to Home Assistant, which sends both on to the card; the browser decodes the video and the card plays the sound once you tap Monitor or Answer.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 1120" width="880" height="1120" role="img" aria-label="How video and sound reach you: the door station sends its camera's video and its sound to Home Assistant, which sends both on to your card; the browser decodes the video and the card plays the sound once you tap Monitor or Answer.">
+  <defs>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e3242b"/>
+      <stop offset="1" stop-color="#8a0d12"/>
+    </linearGradient>
+  </defs>
   <style>
-    .bg { fill: #ffffff; }
-    .ink { fill: #1c2b27; }
-    .muted { fill: #5a6b66; }
-    .chip { fill: #f2f6f4; stroke: #c9d6d1; stroke-width: 1.2; }
-    .step { fill: #00463c; }
-    .stepn { fill: #ffffff; }
-    .video { stroke: #1c2b27; stroke-width: 3; fill: none; }
-    .sound { stroke: #0a8f6a; stroke-width: 3; stroke-dasharray: 8 5; fill: none; }
-    .head-v { fill: #1c2b27; }
-    .head-s { fill: #0a8f6a; }
-    .soundt { fill: #0a8f6a; }
-    .tap { fill: #e3f5ec; stroke: #0a8f6a; stroke-width: 1.2; }
-    .rule { stroke: #dfe7e4; stroke-width: 1; }
     text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    .title { font-size: 22px; font-weight: 700; }
-    .h { font-size: 17px; font-weight: 700; }
-    .t { font-size: 14px; font-weight: 600; }
-    .s { font-size: 12.5px; }
-    .lab { font-size: 12.5px; font-weight: 600; }
-    @media (prefers-color-scheme: dark) {
-      .bg { fill: #0f1715; }
-      .ink { fill: #e6eeeb; }
-      .muted { fill: #9fb0aa; }
-      .chip { fill: #18231f; stroke: #2c3a35; }
-      .step { fill: #2f9e7f; }
-      .video { stroke: #e6eeeb; }
-      .head-v { fill: #e6eeeb; }
-      .sound { stroke: #5fd6a8; }
-      .head-s, .soundt { fill: #5fd6a8; }
-      .tap { fill: #12302a; stroke: #5fd6a8; }
-      .rule { stroke: #24312d; }
-    }
+    .title { font-size: 40px; font-weight: 700; fill: #ffffff; }
+    .sub { font-size: 20px; fill: #9a9a9e; }
+    .h { font-size: 30px; font-weight: 700; fill: #ffffff; }
+    .n { font-size: 24px; font-weight: 700; fill: #ffffff; }
+    .t { font-size: 24px; font-weight: 600; fill: #f2f2f3; }
+    .s { font-size: 19px; fill: #a8a8ad; }
+    .lab { font-size: 19px; font-weight: 600; }
+    .chip { fill: #2c2c2f; stroke: #3d3d41; stroke-width: 1.5; }
+    .video { stroke: #d4d4d8; stroke-width: 5; fill: none; }
+    .sound { stroke: #e3242b; stroke-width: 5; stroke-dasharray: 12 8; fill: none; }
   </style>
-  <rect class="bg" width="560" height="950" rx="16"/>
 
-  <text class="title ink" x="280" y="48" text-anchor="middle">How video and sound reach you</text>
-  <text class="s muted" x="280" y="72" text-anchor="middle">While the door rings, while you talk, and while you monitor</text>
+  <rect width="880" height="1120" rx="28" fill="#1c1c1e"/>
+
+  <text class="title" x="450" y="82" text-anchor="middle">How video and sound reach you</text>
+  <text class="sub" x="450" y="120" text-anchor="middle">While the door rings, while you talk, and while you monitor</text>
 
   <!-- 1 Door station -->
-  <circle class="step" cx="44" cy="118" r="14"/><text class="t stepn" x="44" y="123" text-anchor="middle">1</text>
-  <text class="h ink" x="68" y="124">Door station</text>
-  <rect class="chip" x="70" y="142" width="200" height="64" rx="10"/>
-  <text class="t ink" x="170" y="170" text-anchor="middle">Camera stream</text>
-  <text class="s muted" x="170" y="190" text-anchor="middle">video (H.264)</text>
-  <rect class="chip" x="290" y="142" width="200" height="64" rx="10"/>
-  <text class="t ink" x="390" y="170" text-anchor="middle">Door's sound</text>
-  <text class="s muted" x="390" y="190" text-anchor="middle">G.711 (stream or call)</text>
+  <circle cx="70" cy="190" r="24" fill="url(#screen)"/><text class="n" x="70" y="199" text-anchor="middle">1</text>
+  <text class="h" x="110" y="201">Door station</text>
+  <rect class="chip" x="110" y="232" width="320" height="110" rx="16"/>
+  <text class="t" x="270" y="280" text-anchor="middle">Camera stream</text>
+  <text class="s" x="270" y="312" text-anchor="middle">video (H.264)</text>
+  <rect class="chip" x="470" y="232" width="320" height="110" rx="16"/>
+  <text class="t" x="630" y="280" text-anchor="middle">Door's sound</text>
+  <text class="s" x="630" y="312" text-anchor="middle">G.711 (stream or call)</text>
 
-  <line class="video" x1="170" y1="206" x2="170" y2="282"/>
-  <path class="head-v" d="M162 280 L178 280 L170 292 Z"/>
-  <text class="lab ink" x="182" y="252">video</text>
-  <line class="sound" x1="390" y1="206" x2="390" y2="282"/>
-  <path class="head-s" d="M382 280 L398 280 L390 292 Z"/>
-  <text class="lab soundt" x="402" y="252">sound</text>
+  <line class="video" x1="270" y1="342" x2="270" y2="448"/>
+  <path d="M256 444 L284 444 L270 466 Z" fill="#d4d4d8"/>
+  <text class="lab" x="290" y="412" fill="#d4d4d8">video</text>
+  <line class="sound" x1="630" y1="342" x2="630" y2="448"/>
+  <path d="M616 444 L644 444 L630 466 Z" fill="#e3242b"/>
+  <text class="lab" x="650" y="412" fill="#e3242b">sound</text>
 
   <!-- 2 Home Assistant -->
-  <circle class="step" cx="44" cy="318" r="14"/><text class="t stepn" x="44" y="323" text-anchor="middle">2</text>
-  <text class="h ink" x="68" y="324">Home Assistant</text>
-  <rect class="chip" x="70" y="342" width="420" height="84" rx="10"/>
-  <text class="t ink" x="280" y="370" text-anchor="middle">Hikvision Virtual Indoor Station</text>
-  <text class="s muted" x="280" y="391" text-anchor="middle">one camera session, shared by every card</text>
-  <text class="s muted" x="280" y="410" text-anchor="middle">and sends both on to your card</text>
+  <circle cx="70" cy="500" r="24" fill="url(#screen)"/><text class="n" x="70" y="509" text-anchor="middle">2</text>
+  <text class="h" x="110" y="511">Home Assistant</text>
+  <rect class="chip" x="110" y="540" width="680" height="130" rx="16"/>
+  <text class="t" x="450" y="588" text-anchor="middle">Hikvision Virtual Indoor Station</text>
+  <text class="s" x="450" y="621" text-anchor="middle">one camera session, shared by every card,</text>
+  <text class="s" x="450" y="648" text-anchor="middle">sends both on to your card</text>
 
-  <line class="video" x1="170" y1="426" x2="170" y2="502"/>
-  <path class="head-v" d="M162 500 L178 500 L170 512 Z"/>
-  <line class="sound" x1="390" y1="426" x2="390" y2="502"/>
-  <path class="head-s" d="M382 500 L398 500 L390 512 Z"/>
+  <line class="video" x1="270" y1="670" x2="270" y2="776"/>
+  <path d="M256 772 L284 772 L270 794 Z" fill="#d4d4d8"/>
+  <line class="sound" x1="630" y1="670" x2="630" y2="776"/>
+  <path d="M616 772 L644 772 L630 794 Z" fill="#e3242b"/>
 
-  <!-- 3 The card -->
-  <circle class="step" cx="44" cy="538" r="14"/><text class="t stepn" x="44" y="543" text-anchor="middle">3</text>
-  <text class="h ink" x="68" y="544">Your dashboard (browser or app)</text>
-  <rect class="chip" x="70" y="562" width="200" height="80" rx="10"/>
-  <text class="t ink" x="170" y="590" text-anchor="middle">On screen</text>
-  <text class="s muted" x="170" y="610" text-anchor="middle">decoded by the browser</text>
-  <text class="s muted" x="170" y="628" text-anchor="middle">(WebCodecs)</text>
-  <rect class="chip" x="290" y="562" width="200" height="80" rx="10"/>
-  <text class="t ink" x="390" y="590" text-anchor="middle">Out loud</text>
-  <text class="s muted" x="390" y="610" text-anchor="middle">played by the card</text>
-  <text class="s muted" x="390" y="628" text-anchor="middle">(Web Audio)</text>
+  <!-- 3 Your dashboard -->
+  <circle cx="70" cy="828" r="24" fill="url(#screen)"/><text class="n" x="70" y="837" text-anchor="middle">3</text>
+  <text class="h" x="110" y="839">Your dashboard (browser or app)</text>
+  <rect class="chip" x="110" y="868" width="320" height="130" rx="16"/>
+  <text class="t" x="270" y="916" text-anchor="middle">On screen</text>
+  <text class="s" x="270" y="949" text-anchor="middle">decoded by the browser</text>
+  <text class="s" x="270" y="976" text-anchor="middle">(WebCodecs)</text>
+  <rect class="chip" x="470" y="868" width="320" height="130" rx="16"/>
+  <text class="t" x="630" y="916" text-anchor="middle">Out loud</text>
+  <text class="s" x="630" y="949" text-anchor="middle">played by the card</text>
+  <text class="s" x="630" y="976" text-anchor="middle">(Web Audio)</text>
 
-  <rect class="tap" x="70" y="662" width="420" height="44" rx="22"/>
-  <text class="t ink" x="280" y="689" text-anchor="middle">Tap Monitor or Answer to hear the door</text>
-
-  <line class="rule" x1="40" y1="736" x2="520" y2="736"/>
-
-  <!-- Talking -->
-  <text class="h ink" x="40" y="770">Talking goes the other way</text>
-  <text class="s muted" x="40" y="795">Your microphone → Home Assistant → the door: over the call</text>
-  <text class="s muted" x="40" y="814">once answered, otherwise through the door's speaker.</text>
-
-  <!-- Fallback -->
-  <text class="h ink" x="40" y="856">Fallback</text>
-  <text class="s muted" x="40" y="881">A browser without WebCodecs gets Home Assistant's camera</text>
-  <text class="s muted" x="40" y="900">player instead. Over WebRTC it plays the door's sound;</text>
-  <text class="s muted" x="40" y="919">over HLS, which some phones and apps use, it has none.</text>
+  <rect x="110" y="1022" width="680" height="64" rx="32" fill="url(#screen)"/>
+  <text class="t" x="450" y="1062" text-anchor="middle" fill="#ffffff">Tap Monitor or Answer to hear the door</text>
 </svg>

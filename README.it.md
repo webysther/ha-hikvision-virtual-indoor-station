@@ -223,7 +223,7 @@ muto quando usa HLS (le app di Home Assistant spesso lo fanno). Per parlare
 serve Home Assistant aperto in HTTPS.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/media-flow.svg" alt="Come il video e il suono della porta arrivano a te: la telecamera e il suono della porta vanno a Home Assistant, che li manda alla scheda; il browser decodifica il video e la scheda riproduce il suono" width="420">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/media-flow.svg" alt="Come il video e il suono della porta arrivano a te: la telecamera e il suono della porta vanno a Home Assistant, che li manda alla scheda; il browser decodifica il video e la scheda riproduce il suono">
 </p>
 
 ## App per dispositivi mobili

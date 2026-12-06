@@ -215,7 +215,7 @@ when it plays HLS (the Home Assistant apps often do).
 Talking needs Home Assistant opened over HTTPS.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/media-flow.svg" alt="How the door's video and sound reach you: the door station's camera and sound go to Home Assistant, which sends both on to the card; the browser decodes the video and the card plays the sound" width="420">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/media-flow.svg" alt="How the door's video and sound reach you: the door station's camera and sound go to Home Assistant, which sends both on to the card; the browser decodes the video and the card plays the sound">
 </p>
 
 ## Mobile apps
