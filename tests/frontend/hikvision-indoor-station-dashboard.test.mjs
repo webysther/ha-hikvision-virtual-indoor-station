@@ -173,6 +173,40 @@ describe("generateDashboard", () => {
     assert.equal(views[0].sections.length, 2);
   });
 
+  it("shows the motion of a door station after its visits: its charts and the weeks of its counter", () => {
+    const { views } = generateDashboard(homeAssistant(["front", "back"]));
+    const motion = views[1].sections[3];
+    assert.deepEqual(motion.cards, [
+      { type: "heading", heading: "Motion" },
+      {
+        type: "picture-entity",
+        entity: STATIONS.front.entities.motion_by_hour,
+        show_name: false,
+        show_state: false,
+        grid_options: { columns: 12 },
+      },
+      {
+        type: "picture-entity",
+        entity: STATIONS.front.entities.motion_by_day,
+        show_name: false,
+        show_state: false,
+        grid_options: { columns: 12 },
+      },
+      {
+        type: "statistics-graph",
+        entities: [STATIONS.front.entities.motion_events],
+        period: "week",
+        stat_types: ["change"],
+        chart_type: "bar",
+        days_to_show: 91,
+        grid_options: { columns: 12 },
+      },
+    ]);
+    // In the language of the user
+    const italian = generateDashboard({ ...homeAssistant(["front"]), language: "it" });
+    assert.equal(italian.views[0].sections[3].cards[0].heading, "Movimento");
+  });
+
   it("shows the charts alone when the counters are not there", () => {
     const hass = homeAssistant(["front"]);
     for (const key of ["visits", "missed_visits"]) {

@@ -39,6 +39,9 @@ export const KEYS = [
   "missed_visits",
   "visits_by_hour",
   "visits_by_day",
+  "motion_events",
+  "motion_by_hour",
+  "motion_by_day",
 ];
 
 /** The charts of the visits (image entities), in the order they are shown. */
@@ -47,7 +50,13 @@ export const CHARTS = ["visits_by_hour", "visits_by_day"];
 /** The counters of the visits, whose statistics show the visits of each week. */
 export const COUNTERS = ["visits", "missed_visits"];
 
-/** The statistics of the visits cover a quarter: 13 weeks. */
+/** The charts of the motion (image entities), in the order they are shown. */
+export const MOTION_CHARTS = ["motion_by_hour", "motion_by_day"];
+
+/** The counter of the motion, whose statistics show the motion of each week. */
+export const MOTION_COUNTERS = ["motion_events"];
+
+/** The statistics of the visits and of the motion cover a quarter: 13 weeks. */
 export const STATISTICS_DAYS = 13 * 7;
 
 /**
@@ -217,6 +226,7 @@ export const TEXTS = {
     no_station: "No door station yet: add one in Settings → Devices & services.",
     activity: "Activity",
     visits: "Visits",
+    motion: "Motion",
     monitor: "Monitor",
     stop_monitor: "Stop monitoring",
     live: "Live",
@@ -260,6 +270,7 @@ export const TEXTS = {
     no_station: "Ancora nessun citofono: aggiungine uno in Impostazioni → Dispositivi e servizi.",
     activity: "Attività",
     visits: "Visite",
+    motion: "Movimento",
     monitor: "Monitora",
     stop_monitor: "Interrompi",
     live: "Dal vivo",
@@ -304,6 +315,7 @@ export const TEXTS = {
     no_station: "Nenhum porteiro ainda: adicione um em Configurações → Dispositivos e serviços.",
     activity: "Atividade",
     visits: "Visitas",
+    motion: "Movimento",
     monitor: "Monitorar",
     stop_monitor: "Parar",
     live: "Ao vivo",
@@ -378,7 +390,8 @@ export function viewPath(name, taken) {
 }
 
 /**
- * Return the card of a chart of the visits: its image, the width of its section.
+ * Return the card of a chart of the visits or the motion: its image, the width of its
+ * section.
  *
  * @param {string} entity
  */
@@ -393,12 +406,12 @@ export function chartPicture(entity) {
 }
 
 /**
- * Return the visits of each week of the last quarter, from the statistics of the
- * counters.
+ * Return what the counters (of the visits, or of the motion) counted each week of the
+ * last quarter, from their statistics.
  *
  * @param {string[]} entities
  */
-export function visitsStatistics(entities) {
+export function weeklyStatistics(entities) {
   return {
     type: "statistics-graph",
     entities,
@@ -408,6 +421,31 @@ export function visitsStatistics(entities) {
     days_to_show: STATISTICS_DAYS,
     grid_options: { columns: 12 },
   };
+}
+
+/**
+ * Return the section of what a door station keeps (its visits, or its motion): its
+ * charts and the weeks of its counters; none without any of them.
+ *
+ * @param {Station} station
+ * @param {string} heading
+ * @param {string[]} chartKeys
+ * @param {string[]} counterKeys
+ */
+export function historySections(station, heading, chartKeys, counterKeys) {
+  const charts = chartKeys.map((key) => station.entities[key]).filter(Boolean);
+  const counters = counterKeys.map((key) => station.entities[key]).filter(Boolean);
+  if (!charts.length && !counters.length) return [];
+  return [
+    {
+      type: "grid",
+      cards: [
+        { type: "heading", heading },
+        ...charts.map(chartPicture),
+        ...(counters.length ? [weeklyStatistics(counters)] : []),
+      ],
+    },
+  ];
 }
 
 /**
@@ -438,8 +476,8 @@ export function screenSection(screen) {
 }
 
 /**
- * Return the view of a door station: the card, its activity, its visits and its touch
- * screen. Its tab shows its name: a tab with an icon shows the icon alone.
+ * Return the view of a door station: the card, its activity, its visits, its motion
+ * and its touch screen. Its tab shows its name: a tab with an icon shows the icon alone.
  *
  * @param {Station} station
  * @param {Hass} hass
@@ -450,21 +488,6 @@ export function stationView(station, hass, path = viewPath(station.name, new Set
   const activity = ["doorbell", "call", "sip_registered"]
     .map((key) => station.entities[key])
     .filter(Boolean);
-  const charts = CHARTS.map((key) => station.entities[key]).filter(Boolean);
-  const counters = COUNTERS.map((key) => station.entities[key]).filter(Boolean);
-  const visits =
-    charts.length || counters.length
-      ? [
-          {
-            type: "grid",
-            cards: [
-              { type: "heading", heading: texts.visits },
-              ...charts.map(chartPicture),
-              ...(counters.length ? [visitsStatistics(counters)] : []),
-            ],
-          },
-        ]
-      : [];
   return {
     title: station.name,
     path,
@@ -479,7 +502,8 @@ export function stationView(station, hass, path = viewPath(station.name, new Set
           { type: "logbook", target: { entity_id: activity }, hours_to_show: 48 },
         ],
       },
-      ...visits,
+      ...historySections(station, texts.visits, CHARTS, COUNTERS),
+      ...historySections(station, texts.motion, MOTION_CHARTS, MOTION_COUNTERS),
       ...(station.screen ? [screenSection(station.screen)] : []),
     ],
   };

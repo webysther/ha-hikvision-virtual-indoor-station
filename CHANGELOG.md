@@ -8,6 +8,13 @@ are `YEAR.MONTH.PATCH`.
 
 ### Added
 
+- How often the camera sees motion, as the visits: **Motion events**, a counter
+  whose statistics give the motion of each day, week or month, and two charts,
+  **Motion by hour** (a 24-hour clock of the last 8 weeks, with its three busiest
+  hours) and **Motion by day** (each of the last 28 days). The dashboard shows them
+  after the visits, in blue. Only for a door station that notifies motion; its
+  motion is kept in Home Assistant by quarter of an hour (how many times, never a
+  picture), and forgotten when the door station is removed.
 - What the camera writes over its picture: **Date on video** and **Name on
   video**, disabled by default. The name shows on every snapshot the phones get:
   turn it off to keep it out of them. Requires aiohikvision 0.2.2.

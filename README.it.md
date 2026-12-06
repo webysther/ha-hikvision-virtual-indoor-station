@@ -65,7 +65,8 @@ parli, riagganci o rifiuti la chiamata, e apri la porta.
   suoi flussi mandano un'immagine intera, entro gli intervalli che indica.
 - **Vedi il movimento** davanti alla porta: un sensore di movimento, che il
   citofono segnala all'istante, e il suo rilevamento del movimento acceso e
-  regolato da Home Assistant.
+  regolato da Home Assistant; ogni movimento è contato e appare in grafici per
+  ora e per giorno, come le visite.
 - **Gestisci il suo schermo touch** (un modulo DS-KD-TDM): luminosità, tema,
   pagina iniziale e suono dei tasti; le immagini che mostra quando nessuno lo usa
   (aggiungine una da un file, scegli quella mostrata e vedila in Home Assistant);
@@ -188,7 +189,10 @@ installare.
   porta (un orologio di 24 ore delle ultime 8 settimane), le visite di ciascuno
   degli ultimi 28 giorni (con i fine settimana in ombra) e quelle di ogni
   settimana dell'ultimo trimestre. Verde è risposta, ambra persa e rosso
-  rifiutata, come i tasti della scheda. Un citofono con lo schermo touch lo
+  rifiutata, come i tasti della scheda. Un citofono che segnala il movimento ha
+  il suo movimento subito dopo, in blu: quando la sua telecamera lo vede, le tre
+  ore di maggior movimento, e quanti in ogni giorno e settimana. Un citofono con
+  lo schermo touch lo
   mostra anche nella sua vista: l'immagine che mostra, quando l'ha aggiunta Home
   Assistant, e la selezione che la sceglie.
 - **La scheda**: **Hikvision Virtual Indoor Station** nella scelta delle schede
@@ -346,9 +350,9 @@ actions:
 **Elimina**, nei tre puntini del citofono, lo rimuove con il suo dispositivo e le
 sue entità. Poi punta la linea VoIP del citofono altrove (o disattivala), e
 disinstalla l'integrazione dal Marketplace. Una sola app si rimuove con
-**Elimina** nei tre puntini della sua riga, sotto il suo citofono. Le visite di
-un citofono vengono dimenticate con lui, e le copie delle immagini aggiunte al
-suo schermo touch.
+**Elimina** nei tre puntini della sua riga, sotto il suo citofono. Le visite e il
+movimento di un citofono vengono dimenticati con lui, e le copie delle immagini
+aggiunte al suo schermo touch.
 
 ## Come vengono aggiornati i dati
 
@@ -380,6 +384,9 @@ suo schermo touch.
   8 settimane sono conservate in Home Assistant (quando ha suonato la porta e
   come è finita la chiamata, niente su chi ha suonato). I grafici vengono
   disegnati quando una plancia li mostra.
+- **Il movimento** viene contato ogni volta che il sensore di movimento si
+  accende, per quarto d'ora, e quello delle ultime 8 settimane è conservato in
+  Home Assistant (quante volte, mai un'immagine).
 
 ## Limitazioni note
 
@@ -502,6 +509,8 @@ con il modello e il firmware, che abbia funzionato o no, ed entra nella tabella.
 | CPU usage, Video sessions (diagnostica) | Quanto è carico il citofono: la sua CPU, e quanti client trasmettono il suo video |
 | Visits, Missed visits (sensori) | Quante visite sono arrivate, e quante perse: contatori le cui statistiche danno le visite di ogni giorno, settimana o mese |
 | Visits by hour, Visits by day (immagini) | Grafici: quando suona la porta (24 ore, le ultime 8 settimane), e le visite di ciascuno degli ultimi 28 giorni; verde risposta, ambra persa, rosso rifiutata |
+| Motion events (sensore) | Quante volte la telecamera ha visto iniziare un movimento: un contatore le cui statistiche danno il movimento di ogni giorno, settimana o mese; solo quando il citofono segnala il movimento |
+| Motion by hour, Motion by day (immagini) | Grafici: quando la telecamera vede movimento (24 ore, le ultime 8 settimane, con le tre ore di maggior movimento), e quanti in ciascuno degli ultimi 28 giorni; solo quando il citofono segnala il movimento |
 | Answer, Hang up, Reject (pulsanti) | Agiscono sulla chiamata in corso |
 | Microphone volume, Speaker volume, Call volume (configurazione) | I volumi del citofono |
 | Door open time (configurazione) | Quanto resta aperta una porta, in secondi; una per porta |

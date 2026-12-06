@@ -1,17 +1,17 @@
-"""The charts of the visits of a door station, drawn as SVG (pure: no I/O).
+"""The charts of the visits and of the motion of a door station, as SVG (pure: no I/O).
 
-When the door rings, as a 24-hour clock, and the visits of each of the last days. As
-the charts of ha-arpa-piemonte, they carry no words, only numbers, so they read the
-same in every language; their colours are those of the keys of the card (answered
-green, rejected red) and of a missed call (amber), and read on a light or a dark
-background.
+When the door rings, or its camera sees motion, as a 24-hour clock, and how often on
+each of the last days. As the charts of ha-arpa-piemonte, they carry no words, only
+numbers, so they read the same in every language; their colours are those of the keys
+of the card (answered green, rejected red, active blue) and of a missed call (amber),
+and read on a light or a dark background.
 """
 
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Iterable, Sequence
-from datetime import date, timedelta, tzinfo
+from collections.abc import Iterable, Mapping, Sequence
+from datetime import date, datetime, timedelta, tzinfo
 import math
 from typing import Final
 
@@ -32,6 +32,15 @@ COLORS: Final = {
 error colours, which the card uses for its keys."""
 ORDER: Final = (Outcome.ANSWERED, Outcome.MISSED, Outcome.REJECTED)
 """How the outcomes stack: from the centre of the clock, from the bottom of a bar."""
+LAYERS: Final = tuple(COLORS[outcome] for outcome in ORDER)
+"""The layers of the charts of the visits: the colours of the outcomes, in order."""
+MOTION_COLOR: Final = "#03a9f4"
+"""The colour of the motion: the default of Home Assistant's primary colour, which
+the card uses for an active key."""
+SPAN: Final = "\N{EN DASH}"
+"""Between the hours an hour of the clock goes from and to (an en dash)."""
+BUSIEST_HOURS: Final = 3
+"""The hours the clock of the motion names on its right, the busiest first."""
 
 STYLE: Final = (
     "text{fill:#888}.grid{stroke:#888;stroke-opacity:.25;fill:none}"
@@ -53,6 +62,11 @@ HOUR_GAP: Final = 1.5
 """Degrees between two hours."""
 HOURS_BETWEEN_LABELS: Final = 3
 TOTAL_FONT_SIZE: Final = 26
+"""The size of the total in the middle, while it fits in the hole."""
+TOTAL_ROOM: Final = 2 * CLOCK_HOLE - 12
+"""The width the total may take in the hole, leaving a margin to the slices."""
+DIGIT_WIDTH: Final = 0.62
+"""The width of a digit of a sans-serif font, in ems (a little over most)."""
 
 # The share of each outcome, on the right of the clock.
 SHARE_LEFT: Final = 268
@@ -86,13 +100,43 @@ def hours_chart(visits: Iterable[Visit], zone: tzinfo) -> str:
     middle holds the number of visits, the right their share by outcome. The visits
     are those of the log (the last HISTORY_DAYS).
     """
-    by_hour: Counter[tuple[int, Outcome]] = Counter()
+    by_hour: Counter[tuple[int, str]] = Counter()
     totals: Counter[Outcome] = Counter()
     for visit in visits:
-        by_hour[visit.rang_at.astimezone(zone).hour, visit.outcome] += 1
+        by_hour[visit.rang_at.astimezone(zone).hour, COLORS[visit.outcome]] += 1
         totals[visit.outcome] += 1
+    return _clock(by_hour, LAYERS, totals.total(), _shares(totals))
+
+
+def motion_hours_chart(quarters: Mapping[datetime, int], zone: tzinfo) -> str:
+    """Return when the camera sees motion: a 24-hour clock of its detections.
+
+    Each hour is a slice whose area grows with its detections; the middle holds their
+    number, the right the busiest hours and their detections. The quarters are those
+    of the log (the last HISTORY_DAYS), in UTC.
+    """
+    by_hour: Counter[tuple[int, str]] = Counter()
+    for quarter, count in quarters.items():
+        by_hour[quarter.astimezone(zone).hour, MOTION_COLOR] += count
+    return _clock(
+        by_hour, (MOTION_COLOR,), by_hour.total(), _busiest(by_hour, MOTION_COLOR)
+    )
+
+
+def _clock(
+    by_hour: Counter[tuple[int, str]],
+    layers: Sequence[str],
+    total: int,
+    side: Sequence[str],
+) -> str:
+    """Draw a 24-hour clock: each hour a slice, stacked by layer.
+
+    The total goes in the middle, and what is on its side on the right. ``by_hour``
+    counts by hour and layer (the colour it is drawn in).
+    """
     busiest = max(
-        (sum(by_hour[hour, o] for o in ORDER) for hour in range(24)), default=0
+        (sum(by_hour[hour, layer] for layer in layers) for hour in range(24)),
+        default=0,
     )
     parts = [
         _open(),
@@ -104,26 +148,17 @@ def hours_chart(visits: Iterable[Visit], zone: tzinfo) -> str:
             x, y = _point(_angle(hour + 0.5), CLOCK_RADIUS + 12)
             parts.append(_text(x, y + FONT_SIZE / 3, str(hour), "middle"))
         reached = 0
-        for outcome in ORDER:
-            count = by_hour[hour, outcome]
+        for layer in layers:
+            count = by_hour[hour, layer]
             if not count:
                 continue
             inner = _radius(reached, busiest)
             reached += count
-            parts.append(
-                _slice(hour, inner, _radius(reached, busiest), COLORS[outcome])
-            )
-    total = totals.total()
-    parts.append(
-        _text(
-            CLOCK_X,
-            CLOCK_Y + TOTAL_FONT_SIZE / 3,
-            str(total),
-            "middle",
-            TOTAL_FONT_SIZE,
-        )
-    )
-    parts.extend(_shares(totals))
+            parts.append(_slice(hour, inner, _radius(reached, busiest), layer))
+    written = str(total)
+    size = min(TOTAL_FONT_SIZE, int(TOTAL_ROOM / (DIGIT_WIDTH * len(written))))
+    parts.append(_text(CLOCK_X, CLOCK_Y + size / 3, written, "middle", size))
+    parts.extend(side)
     parts.append("</svg>")
     return "".join(parts)
 
@@ -133,14 +168,34 @@ def days_chart(visits: Iterable[Visit], today: date, zone: tzinfo) -> str:
 
     The weekends are shaded; under the bars, the day of the month once a week.
     """
-    first = today - timedelta(days=DAYS - 1)
-    by_day: Counter[tuple[date, Outcome]] = Counter()
+    by_day: Counter[tuple[date, str]] = Counter()
     for visit in visits:
-        day = visit.rang_at.astimezone(zone).date()
-        if first <= day <= today:
-            by_day[day, visit.outcome] += 1
+        by_day[visit.rang_at.astimezone(zone).date(), COLORS[visit.outcome]] += 1
+    return _bars(by_day, LAYERS, today)
+
+
+def motion_days_chart(
+    quarters: Mapping[datetime, int], today: date, zone: tzinfo
+) -> str:
+    """Return the detections of motion of each of the last DAYS days, today the last.
+
+    The weekends are shaded; under the bars, the day of the month once a week.
+    """
+    by_day: Counter[tuple[date, str]] = Counter()
+    for quarter, count in quarters.items():
+        by_day[quarter.astimezone(zone).date(), MOTION_COLOR] += count
+    return _bars(by_day, (MOTION_COLOR,), today)
+
+
+def _bars(by_day: Counter[tuple[date, str]], layers: Sequence[str], today: date) -> str:
+    """Draw a bar for each of the last DAYS days, stacked by layer.
+
+    ``by_day`` counts by day and layer (the colour it is drawn in); the days before
+    the chart are left out.
+    """
+    first = today - timedelta(days=DAYS - 1)
     days = [first + timedelta(days=offset) for offset in range(DAYS)]
-    busiest = max(sum(by_day[day, o] for o in ORDER) for day in days)
+    busiest = max(sum(by_day[day, layer] for layer in layers) for day in days)
     ticks = count_ticks(busiest)
     top = ticks[-1]
     plot_width = WIDTH - LEFT - RIGHT
@@ -166,15 +221,15 @@ def days_chart(visits: Iterable[Visit], today: date, zone: tzinfo) -> str:
     for index, day in enumerate(days):
         x = LEFT + (index + BAR_GAP / 2) * step
         reached = 0
-        for outcome in ORDER:
-            count = by_day[day, outcome]
+        for layer in layers:
+            count = by_day[day, layer]
             if not count:
                 continue
             low, high = y_of(reached), y_of(reached + count)
             reached += count
             parts.append(
                 f'<rect x="{x:.1f}" y="{high:.1f}" width="{step * (1 - BAR_GAP):.1f}" '
-                f'height="{low - high:.1f}" fill="{COLORS[outcome]}"/>'
+                f'height="{low - high:.1f}" fill="{layer}"/>'
             )
         if (DAYS - 1 - index) % DAYS_BETWEEN_LABELS == 0:
             parts.append(
@@ -235,6 +290,33 @@ def _shares(totals: Counter[Outcome]) -> Sequence[str]:
         if total:
             share = f"{round(100 * count / total)}%"
             parts.append(_text(left + 18, mark_y + 24, share))
+    return parts
+
+
+def _busiest(by_hour: Counter[tuple[int, str]], color: str) -> Sequence[str]:
+    """Draw the busiest hours, the busiest first: each its count, and its span.
+
+    The earlier hour first among those as busy; hours without any are left out.
+    """
+    hours = sorted(
+        (hour for hour in range(24) if by_hour[hour, color]),
+        key=lambda hour: (-by_hour[hour, color], hour),
+    )[:BUSIEST_HOURS]
+    column = SHARE_WIDTH / BUSIEST_HOURS
+    mark_y = SHARE_TOP + SHARE_HEIGHT + 22
+    parts: list[str] = []
+    for index, hour in enumerate(hours):
+        left = SHARE_LEFT + index * column
+        parts.append(f'<circle cx="{left + 6}" cy="{mark_y}" r="5" fill="{color}"/>')
+        parts.append(
+            _text(
+                left + 18,
+                mark_y + COUNT_FONT_SIZE / 3,
+                str(by_hour[hour, color]),
+                size=COUNT_FONT_SIZE,
+            )
+        )
+        parts.append(_text(left + 18, mark_y + 24, f"{hour}{SPAN}{(hour + 1) % 24}"))
     return parts
 
 

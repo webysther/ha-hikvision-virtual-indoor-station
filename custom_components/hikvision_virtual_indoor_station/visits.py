@@ -121,6 +121,11 @@ class VisitLog:
         oldest = _oldest()
         return tuple(visit for visit in self._visits if visit.rang_at >= oldest)
 
+    def latest(self) -> datetime | None:
+        """Return when the last visit kept came; None without any."""
+        recent = self.recent()
+        return recent[-1].rang_at if recent else None
+
     def total(self, outcome: Outcome | None = None) -> int:
         """Return how many visits ever came, or ended in an outcome."""
         if outcome is None:

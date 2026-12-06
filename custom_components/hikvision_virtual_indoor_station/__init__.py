@@ -55,6 +55,7 @@ from .coordinator import (
     read_door_modes,
 )
 from .dashboard import async_offer_the_frontend
+from .motion import MotionLog
 from .phones import Phones
 from .screen import ScreenCoordinator, ScreenCopies, read_screen
 from .station import IndoorStation
@@ -148,6 +149,7 @@ async def async_setup_entry(
     station.device, station.streaming = device, device.streaming
     station.streams = streams
     await station.visits.async_load()
+    await station.motion_log.async_load()
     _poll(
         station,
         Health(info.outputs, load),
@@ -234,7 +236,7 @@ def _follow_motion(
     """Keep its alert stream open while it notifies the motion of its camera.
 
     The stream ends with the entry; a door station that refuses it (or has none) leaves
-    the motion sensor unavailable.
+    the motion sensor unavailable. Each detection goes to its motion log.
     """
     motion = (
         next((source for source in events.sources if source.kind == "motion"), None)
@@ -244,6 +246,7 @@ def _follow_motion(
     if events is None or motion is None:
         return
     station.events, station.motion = events, motion
+    entry.async_on_unload(station.motion_log.async_follow(events, motion))
     entry.async_create_background_task(
         hass, events.run(), f"{DOMAIN} alert stream {entry.entry_id}"
     )
@@ -276,9 +279,10 @@ async def async_remove_entry(
 ) -> None:
     """Forget what is kept of a door station that is removed.
 
-    Its visits, its pictures' copies, and the repair issue of its options.
+    Its visits, its motion, its pictures' copies, and the repair issue of its options.
     """
     await VisitLog(hass, entry.entry_id).async_remove()
+    await MotionLog(hass, entry.entry_id).async_remove()
     ir.async_delete_issue(hass, DOMAIN, sip.missing_issue_id(entry))
     assert entry.unique_id is not None  # the serial of the door station (config flow)
     await ScreenCopies(hass, entry.unique_id).async_remove()

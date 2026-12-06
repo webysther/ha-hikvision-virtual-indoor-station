@@ -1,10 +1,10 @@
-"""The charts of the visits of a door station, and the picture its screen shows.
+"""The charts of the visits and the motion of a door station, and its screen's picture.
 
-A chart (as in ha-arpa-piemonte) is drawn when it is asked for, from the visits kept
-(a few kilobytes of SVG, no request to the door). A dashboard asks again when its state
-changes, at each visit, and when its access token is renewed (every 5 minutes): its
-days move on soon after midnight without a timer of its own. Its state is when the last
-visit came.
+A chart (as in ha-arpa-piemonte) is drawn when it is asked for, from the visits or the
+motion kept (a few kilobytes of SVG, no request to the door). A dashboard asks again
+when its state changes, at each visit or detection, and when its access token is
+renewed (every 5 minutes): its days move on soon after midnight without a timer of its
+own. Its state is when the last visit or detection came.
 
 The door station never gives its pictures back: the picture shown is the copy kept when
 Home Assistant added it (ScreenCopies); one added on its web page has none.
@@ -15,7 +15,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, tzinfo
-from typing import Final
+from typing import Final, Protocol
 
 from homeassistant.components.image import ImageEntity, ImageEntityDescription
 from homeassistant.core import HomeAssistant, callback
@@ -23,10 +23,9 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from . import IndoorStationConfigEntry
-from .charts import days_chart, hours_chart
+from .charts import days_chart, hours_chart, motion_days_chart, motion_hours_chart
 from .entity import IndoorStationEntity, ScreenEntity
 from .station import IndoorStation
-from .visits import Visit
 
 # The charts are drawn from the visits kept in Home Assistant: nothing to ask the door
 PARALLEL_UPDATES = 0
@@ -37,24 +36,58 @@ JPEG: Final = "image/jpeg"
 """The type of the touch screen's pictures: the door station takes only JPG."""
 
 
+class History(Protocol):
+    """What a chart is drawn from: the visits, or the motion, kept."""
+
+    def async_add_listener(self, listener: Callable[[], None]) -> Callable[[], None]:
+        """Call a listener when something is added; return what removes it."""
+
+    def latest(self) -> datetime | None:
+        """Return when the last thing kept came; None without any."""
+
+
 @dataclass(frozen=True, kw_only=True)
 class ChartDescription(ImageEntityDescription):
-    """A chart of the visits."""
+    """A chart of the visits, or of the motion."""
 
-    draw_fn: Callable[[tuple[Visit, ...], datetime, tzinfo], str]
-    """Draw the chart of the visits, at a moment, in a time zone."""
+    history_fn: Callable[[IndoorStation], History]
+    """What the chart is drawn from."""
+    draw_fn: Callable[[IndoorStation, datetime, tzinfo], str]
+    """Draw the chart, at a moment, in a time zone."""
 
 
-CHARTS: Final = (
+VISIT_CHARTS: Final = (
     ChartDescription(
         key="visits_by_hour",
         translation_key="visits_by_hour",
-        draw_fn=lambda visits, _now, zone: hours_chart(visits, zone),
+        history_fn=lambda station: station.visits,
+        draw_fn=lambda station, _now, zone: hours_chart(station.visits.recent(), zone),
     ),
     ChartDescription(
         key="visits_by_day",
         translation_key="visits_by_day",
-        draw_fn=lambda visits, now, zone: days_chart(visits, now.date(), zone),
+        history_fn=lambda station: station.visits,
+        draw_fn=lambda station, now, zone: days_chart(
+            station.visits.recent(), now.date(), zone
+        ),
+    ),
+)
+MOTION_CHARTS: Final = (
+    ChartDescription(
+        key="motion_by_hour",
+        translation_key="motion_by_hour",
+        history_fn=lambda station: station.motion_log,
+        draw_fn=lambda station, _now, zone: motion_hours_chart(
+            station.motion_log.recent(), zone
+        ),
+    ),
+    ChartDescription(
+        key="motion_by_day",
+        translation_key="motion_by_day",
+        history_fn=lambda station: station.motion_log,
+        draw_fn=lambda station, now, zone: motion_days_chart(
+            station.motion_log.recent(), now.date(), zone
+        ),
     ),
 )
 
@@ -64,15 +97,16 @@ async def async_setup_entry(
     entry: IndoorStationConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add the charts of the visits of the door station."""
+    """Add the charts of the visits, and of the motion when it notifies motion."""
     station = entry.runtime_data
-    async_add_entities(ChartImage(hass, station, description) for description in CHARTS)
+    charts = VISIT_CHARTS + (MOTION_CHARTS if station.motion is not None else ())
+    async_add_entities(ChartImage(hass, station, description) for description in charts)
     if station.screen is not None:
         async_add_entities([ScreenPictureImage(hass, station)])
 
 
 class ChartImage(IndoorStationEntity, ImageEntity):
-    """A chart of the visits of the door station, as SVG."""
+    """A chart of the visits, or of the motion, of the door station, as SVG."""
 
     entity_description: ChartDescription
     _attr_content_type = SVG
@@ -83,20 +117,20 @@ class ChartImage(IndoorStationEntity, ImageEntity):
         station: IndoorStation,
         description: ChartDescription,
     ) -> None:
-        """Create a chart and draw it with the visits kept."""
+        """Create a chart, last changed when the last thing it draws came."""
         IndoorStationEntity.__init__(self, station, description.key)
         ImageEntity.__init__(self, hass)
         self.entity_description = description
-        recent = station.visits.recent()
-        self._attr_image_last_updated = recent[-1].rang_at if recent else None
+        self._history = description.history_fn(station)
+        self._attr_image_last_updated = self._history.latest()
 
     async def async_added_to_hass(self) -> None:
-        """Change with each visit: a dashboard then asks for the chart again."""
+        """Change with each addition: a dashboard then asks for the chart again."""
         await super().async_added_to_hass()
-        self.async_on_remove(self.station.visits.async_add_listener(self._visited))
+        self.async_on_remove(self._history.async_add_listener(self._added))
 
     @callback
-    def _visited(self) -> None:
+    def _added(self) -> None:
         self._attr_image_last_updated = dt_util.utcnow()
         self.async_write_ha_state()
 
@@ -104,9 +138,7 @@ class ChartImage(IndoorStationEntity, ImageEntity):
         """Draw the chart now, in the time zone of Home Assistant."""
         now = dt_util.now()
         zone = dt_util.get_default_time_zone()
-        return self.entity_description.draw_fn(
-            self.station.visits.recent(), now, zone
-        ).encode()
+        return self.entity_description.draw_fn(self.station, now, zone).encode()
 
 
 class ScreenPictureImage(ScreenEntity, ImageEntity):

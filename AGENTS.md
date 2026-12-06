@@ -107,6 +107,9 @@ custom_components/hikvision_virtual_indoor_station/
                    ended), kept 8 weeks in the storage of Home Assistant, with
                    the totals the counters read (sensor.py); charts.py draws
                    them as SVG without words (pure), image.py serves them
+  motion.py        MotionLog: each time the motion sensor turns on, counted by
+                   quarter of an hour (UTC) and kept 8 weeks the same way, with
+                   the total the counter reads; drawn as the visits
   entity.py        the device of the door station; event.py (the doorbell:
                    ring, answered, rejected, missed, ended; the access: how a
                    door opened, the alarms), sensor.py (the
@@ -188,7 +191,7 @@ Users' automations and dashboards depend on what the integration exposes.
   `reject`, `open_door_<number>`, `hold_open_<number>`, `access`,
   `output_<number>`, `input_<number>`,
   `cpu_usage`, `video_sessions`, `clock_offset`, `visits`, `missed_visits`, `visits_by_hour`,
-  `visits_by_day`, `screen_picture` (select and image), `screen_text`,
+  `visits_by_day`, `motion_events`, `motion_by_hour`, `motion_by_day`, `screen_picture` (select and image), `screen_text`,
   `screen_text_shown`, and the settings (`SETTING_KEYS` of
   `setting.py`; a door's setting ends with `_<door number>`, a call button's with
   `_<button id>`, a stream's with `_<stream id>`: `keyframe_interval_101`). The touch screen's

@@ -1,4 +1,4 @@
-"""The call of the door station, its visits, its outputs, inputs, load and clock."""
+"""The call of the door station, its visits and motion, outputs, inputs, load, clock."""
 
 from __future__ import annotations
 
@@ -33,10 +33,10 @@ async def async_setup_entry(
     entry: IndoorStationConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add the call sensor, and the sensors of the outputs, inputs, load and clock.
+    """Add the call sensor, the counters, and the sensors of its parts and state.
 
     An output or input has a sensor when its use can change; the load and the clock,
-    where the door station says them.
+    where the door station says them; the motion counter, where it notifies motion.
     """
     station = entry.runtime_data
     assert station.health is not None  # created before the platforms
@@ -54,6 +54,8 @@ async def async_setup_entry(
             for item in changeable_inputs(station.info)
         ),
     ]
+    if station.motion is not None:
+        entities.append(MotionEventsSensor(station))
     if load.cpu_percent is not None:
         entities.append(CpuSensor(station))
     if load.video_sessions is not None:
@@ -217,6 +219,33 @@ class VisitsSensor(IndoorStationEntity, SensorEntity):
     def native_value(self) -> int:
         """The number of visits so far."""
         return self.station.visits.total(self._outcome)
+
+
+class MotionEventsSensor(IndoorStationEntity, SensorEntity):
+    """How many times its camera ever saw motion start: a counter for the statistics.
+
+    Home Assistant's long-term statistics keep its change by hour, so a statistics
+    graph shows the motion of each day, week or month.
+    """
+
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _attr_translation_key = "motion_events"
+
+    def __init__(self, station: IndoorStation) -> None:
+        """Create the counter of the motion."""
+        super().__init__(station, "motion_events")
+
+    async def async_added_to_hass(self) -> None:
+        """Count again with each detection."""
+        await super().async_added_to_hass()
+        self.async_on_remove(
+            self.station.motion_log.async_add_listener(self.async_write_ha_state)
+        )
+
+    @property
+    def native_value(self) -> int:
+        """The number of detections so far."""
+        return self.station.motion_log.total
 
 
 class ClockOffsetSensor(IndoorStationEntity, SensorEntity):

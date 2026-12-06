@@ -24,6 +24,9 @@ export const STATIONS = {
       missed_visits: "sensor.front_door_missed_visits",
       visits_by_hour: "image.front_door_visits_by_hour",
       visits_by_day: "image.front_door_visits_by_day",
+      motion_events: "sensor.front_door_motion_events",
+      motion_by_hour: "image.front_door_motion_by_hour",
+      motion_by_day: "image.front_door_motion_by_day",
     },
   },
   back: {

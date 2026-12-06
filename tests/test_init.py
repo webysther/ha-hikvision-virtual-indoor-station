@@ -378,6 +378,7 @@ async def test_diagnostics(
         "kept": 0,
         "total": {"answered": 0, "rejected": 0, "missed": 0},
     }
+    assert data["motion"] == {"quarters_kept": 0, "total": 0}
     # The device's report (aiohikvision's, anonymized), and the streams
     assert data["report"] == {"library": "0.2.0"}
     assert [stream["id"] for stream in data["streams"]] == ["101", "102"]

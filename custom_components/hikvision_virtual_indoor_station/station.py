@@ -50,6 +50,7 @@ from .const import (
     SIP_KEEPALIVE_TIMEOUT,
     SIP_UNHEARD_GRACE,
 )
+from .motion import MotionLog
 from .screen import ScreenCopies
 from .visits import VisitLog
 
@@ -149,6 +150,8 @@ class IndoorStation:
         self.screen: ScreenCoordinator | None = None
         self.screen_copies = ScreenCopies(hass, info.identity.stable_id)
         self.visits = VisitLog(hass, entry.entry_id)
+        # How often its camera saw motion (followed while it notifies motion)
+        self.motion_log = MotionLog(hass, entry.entry_id)
         # When the door's last keepalive arrived, and since when it is unheard
         self.last_heard: float | None = None
         self._unheard_since = time.monotonic()
@@ -730,10 +733,11 @@ class IndoorStation:
         )
 
     async def async_close(self) -> None:
-        """End the talk and the RTSP sessions, write the visits, drop the issues."""
+        """End the talk and the RTSP sessions, write the logs, drop the issues."""
         ir.async_delete_issue(self.hass, DOMAIN, self.issue_id)
         ir.async_delete_issue(self.hass, DOMAIN, self.clock_issue_id)
         await self.visits.async_flush()
+        await self.motion_log.async_flush()
         if self.live is not None:
             await self.live.close()
         await self.door.close()

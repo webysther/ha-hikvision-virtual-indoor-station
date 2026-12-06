@@ -183,6 +183,12 @@
             "visits_by_day": {
                 "name": "Visitas por dia"
             },
+            "motion_by_hour": {
+                "name": "Movimento por hora"
+            },
+            "motion_by_day": {
+                "name": "Movimento por dia"
+            },
             "screen_picture": {
                 "name": "Foto exibida"
             }
@@ -340,6 +346,9 @@
             },
             "missed_visits": {
                 "name": "Visitas perdidas"
+            },
+            "motion_events": {
+                "name": "Eventos de movimento"
             },
             "output": {
                 "name": "Saída {output}",

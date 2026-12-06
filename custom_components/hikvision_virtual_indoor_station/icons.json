@@ -87,6 +87,12 @@
             "visits_by_day": {
                 "default": "mdi:chart-bar"
             },
+            "motion_by_hour": {
+                "default": "mdi:clock-time-four-outline"
+            },
+            "motion_by_day": {
+                "default": "mdi:chart-bar"
+            },
             "screen_picture": {
                 "default": "mdi:image-outline"
             }
@@ -222,6 +228,9 @@
             },
             "missed_visits": {
                 "default": "mdi:phone-missed"
+            },
+            "motion_events": {
+                "default": "mdi:motion-sensor"
             },
             "output": {
                 "default": "mdi:electric-switch",

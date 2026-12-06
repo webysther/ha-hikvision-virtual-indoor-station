@@ -63,7 +63,8 @@ hang up or refuse the call, and open the door.
   prompt, the date and name written over its video and how often its streams send
   a whole picture, within the ranges it reports.
 - **See motion** in front of the door: a motion sensor, pushed by the door station
-  as it happens, and its motion detection switched and tuned from Home Assistant.
+  as it happens, and its motion detection switched and tuned from Home Assistant;
+  how often it comes is counted, and charted by hour and by day as the visits.
 - **Manage its touch screen** (a DS-KD-TDM module): its brightness, theme, home
   page and key tone; the pictures it shows while nobody uses it (add one from a
   file, choose the one shown and see it in Home Assistant); and the text over them.
@@ -182,6 +183,8 @@ install.
   24-hour clock of the last 8 weeks), the visits of each of the last 28 days
   (weekends shaded) and those of each week of the last quarter. Green is
   answered, amber missed and red refused, as the keys of the card. A door
+  station that notifies motion has its motion next, in blue: when its camera
+  sees it, its three busiest hours, and how often on each day and week. A door
   station with a touch screen has it in its view too: the picture it shows,
   when Home Assistant added it, and the select that chooses it.
 - **The card**: **Hikvision Virtual Indoor Station** in the card picker of any
@@ -333,8 +336,8 @@ in the three dots of the door station removes it, with its device and entities.
 Then point the VoIP line of the door station elsewhere (or disable it), and
 uninstall the integration from the Marketplace. A mobile app alone is removed
 with **Delete** in the three dots of its line, under its door station. The
-visits of a door station are forgotten with it, and the copies of the pictures
-added to its touch screen.
+visits and the motion of a door station are forgotten with it, and the copies
+of the pictures added to its touch screen.
 
 ## How the data is updated
 
@@ -361,6 +364,9 @@ added to its touch screen.
 - **The visits** are counted as each call ends, and those of the last 8 weeks are
   kept in Home Assistant (when the door rang and how the call ended, nothing about
   the caller). The charts are drawn when a dashboard shows them.
+- **The motion** is counted each time the motion sensor turns on, by quarter of
+  an hour, and that of the last 8 weeks is kept in Home Assistant (how many
+  times, never a picture).
 
 ## Known limitations
 
@@ -475,6 +481,8 @@ with its model and firmware, whether it worked or not, and it joins the table.
 | CPU usage, Video sessions (diagnostic) | How loaded the door station is: its CPU, and how many clients stream its video |
 | Visits, Missed visits (sensors) | How many visits came, and were missed: counters whose statistics give the visits of each day, week or month |
 | Visits by hour, Visits by day (images) | Charts: when the door rings (24 hours, the last 8 weeks), and the visits of each of the last 28 days; green answered, amber missed, red refused |
+| Motion events (sensor) | How many times the camera saw motion start: a counter whose statistics give the motion of each day, week or month; only when the door station notifies motion |
+| Motion by hour, Motion by day (images) | Charts: when the camera sees motion (24 hours, the last 8 weeks, with its three busiest hours), and how often on each of the last 28 days; only when the door station notifies motion |
 | Answer, Hang up, Reject (buttons) | Act on the current call |
 | Microphone volume, Speaker volume, Call volume (configuration) | The volumes of the door station |
 | Door open time (configuration) | How long a door stays open, in seconds; one per door |

@@ -1,4 +1,4 @@
-"""The charts of the visits, drawn alone (pure)."""
+"""The charts of the visits and of the motion, drawn alone (pure)."""
 
 from __future__ import annotations
 
@@ -10,9 +10,13 @@ import pytest
 from custom_components.hikvision_virtual_indoor_station.charts import (
     COLORS,
     DAYS,
+    MOTION_COLOR,
+    TOTAL_FONT_SIZE,
     count_ticks,
     days_chart,
     hours_chart,
+    motion_days_chart,
+    motion_hours_chart,
 )
 from custom_components.hikvision_virtual_indoor_station.visits import Outcome, Visit
 
@@ -102,3 +106,62 @@ def test_the_days_of_the_visits() -> None:
     ]
     days = [text for text in texts(svg) if text not in {"0", "1", "2"}]
     assert days == ["6", "13", "20", "27"]
+
+
+def quarter(day: date, hour: int) -> datetime:
+    """Return the quarter from half past an hour of a day in Rome, in UTC."""
+    return datetime(day.year, day.month, day.day, hour, 30, tzinfo=ROME).astimezone(UTC)
+
+
+def test_a_clock_without_motion() -> None:
+    """No detection: the clock is empty, its middle says 0, no hour is named."""
+    svg = motion_hours_chart({}, ROME)
+    assert not fills(svg, "path")
+    assert texts(svg)[8:] == ["0"]
+
+
+def test_the_clock_of_the_motion() -> None:
+    """Each hour a slice in the hours of Rome; the busiest hours on the right."""
+    quarters = {
+        quarter(TODAY, 0): 2,  # 23:30 UTC the day before: midnight in Rome
+        quarter(TODAY, 9): 3,
+        quarter(TODAY - timedelta(days=1), 9): 2,
+        quarter(TODAY, 18): 5,
+        quarter(TODAY, 13): 1,
+    }
+    svg = motion_hours_chart(quarters, ROME)
+    assert set(fills(svg, "path")) == {MOTION_COLOR}
+    assert len(fills(svg, "path")) == 4  # midnight, 9, 13 and 18
+    labels = texts(svg)
+    assert labels[:8] == ["0", "3", "6", "9", "12", "15", "18", "21"]
+    assert labels[8] == "13"  # the detections
+    # The busiest first; as busy, the earlier first; at most three
+    assert labels[9:] == [
+        "5",
+        "9\N{EN DASH}10",
+        "5",
+        "18\N{EN DASH}19",
+        "2",
+        "0\N{EN DASH}1",
+    ]
+
+
+def test_the_days_of_the_motion() -> None:
+    """The detections of each of the last 28 days, in the days of Rome."""
+    quarters = {
+        quarter(TODAY, 10): 4,
+        quarter(TODAY, 11): 3,
+        quarter(TODAY - timedelta(days=3), 10): 2,
+        quarter(TODAY - timedelta(days=DAYS), 10): 9,  # a day before the chart
+    }
+    svg = motion_days_chart(quarters, TODAY, ROME)
+    bars = [rect for rect in ET.fromstring(svg).iter(f"{SVG}rect") if rect.get("fill")]
+    assert [rect.get("fill") for rect in bars] == [MOTION_COLOR, MOTION_COLOR]
+    assert texts(svg)[:5] == ["0", "2", "4", "6", "8"]  # the axis: up to today's 7
+
+
+def test_a_large_total_fits_in_the_middle() -> None:
+    """A total of many digits is written smaller, to stay inside the hole."""
+    root = ET.fromstring(motion_hours_chart({quarter(TODAY, 9): 26868}, ROME))
+    total = next(node for node in root.iter(f"{SVG}text") if node.text == "26868")
+    assert int(total.get("font-size", "0")) < TOTAL_FONT_SIZE

@@ -113,5 +113,10 @@ async def async_get_config_entry_diagnostics(
                 outcome.value: station.visits.total(outcome) for outcome in Outcome
             },
         },
+        # How often its camera saw motion, never when
+        "motion": {
+            "quarters_kept": len(station.motion_log.recent()),
+            "total": station.motion_log.total,
+        },
         "report": report,
     }

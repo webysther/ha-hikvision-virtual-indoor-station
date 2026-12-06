@@ -65,7 +65,8 @@ atende, fala, desliga ou recusa a chamada, e abre a porta.
   fluxos mandam uma imagem inteira, dentro das faixas que ele informa.
 - **Veja o movimento** na frente da porta: um sensor de movimento, que o porteiro
   avisa na hora, e a detecção de movimento dele ligada e ajustada pelo Home
-  Assistant.
+  Assistant; cada movimento é contado e aparece em gráficos por hora e por dia,
+  como as visitas.
 - **Gerencie a tela touch dele** (um módulo DS-KD-TDM): brilho, tema, página
   inicial e som das teclas; as fotos que ela mostra quando ninguém a usa
   (adicione uma a partir de um arquivo, escolha a exibida e veja-a no Home
@@ -184,7 +185,9 @@ instalar.
   (um relógio de 24 horas das últimas 8 semanas), as visitas de cada um dos
   últimos 28 dias (com os fins de semana sombreados) e as de cada semana do
   último trimestre. Verde é atendida, âmbar perdida e vermelho recusada, como as
-  teclas do card. Um porteiro com tela touch também a mostra na sua aba: a foto
+  teclas do card. Um porteiro que avisa movimento tem o movimento em seguida, em
+  azul: quando a câmera o vê, as três horas de mais movimento, e quantos em cada
+  dia e semana. Um porteiro com tela touch também a mostra na sua aba: a foto
   que ela exibe, quando foi o Home Assistant que a enviou, e a seleção que a
   escolhe.
 - **O card**: **Hikvision Virtual Indoor Station** no seletor de cards de
@@ -341,8 +344,8 @@ actions:
 e as entidades dele. Depois aponte a linha VoIP do porteiro para outro lugar (ou
 desligue-a) e desinstale a integração pelo Marketplace. Um aplicativo móvel
 sozinho é removido com **Excluir** nos três pontinhos da linha dele, debaixo do
-porteiro. As visitas de um porteiro são esquecidas junto com ele, e as cópias
-das fotos adicionadas à tela touch dele.
+porteiro. As visitas e o movimento de um porteiro são esquecidos junto com ele,
+e as cópias das fotos adicionadas à tela touch dele.
 
 ## Como os dados são atualizados
 
@@ -374,6 +377,9 @@ das fotos adicionadas à tela touch dele.
   semanas ficam guardadas no Home Assistant (quando a porta tocou e como a
   chamada terminou, nada sobre quem tocou). Os gráficos são desenhados quando um
   dashboard os mostra.
+- **O movimento** é contado cada vez que o sensor de movimento liga, por quarto
+  de hora, e o das últimas 8 semanas fica guardado no Home Assistant (quantas
+  vezes, nunca uma imagem).
 
 ## Limitações conhecidas
 
@@ -488,6 +494,8 @@ com o modelo e o firmware, tendo funcionado ou não, e ele entra na tabela.
 | CPU usage, Video sessions (diagnóstico) | O quanto o porteiro está carregado: a CPU, e quantos clientes transmitem o vídeo dele |
 | Visits, Missed visits (sensores) | Quantas visitas chegaram, e quantas foram perdidas: contadores cujas estatísticas dão as visitas de cada dia, semana ou mês |
 | Visits by hour, Visits by day (imagens) | Gráficos: quando a porta toca (24 horas, as últimas 8 semanas) e as visitas de cada um dos últimos 28 dias; verde atendida, âmbar perdida, vermelho recusada |
+| Motion events (sensor) | Quantas vezes a câmera viu um movimento começar: um contador cujas estatísticas dão o movimento de cada dia, semana ou mês; só quando o porteiro avisa o movimento |
+| Motion by hour, Motion by day (imagens) | Gráficos: quando a câmera vê movimento (24 horas, as últimas 8 semanas, com as três horas de mais movimento) e quantos em cada um dos últimos 28 dias; só quando o porteiro avisa o movimento |
 | Answer, Hang up, Reject (botões) | Agem na chamada atual |
 | Microphone volume, Speaker volume, Call volume (configuração) | Os volumes do porteiro |
 | Door open time (configuração) | Quanto tempo uma porta fica aberta, em segundos; uma por porta |
