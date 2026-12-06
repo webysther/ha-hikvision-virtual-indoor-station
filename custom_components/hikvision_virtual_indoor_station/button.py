@@ -1,4 +1,9 @@
-"""Buttons of the door station: open each door; answer, hang up or refuse its call."""
+"""Buttons of the door station: open each door; answer, hang up or refuse its call.
+
+A door has its button while its output drives a lock: a door station's web page can
+make an output ring a mechanical doorbell instead (COM2 of a DS-KD8003), and then the
+door does not open. The station reloads the entry when a door gains or loses its lock.
+"""
 
 from __future__ import annotations
 
@@ -7,14 +12,18 @@ from dataclasses import dataclass
 
 from homeassistant.components.button import ButtonEntity, ButtonEntityDescription
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import IndoorStationConfigEntry
+from .const import DOMAIN
 from .entity import IndoorStationEntity
 from .station import IndoorStation
 
 # The station orders its commands itself (one call, one door relay at a time)
 PARALLEL_UPDATES = 0
+# The key of a door's button, before its number
+OPEN_DOOR = "open_door"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -42,11 +51,22 @@ async def async_setup_entry(
     entry: IndoorStationConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add a button per door, and the call buttons."""
+    """Add a button per door that opens, and the call buttons."""
     station = entry.runtime_data
     doors = station.info.doors or (1,)
+    # Without doors listed, door 1 is taken to open
+    locks = station.info.locks if station.info.doors else doors
+    # The button of a door that lost its lock goes: it would never open
+    registry = er.async_get(hass)
+    for door in set(doors) - set(locks):
+        unique_id = f"{station.unique_id}_{OPEN_DOOR}_{door}"
+        if entity_id := registry.async_get_entity_id("button", DOMAIN, unique_id):
+            registry.async_remove(entity_id)
+    # Numbered among all the doors, so that a door keeps its name and entity ID
     entities: list[ButtonEntity] = [
-        OpenDoorButton(station, door, numbered=len(doors) > 1) for door in doors
+        OpenDoorButton(station, door, numbered=len(doors) > 1)
+        for door in doors
+        if door in locks
     ]
     entities.extend(CallButton(station, description) for description in CALL_BUTTONS)
     async_add_entities(entities)
@@ -57,18 +77,13 @@ class OpenDoorButton(IndoorStationEntity, ButtonEntity):
 
     def __init__(self, station: IndoorStation, door: int, *, numbered: bool) -> None:
         """Create the button of one door; with several doors, each is numbered."""
-        super().__init__(station, f"open_door_{door}")
+        super().__init__(station, f"{OPEN_DOOR}_{door}")
         self.door = door
         if numbered:
             self._attr_translation_key = "open_door_numbered"
             self._attr_translation_placeholders = {"door": str(door)}
         else:
             self._attr_translation_key = "open_door"
-
-    @property
-    def available(self) -> bool:
-        """Unavailable while its output drives no lock (a doorbell, or nothing)."""
-        return super().available and self.door in self.station.info.locks
 
     async def async_press(self) -> None:
         """Open the door."""

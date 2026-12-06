@@ -405,12 +405,19 @@ class IndoorStation:
 
     @callback
     def outputs_changed(self) -> None:
-        """Take the outputs, read again: a door may have gained or lost its lock."""
+        """Take the outputs, read again: a door may have gained or lost its lock.
+
+        A door's button exists while it has its lock: the entry reloads to add or
+        remove it.
+        """
         health = self.health.data if self.health is not None else None
         if health is None or health.outputs == self.info.outputs:
             return
+        locks = self.info.locks
         self.info = replace(self.info, outputs=health.outputs)
         self._notify()
+        if self.info.locks != locks:
+            self.hass.config_entries.async_schedule_reload(self.entry.entry_id)
 
     @callback
     def inputs_changed(self) -> None:

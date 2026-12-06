@@ -286,7 +286,9 @@ A door station with a touch screen module (DS-KD-TDM) has a second device, its
 While nobody uses it, the screen shows one of the JPG pictures the door station
 keeps (5 at most on a DS-KD8003). **Picture shown** (a select) chooses it among
 them; **Picture shown** (an image) shows it in Home Assistant, when Home Assistant
-added it: the door station never gives its pictures back. **Text** and **Show text**
+added it: the door station never gives its pictures back. While the screen shows
+a picture added on the door station's web page, the image is unavailable: add
+that picture through Home Assistant (`add_screen_picture`) to see it. **Text** and **Show text**
 are the text over the pictures (64 characters at most).
 
 Two actions add and remove the pictures:
@@ -333,7 +335,8 @@ added to its touch screen.
   open, and the motion sensor is unavailable while it is closed.
 - **Once a minute** the door station is asked what its outputs drive and how
   loaded it is (three small requests): its entities are unavailable while it does
-  not answer, and a door whose output no longer drives a lock no longer opens.
+  not answer. A door whose output no longer drives a lock loses its button, and
+  gets it back with its lock (the entry reloads).
 - **Every 5 minutes** its settings and inputs are read, and the pictures and text
   of its touch screen: a door station streaming its video runs its CPU high, so
   what rarely changes is read less often. A setting changed from Home Assistant
@@ -440,7 +443,7 @@ with its model and firmware, whether it worked or not, and it joins the table.
 | Call (sensor) | `idle`, `ringing`, `answered` |
 | SIP registration (diagnostic) | On while the door station can call Home Assistant |
 | Motion (binary sensor) | On while the door station's camera sees motion; only when the door station notifies it |
-| Open door (button) | One per door, numbered when there are several; unavailable while its output drives no lock |
+| Open door (button) | One per door whose output drives a lock, numbered when the door station has several doors; a door whose output rings a doorbell, or drives nothing, has none |
 | Output (diagnostic) | What a changeable output drives: `electric_lock`, `doorbell`, `disabled` |
 | Input (diagnostic) | What a changeable input is wired for: `door_contact`, `exit_button`, `disabled` |
 | CPU usage, Video sessions (diagnostic) | How loaded the door station is: its CPU, and how many clients stream its video |

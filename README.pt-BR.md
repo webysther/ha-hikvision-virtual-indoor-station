@@ -293,7 +293,10 @@ Um porteiro com módulo de tela touch (DS-KD-TDM) tem um segundo dispositivo, a
 Enquanto ninguém a usa, a tela mostra uma das fotos JPG que o porteiro guarda (no
 máximo 5 num DS-KD8003). **Picture shown** (um select) escolhe qual delas;
 **Picture shown** (uma imagem) a mostra no Home Assistant, quando foi o Home
-Assistant que a adicionou: o porteiro nunca devolve as fotos dele. **Text** e
+Assistant que a adicionou: o porteiro nunca devolve as fotos dele. Enquanto a
+tela mostra uma foto adicionada pela página web do porteiro, a imagem fica
+indisponível: adicione essa foto pelo Home Assistant (`add_screen_picture`) para
+vê-la. **Text** e
 **Show text** são o texto sobre as fotos (no máximo 64 caracteres).
 
 Duas ações adicionam e removem as fotos:
@@ -342,8 +345,9 @@ das fotos adicionadas à tela touch dele.
   está fechado.
 - **Uma vez por minuto** o porteiro é perguntado o que as saídas dele acionam e
   o quanto ele está carregado (três requisições pequenas): as entidades dele
-  ficam indisponíveis enquanto ele não responde, e uma porta cuja saída deixou de
-  acionar uma fechadura deixa de abrir.
+  ficam indisponíveis enquanto ele não responde. Uma porta cuja saída deixou de
+  acionar uma fechadura perde o botão, e o recupera com a fechadura (a entrada
+  recarrega).
 - **A cada 5 minutos** as configurações e as entradas dele são lidas, e as fotos
   e o texto da tela touch: um porteiro transmitindo o vídeo fica com a CPU alta,
   então o que muda pouco é lido com menos frequência. Uma configuração alterada
@@ -452,7 +456,7 @@ com o modelo e o firmware, tendo funcionado ou não, e ele entra na tabela.
 | Call (sensor) | `idle`, `ringing`, `answered` |
 | SIP registration (diagnóstico) | Ligado enquanto o porteiro consegue chamar o Home Assistant |
 | Motion (sensor binário) | Ligado enquanto a câmera do porteiro vê movimento; só quando o porteiro avisa o movimento |
-| Open door (botão) | Um por porta, numerado quando há mais de uma; indisponível enquanto a saída dela não aciona uma fechadura |
+| Open door (botão) | Um por porta cuja saída aciona uma fechadura, numerado quando o porteiro tem mais de uma porta; uma porta cuja saída toca uma campainha, ou não aciona nada, não tem |
 | Output (diagnóstico) | O que uma saída configurável aciona: `electric_lock`, `doorbell`, `disabled` |
 | Input (diagnóstico) | Para que serve uma entrada configurável: `door_contact`, `exit_button`, `disabled` |
 | CPU usage, Video sessions (diagnóstico) | O quanto o porteiro está carregado: a CPU, e quantos clientes transmitem o vídeo dele |

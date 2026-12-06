@@ -22,7 +22,7 @@ This file is an overview for language models. The README is the user guide; AGEN
 - Call (sensor): `idle`, `ringing`, `answered`.
 - SIP registration (diagnostic binary sensor): on while the door station can call Home Assistant.
 - Motion (binary sensor, device class motion): on while the door station's camera sees motion, pushed over its alert stream, which Home Assistant keeps open; unavailable while it is closed. Only when the door station notifies motion.
-- Buttons: one Open door per door (unavailable when its output drives no lock), Answer, Hang up, Reject.
+- Buttons: one Open door per door whose output drives a lock (none for a door whose output rings a doorbell; the entry reloads when a door gains or loses its lock), Answer, Hang up, Reject.
 - Output (diagnostic sensor): what a changeable output drives (`electric_lock`, `doorbell`, `disabled`).
 - Input (diagnostic sensor): what a changeable input is wired for (`door_contact`, `exit_button`, `disabled`).
 - CPU usage and Video sessions (diagnostic sensors): how loaded the door station is.

@@ -10,6 +10,7 @@ from aiohikvision import Output, OutputUse
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
@@ -51,9 +52,9 @@ async def test_a_door_without_a_lock(
     entry: MockConfigEntry,
     doorbell: MagicMock,
 ) -> None:
-    """Its button is unavailable, its output says why, and the card's key is refused."""
+    """It has no button, its output says why, and the card's key is refused."""
     await _set_up(hass, entry)
-    assert hass.states.get(DOOR_2).state == STATE_UNAVAILABLE
+    assert hass.states.get(DOOR_2) is None
     assert hass.states.get("button.door_station_open_door_1").state != (
         STATE_UNAVAILABLE
     )
@@ -84,12 +85,55 @@ async def test_a_door_that_gains_its_lock(
 ) -> None:
     """The outputs are read once a minute: its web page can change them."""
     await _set_up(hass, entry)
+    assert hass.states.get(DOOR_2) is None
+    doorbell.read_info.return_value = INFO
     doorbell.read_outputs.return_value = INFO.outputs
     freezer.tick(timedelta(seconds=61))
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
+    # The entry reloads with the button of the door
     assert hass.states.get(DOOR_2).state != STATE_UNAVAILABLE
     assert hass.states.get(OUTPUT_2).state == "electric_lock"
+
+
+async def test_a_door_that_loses_its_lock(
+    freezer: FrozenDateTimeFactory,
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    entry: MockConfigEntry,
+    door: MagicMock,
+) -> None:
+    """Its button goes, from the registry too: it would never open."""
+    await _set_up(hass, entry)
+    assert entity_registry.async_get(DOOR_2) is not None
+    door.read_info.return_value = replace(INFO, outputs=DOORBELL)
+    door.read_outputs.return_value = DOORBELL
+    freezer.tick(timedelta(seconds=61))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert entity_registry.async_get(DOOR_2) is None
+    assert hass.states.get(DOOR_2) is None
+    # An output read again that changes no lock does not reload
+    door.read_outputs.return_value = (
+        DOORBELL[0],
+        Output(2, "COM2", OutputUse.DISABLED),
+    )
+    door.read_info.reset_mock()
+    freezer.tick(timedelta(seconds=61))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    door.read_info.assert_not_called()
+
+
+async def test_a_door_station_whose_doors_all_ring_doorbells(
+    hass: HomeAssistant, entry: MockConfigEntry, door: MagicMock
+) -> None:
+    """No door opens, so none has a button."""
+    bells = (Output(1, "COM1", OutputUse.DOORBELL), DOORBELL[1])
+    door.read_info.return_value = replace(INFO, outputs=bells)
+    door.read_outputs.return_value = bells
+    await _set_up(hass, entry)
+    assert not hass.states.async_entity_ids("button.door_station_open_door")
 
 
 def test_the_outputs_worth_a_sensor() -> None:

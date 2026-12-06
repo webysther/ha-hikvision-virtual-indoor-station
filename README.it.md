@@ -300,7 +300,9 @@ Quando nessuno lo usa, lo schermo mostra una delle immagini JPG che il citofono
 conserva (al massimo 5 su un DS-KD8003). **Picture shown** (un select) la sceglie
 tra queste; **Picture shown** (un'immagine) la mostra in Home Assistant, quando è
 stato Home Assistant ad aggiungerla: il citofono non restituisce mai le sue
-immagini. **Text** e **Show text** sono il testo sopra le immagini (al massimo 64
+immagini. Mentre lo schermo mostra un'immagine aggiunta dalla pagina web del
+citofono, l'immagine non è disponibile: aggiungi quell'immagine tramite Home
+Assistant (`add_screen_picture`) per vederla. **Text** e **Show text** sono il testo sopra le immagini (al massimo 64
 caratteri).
 
 Due azioni aggiungono e rimuovono le immagini:
@@ -350,8 +352,9 @@ suo schermo touch.
   chiuso.
 - **Una volta al minuto** al citofono viene chiesto cosa comandano le sue
   uscite e quanto è carico (tre piccole richieste): le sue entità non sono
-  disponibili finché non risponde, e una porta la cui uscita non comanda più una
-  serratura non si apre più.
+  disponibili finché non risponde. Una porta la cui uscita non comanda più una
+  serratura perde il suo pulsante, e lo riottiene con la serratura (la voce si
+  ricarica).
 - **Ogni 5 minuti** vengono letti le sue impostazioni e i suoi ingressi, e le
   immagini e il testo del suo schermo touch: un citofono che trasmette il suo
   video ha la CPU alta, quindi ciò che cambia di rado viene letto meno spesso.
@@ -465,7 +468,7 @@ con il modello e il firmware, che abbia funzionato o no, ed entra nella tabella.
 | Call (sensore) | `idle`, `ringing`, `answered` |
 | SIP registration (diagnostica) | Acceso finché il citofono può chiamare Home Assistant |
 | Motion (sensore binario) | Acceso finché la telecamera del citofono vede movimento; solo quando il citofono segnala il movimento |
-| Open door (pulsante) | Uno per porta, numerati quando sono più di una; non disponibile finché la sua uscita non comanda una serratura |
+| Open door (pulsante) | Uno per porta la cui uscita comanda una serratura, numerati quando il citofono ha più porte; una porta la cui uscita suona un campanello, o non comanda nulla, non ne ha |
 | Output (diagnostica) | Cosa comanda un'uscita configurabile: `electric_lock`, `doorbell`, `disabled` |
 | Input (diagnostica) | A cosa è collegato un ingresso configurabile: `door_contact`, `exit_button`, `disabled` |
 | CPU usage, Video sessions (diagnostica) | Quanto è carico il citofono: la sua CPU, e quanti client trasmettono il suo video |

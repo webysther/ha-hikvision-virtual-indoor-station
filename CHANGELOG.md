@@ -40,6 +40,10 @@ are `YEAR.MONTH.PATCH`.
 - The dashboard shows a door station's touch screen in the door station's view
   (the picture it shows, and the select that chooses it), not in a view of its
   own; the tabs show the name of each door station instead of the same icon.
+- A door whose output rings a doorbell, or drives nothing, no longer has an
+  **Open door** button that is always unavailable: its button is removed, and
+  comes back when its output drives a lock again (Home Assistant's health panel
+  no longer counts it among the unavailable entities).
 - **Visit** on the touch screen's device opens the door station's page of its
   sub modules.
 - Requires aiohikvision 0.2.1: each door station chooses what reads its calls,
