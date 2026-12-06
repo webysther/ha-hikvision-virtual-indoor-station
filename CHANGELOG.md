@@ -17,6 +17,11 @@ are `YEAR.MONTH.PATCH`.
   may read, made to fit the screen, and shown at once unless told not to) and
   **Remove a picture from the touch screen**.
 
+### Changed
+
+- Requires aiohikvision 0.2.0, its first stable release: it adds the touch screen,
+  and waits long enough for a door station to take a picture.
+
 ## [2026.12.3] - 2026-12-06
 
 ### Added
