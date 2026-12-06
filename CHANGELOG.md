@@ -6,6 +6,8 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+## [2026.12.1] - 2026-12-06
+
 ### Changed
 
 - A new dashboard comes named **Hikvision Intercom**, which fits the sidebar; the
@@ -203,5 +205,6 @@ station.
 - **Visit** on the device page opens the web page of the door station over
   HTTPS.
 
-[Unreleased]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.0...HEAD
+[Unreleased]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.1...HEAD
+[2026.12.1]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.0...v2026.12.1
 [2026.12.0]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/releases/tag/v2026.12.0
