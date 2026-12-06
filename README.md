@@ -180,8 +180,7 @@ talk_mode: hold
 # The video while the door rings and during a call: webcodecs (the default,
 # decoded by the browser, fastest to start), player (the camera player,
 # WebRTC or HLS) or sip (the call's own video once answered). Each falls
-# back to the next. Monitoring decodes the stream with its sound, except
-# with player
+# back to the next. Monitoring always decodes the stream with its sound
 video: webcodecs
 # Other entities: buttons are pressed, scenes and scripts turned on,
 # automations triggered, the rest toggled
@@ -211,8 +210,8 @@ notification the card asks for a tap to hear the door. The card plays the door's
 sound itself, not the camera player: during a call it comes from the call, and
 while you monitor from the door's stream. So a browser whose camera player has
 no G.711 sound (an iPad, which plays the camera with HLS) hears the door too.
-With `video: player` monitoring goes through the camera player, which is
-silent when it plays HLS (the Home Assistant app on Android often does).
+Monitoring does so whatever `video` says, since the camera player is silent
+when it plays HLS (the Home Assistant apps often do).
 Talking needs Home Assistant opened over HTTPS.
 
 ## Mobile apps

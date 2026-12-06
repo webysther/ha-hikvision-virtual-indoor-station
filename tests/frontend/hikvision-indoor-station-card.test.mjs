@@ -689,7 +689,9 @@ describe("the live video", () => {
     // Monitoring decodes the stream with its sound; an idle door station shows its picture
     assert.equal(liveSourceOf("webcodecs", monitoring, state), "monitor");
     assert.equal(liveSourceOf("sip", monitoring, state), "monitor");
-    assert.equal(liveSourceOf("player", monitoring, state), null);
+    assert.equal(liveSourceOf("player", monitoring, state), "monitor");
+    assert.equal(liveSourceOf("player", ringing, state), null);
+    assert.equal(liveSourceOf("player", answered, state), null);
     assert.equal(liveSourceOf("webcodecs", monitoring, { ...state, webCodecs: false }), null);
     assert.equal(
       liveSourceOf("webcodecs", monitoring, { ...state, failed: new Set(["monitor"]) }),
@@ -740,6 +742,15 @@ describe("the live video", () => {
       "Home Assistant's player (WebCodecs failed in this call)",
     );
     assert.equal(choice("player", ringing), "Home Assistant's player (video: player)");
+    assert.equal(choice("player", monitoring), "WebCodecs, the door's stream with its sound");
+    assert.equal(
+      choice("player", monitoring, { ...state, failed: new Set(["monitor"]) }),
+      "Home Assistant's player (WebCodecs failed in this call)",
+    );
+    assert.equal(
+      choice("player", monitoring, { ...state, webCodecs: false }),
+      "Home Assistant's player (this browser has no WebCodecs)",
+    );
     assert.equal(
       choice("webcodecs", ringing, { ...state, webCodecs: false }),
       "Home Assistant's player (this browser has no WebCodecs)",

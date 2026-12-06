@@ -11,8 +11,14 @@ are `YEAR.MONTH.PATCH`.
 - The card's lines in the browser's console also go to Home Assistant's log
   while the integration's debug logs are on, saying where the card runs (a
   browser, the Android or iOS app): the console of the apps is out of reach.
-  The card also tells when monitoring with `video: player` is silent because
-  the camera player plays HLS, which keeps none of the door's sound.
+
+### Fixed
+
+- Monitoring plays the door's sound with `video: player` too: the option is
+  about ringing and calls, and the camera player it chose was silent when it
+  played HLS (the Home Assistant apps often do). Monitoring now always decodes
+  the door's stream with its sound, and falls back to the camera player only
+  without WebCodecs.
 
 ## [2026.12.2] - 2026-12-06
 

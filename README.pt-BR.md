@@ -182,8 +182,7 @@ talk_mode: hold
 # O vídeo com a porta tocando e na chamada: webcodecs (o padrão, decodificado
 # pelo navegador, o que começa mais rápido), player (o player da câmera,
 # WebRTC ou HLS) ou sip (o vídeo da própria chamada, depois de atender). Cada
-# um cai para o seguinte. Monitorar decodifica o stream com o som, menos com
-# player
+# um cai para o seguinte. Monitorar sempre decodifica o stream com o som
 video: webcodecs
 # Outras entidades: botões são pressionados, cenas e scripts ligados,
 # automações disparadas, o resto alternado
@@ -212,9 +211,9 @@ a partir de um toque: **Atender** e **Monitorar** ligam o som, e quando a chamad
 é atendida pela notificação o card pede um toque para ouvir a porta. O próprio
 card toca o som da porta, não o player da câmera: na chamada, ele vem da chamada,
 e ao monitorar, do stream da porta. Assim, um navegador cujo player da câmera não
-tem o som G.711 (o iPad, que toca a câmera por HLS) também ouve a porta. Com
-`video: player`, monitorar passa pelo player da câmera, que fica mudo quando
-toca por HLS (o app do Home Assistant no Android muitas vezes toca). Para
+tem o som G.711 (o iPad, que toca a câmera por HLS) também ouve a porta. Monitorar
+faz isso qualquer que seja o `video`, já que o player da câmera fica mudo quando
+toca por HLS (o que os apps do Home Assistant muitas vezes fazem). Para
 falar, o Home Assistant precisa estar aberto por HTTPS.
 
 ## Aplicativos móveis

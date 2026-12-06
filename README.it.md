@@ -186,8 +186,8 @@ talk_mode: hold
 # Il video mentre la porta squilla e durante la chiamata: webcodecs (predefinito,
 # decodificato dal browser, parte prima), player (il lettore della telecamera,
 # WebRTC o HLS) o sip (il video della chiamata stessa, dopo la risposta). Ognuno
-# ripiega sul successivo. Il monitoraggio decodifica il flusso con il suo suono,
-# tranne con player
+# ripiega sul successivo. Il monitoraggio decodifica sempre il flusso con il suo
+# suono
 video: webcodecs
 # Altre entità: i pulsanti vengono premuti, le scene e gli script accesi,
 # le automazioni avviate, il resto commutato
@@ -217,9 +217,9 @@ si risponde da una notifica la scheda chiede un tocco per sentire la porta. La
 scheda riproduce da sé il suono della porta, non il lettore della telecamera:
 durante una chiamata arriva dalla chiamata, e mentre monitori dal flusso della
 porta. Così anche un browser il cui lettore della telecamera non ha il suono
-G.711 (un iPad, che riproduce la telecamera con HLS) sente la porta. Con
-`video: player` il monitoraggio passa dal lettore della telecamera, che resta muto
-quando usa HLS (l'app di Home Assistant su Android spesso lo fa). Per parlare
+G.711 (un iPad, che riproduce la telecamera con HLS) sente la porta. Il
+monitoraggio lo fa qualunque sia `video`, perché il lettore della telecamera resta
+muto quando usa HLS (le app di Home Assistant spesso lo fanno). Per parlare
 serve Home Assistant aperto in HTTPS.
 
 ## App per dispositivi mobili

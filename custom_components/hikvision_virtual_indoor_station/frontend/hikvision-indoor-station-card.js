@@ -106,7 +106,8 @@ export const RING = { tones: [880, 660], tone: 0.4, period: 2.5, volume: 0.25 };
  * player). Monitoring decodes the stream with its sound, which the card plays as it plays
  * the sound of a call (Web Audio, allowed by the tap on Monitor): Home Assistant's player
  * drops G.711 over HLS (an iPad), and phones keep it silent when its sound is turned on
- * after the tap. With `player`, or when that fails, monitoring uses the player.
+ * after the tap. `video` is about ringing and calls: monitoring decodes the stream whatever
+ * it says, and uses the player only without WebCodecs or when that fails.
  */
 export const VIDEO_CHOICES = /** @type {const} */ (["webcodecs", "player", "sip"]);
 
@@ -121,9 +122,11 @@ export const VIDEO_CHOICES = /** @type {const} */ (["webcodecs", "player", "sip"
  * @returns {LiveSource | null}
  */
 export function liveSourceOf(video, screen, { webCodecs, callVideo, failed }) {
-  if (!screen.live || video === "player" || !webCodecs) return null;
-  // Monitoring brings the stream's sound too: the call's comes over SIP
+  if (!screen.live || !webCodecs) return null;
+  // Monitoring brings the stream's sound too (the call's comes over SIP), whatever `video`
+  // says: the player is silent over HLS
   if (screen.source === "camera") return failed.has("monitor") ? null : "monitor";
+  if (video === "player") return null;
   if (video === "sip" && screen.source === "call" && callVideo && !failed.has("call")) {
     return "call";
   }
@@ -156,7 +159,7 @@ export function videoChoiceOf(video, screen, source, { webCodecs, callVideo, fai
   }
   /** @type {string} */
   let why;
-  if (video === "player") why = "video: player";
+  if (video === "player" && screen.source !== "camera") why = "video: player";
   else if (!webCodecs) why = "this browser has no WebCodecs";
   else if (failed.has(screen.source === "camera" ? "monitor" : "stream")) {
     why = "WebCodecs failed in this call";
@@ -169,7 +172,7 @@ export function videoChoiceOf(video, screen, source, { webCodecs, callVideo, fai
  * and MP3 sound only (the stream integration), and the door sends G.711.
  */
 export const HLS_SILENT =
-  "HLS keeps none of the door's sound (G.711): the card plays it with video: webcodecs (the default)";
+  "the camera player plays HLS, which keeps none of the door's sound (G.711)";
 
 /**
  * Return what Home Assistant's camera stream plays: the player it shows (it keeps the one

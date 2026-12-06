@@ -59,8 +59,9 @@ The design is hybrid (aiohikvision's `docs/ADR-0001-hybrid-call.md` and
   (`?sound=1`, the lightest stream that has it), and the card plays it as it
   plays the call's (Web Audio, unlocked by the tap on Monitor): Home
   Assistant's player loses it over HLS and phones hold it after the tap.
-  Without WebCodecs, or with `video: player`, the camera entity plays it
-  (WebRTC or HLS), with its sound. Outside a call, the microphone goes
+  Monitoring ignores `video: player` (about ringing and calls): only without
+  WebCodecs, or when that fails, the camera entity plays it (WebRTC or HLS),
+  silent over HLS. Outside a call, the microphone goes
   through the door's speaker (ISAPI two-way audio).
 
 ## Layout
