@@ -4,8 +4,11 @@ import { describe, it } from "node:test";
 
 import {
   LOG_LABEL,
+  WAITING_LINES,
+  clientOf,
   log,
   logLine,
+  sendTo,
   took,
   versionOf,
   warn,
@@ -54,5 +57,31 @@ describe("took", () => {
     assert.equal(took(820.4), "820 ms");
     assert.equal(took(1850), "1.9 s");
     assert.equal(took(30000), "30.0 s");
+  });
+});
+
+describe("sendTo", () => {
+  it("sends the lines to Home Assistant, those told before first, a few at most", (context) => {
+    context.mock.method(console, "info", () => {});
+    context.mock.method(console, "warn", () => {});
+    for (let line = 0; line < WAITING_LINES + 5; line += 1) log("card", `line ${line}`);
+    /** @type {any[]} */
+    const sent = [];
+    sendTo((entry) => sent.push(entry));
+    assert.equal(sent.length, WAITING_LINES);
+    // The earlier test told two lines before these: the first ones are kept
+    assert.deepEqual(sent[0], { level: "info", topic: "talk", message: "started" });
+    assert.deepEqual(sent[1], { level: "warning", topic: "video", message: "WebCodecs failed" });
+    warn("sound", "held");
+    assert.deepEqual(sent.at(-1), { level: "warning", topic: "sound", message: "held" });
+  });
+});
+
+describe("clientOf", () => {
+  it("tells the apps of Home Assistant from a browser", () => {
+    assert.equal(clientOf({ externalApp: {} }), "the Android app");
+    assert.equal(clientOf({ webkit: { messageHandlers: { getExternalAuth: {} } } }), "the iOS app");
+    assert.equal(clientOf({}), "a browser");
+    assert.equal(clientOf(undefined), "a browser");
   });
 });

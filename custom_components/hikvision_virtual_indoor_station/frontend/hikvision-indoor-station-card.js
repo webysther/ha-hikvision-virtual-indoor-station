@@ -30,7 +30,7 @@ import {
   withTexts,
 } from "./hikvision-indoor-station-dashboard.js";
 import { DoorSpeaker, bytesOf, playAsMedia } from "./door-sound.js";
-import { log, took, versionOf, warn } from "./log.js";
+import { clientOf, log, sendTo, took, versionOf, warn } from "./log.js";
 import { Microphone } from "./talk.js";
 
 export { CARD };
@@ -1249,6 +1249,23 @@ if (typeof customElements !== "undefined") {
     if (caption && caption.textContent !== look.name) caption.textContent = look.name;
   }
 
+  let loggingToHomeAssistant = false;
+
+  /**
+   * Send the card's lines to Home Assistant's log too, once for every card.
+   *
+   * @param {Hass} hass
+   */
+  function logToHomeAssistant(hass) {
+    if (loggingToHomeAssistant || !hass.callWS) return;
+    loggingToHomeAssistant = true;
+    const client = clientOf(window);
+    sendTo((entry) => {
+      // A line that does not get there is no reason to tell anyone
+      hass.callWS?.({ type: `${PLATFORM}/log`, client, ...entry }).catch(() => {});
+    });
+  }
+
   class IndoorStationCard extends HTMLElement {
     /** @type {CardConfig | undefined} */
     #config;
@@ -1488,6 +1505,7 @@ if (typeof customElements !== "undefined") {
     set hass(hass) {
       const first = !this.#hass;
       this.#hass = hass;
+      if (first) logToHomeAssistant(hass);
       if (first) {
         withTexts(hass).then(({ localize }) => {
           this.#localize = localize;
@@ -2239,7 +2257,7 @@ if (typeof customElements !== "undefined") {
   if (!customElements.get(CARD)) {
     log(
       "card",
-      `version ${versionOf(import.meta.url)}, WebCodecs ${webCodecsAvailable() ? "available" : "unavailable"}`,
+      `version ${versionOf(import.meta.url)} in ${clientOf(window)}, WebCodecs ${webCodecsAvailable() ? "available" : "unavailable"}`,
     );
   }
   customElements.get(CARD) || customElements.define(CARD, IndoorStationCard);

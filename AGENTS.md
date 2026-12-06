@@ -96,7 +96,9 @@ custom_components/hikvision_virtual_indoor_station/
                    each door; answer, hang up, reject), camera.py (RTSP)
   websocket.py     the commands of the cards: subscribe, call, open_door, talk
                    (binary frames routed to the call or to the speaker), listen
-                   (the door's sound of an answered call, base64 G.711)
+                   (the door's sound of an answered call, base64 G.711), log
+                   (the card's console lines into Home Assistant's log, at
+                   debug level: the apps' WebView has no console within reach)
   live.py          the live video for the cards: a websocket of its own, by a
                    signed path, the pictures of a stream (the sub stream by
                    default) or of the answered call (`?source=call`: its SIP

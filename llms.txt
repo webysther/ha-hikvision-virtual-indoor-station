@@ -48,6 +48,7 @@ This file is an overview for language models. The README is the user guide; AGEN
 - `hikvision_virtual_indoor_station/open_door` `{entry_id, door}`.
 - `hikvision_virtual_indoor_station/talk` `{entry_id}`: binary G.711 frames go to the answered call, or to the door's speaker outside a call.
 - `hikvision_virtual_indoor_station/listen` `{entry_id, call_id}`: the door's sound of an answered call, 40 ms of G.711 an event (base64).
+- `hikvision_virtual_indoor_station/log` `{level: info|warning, topic, message, client}`: a line of the card's console, written to Home Assistant's log at debug level (the apps' WebView has no console within reach).
 
 ## Live video (for cards)
 

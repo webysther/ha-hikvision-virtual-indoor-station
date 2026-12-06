@@ -8,6 +8,9 @@
  *
  * Nothing private goes there, as people paste it into issues: no address, no account,
  * no SIP Call-ID (it may carry the door's address; the call's token stands for it).
+ *
+ * Each line also goes to Home Assistant's log (the `log` command, at debug level): the
+ * console of a phone's app, a WebView, is out of reach without remote debugging.
  */
 
 /** The label of every line: filter the console by it to see only the card. */
@@ -19,6 +22,47 @@ const LABEL_STYLE = "background:#41bdf5;color:#fff;border-radius:3px;padding:0 4
  * @typedef {"card" | "station" | "call" | "command" | "video" | "player" | "sound" | "talk" |
  *   "ring"} LogTopic What a line is about.
  */
+
+/** @type {LogEntry[]} The lines told before the card could send them to Home Assistant. */
+const waiting = [];
+/** The most lines kept until then: the first ones, the version and the browser. */
+export const WAITING_LINES = 20;
+
+/**
+ * @typedef {{ level: "info" | "warning", topic: LogTopic, message: string }} LogEntry
+ *   A line of the card, as Home Assistant's log takes it.
+ */
+
+/** @type {((entry: LogEntry) => void) | null} Sends a line to Home Assistant's log. */
+let sink = null;
+
+/**
+ * Send the card's lines to Home Assistant's log from now on, those told before first.
+ *
+ * @param {(entry: LogEntry) => void} send
+ */
+export function sendTo(send) {
+  sink = send;
+  for (const entry of waiting.splice(0)) send(entry);
+}
+
+/** @param {LogEntry} entry */
+function forward(entry) {
+  if (sink) sink(entry);
+  else if (waiting.length < WAITING_LINES) waiting.push(entry);
+}
+
+/**
+ * Return where the card runs, for the log: the apps of Home Assistant show it in a
+ * WebView, which allows less than the browser (sound, codecs).
+ *
+ * @param {any} win The window.
+ */
+export function clientOf(win) {
+  if (win?.externalApp) return "the Android app";
+  if (win?.webkit?.messageHandlers?.getExternalAuth) return "the iOS app";
+  return "a browser";
+}
 
 /**
  * Return the arguments of a console line: the label, styled, then the topic and the message.
@@ -42,6 +86,7 @@ export function logLine(topic, message, details) {
  */
 export function log(topic, message, details) {
   console.info(...logLine(topic, message, details));
+  forward({ level: "info", topic, message });
 }
 
 /**
@@ -53,6 +98,7 @@ export function log(topic, message, details) {
  */
 export function warn(topic, message, details) {
   console.warn(...logLine(topic, message, details));
+  forward({ level: "warning", topic, message });
 }
 
 /**

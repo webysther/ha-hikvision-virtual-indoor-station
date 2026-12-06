@@ -318,7 +318,9 @@ visits of a door station are forgotten with it.
   plays the video and why (WebCodecs or Home Assistant's player, and which
   player: WebRTC, HLS), how long the first picture took, its codec and size, why
   WebCodecs failed, when the browser holds the sound or the ring until a tap,
-  the call's states and the talk. No addresses: paste it into an issue.
+  the call's states and the talk. No addresses: paste it into an issue. In the
+  Home Assistant app, whose console is out of reach, the same lines go to Home
+  Assistant's log while its debug logs are on (see below).
 
 Before opening an issue, turn on the debug logs (**Settings → Devices & services →
 Hikvision Virtual Indoor Station → Enable debug logging**), restart the

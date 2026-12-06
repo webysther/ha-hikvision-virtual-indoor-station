@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import base64
+import logging
 from typing import Any
 from unittest.mock import MagicMock
 
 from aiohikvision import CallState, EndReason, TalkEnd, TalkError
 from homeassistant.core import HomeAssistant
+import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 
@@ -327,3 +329,42 @@ async def test_listening_to_the_door(
     server.sound(call, b"after")
     await client.send_json_auto_id({"type": "ping"})
     assert (await client.receive_json())["type"] == "pong"
+
+
+async def test_the_cards_lines_in_the_log(
+    hass: HomeAssistant,
+    hass_ws_client: WebSocketGenerator,
+    loaded: MockConfigEntry,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A card's line goes to the log at debug level, on one line, cut when too long."""
+    caplog.set_level(logging.DEBUG, logger=f"custom_components.{DOMAIN}.websocket")
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(
+        {
+            "type": f"{DOMAIN}/log",
+            "level": "warning",
+            "topic": "video",
+            "message": "WebCodecs failed,\nthe door's stream: " + "x" * 600,
+            "client": "the Android app",
+        }
+    )
+    assert (await client.receive_json())["success"]
+    [record] = [r for r in caplog.records if r.name.endswith(".websocket")]
+    assert record.levelno == logging.DEBUG
+    line = record.getMessage()
+    expected = "Card in the Android app, video (failed): WebCodecs failed, the door's"
+    assert line.startswith(f"{expected} stream: x")
+    assert "\n" not in line
+    assert len(line) < 600
+    # Without a client, a browser; an unknown level is refused
+    await client.send_json_auto_id(
+        {"type": f"{DOMAIN}/log", "level": "info", "topic": "card", "message": "ok"}
+    )
+    assert (await client.receive_json())["success"]
+    lines = [r.getMessage() for r in caplog.records if r.name.endswith(".websocket")]
+    assert lines[-1] == "Card in a browser, card: ok"
+    await client.send_json_auto_id(
+        {"type": f"{DOMAIN}/log", "level": "error", "topic": "card", "message": "no"}
+    )
+    assert not (await client.receive_json())["success"]

@@ -335,7 +335,9 @@ un citofono vengono dimenticate con lui.
   player: WebRTC, HLS), quanto ha impiegato la prima immagine, il suo codec e la
   sua dimensione, perché WebCodecs è fallito, quando il browser trattiene il suono
   o la suoneria fino a un tocco, gli stati della chiamata e la conversazione.
-  Senza indirizzi: incollala in una issue.
+  Senza indirizzi: incollala in una issue. Nell'app di Home Assistant, la cui
+  console è fuori portata, le stesse righe vanno nel log di Home Assistant mentre
+  i suoi log di debug sono attivi (vedi sotto).
 
 Prima di aprire una issue, attiva i log di debug (**Impostazioni → Dispositivi e
 servizi → Hikvision Virtual Indoor Station → Abilita la registrazione di debug**),

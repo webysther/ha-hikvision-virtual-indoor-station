@@ -326,7 +326,9 @@ porteiro. As visitas de um porteiro são esquecidas junto com ele.
   ou o player do Home Assistant, e qual player: WebRTC, HLS), quanto a primeira
   imagem demorou, o codec e o tamanho, por que o WebCodecs falhou, quando o
   navegador segura o som ou o toque até um toque na tela, os estados da chamada
-  e a fala. Sem endereços: pode colar numa issue.
+  e a fala. Sem endereços: pode colar numa issue. No app do Home Assistant, cujo
+  console fica fora de alcance, as mesmas linhas vão para o log do Home Assistant
+  enquanto os logs de depuração estiverem ligados (veja abaixo).
 
 Antes de abrir uma issue, ative os logs de depuração (**Configurações →
 Dispositivos e serviços → Hikvision Virtual Indoor Station → Habilitar registro de

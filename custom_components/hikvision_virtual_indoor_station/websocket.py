@@ -9,13 +9,17 @@ G.711 an event, which browsers whose camera player has no G.711 (Home Assistant'
 cannot play from the camera.
 
 The live video goes over a websocket of its own (live.py).
+
+The cards write what they do into Home Assistant's log too (``log``, at debug level):
+the browser's console of a phone's app is out of reach, its log is not.
 """
 
 from __future__ import annotations
 
 import base64
 from collections.abc import Callable
-from typing import Any
+import logging
+from typing import Any, Final
 
 from aiohikvision import (
     Call,
@@ -32,6 +36,15 @@ from .const import DOMAIN
 from .station import IndoorStation
 
 ACTIONS = ("answer", "hangup", "reject")
+LOG_LEVELS = ("info", "warning")
+"""The levels of a card's line: what it did, what failed (both logged at debug)."""
+LOG_LENGTH: Final = 500
+"""The longest line of a card kept: its longest, a failure with the browser's own
+message, stays far below; a longer one is cut, not refused."""
+LOG_TAG_LENGTH: Final = 40
+"""The longest topic or client of a card's line kept ("video", "the Android app")."""
+
+_LOGGER = logging.getLogger(__name__)
 
 
 @callback
@@ -42,6 +55,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_open_door)
     websocket_api.async_register_command(hass, ws_talk)
     websocket_api.async_register_command(hass, ws_listen)
+    websocket_api.async_register_command(hass, ws_log)
 
 
 def _station(
@@ -86,6 +100,43 @@ def ws_subscribe(
     connection.subscriptions[msg["id"]] = station.async_add_listener(send)
     connection.send_result(msg["id"])
     send()
+
+
+def _one_line(text: str) -> str:
+    """Return text on one line: a card's line cannot forge others in the log."""
+    return " ".join(text.split())
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): f"{DOMAIN}/log",
+        probatio.Required("level"): probatio.In(LOG_LEVELS),
+        probatio.Required("topic"): probatio.All(
+            str, probatio.Truncate(LOG_TAG_LENGTH)
+        ),
+        probatio.Required("message"): probatio.All(str, probatio.Truncate(LOG_LENGTH)),
+        probatio.Optional("client", default="a browser"): probatio.All(
+            str, probatio.Truncate(LOG_TAG_LENGTH)
+        ),
+    }
+)
+@callback
+def ws_log(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Write a line of a card into the log, at debug level: what its console says.
+
+    A card in a phone's app has no console within reach; with the integration's debug
+    logs on, its lines come with the rest. They hold no address (log.js).
+    """
+    _LOGGER.debug(
+        "Card in %s, %s%s: %s",
+        _one_line(msg["client"]),
+        _one_line(msg["topic"]),
+        " (failed)" if msg["level"] == "warning" else "",
+        _one_line(msg["message"]),
+    )
+    connection.send_result(msg["id"])
 
 
 @websocket_api.websocket_command(

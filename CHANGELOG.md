@@ -6,6 +6,12 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+### Added
+
+- The card's lines in the browser's console also go to Home Assistant's log
+  while the integration's debug logs are on, saying where the card runs (a
+  browser, the Android or iOS app): the console of the apps is out of reach.
+
 ## [2026.12.2] - 2026-12-06
 
 ### Fixed
