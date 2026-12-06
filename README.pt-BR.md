@@ -182,7 +182,8 @@ talk_mode: hold
 # O vídeo com a porta tocando e na chamada: webcodecs (o padrão, decodificado
 # pelo navegador, o que começa mais rápido), player (o player da câmera,
 # WebRTC ou HLS) ou sip (o vídeo da própria chamada, depois de atender). Cada
-# um cai para o seguinte; monitorar usa sempre o player da câmera, pelo som
+# um cai para o seguinte. Monitorar decodifica o stream com o som, menos com
+# player
 video: webcodecs
 # Outras entidades: botões são pressionados, cenas e scripts ligados,
 # automações disparadas, o resto alternado
@@ -208,10 +209,11 @@ show_ringer: true
 Os navegadores seguram o som de uma página até alguém tocar nela: o card pede um
 toque quando a porta toca antes disso. Os celulares também só tocam o som da porta
 a partir de um toque: **Atender** e **Monitorar** ligam o som, e quando a chamada
-é atendida pela notificação o card pede um toque para ouvir a porta. Durante uma
-chamada, a voz do visitante vem da chamada, não da câmera: um navegador cujo
-player da câmera não tem o som G.711 (o iPad, que toca a câmera por HLS) também
-ouve. Para falar, o Home Assistant precisa estar aberto por HTTPS.
+é atendida pela notificação o card pede um toque para ouvir a porta. O próprio
+card toca o som da porta, não o player da câmera: na chamada, ele vem da chamada,
+e ao monitorar, do stream da porta. Assim, um navegador cujo player da câmera não
+tem o som G.711 (o iPad, que toca a câmera por HLS) também ouve a porta. Para
+falar, o Home Assistant precisa estar aberto por HTTPS.
 
 ## Aplicativos móveis
 
@@ -355,7 +357,7 @@ com o modelo e o firmware, tendo funcionado ou não, e ele entra na tabela.
 
 | Entidade | O que faz |
 | --- | --- |
-| Câmera | A imagem e o som da porta (RTSP), e as fotos: o stream principal |
+| Fluxo principal (câmera) | A imagem e o som da porta (RTSP), e as fotos |
 | Fluxo secundário (câmera, desativada por padrão) | O mesmo, mais leve de tocar (720p num DS-KD8003); uma câmera para cada outro fluxo do porteiro |
 | Doorbell (evento) | `ring`, `answered`, `rejected`, `missed`, `ended`, com o id da chamada |
 | Call (sensor) | `idle`, `ringing`, `answered` |

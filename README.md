@@ -180,7 +180,8 @@ talk_mode: hold
 # The video while the door rings and during a call: webcodecs (the default,
 # decoded by the browser, fastest to start), player (the camera player,
 # WebRTC or HLS) or sip (the call's own video once answered). Each falls
-# back to the next; monitoring always uses the camera player, for its sound
+# back to the next. Monitoring decodes the stream with its sound, except
+# with player
 video: webcodecs
 # Other entities: buttons are pressed, scenes and scripts turned on,
 # automations triggered, the rest toggled
@@ -206,10 +207,11 @@ show_ringer: true
 Browsers hold the sound of a page until it is tapped: the card asks for a tap
 when the door rings before that. Phones also play the door's sound only from a
 tap: **Answer** and **Monitor** turn it on, and when a call is answered from a
-notification the card asks for a tap to hear the door. During a call the
-visitor's voice comes from the call, not from the camera: a browser whose camera
-player has no G.711 sound (an iPad, which plays the camera with HLS) hears them
-too. Talking needs Home Assistant opened over HTTPS.
+notification the card asks for a tap to hear the door. The card plays the door's
+sound itself, not the camera player: during a call it comes from the call, and
+while you monitor from the door's stream. So a browser whose camera player has
+no G.711 sound (an iPad, which plays the camera with HLS) hears the door too.
+Talking needs Home Assistant opened over HTTPS.
 
 ## Mobile apps
 
@@ -347,7 +349,7 @@ with its model and firmware, whether it worked or not, and it joins the table.
 
 | Entity | What it does |
 | --- | --- |
-| Camera | The door's picture and sound (RTSP), and snapshots: its main stream |
+| Main stream (camera) | The door's picture and sound (RTSP), and snapshots |
 | Sub stream (camera, disabled by default) | The same, lighter to play (720p on a DS-KD8003); one camera per other stream of the door station |
 | Doorbell (event) | `ring`, `answered`, `rejected`, `missed`, `ended`, with the call's id |
 | Call (sensor) | `idle`, `ringing`, `answered` |

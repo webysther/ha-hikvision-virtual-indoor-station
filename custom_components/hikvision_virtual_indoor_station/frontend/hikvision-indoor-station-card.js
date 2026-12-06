@@ -66,8 +66,9 @@ export { CARD };
  *   for another entity: a light, a scene, another door.
  * @typedef {"webcodecs" | "player" | "sip"} VideoChoice How the card shows the door
  *   while it rings and during a call (see VIDEO_CHOICES).
- * @typedef {"stream" | "call"} LiveSource What the live video decodes: the door's
- *   stream (RTSP), or the video of the answered call (SIP).
+ * @typedef {"stream" | "call" | "monitor"} LiveSource What the live video decodes: the
+ *   door's stream (RTSP), the video of the answered call (SIP), or the door's stream with
+ *   its sound (monitoring).
  * @typedef {{ type: string, device_id?: string, talk_mode?: TalkMode, video?: VideoChoice,
  *   shortcuts?: Array<string | Shortcut>, show_name?: boolean, show_state?: boolean,
  *   show_monitor?: boolean, show_talk?: boolean, show_ringer?: boolean,
@@ -102,7 +103,10 @@ export const RING = { tones: [880, 660], tone: 0.4, period: 2.5, volume: 0.25 };
  * - `sip`: the video of the call itself once answered (the card asks for it on
  *   answering), decoded as `webcodecs` decodes the stream, which it shows while ringing.
  * Each falls back to the next (the call's video to the stream, the stream to the
- * player). Monitoring keeps the player whatever the choice: it carries the door's sound.
+ * player). Monitoring decodes the stream with its sound, which the card plays as it plays
+ * the sound of a call (Web Audio, allowed by the tap on Monitor): Home Assistant's player
+ * drops G.711 over HLS (an iPad), and phones keep it silent when its sound is turned on
+ * after the tap. With `player`, or when that fails, monitoring uses the player.
  */
 export const VIDEO_CHOICES = /** @type {const} */ (["webcodecs", "player", "sip"]);
 
@@ -117,10 +121,9 @@ export const VIDEO_CHOICES = /** @type {const} */ (["webcodecs", "player", "sip"
  * @returns {LiveSource | null}
  */
 export function liveSourceOf(video, screen, { webCodecs, callVideo, failed }) {
-  // Monitoring stays with HA's player: it also carries the camera's sound
-  if (!screen.live || screen.source === "camera" || video === "player" || !webCodecs) {
-    return null;
-  }
+  if (!screen.live || video === "player" || !webCodecs) return null;
+  // Monitoring brings the stream's sound too: the call's comes over SIP
+  if (screen.source === "camera") return failed.has("monitor") ? null : "monitor";
   if (video === "sip" && screen.source === "call" && callVideo && !failed.has("call")) {
     return "call";
   }
@@ -139,6 +142,7 @@ export function liveSourceOf(video, screen, { webCodecs, callVideo, failed }) {
 export function videoChoiceOf(video, screen, source, { webCodecs, callVideo, failed }) {
   if (!screen.live) return null;
   if (source === "call") return "WebCodecs, the video of the call";
+  if (source === "monitor") return "WebCodecs, the door's stream with its sound";
   if (source === "stream") {
     const why =
       video === "sip" && screen.source === "call"
@@ -152,10 +156,11 @@ export function videoChoiceOf(video, screen, source, { webCodecs, callVideo, fai
   }
   /** @type {string} */
   let why;
-  if (screen.source === "camera") why = "monitoring: it carries the door's sound";
-  else if (video === "player") why = "video: player";
+  if (video === "player") why = "video: player";
   else if (!webCodecs) why = "this browser has no WebCodecs";
-  else why = failed.has("stream") ? "WebCodecs failed in this call" : "no live source";
+  else if (failed.has(screen.source === "camera" ? "monitor" : "stream")) {
+    why = "WebCodecs failed in this call";
+  } else why = "no live source";
   return `Home Assistant's player (${why})`;
 }
 
@@ -236,6 +241,8 @@ export const LIVE_SIGN_SECONDS = 30;
 export const PICTURE_HEADER = 9;
 /** The flag of a key picture, where a decoder can start. */
 export const KEY_PICTURE = 0x01;
+/** The flag of a piece of the door's sound (G.711), not a picture. */
+export const SOUND = 0x02;
 /**
  * How long the live video may take to draw its first picture (ms) before the card
  * falls back to Home Assistant's player: the door's key pictures come 2 s apart, and
@@ -263,25 +270,28 @@ export function liveSocketUrl(hassUrl, signed) {
 }
 
 /**
- * Return the path of the live video of a door station: its stream, or its call's video.
+ * Return the path of the live video of a door station: its stream, its call's video, or
+ * its stream with its sound.
  *
  * @param {string} entryId
  * @param {LiveSource} source
  */
 export function livePath(entryId, source = "stream") {
   const path = `${LIVE_PATH}/${entryId}`;
-  return source === "call" ? `${path}?source=call` : path;
+  if (source === "call") return `${path}?source=call`;
+  return source === "monitor" ? `${path}?sound=1` : path;
 }
 
 /**
- * Return a picture of the live video from its binary message.
+ * Return a picture of the live video, or a piece of its sound, from its binary message.
  *
  * @param {ArrayBuffer} message
- * @returns {{ keyframe: boolean, timestamp: number, data: ArrayBuffer }}
+ * @returns {{ sound: boolean, keyframe: boolean, timestamp: number, data: ArrayBuffer }}
  */
 export function pictureOf(message) {
   const header = new DataView(message, 0, PICTURE_HEADER);
   return {
+    sound: (header.getUint8(0) & SOUND) !== 0,
     keyframe: (header.getUint8(0) & KEY_PICTURE) !== 0,
     timestamp: Number(header.getBigUint64(1)),
     data: message.slice(PICTURE_HEADER),
@@ -300,13 +310,18 @@ export class LiveVideo {
    * @param {Hass} hass
    * @param {string} entryId
    * @param {(reason: string) => void} failed
-   * @param {LiveSource} source The door's stream, or the video of the answered call.
+   * @param {LiveSource} source The door's stream, the video of the answered call, or the
+   *   stream with its sound.
+   * @param {(bytes: Uint8Array, codec: string) => void} [heard] Takes the door's sound.
    */
-  constructor(hass, entryId, failed, source = "stream") {
+  constructor(hass, entryId, failed, source = "stream", heard = () => {}) {
     this.hass = hass;
     this.entryId = entryId;
     this.failed = failed;
     this.source = source;
+    this.heard = heard;
+    /** @type {string | null} The codec of the sound, once the stream said it. */
+    this.soundCodec = null;
     this.canvas = document.createElement("canvas");
     this.canvas.className = "live";
     /** @type {Worker | null} */
@@ -362,7 +377,11 @@ export class LiveVideo {
     if (!this.worker || this.stopped) return;
     if (typeof message !== "string") {
       const picture = pictureOf(message);
-      this.worker.postMessage({ type: "video", ...picture }, [picture.data]);
+      if (!picture.sound) {
+        this.worker.postMessage({ type: "video", ...picture }, [picture.data]);
+      } else if (this.soundCodec) {
+        this.heard(new Uint8Array(picture.data), this.soundCodec);
+      }
       return;
     }
     const event = JSON.parse(message);
@@ -372,6 +391,12 @@ export class LiveVideo {
         `${this.#name}: ${event.codec}, ${took(performance.now() - this.started)} after it started`,
       );
       this.worker.postMessage({ type: "config", codec: event.codec });
+    } else if (event.type === "sound" && event.codec) {
+      log(
+        "sound",
+        `${this.#name}: ${event.codec}, ${took(performance.now() - this.started)} after it started`,
+      );
+      this.soundCodec = event.codec;
     } else if (event.type === "error") {
       this.#fail("Home Assistant could not read it (its log tells why)");
     } else if (event.type === "ended") {
@@ -1306,21 +1331,52 @@ if (typeof customElements !== "undefined") {
     }
 
     /**
-     * Turn the door's sound on: the player of the call's sound, or the camera's video.
-     * Called within a tap: only there do phones let sound play.
+     * What the live video decodes for a screen (see `liveSourceOf`).
+     *
+     * @param {{ live: boolean, source: "call" | "camera" | null }} screen
+     */
+    #liveSourceFor(screen) {
+      return liveSourceOf(this.#config?.video ?? "webcodecs", screen, this.#liveState());
+    }
+
+    /** What decides the live video besides the screen: the browser, the call, the failures. */
+    #liveState() {
+      return {
+        webCodecs: webCodecsAvailable(),
+        callVideo: this.#snapshot?.call?.video === true,
+        failed: this.#liveFailed,
+      };
+    }
+
+    /**
+     * Whether the card plays the door's sound itself (Web Audio): the call's, or the
+     * monitored stream's; otherwise Home Assistant's player plays it.
+     *
+     * @param {{ live: boolean, source: "call" | "camera" | null }} screen
+     */
+    #speakerPlays(screen) {
+      return (
+        screen.source === "call" ||
+        (screen.source === "camera" && this.#liveSourceFor(screen) === "monitor")
+      );
+    }
+
+    /**
+     * Turn the door's sound on: the card's own player (the call's sound, the monitored
+     * stream's), and the camera's video when Home Assistant's player plays it. Called
+     * within a tap: only there do phones and iPads let sound play.
      *
      * @param {"call" | "camera"} source
      */
     #hearDoor(source) {
-      if (source === "call") {
-        // The sound starts a moment after the tap: the warning goes once it plays
-        this.#speaker.unlock(() => {
-          if (this.#soundHeld && !this.#heldNow()) {
-            this.#holdSound(false);
-            this.#render();
-          }
-        });
-      } else {
+      // The sound starts a moment after the tap: the warning goes once it plays
+      this.#speaker.unlock(() => {
+        if (this.#soundHeld && !this.#heldNow()) {
+          this.#holdSound(false);
+          this.#render();
+        }
+      });
+      if (source === "camera") {
         const video = streamVideo(this.#stream);
         if (this.#stream) this.#stream.muted = false;
         if (video) {
@@ -1342,7 +1398,13 @@ if (typeof customElements !== "undefined") {
     #holdSound(held) {
       if (held === this.#soundHeld) return;
       this.#soundHeld = held;
-      const source = this.#screen().source === "call" ? "the call's sound" : "the camera's sound";
+      const screen = this.#screen();
+      const source =
+        screen.source === "call"
+          ? "the call's sound"
+          : this.#speakerPlays(screen)
+            ? "the door's sound"
+            : "the camera player's sound";
       if (held) warn("sound", `the browser holds ${source} until a tap on the card`);
       else log("sound", `${source} plays`);
     }
@@ -1351,7 +1413,7 @@ if (typeof customElements !== "undefined") {
     #heldNow() {
       const screen = this.#screen();
       if (!screen.audible) return false;
-      return screen.source === "call"
+      return this.#speakerPlays(screen)
         ? this.#speaker.held
         : soundHeld(streamVideo(this.#stream), true);
     }
@@ -1450,8 +1512,7 @@ if (typeof customElements !== "undefined") {
       this.#monitoring = false;
       this.#stream?.remove();
       this.#stream = null;
-      this.#live?.stop();
-      this.#live = null;
+      this.#stopLive();
       this.#stopLookingForPlayer();
       this.#videoChoice = null;
       if (this.#clock) clearInterval(this.#clock);
@@ -1766,8 +1827,9 @@ if (typeof customElements !== "undefined") {
       // The call's sound: heard on every card that shows the answered call, muted while
       // you talk; a browser that allows sound without a new tap plays it at once
       this.#listen(state === "answered" ? (this.#snapshot?.call?.id ?? null) : null);
-      this.#speaker.mute(!screen.audible || screen.source !== "call");
-      if (screen.source === "call" && this.#speaker.held) this.#speaker.unlock();
+      const speakerPlays = this.#speakerPlays(screen);
+      this.#speaker.mute(!screen.audible || !speakerPlays);
+      if (speakerPlays && this.#speaker.held) this.#speaker.unlock();
       if (screen.audible) this.#checkSound();
       else this.#soundHeld = false;
       if (this.#soundHeld) warnings.push(texts.tap_to_hear);
@@ -1816,11 +1878,7 @@ if (typeof customElements !== "undefined") {
       // While ringing and in a call the sound comes by SIP, so the video can be decoded
       // here: the door's stream, which every card shares, or the call's own video
       const video = this.#config?.video ?? "webcodecs";
-      const live = {
-        webCodecs: webCodecsAvailable(),
-        callVideo: this.#snapshot?.call?.video === true,
-        failed: this.#liveFailed,
-      };
+      const live = this.#liveState();
       const source = liveSourceOf(video, screen, live);
       const choice = videoChoiceOf(video, screen, source, live);
       if (choice !== this.#videoChoice) {
@@ -1828,8 +1886,7 @@ if (typeof customElements !== "undefined") {
         if (choice) log("video", choice);
       }
       if (this.#live && this.#live.source !== source) {
-        this.#live.stop();
-        this.#live = null;
+        this.#stopLive();
       }
       if (source && !this.#live && station.entry_id) {
         const live = new LiveVideo(
@@ -1843,6 +1900,7 @@ if (typeof customElements !== "undefined") {
             }
           },
           source,
+          (bytes, codec) => this.#speaker.play(bytes, codec),
         );
         this.#live = live;
         // Home Assistant's player, if it played (monitoring before the ring), is let
@@ -1884,10 +1942,16 @@ if (typeof customElements !== "undefined") {
       this.#stream.fitMode = "cover";
     }
 
-    /** Stop the live video and Home Assistant's player. */
-    #stopScreen() {
+    /** Stop the live video; the sound it brought stops with it. */
+    #stopLive() {
+      if (this.#live?.source === "monitor") this.#speaker.reset();
       this.#live?.stop();
       this.#live = null;
+    }
+
+    /** Stop the live video and Home Assistant's player. */
+    #stopScreen() {
+      this.#stopLive();
       this.#stream?.remove();
       this.#stream = null;
       this.#stopLookingForPlayer();

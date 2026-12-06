@@ -115,8 +115,8 @@ async def test_a_ring_notifies_the_phones(
     # The cards know it by that name too: the panel answers the call it names
     assert loaded.runtime_data.snapshot()["call"]["token"] == TOKEN
     assert data["tag"] == f"hikvision_virtual_indoor_station-{TOKEN}"
-    assert data["image"] == "/api/camera_proxy/camera.door_station"
-    assert data["entity_id"] == "camera.door_station"
+    assert data["image"] == "/api/camera_proxy/camera.door_station_main_stream"
+    assert data["entity_id"] == "camera.door_station_main_stream"
     panel = f"/hikvision-indoor-station?entry={loaded.entry_id}&call={TOKEN}"
     assert data["url"] == data["clickAction"] == panel
     assert data["push"] == {"interruption-level": "time-sensitive"}
@@ -160,7 +160,7 @@ async def test_what_a_phone_may_do(
     """A phone that may not open the door has no such button; no camera, no picture."""
     pixel = async_mock_service(hass, "notify", "mobile_app_pixel")
     extension(hass, loaded, phone(hass, "Pixel"), open_door=False)
-    er.async_get(hass).async_remove("camera.door_station")
+    er.async_get(hass).async_remove("camera.door_station_main_stream")
     server.ring()
     await hass.async_block_till_done()
     data = pixel[0].data["data"]

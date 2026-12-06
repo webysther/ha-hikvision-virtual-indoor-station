@@ -16,12 +16,20 @@ it rings and during a call), or the video of the answered call itself (SIP,
 ``?source=call``, when the card asked for it on answering), read with PyAV and shared by
 every card the same way.
 
+While someone monitors the door, the card asks for its sound too (``?sound=1``): the
+sound of the stream (G.711) comes over the same socket, and the card plays it as it
+plays the sound of a call (Web Audio, allowed by the tap on Monitor). Home Assistant's
+camera player cannot be relied on for it: its HLS, which an iPad plays, drops G.711, and
+phones keep the player silent when its sound is turned on after the tap.
+
 The socket is reached by a signed path (``auth/sign_path``), as browsers cannot set
 headers on a websocket: ``/api/<domain>/live/<entry_id>?stream=<ISAPI id>``, or
-``?source=call``. It sends
+``?source=call``, with ``&sound=1`` (or ``?sound=1``) for the sound. It sends
 ``{"type": "config", "codec"}`` (text) before the first picture and when the codec
-changes, each picture as a binary message (``HEADER`` then the picture, Annex B), and
-``{"type": "ended"}`` or ``{"type": "error"}`` when the stream stops.
+changes, each picture as a binary message (``HEADER`` then the picture, Annex B),
+``{"type": "sound", "codec"}`` before the sound and each piece of sound as a binary
+message (``HEADER`` with the SOUND flag, then G.711), and ``{"type": "ended"}`` or
+``{"type": "error"}`` when the stream stops.
 """
 
 from __future__ import annotations
@@ -32,7 +40,15 @@ import logging
 import struct
 from typing import TYPE_CHECKING, Final
 
-from aiohikvision import DecoderConfig, HikvisionError, StreamId, StreamKind, VideoChunk
+from aiohikvision import (
+    AudioChunk,
+    AudioConfig,
+    DecoderConfig,
+    HikvisionError,
+    StreamId,
+    StreamKind,
+    VideoChunk,
+)
 from aiohttp import web
 from homeassistant.components.http import KEY_HASS, HomeAssistantView
 from homeassistant.config_entries import ConfigEntryState
@@ -56,6 +72,12 @@ SOURCE_CALL: Final = "call"
 """The ``source`` of the answered call's video (SIP); without it, a stream (RTSP)."""
 KEY_PICTURE: Final = 0x01
 """The flag of a key picture, where a decoder can start."""
+SOUND: Final = 0x02
+"""The flag of a piece of sound: the message is G.711, not a picture."""
+SOUND_QUERY: Final = "sound"
+"""The query that asks for the stream's sound too (``sound=1``), while monitoring."""
+SOUND_CODECS: Final = {"ulaw": "G.711ulaw", "alaw": "G.711alaw"}
+"""The sound the card plays, from the library's names to door-sound.js's."""
 
 HEARTBEAT: Final = 30.0
 """Seconds between pings, so a card that vanished (a phone asleep) is noticed."""
@@ -79,10 +101,28 @@ def default_stream(station: IndoorStation) -> StreamId:
     return StreamId(1, 1)
 
 
+def sound_stream(station: IndoorStation) -> StreamId:
+    """Return the stream a card monitors: the lightest one with the door's sound.
+
+    A door station may leave the sound out of its sub stream: then the main stream,
+    whose picture is larger but which has the sound monitoring is for.
+    """
+    with_sound = [stream for stream in station.streams if stream.audio is not None]
+    for stream in with_sound:
+        if stream.id.kind is StreamKind.SUB:
+            return stream.id
+    return with_sound[0].id if with_sound else default_stream(station)
+
+
 def picture_message(chunk: VideoChunk) -> bytes:
     """Return the binary message of a picture: its header, then the picture."""
     flags = KEY_PICTURE if chunk.keyframe else 0
     return HEADER.pack(flags, chunk.timestamp_us) + chunk.data
+
+
+def sound_message(chunk: AudioChunk) -> bytes:
+    """Return the binary message of a piece of sound: its header, then the G.711."""
+    return HEADER.pack(SOUND, chunk.timestamp_us) + chunk.data
 
 
 class LiveVideoView(HomeAssistantView):
@@ -103,20 +143,21 @@ class LiveVideoView(HomeAssistantView):
             return web.Response(status=404)
         station: IndoorStation = entry.runtime_data
         source = request.query.get("source")
+        # The call's sound comes over SIP (the listen command): only a stream brings it
+        sound = request.query.get(SOUND_QUERY) == "1"
         if source == SOURCE_CALL:
             view = station.call_video()
         elif source is not None:
             return web.Response(status=400)
         else:
             try:
-                stream = (
-                    StreamId.parse(request.query["stream"])
-                    if "stream" in request.query
-                    else default_stream(station)
-                )
+                if "stream" in request.query:
+                    stream = StreamId.parse(request.query["stream"])
+                else:
+                    stream = sound_stream(station) if sound else default_stream(station)
             except ValueError:
                 return web.Response(status=400)
-            view = station.live_view(stream)
+            view = station.live_view(stream, audio=sound)
         if view is None:
             return web.Response(status=404)
         socket = web.WebSocketResponse(heartbeat=HEARTBEAT)
@@ -142,6 +183,8 @@ class LiveVideoView(HomeAssistantView):
 async def _send(socket: web.WebSocketResponse, view: LiveView) -> None:
     """Send what the stream brings, waiting for the card, then how it ended."""
     end = {"type": "ended"}
+    # Only sound the card can decode goes: a door station sends G.711
+    playable = False
     try:
         async with view:
             async for item in view:
@@ -149,7 +192,13 @@ async def _send(socket: web.WebSocketResponse, view: LiveView) -> None:
                     await socket.send_json({"type": "config", "codec": item.codec})
                 elif isinstance(item, VideoChunk):
                     await socket.send_bytes(picture_message(item))
-                # The sound is not read: it comes over SIP during a call
+                elif isinstance(item, AudioConfig):
+                    playable = item.codec in SOUND_CODECS
+                    if playable:
+                        codec = SOUND_CODECS[item.codec]
+                        await socket.send_json({"type": "sound", "codec": codec})
+                elif isinstance(item, AudioChunk) and playable:
+                    await socket.send_bytes(sound_message(item))
     except HikvisionError as err:
         # Its message names the door station's address: kept to the log
         _LOGGER.debug("The live stream stopped: %s", err)

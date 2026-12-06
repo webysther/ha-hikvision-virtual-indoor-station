@@ -673,6 +673,7 @@ describe("the live video", () => {
   it("is the door's stream, or the video of the answered call", () => {
     assert.equal(livePath("e"), "/api/hikvision_virtual_indoor_station/live/e");
     assert.equal(livePath("e", "call"), "/api/hikvision_virtual_indoor_station/live/e?source=call");
+    assert.equal(livePath("e", "monitor"), "/api/hikvision_virtual_indoor_station/live/e?sound=1");
   });
 
   it("follows the card's video, falling back to the stream, then to the player", () => {
@@ -685,9 +686,15 @@ describe("the live video", () => {
     // webcodecs: the stream while ringing and in a call
     assert.equal(liveSourceOf("webcodecs", ringing, state), "stream");
     assert.equal(liveSourceOf("webcodecs", answered, state), "stream");
-    // Monitoring and an idle door station keep the player (its sound, its picture)
-    assert.equal(liveSourceOf("webcodecs", monitoring, state), null);
-    assert.equal(liveSourceOf("sip", monitoring, state), null);
+    // Monitoring decodes the stream with its sound; an idle door station shows its picture
+    assert.equal(liveSourceOf("webcodecs", monitoring, state), "monitor");
+    assert.equal(liveSourceOf("sip", monitoring, state), "monitor");
+    assert.equal(liveSourceOf("player", monitoring, state), null);
+    assert.equal(liveSourceOf("webcodecs", monitoring, { ...state, webCodecs: false }), null);
+    assert.equal(
+      liveSourceOf("webcodecs", monitoring, { ...state, failed: new Set(["monitor"]) }),
+      null,
+    );
     assert.equal(liveSourceOf("webcodecs", idle, state), null);
     // player: always the player; nor without WebCodecs
     assert.equal(liveSourceOf("player", ringing, state), null);
@@ -727,9 +734,10 @@ describe("the live video", () => {
       choice("sip", answered, { ...state, failed: new Set(["call"]) }),
       "WebCodecs, the door's stream (the video of the call failed)",
     );
+    assert.equal(choice("webcodecs", monitoring), "WebCodecs, the door's stream with its sound");
     assert.equal(
-      choice("webcodecs", monitoring),
-      "Home Assistant's player (monitoring: it carries the door's sound)",
+      choice("webcodecs", monitoring, { ...state, failed: new Set(["monitor"]) }),
+      "Home Assistant's player (WebCodecs failed in this call)",
     );
     assert.equal(choice("player", ringing), "Home Assistant's player (video: player)");
     assert.equal(
@@ -772,8 +780,12 @@ describe("the live video", () => {
     assert.equal(picture.keyframe, true);
     assert.equal(picture.timestamp, 33_333);
     assert.deepEqual(new Uint8Array(picture.data), new Uint8Array([0, 0, 0, 1, 0x65]));
+    assert.equal(picture.sound, false);
     message[0] = 0;
     assert.equal(pictureOf(message.buffer).keyframe, false);
+    // The door's sound comes flagged on the same socket
+    message[0] = 2;
+    assert.equal(pictureOf(message.buffer).sound, true);
   });
 
   it("uses the camera stream's own video, else finds it", () => {

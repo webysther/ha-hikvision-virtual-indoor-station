@@ -46,7 +46,7 @@ async def test_unavailable_while_the_door_does_not_answer(
     door.read_outputs.side_effect = Unreachable("timeout")
     await tick(hass, freezer, 61)
     assert hass.states.get(CALL).state == STATE_UNAVAILABLE
-    assert hass.states.get("camera.door_station").state == STATE_UNAVAILABLE
+    assert hass.states.get("camera.door_station_main_stream").state == STATE_UNAVAILABLE
     door.read_outputs.side_effect = None
     await tick(hass, freezer, 61)
     assert hass.states.get(CALL).state == "idle"

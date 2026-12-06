@@ -6,6 +6,20 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+### Fixed
+
+- Monitoring plays the door's sound on every browser: an iPad heard nothing, and
+  Android asked for another tap. The card now plays it itself, as it plays the
+  sound of a call: it comes with the door's stream, and the tap on **Monitor**
+  turns it on. With `video: player`, or without WebCodecs, the camera player
+  plays it as before.
+
+### Changed
+
+- The main camera is named **Main stream**, as the door station names its
+  streams, next to **Sub stream**; it took the name of the door station. Its
+  entity ID does not change.
+
 ### Added
 
 - The card tells in the browser's console (filter it by

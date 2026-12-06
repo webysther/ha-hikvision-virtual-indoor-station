@@ -81,8 +81,9 @@ async def async_setup_entry(
 class StreamCamera(IndoorStationEntity, Camera):
     """A stream of the door: what the visitor shows and says.
 
-    The main stream is the camera of the device (named as the door station); the others,
-    lighter to play, start disabled: a door station serves few video sessions at once.
+    Each is named after its stream (Main stream, Sub stream); the others than the main
+    one, lighter to play, start disabled: a door station serves few video sessions at
+    once.
     """
 
     _attr_supported_features = CameraEntityFeature.STREAM
@@ -98,10 +99,9 @@ class StreamCamera(IndoorStationEntity, Camera):
         Camera.__init__(self)
         self.streaming = streaming
         self.door_stream = door_stream
+        # Named after its stream, as the door station names them (Main stream)
         self._attr_translation_key = TRANSLATION_KEYS.get(door_stream.kind, "stream")
-        if main:
-            self._attr_name = None
-        else:
+        if not main:
             self._attr_translation_placeholders = {"stream": door_stream.id.isapi}
             self._attr_entity_registry_enabled_default = False
 

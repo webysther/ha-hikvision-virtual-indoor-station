@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import AsyncGenerator, Awaitable, Callable
+from dataclasses import replace
 from typing import Any, Self
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from aiohikvision import (
+    AudioChunk,
     AudioConfig,
     DecoderConfig,
     EndReason,
@@ -30,8 +32,10 @@ from custom_components.hikvision_virtual_indoor_station.const import DOMAIN
 from custom_components.hikvision_virtual_indoor_station.live import (
     HEADER,
     KEY_PICTURE,
+    SOUND,
     SOURCE_CALL,
     _send,
+    sound_stream,
 )
 
 from .conftest import DOOR_IP, PACKAGE, FakeCallServer
@@ -39,16 +43,24 @@ from .conftest import DOOR_IP, PACKAGE, FakeCallServer
 CONFIG = DecoderConfig("avc1.640032")
 KEY = VideoChunk(0, True, b"\x00\x00\x00\x01key")
 DELTA = VideoChunk(33_333, False, b"\x00\x00\x00\x01delta")
+ULAW = AudioConfig("ulaw", 8000, 1)
+SOUND_PIECE = AudioChunk(40_000, b"\xff" * 320)
 
 
 class FakeView:
     """A viewer of a stream: what the hub hands, then the end it was told."""
 
-    def __init__(self, url: Callable[[], Awaitable[str]], hub: FakeHub) -> None:
-        """Watch the stream at the address the coroutine gives."""
+    def __init__(
+        self, url: Callable[[], Awaitable[str]], hub: FakeHub, *, audio: bool
+    ) -> None:
+        """Watch the stream at the address the coroutine gives; its sound with audio."""
         self.url = url
         self.hub = hub
-        self.items = list(hub.items)
+        self.audio = audio
+        sound = (AudioConfig, AudioChunk)
+        self.items = [
+            item for item in hub.items if audio or not isinstance(item, sound)
+        ]
         self.address: str | None = None
         self.left = False
 
@@ -80,19 +92,23 @@ class FakeHub:
     """The live sessions of the door station; each test says what the stream does."""
 
     def __init__(self) -> None:
-        """Bring a key and a delta picture, then end; sound is not sent."""
-        self.items: list[Any] = [CONFIG, KEY, AudioConfig("ulaw", 8000, 1), DELTA]
+        """Bring a key and a delta picture, and the sound to whom asks; then end."""
+        self.items: list[Any] = [CONFIG, KEY, ULAW, SOUND_PIECE, DELTA]
         self.error: Exception | None = None
         self.endless = False
         self.views: list[FakeView] = []
         self.closed = False
 
     def view(
-        self, url: Callable[[], Awaitable[str]], on_refused: Any = None
+        self,
+        url: Callable[[], Awaitable[str]],
+        *,
+        audio: bool = False,
+        on_refused: Any = None,
     ) -> FakeView:
         """Return a viewer of the stream at the address the coroutine gives."""
         self.on_refused = on_refused
-        self.views.append(FakeView(url, self))
+        self.views.append(FakeView(url, self, audio=audio))
         return self.views[-1]
 
     async def close(self) -> None:
@@ -170,6 +186,69 @@ async def test_the_pictures_of_the_sub_stream(
     assert view.left
     # An account the RTSP refuses stops the link, as ISAPI's refusal does
     assert hub.on_refused == loaded.runtime_data.streaming.rtsp_refused
+
+
+async def test_monitoring_brings_the_sound(
+    hass: HomeAssistant,
+    hub: FakeHub,
+    hass_ws_client: WebSocketGenerator,
+    hass_client_no_auth: ClientSessionGenerator,
+    loaded: MockConfigEntry,
+) -> None:
+    """With sound=1, the stream's G.711 comes too, in the card's words and flagged."""
+    socket = await watch(
+        hass, hass_ws_client, hass_client_no_auth, loaded.entry_id, "?sound=1"
+    )
+    assert await socket.receive_json() == {"type": "config", "codec": "avc1.640032"}
+    assert picture(await socket.receive_bytes()) == (True, 0, KEY.data)
+    assert await socket.receive_json() == {"type": "sound", "codec": "G.711ulaw"}
+    message = await socket.receive_bytes()
+    flags, timestamp = HEADER.unpack_from(message)
+    assert (flags, timestamp, message[HEADER.size :]) == (
+        SOUND,
+        40_000,
+        SOUND_PIECE.data,
+    )
+    assert picture(await socket.receive_bytes()) == (False, 33_333, DELTA.data)
+    assert await socket.receive_json() == {"type": "ended"}
+    await left(socket, hub.views[0])
+    [view] = hub.views
+    # The sub stream carries the sound on this door station: the lighter one
+    assert view.audio
+    assert view.address is not None
+    assert view.address.endswith("/102")
+
+
+async def test_sound_the_card_cannot_play(hass: HomeAssistant) -> None:
+    """Sound other than G.711 is left out; the pictures still go."""
+    socket = MagicMock()
+    socket.send_json = AsyncMock()
+    socket.send_bytes = AsyncMock()
+    hub = FakeHub()
+    hub.items = [CONFIG, AudioConfig("mp4a.40.2", 16000, 1), SOUND_PIECE, KEY]
+    await _send(socket, hub.view(AsyncMock(return_value="rtsp://"), audio=True))
+    assert [call.args[0] for call in socket.send_json.await_args_list] == [
+        {"type": "config", "codec": "avc1.640032"},
+        {"type": "ended"},
+    ]
+    [message] = [call.args[0] for call in socket.send_bytes.await_args_list]
+    assert picture(message) == (True, 0, KEY.data)
+
+
+async def test_the_stream_monitored(
+    hass: HomeAssistant, loaded: MockConfigEntry
+) -> None:
+    """The lightest stream with the sound: the sub stream, else the main one."""
+    station = loaded.runtime_data
+    assert sound_stream(station) == StreamId(1, 2)
+    main, sub = station.streams
+    station.streams = (main, replace(sub, audio=None))
+    assert sound_stream(station) == StreamId(1, 1)
+    # Without sound anywhere, the stream a card watches anyway
+    station.streams = (replace(main, audio=None), replace(sub, audio=None))
+    assert sound_stream(station) == StreamId(1, 2)
+    station.streams = ()
+    assert sound_stream(station) == StreamId(1, 1)
 
 
 async def test_another_stream(

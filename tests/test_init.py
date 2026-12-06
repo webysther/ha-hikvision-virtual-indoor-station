@@ -70,16 +70,18 @@ async def test_the_cameras_of_the_streams(
     entity_registry: er.EntityRegistry,
 ) -> None:
     """A camera per stream: the main one is the door station's, the others start off."""
-    source = await async_get_stream_source(hass, "camera.door_station")
+    source = await async_get_stream_source(hass, "camera.door_station_main_stream")
     assert source == f"rtsp://admin:s3cret-pass@{DOOR_IP}:554/Streaming/Channels/101"
-    image = await async_get_image(hass, "camera.door_station")
+    image = await async_get_image(hass, "camera.door_station_main_stream")
     assert image.content == b"\xff\xd8jpeg\xff\xd9"
     streaming.snapshot.side_effect = Unreachable("busy")
     with pytest.raises(HomeAssistantError):
-        await async_get_image(hass, "camera.door_station")
+        await async_get_image(hass, "camera.door_station_main_stream")
     # A door station that does not answer, or refuses the account: no address
     streaming.rtsp_url.side_effect = Unreachable("busy")
-    assert await async_get_stream_source(hass, "camera.door_station") is None
+    assert (
+        await async_get_stream_source(hass, "camera.door_station_main_stream") is None
+    )
     sub = entity_registry.async_get("camera.door_station_sub_stream")
     assert sub is not None
     assert sub.unique_id == f"{UNIQUE_ID}_camera_102"
@@ -120,8 +122,8 @@ async def test_a_door_station_that_does_not_list_its_streams(
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert hass.states.get("camera.door_station") is not None
-    image = await async_get_image(hass, "camera.door_station")
+    assert hass.states.get("camera.door_station_main_stream") is not None
+    image = await async_get_image(hass, "camera.door_station_main_stream")
     assert image.content == b"\xff\xd8jpeg\xff\xd9"
 
 
@@ -134,7 +136,7 @@ async def test_a_door_station_without_video(
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert hass.states.get("camera.door_station") is None
+    assert hass.states.get("camera.door_station_main_stream") is None
     assert hass.states.get("sensor.door_station_call") is not None
     data = await async_get_config_entry_diagnostics(hass, entry)
     assert data["rtsp_port"] is None
@@ -164,15 +166,15 @@ async def test_the_picture_takes_the_shape_of_the_stream(
 ) -> None:
     """A DS-KD8003 takes its pictures 11:9 while it streams 16:9: they are widened."""
     streaming.snapshot.return_value = jpeg(704, 576)
-    image = await async_get_image(hass, "camera.door_station")
+    image = await async_get_image(hass, "camera.door_station_main_stream")
     with Image.open(io.BytesIO(image.content)) as picture:
         assert picture.size == (1024, 576)
     # A picture in the shape of the stream, or one that cannot be read, is left as it is
     streaming.snapshot.return_value = sixteen_by_nine = jpeg(1920, 1080)
-    image = await async_get_image(hass, "camera.door_station")
+    image = await async_get_image(hass, "camera.door_station_main_stream")
     assert image.content == sixteen_by_nine
     streaming.snapshot.return_value = b"\xff\xd8jpeg\xff\xd9"
-    image = await async_get_image(hass, "camera.door_station")
+    image = await async_get_image(hass, "camera.door_station_main_stream")
     assert image.content == b"\xff\xd8jpeg\xff\xd9"
 
 

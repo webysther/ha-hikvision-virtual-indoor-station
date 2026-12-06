@@ -242,8 +242,11 @@ class IndoorStation:
             },
         }
 
-    def live_view(self, stream: StreamId) -> LiveView | None:
-        """Return a shared WebCodecs view of a stream it has; None when it has none."""
+    def live_view(self, stream: StreamId, *, audio: bool = False) -> LiveView | None:
+        """Return a shared WebCodecs view of a stream it has; None when it has none.
+
+        With ``audio``, the view brings the stream's sound too (monitoring).
+        """
         streaming = self.streaming
         if streaming is None:
             return None
@@ -256,7 +259,9 @@ class IndoorStation:
         # failed logins (the door station locks it after a few), and the next check of
         # the door station asks to sign in again
         return self.live.view(
-            lambda: streaming.rtsp_url(stream), on_refused=streaming.rtsp_refused
+            lambda: streaming.rtsp_url(stream),
+            audio=audio,
+            on_refused=streaming.rtsp_refused,
         )
 
     def call_video(self) -> LiveView | None:

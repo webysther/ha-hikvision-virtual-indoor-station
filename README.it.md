@@ -186,7 +186,8 @@ talk_mode: hold
 # Il video mentre la porta squilla e durante la chiamata: webcodecs (predefinito,
 # decodificato dal browser, parte prima), player (il lettore della telecamera,
 # WebRTC o HLS) o sip (il video della chiamata stessa, dopo la risposta). Ognuno
-# ripiega sul successivo; il monitoraggio usa sempre il lettore, per l'audio
+# ripiega sul successivo. Il monitoraggio decodifica il flusso con il suo suono,
+# tranne con player
 video: webcodecs
 # Altre entità: i pulsanti vengono premuti, le scene e gli script accesi,
 # le automazioni avviate, il resto commutato
@@ -212,11 +213,12 @@ show_ringer: true
 I browser trattengono il suono di una pagina finché non la si tocca: la scheda
 chiede un tocco se la porta suona prima. Anche i telefoni riproducono il suono
 della porta solo dopo un tocco: **Rispondi** e **Monitora** lo accendono, e quando
-si risponde da una notifica la scheda chiede un tocco per sentire la porta.
-Durante una chiamata la voce del visitatore arriva dalla chiamata, non dalla
-telecamera: anche un browser il cui lettore della telecamera non ha il suono
-G.711 (un iPad, che riproduce la telecamera con HLS) lo sente. Per parlare serve
-Home Assistant aperto in HTTPS.
+si risponde da una notifica la scheda chiede un tocco per sentire la porta. La
+scheda riproduce da sé il suono della porta, non il lettore della telecamera:
+durante una chiamata arriva dalla chiamata, e mentre monitori dal flusso della
+porta. Così anche un browser il cui lettore della telecamera non ha il suono
+G.711 (un iPad, che riproduce la telecamera con HLS) sente la porta. Per parlare
+serve Home Assistant aperto in HTTPS.
 
 ## App per dispositivi mobili
 
@@ -364,7 +366,7 @@ con il modello e il firmware, che abbia funzionato o no, ed entra nella tabella.
 
 | Entità | Cosa fa |
 | --- | --- |
-| Telecamera | L'immagine e il suono della porta (RTSP), e le foto: il flusso principale |
+| Flusso principale (telecamera) | L'immagine e il suono della porta (RTSP), e le foto |
 | Flusso secondario (telecamera, disattivata di default) | Lo stesso, più leggero da riprodurre (720p su un DS-KD8003); una telecamera per ogni altro flusso del citofono |
 | Doorbell (evento) | `ring`, `answered`, `rejected`, `missed`, `ended`, con l'id della chiamata |
 | Call (sensore) | `idle`, `ringing`, `answered` |
