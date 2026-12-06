@@ -326,6 +326,14 @@ un citofono vengono dimenticate con lui.
   Trasmettilo da meno posti, o riproduci la sua telecamera **Flusso secondario**
   (attivala prima): un'immagine più piccola, più leggera per il citofono e per il
   telefono.
+- **Per vedere cosa fa la scheda.** Apri la console del browser (su un computer,
+  F12; su un telefono, con il debug remoto) e filtrala per
+  `hikvision-indoor-station`. La scheda vi dice, una riga per cambiamento: come
+  riproduce il video e perché (WebCodecs o il player di Home Assistant, e quale
+  player: WebRTC, HLS), quanto ha impiegato la prima immagine, il suo codec e la
+  sua dimensione, perché WebCodecs è fallito, quando il browser trattiene il suono
+  o la suoneria fino a un tocco, gli stati della chiamata e la conversazione.
+  Senza indirizzi: incollala in una issue.
 
 Prima di aprire una issue, attiva i log di debug (**Impostazioni → Dispositivi e
 servizi → Hikvision Virtual Indoor Station → Abilita la registrazione di debug**),

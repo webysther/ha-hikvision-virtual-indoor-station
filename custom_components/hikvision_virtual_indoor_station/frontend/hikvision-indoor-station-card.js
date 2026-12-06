@@ -30,6 +30,7 @@ import {
   withTexts,
 } from "./hikvision-indoor-station-dashboard.js";
 import { DoorSpeaker, bytesOf, playAsMedia } from "./door-sound.js";
+import { log, took, versionOf, warn } from "./log.js";
 import { Microphone } from "./talk.js";
 
 export { CARD };
@@ -126,6 +127,54 @@ export function liveSourceOf(video, screen, { webCodecs, callVideo, failed }) {
   return failed.has("stream") ? null : "stream";
 }
 
+/**
+ * Return how the screen shows the door, and why, for the console: null while it shows
+ * the camera's picture.
+ *
+ * @param {VideoChoice} video The card's `video`.
+ * @param {{ live: boolean, source: "call" | "camera" | null }} screen What the screen shows.
+ * @param {LiveSource | null} source What the live video decodes (`liveSourceOf`).
+ * @param {{ webCodecs: boolean, callVideo: boolean, failed: ReadonlySet<LiveSource> }} state
+ */
+export function videoChoiceOf(video, screen, source, { webCodecs, callVideo, failed }) {
+  if (!screen.live) return null;
+  if (source === "call") return "WebCodecs, the video of the call";
+  if (source === "stream") {
+    const why =
+      video === "sip" && screen.source === "call"
+        ? failed.has("call")
+          ? " (the video of the call failed)"
+          : callVideo
+            ? ""
+            : " (the call brought no video)"
+        : "";
+    return `WebCodecs, the door's stream${why}`;
+  }
+  /** @type {string} */
+  let why;
+  if (screen.source === "camera") why = "monitoring: it carries the door's sound";
+  else if (video === "player") why = "video: player";
+  else if (!webCodecs) why = "this browser has no WebCodecs";
+  else why = failed.has("stream") ? "WebCodecs failed in this call" : "no live source";
+  return `Home Assistant's player (${why})`;
+}
+
+/**
+ * Return what Home Assistant's camera stream plays: the player it shows (it keeps the one
+ * that works and hides the others), or null while it has none.
+ *
+ * @param {Element | null} stream
+ */
+export function playerKind(stream) {
+  for (const child of Array.from(stream?.shadowRoot?.children ?? [])) {
+    if (child.classList.contains("hidden")) continue;
+    if (child.localName === "ha-web-rtc-player") return "WebRTC";
+    if (child.localName === "ha-hls-player") return "HLS";
+    if (child.localName === "ha-mjpeg-player") return "MJPEG";
+  }
+  return null;
+}
+
 /** The options that show or hide a part of the card; each one is shown unless false. */
 export const SHOW_OPTIONS = /** @type {const} */ ([
   "show_name",
@@ -193,6 +242,13 @@ export const KEY_PICTURE = 0x01;
  * a decoder that accepts the pictures but draws none must not leave the screen black.
  */
 export const FIRST_PICTURE_MS = 5000;
+/** How often the card looks whether Home Assistant's player shows a picture (ms). */
+export const PLAYER_LOOK_MS = 250;
+/**
+ * How long the card waits for Home Assistant's player to show a picture before it says
+ * so in the console (ms): WebRTC through relays has taken 10 to 25 s to start.
+ */
+export const PLAYER_WAIT_MS = 30000;
 
 /**
  * Return the websocket address of a signed path, on Home Assistant's address.
@@ -236,13 +292,14 @@ export function pictureOf(message) {
  * The live video of a door station, decoded with WebCodecs in a worker and drawn on
  * its canvas. It comes over a socket of its own (not Home Assistant's websocket), so
  * a slow network slows only the video. Any failure, or no picture drawn in
- * FIRST_PICTURE_MS, calls `failed` once: the card then uses Home Assistant's player.
+ * FIRST_PICTURE_MS, calls `failed` once, with its reason: the card then uses Home
+ * Assistant's player. The console tells its codec and how long its first picture took.
  */
 export class LiveVideo {
   /**
    * @param {Hass} hass
    * @param {string} entryId
-   * @param {() => void} failed
+   * @param {(reason: string) => void} failed
    * @param {LiveSource} source The door's stream, or the video of the answered call.
    */
   constructor(hass, entryId, failed, source = "stream") {
@@ -260,22 +317,29 @@ export class LiveVideo {
     this.watchdog = null;
     this.stopped = false;
     this.failedOnce = false;
+    /** When it started (performance.now()), for the time of its first picture. */
+    this.started = 0;
   }
 
   async start() {
+    this.started = performance.now();
     if (!webCodecsAvailable() || !this.hass.callWS || !this.hass.hassUrl) {
-      return this.#fail();
+      return this.#fail("this browser has no WebCodecs");
     }
     try {
       const canvas = this.canvas.transferControlToOffscreen();
       this.worker = new Worker(new URL("./live-worker.js", import.meta.url), { type: "module" });
       this.worker.onmessage = ({ data }) => {
-        if (data.type === "error") this.#fail();
-        else if (data.type === "picture") this.#drawn();
+        if (data.type === "error") this.#fail(`the decoder: ${data.message}`);
+        else if (data.type === "picture") this.#drawn(data);
       };
-      this.worker.onerror = () => this.#fail();
+      this.worker.onerror = (event) =>
+        this.#fail(`the worker did not run: ${event.message || "no message"}`);
       this.worker.postMessage({ type: "canvas", canvas }, [canvas]);
-      this.watchdog = setTimeout(() => this.#fail(), FIRST_PICTURE_MS);
+      this.watchdog = setTimeout(
+        () => this.#fail(`no picture in ${took(FIRST_PICTURE_MS)}`),
+        FIRST_PICTURE_MS,
+      );
       const { path } = await this.hass.callWS({
         type: "auth/sign_path",
         path: livePath(this.entryId, this.source),
@@ -286,10 +350,10 @@ export class LiveVideo {
       socket.binaryType = "arraybuffer";
       socket.onmessage = ({ data }) => this.#message(data);
       // Closed without saying why (the network, Home Assistant restarting): a failure
-      socket.onclose = () => this.#fail();
+      socket.onclose = (event) => this.#fail(`its socket closed (code ${event.code})`);
       this.socket = socket;
-    } catch (_error) {
-      this.#fail();
+    } catch (error) {
+      this.#fail(String(error));
     }
   }
 
@@ -303,14 +367,39 @@ export class LiveVideo {
     }
     const event = JSON.parse(message);
     if (event.type === "config" && event.codec) {
+      log(
+        "video",
+        `${this.#name}: ${event.codec}, ${took(performance.now() - this.started)} after it started`,
+      );
       this.worker.postMessage({ type: "config", codec: event.codec });
-    } else if (event.type === "error" || event.type === "ended") {
-      this.#fail();
+    } else if (event.type === "error") {
+      this.#fail("Home Assistant could not read it (its log tells why)");
+    } else if (event.type === "ended") {
+      this.#fail("it ended");
     }
   }
 
-  /** The first picture is on the screen: the video works. */
-  #drawn() {
+  /** What it shows, for the console. */
+  get #name() {
+    return this.source === "call" ? "the video of the call" : "the door's stream";
+  }
+
+  /**
+   * The first picture is on the screen: the video works.
+   *
+   * @param {{ width?: number, height?: number }} picture
+   */
+  #drawn(picture) {
+    if (!this.watchdog) return;
+    this.#stopWatching();
+    const size = picture.width && picture.height ? `, ${picture.width}×${picture.height}` : "";
+    log(
+      "video",
+      `${this.#name}: first picture in ${took(performance.now() - this.started)}${size}`,
+    );
+  }
+
+  #stopWatching() {
     if (this.watchdog) clearTimeout(this.watchdog);
     this.watchdog = null;
   }
@@ -318,7 +407,7 @@ export class LiveVideo {
   stop() {
     if (this.stopped) return;
     this.stopped = true;
-    this.#drawn();
+    this.#stopWatching();
     if (this.socket) {
       this.socket.onclose = null;
       this.socket.close();
@@ -329,11 +418,13 @@ export class LiveVideo {
     this.worker = null;
   }
 
-  #fail() {
+  /** @param {string} reason */
+  #fail(reason) {
     if (this.failedOnce || this.stopped) return;
     this.failedOnce = true;
     this.stop();
-    this.failed();
+    warn("video", `WebCodecs failed, ${this.#name}: ${reason}`);
+    this.failed(reason);
   }
 }
 
@@ -1184,6 +1275,14 @@ if (typeof customElements !== "undefined") {
     #listening = null;
     /** @type {ReturnType<typeof setTimeout> | null} The next look at the sound. */
     #soundCheck = null;
+    /** @type {string | null} How the screen shows the door, as the console last told it. */
+    #videoChoice = null;
+    /** @type {ReturnType<typeof setInterval> | null} Looks for the player's first picture. */
+    #playerLook = null;
+    /** @type {string | null} The call and its state, as the console last told them. */
+    #callSeen = null;
+    /** Whether the console told that the browser holds the ring. */
+    #ringHeldTold = false;
 
     constructor() {
       super();
@@ -1217,7 +1316,7 @@ if (typeof customElements !== "undefined") {
         // The sound starts a moment after the tap: the warning goes once it plays
         this.#speaker.unlock(() => {
           if (this.#soundHeld && !this.#heldNow()) {
-            this.#soundHeld = false;
+            this.#holdSound(false);
             this.#render();
           }
         });
@@ -1230,9 +1329,22 @@ if (typeof customElements !== "undefined") {
         }
       }
       if (this.#soundHeld && !this.#heldNow()) {
-        this.#soundHeld = false;
+        this.#holdSound(false);
         this.#render();
       }
+    }
+
+    /**
+     * Note whether the browser keeps the door silent, and tell the console when it changes.
+     *
+     * @param {boolean} held
+     */
+    #holdSound(held) {
+      if (held === this.#soundHeld) return;
+      this.#soundHeld = held;
+      const source = this.#screen().source === "call" ? "the call's sound" : "the camera's sound";
+      if (held) warn("sound", `the browser holds ${source} until a tap on the card`);
+      else log("sound", `${source} plays`);
     }
 
     /** Whether the browser keeps the door silent now, though it should be heard. */
@@ -1260,18 +1372,30 @@ if (typeof customElements !== "undefined") {
       /** @type {{ callId: string, unsubscribe: (() => void) | null }} */
       const listening = { callId, unsubscribe: null };
       this.#listening = listening;
+      const asked = performance.now();
+      let heard = false;
       connection
         .subscribeMessage(
-          (/** @type {{ audio: string, codec: string }} */ event) =>
-            this.#speaker.play(bytesOf(event.audio), event.codec),
+          (/** @type {{ audio: string, codec: string }} */ event) => {
+            if (!heard) {
+              heard = true;
+              const held = this.#speaker.held ? ", held by the browser until a tap" : "";
+              log(
+                "sound",
+                `the call's sound arrives: ${event.codec}, ${took(performance.now() - asked)} after asking${held}`,
+              );
+            }
+            this.#speaker.play(bytesOf(event.audio), event.codec);
+          },
           { type: `${PLATFORM}/listen`, entry_id: entry, call_id: callId },
         )
         .then((/** @type {() => void} */ unsubscribe) => {
           if (this.#listening === listening) listening.unsubscribe = unsubscribe;
           else unsubscribe();
         })
-        .catch(() => {
-          /* the call ended meanwhile, or the integration has no sound to give */
+        .catch((/** @type {any} */ err) => {
+          // The call ended meanwhile, or the integration has no sound to give
+          warn("sound", `no sound from the call: ${err?.message ?? err?.code ?? err}`);
         });
     }
 
@@ -1285,7 +1409,7 @@ if (typeof customElements !== "undefined") {
         this.#soundCheck = null;
         const held = this.#heldNow();
         if (held !== this.#soundHeld) {
-          this.#soundHeld = held;
+          this.#holdSound(held);
           this.#render();
         }
       }, SOUND_CHECK_MS);
@@ -1328,6 +1452,8 @@ if (typeof customElements !== "undefined") {
       this.#stream = null;
       this.#live?.stop();
       this.#live = null;
+      this.#stopLookingForPlayer();
+      this.#videoChoice = null;
       if (this.#clock) clearInterval(this.#clock);
       this.#clock = null;
       if (this.#soundCheck) clearTimeout(this.#soundCheck);
@@ -1353,6 +1479,7 @@ if (typeof customElements !== "undefined") {
           (/** @type {Snapshot} */ snapshot) => {
             // A new call ends the monitoring: its screen takes over
             if (callStateOf(snapshot) !== "idle") this.#monitoring = false;
+            this.#tellChanges(this.#snapshot, snapshot);
             this.#snapshot = snapshot;
             this.#answerIfAsked();
             this.#render();
@@ -1363,10 +1490,42 @@ if (typeof customElements !== "undefined") {
           if (this.#subscribed === entry) this.#unsubscribe = unsubscribe;
           else unsubscribe();
         })
-        .catch(() => {
+        .catch((/** @type {any} */ err) => {
           // The entry is not loaded: the state stays unknown until it is
+          warn("station", `not followed: ${err?.message ?? err?.code ?? err}`);
           if (this.#subscribed === entry) this.#subscribed = null;
         });
+    }
+
+    /**
+     * Tell the console what changed at the door station: its registration and its call
+     * (by its token: the SIP Call-ID may carry the door's address).
+     *
+     * @param {Snapshot | null} before
+     * @param {Snapshot} now
+     */
+    #tellChanges(before, now) {
+      if (!before) {
+        log(
+          "station",
+          `followed: SIP ${now.registered ? "registered" : "not registered"}, doors ${now.doors.join(", ") || "none"}, speaker ${now.speaker ? "yes" : "no"}`,
+        );
+      } else if (before.registered !== now.registered) {
+        (now.registered ? log : warn)(
+          "station",
+          `SIP ${now.registered ? "registered" : "no longer registered"}`,
+        );
+      }
+      const call = now.call;
+      const seen = call ? `${call.token}|${call.state}` : null;
+      if (seen === this.#callSeen) return;
+      const first = this.#callSeen === null && !before;
+      this.#callSeen = seen;
+      // A call that ended before the card opened is history, not news
+      if (!call || (first && call.state === "ended")) return;
+      const reason = call.state === "ended" && call.end_reason ? ` (${call.end_reason})` : "";
+      const video = call.state === "answered" && call.video ? ", with its video" : "";
+      log("call", `${call.state}${reason}${video}`, { token: call.token });
     }
 
     #stop() {
@@ -1403,9 +1562,15 @@ if (typeof customElements !== "undefined") {
       if (!this.#hass?.callWS || this.#busy) return;
       this.#busy = key;
       this.#render();
+      const sent = performance.now();
       try {
         await this.#hass.callWS(message);
+        log(
+          "command",
+          `${key}${message.video ? ", asking for the video of the call" : ""}: done in ${took(performance.now() - sent)}`,
+        );
       } catch (err) {
+        warn("command", `${key} refused: ${/** @type {any} */ (err)?.message ?? err}`);
         this.#notify(/** @type {any} */ (err)?.message ?? String(err));
       } finally {
         this.#busy = null;
@@ -1440,6 +1605,7 @@ if (typeof customElements !== "undefined") {
       const texts = textsIn(this.#hass.language);
       const microphone = new Microphone({ connection }, entry, (/** @type {TalkEnd} */ reason) => {
         if (this.#microphone === microphone) this.#microphone = null;
+        log("talk", `ended: ${reason}`);
         this.#notify(talkMessage(texts, reason));
         this.#render();
       });
@@ -1449,7 +1615,13 @@ if (typeof customElements !== "undefined") {
       playAsMedia(false);
       try {
         await microphone.start();
+        if (this.#microphone === microphone) {
+          const target =
+            microphone.target === "call" ? "with the call" : "through the door's speaker";
+          log("talk", `started, ${target}`);
+        }
       } catch (err) {
+        warn("talk", `could not start: ${/** @type {any} */ (err)?.message ?? err}`);
         if (this.#microphone === microphone) this.#microphone = null;
         this.#notify(talkMessage(texts, /** @type {any} */ (err)?.message ?? "talk_failed"));
         this.#render();
@@ -1463,6 +1635,7 @@ if (typeof customElements !== "undefined") {
       if (this.#speaker.context) playAsMedia(true);
       this.#render();
       microphone.stop();
+      log("talk", "stopped");
     }
 
     /** Build the card once: the screen keeps its stream and the keys their presses. */
@@ -1584,7 +1757,11 @@ if (typeof customElements !== "undefined") {
       this.#ring(state === "ringing" && !this.#ringMuted);
       const warnings = [];
       if (this.#snapshot && !this.#snapshot.registered) warnings.push(texts.unregistered);
-      if (this.#ringer.ringing && this.#ringer.blocked) warnings.push(texts.tap_for_sound);
+      const ringHeld = this.#ringer.ringing && this.#ringer.blocked;
+      if (ringHeld) warnings.push(texts.tap_for_sound);
+      if (ringHeld && !this.#ringHeldTold)
+        warn("ring", "the browser holds the ring until a tap on the card");
+      this.#ringHeldTold = ringHeld;
       const screen = screenOf(state, this.#monitoring, this.#microphone !== null);
       // The call's sound: heard on every card that shows the answered call, muted while
       // you talk; a browser that allows sound without a new tap plays it at once
@@ -1638,11 +1815,18 @@ if (typeof customElements !== "undefined") {
       if (!screen.live) this.#liveFailed.clear();
       // While ringing and in a call the sound comes by SIP, so the video can be decoded
       // here: the door's stream, which every card shares, or the call's own video
-      const source = liveSourceOf(this.#config?.video ?? "webcodecs", screen, {
+      const video = this.#config?.video ?? "webcodecs";
+      const live = {
         webCodecs: webCodecsAvailable(),
         callVideo: this.#snapshot?.call?.video === true,
         failed: this.#liveFailed,
-      });
+      };
+      const source = liveSourceOf(video, screen, live);
+      const choice = videoChoiceOf(video, screen, source, live);
+      if (choice !== this.#videoChoice) {
+        this.#videoChoice = choice;
+        if (choice) log("video", choice);
+      }
       if (this.#live && this.#live.source !== source) {
         this.#live.stop();
         this.#live = null;
@@ -1692,6 +1876,7 @@ if (typeof customElements !== "undefined") {
       if (!this.#stream || !this.#stream.isConnected) {
         this.#stream = document.createElement("ha-camera-stream");
         media.replaceChildren(this.#stream);
+        this.#lookForPlayer(this.#stream);
       }
       this.#stream.stateObj = camera;
       // During a call the door is heard from the call: the camera would play it twice
@@ -1705,6 +1890,39 @@ if (typeof customElements !== "undefined") {
       this.#live = null;
       this.#stream?.remove();
       this.#stream = null;
+      this.#stopLookingForPlayer();
+    }
+
+    /**
+     * Tell the console which player Home Assistant's camera stream chose and how long its
+     * first picture took, or that none came.
+     *
+     * @param {any} stream
+     */
+    #lookForPlayer(stream) {
+      this.#stopLookingForPlayer();
+      const started = performance.now();
+      this.#playerLook = setInterval(() => {
+        const waited = performance.now() - started;
+        if (this.#stream !== stream) {
+          this.#stopLookingForPlayer();
+          return;
+        }
+        const kind = playerKind(stream);
+        const video = streamVideo(stream);
+        if ((video && video.readyState >= HAVE_CURRENT_DATA) || kind === "MJPEG") {
+          log("player", `${kind ?? "a player"}: first picture in ${took(waited)}`);
+          this.#stopLookingForPlayer();
+        } else if (waited >= PLAYER_WAIT_MS) {
+          warn("player", `no picture in ${took(waited)}${kind ? ` (trying ${kind})` : ""}`);
+          this.#stopLookingForPlayer();
+        }
+      }, PLAYER_LOOK_MS);
+    }
+
+    #stopLookingForPlayer() {
+      if (this.#playerLook) clearInterval(this.#playerLook);
+      this.#playerLook = null;
     }
 
     /** @param {Hass} hass @param {CallState} state @param {boolean} talkable */
@@ -1954,6 +2172,12 @@ if (typeof customElements !== "undefined") {
     }
   }
 
+  if (!customElements.get(CARD)) {
+    log(
+      "card",
+      `version ${versionOf(import.meta.url)}, WebCodecs ${webCodecsAvailable() ? "available" : "unavailable"}`,
+    );
+  }
   customElements.get(CARD) || customElements.define(CARD, IndoorStationCard);
   customElements.get(PANEL) || customElements.define(PANEL, IndoorStationPanel);
   customElements.get(`${CARD}-editor`) ||

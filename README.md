@@ -310,6 +310,13 @@ visits of a door station are forgotten with it.
   Hik-Connect app) loads it, and with its CPU near 90% the video slows down.
   Stream it from fewer places, or play its **Sub stream** camera (turn it on
   first): a smaller picture, lighter for the door station and the phone.
+- **To see what the card does.** Open the browser's console (on a computer, F12;
+  on a phone, through remote debugging) and filter it by
+  `hikvision-indoor-station`. The card tells there, one line per change: how it
+  plays the video and why (WebCodecs or Home Assistant's player, and which
+  player: WebRTC, HLS), how long the first picture took, its codec and size, why
+  WebCodecs failed, when the browser holds the sound or the ring until a tap,
+  the call's states and the talk. No addresses: paste it into an issue.
 
 Before opening an issue, turn on the debug logs (**Settings → Devices & services →
 Hikvision Virtual Indoor Station → Enable debug logging**), restart the

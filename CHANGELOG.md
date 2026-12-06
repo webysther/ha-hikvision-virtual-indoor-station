@@ -6,6 +6,15 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+### Added
+
+- The card tells in the browser's console (filter it by
+  `hikvision-indoor-station`) how it plays the door's video and why: WebCodecs or
+  Home Assistant's player, and which player (WebRTC, HLS); how long the first
+  picture took, its codec and size; why WebCodecs failed; when the browser holds
+  the sound or the ring until a tap; the states of the call, the commands and the
+  talk. One line per change, without addresses, ready to paste into an issue.
+
 ## [2026.12.1] - 2026-12-06
 
 ### Changed

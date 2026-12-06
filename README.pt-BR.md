@@ -318,6 +318,13 @@ porteiro. As visitas de um porteiro são esquecidas junto com ele.
   Hik-Connect) pesa nele, e com a CPU perto de 90% o vídeo fica lento. Transmita
   de menos lugares, ou toque a câmera **Fluxo secundário** (ative-a antes): uma
   imagem menor, mais leve para o porteiro e para o celular.
+- **Para ver o que o card faz.** Abra o console do navegador (no computador, F12;
+  no celular, pela depuração remota) e filtre por `hikvision-indoor-station`. O
+  card conta ali, uma linha por mudança: como toca o vídeo e por quê (WebCodecs
+  ou o player do Home Assistant, e qual player: WebRTC, HLS), quanto a primeira
+  imagem demorou, o codec e o tamanho, por que o WebCodecs falhou, quando o
+  navegador segura o som ou o toque até um toque na tela, os estados da chamada
+  e a fala. Sem endereços: pode colar numa issue.
 
 Antes de abrir uma issue, ative os logs de depuração (**Configurações →
 Dispositivos e serviços → Hikvision Virtual Indoor Station → Habilitar registro de

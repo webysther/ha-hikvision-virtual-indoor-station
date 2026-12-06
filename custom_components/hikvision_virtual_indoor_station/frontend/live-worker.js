@@ -37,9 +37,10 @@ function draw(frame) {
   context.drawImage(frame, 0, 0, canvas.width, canvas.height);
   frame.close();
   if (!drawn) {
-    // The card falls back to Home Assistant's player if this never comes
+    // The card falls back to Home Assistant's player if this never comes; the size
+    // goes to the console
     drawn = true;
-    self.postMessage({ type: "picture" });
+    self.postMessage({ type: "picture", width: canvas.width, height: canvas.height });
   }
 }
 

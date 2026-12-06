@@ -43,6 +43,8 @@ import {
   liveSourceOf,
   VIDEO_CHOICES,
   pictureOf,
+  playerKind,
+  videoChoiceOf,
   webCodecsAvailable,
 } from "../../custom_components/hikvision_virtual_indoor_station/frontend/hikvision-indoor-station-card.js";
 import { TEXTS } from "../../custom_components/hikvision_virtual_indoor_station/frontend/hikvision-indoor-station-dashboard.js";
@@ -704,6 +706,64 @@ describe("the live video", () => {
       liveSourceOf("webcodecs", ringing, { ...state, failed: new Set(["stream"]) }),
       null,
     );
+  });
+
+  it("tells the console how the screen shows the door, and why", () => {
+    const none = new Set();
+    const ringing = { live: true, source: null };
+    const answered = { live: true, source: "call" };
+    const monitoring = { live: true, source: "camera" };
+    const state = { webCodecs: true, callVideo: true, failed: none };
+    const choice = (video, screen, live = state) =>
+      videoChoiceOf(video, screen, liveSourceOf(video, screen, live), live);
+    assert.equal(choice("webcodecs", { live: false, source: null }), null);
+    assert.equal(choice("webcodecs", ringing), "WebCodecs, the door's stream");
+    assert.equal(choice("sip", answered), "WebCodecs, the video of the call");
+    assert.equal(
+      choice("sip", answered, { ...state, callVideo: false }),
+      "WebCodecs, the door's stream (the call brought no video)",
+    );
+    assert.equal(
+      choice("sip", answered, { ...state, failed: new Set(["call"]) }),
+      "WebCodecs, the door's stream (the video of the call failed)",
+    );
+    assert.equal(
+      choice("webcodecs", monitoring),
+      "Home Assistant's player (monitoring: it carries the door's sound)",
+    );
+    assert.equal(choice("player", ringing), "Home Assistant's player (video: player)");
+    assert.equal(
+      choice("webcodecs", ringing, { ...state, webCodecs: false }),
+      "Home Assistant's player (this browser has no WebCodecs)",
+    );
+    assert.equal(
+      choice("webcodecs", ringing, { ...state, failed: new Set(["stream"]) }),
+      "Home Assistant's player (WebCodecs failed in this call)",
+    );
+    assert.equal(
+      videoChoiceOf("webcodecs", ringing, null, state),
+      "Home Assistant's player (no live source)",
+    );
+  });
+
+  it("names the player Home Assistant's camera stream shows", () => {
+    const player = (localName, hidden = false) => ({
+      localName,
+      classList: { contains: (name) => hidden && name === "hidden" },
+    });
+    const stream = (...children) => ({ shadowRoot: { children } });
+    assert.equal(playerKind(null), null);
+    assert.equal(playerKind({ shadowRoot: null }), null);
+    assert.equal(playerKind(stream(player("img"))), null);
+    assert.equal(
+      playerKind(stream(player("ha-hls-player", true), player("ha-web-rtc-player"))),
+      "WebRTC",
+    );
+    assert.equal(
+      playerKind(stream(player("ha-hls-player"), player("ha-web-rtc-player", true))),
+      "HLS",
+    );
+    assert.equal(playerKind(stream(player("ha-mjpeg-player"))), "MJPEG");
   });
 
   it("comes as binary pictures: key or not, their time, the picture", () => {

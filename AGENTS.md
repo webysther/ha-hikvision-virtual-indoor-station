@@ -115,8 +115,11 @@ custom_components/hikvision_virtual_indoor_station/
                    helpers the card shares), door-sound.js (the door's sound
                    of a call: G.711 decoded, played with Web Audio),
                    live-worker.js (the live video: WebCodecs, drawn on an
-                   OffscreenCanvas away from the page), talk.js,
-                   talk-audio.js and talk-worklet.js (the microphone)
+                   OffscreenCanvas away from the page), log.js (the card's
+                   lines in the browser's console: how it plays the video and
+                   why, first-picture times, held sound; never an address nor
+                   the SIP Call-ID), talk.js, talk-audio.js and
+                   talk-worklet.js (the microphone)
   strings.json, translations/ (en, it, pt-BR), icons.json, quality_scale.yaml,
   manifest.json, version.py, brand/ (original art, not Hikvision's)
 tests/             pytest-homeassistant-custom-component; aiohikvision mocked
