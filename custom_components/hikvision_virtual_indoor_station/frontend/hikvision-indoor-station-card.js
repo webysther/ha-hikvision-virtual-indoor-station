@@ -165,6 +165,13 @@ export function videoChoiceOf(video, screen, source, { webCodecs, callVideo, fai
 }
 
 /**
+ * Why monitoring through Home Assistant's player over HLS is silent: its HLS keeps AAC
+ * and MP3 sound only (the stream integration), and the door sends G.711.
+ */
+export const HLS_SILENT =
+  "HLS keeps none of the door's sound (G.711): the card plays it with video: webcodecs (the default)";
+
+/**
  * Return what Home Assistant's camera stream plays: the player it shows (it keeps the one
  * that works and hides the others), or null while it has none.
  *
@@ -1994,6 +2001,11 @@ if (typeof customElements !== "undefined") {
         const video = streamVideo(stream);
         if ((video && video.readyState >= HAVE_CURRENT_DATA) || kind === "MJPEG") {
           log("player", `${kind ?? "a player"}: first picture in ${took(waited)}`);
+          // Home Assistant's HLS keeps no G.711: monitoring stays silent, whatever the tap
+          const screen = this.#screen();
+          if (kind === "HLS" && screen.audible && screen.source === "camera") {
+            warn("sound", HLS_SILENT);
+          }
           this.#stopLookingForPlayer();
         } else if (waited >= PLAYER_WAIT_MS) {
           warn("player", `no picture in ${took(waited)}${kind ? ` (trying ${kind})` : ""}`);

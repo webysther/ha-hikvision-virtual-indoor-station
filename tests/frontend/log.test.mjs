@@ -80,6 +80,7 @@ describe("sendTo", () => {
 describe("clientOf", () => {
   it("tells the apps of Home Assistant from a browser", () => {
     assert.equal(clientOf({ externalApp: {} }), "the Android app");
+    assert.equal(clientOf({ externalAppV2: {} }), "the Android app");
     assert.equal(clientOf({ webkit: { messageHandlers: { getExternalAuth: {} } } }), "the iOS app");
     assert.equal(clientOf({}), "a browser");
     assert.equal(clientOf(undefined), "a browser");

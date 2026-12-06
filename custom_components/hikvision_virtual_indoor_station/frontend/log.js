@@ -59,7 +59,9 @@ function forward(entry) {
  * @param {any} win The window.
  */
 export function clientOf(win) {
-  if (win?.externalApp) return "the Android app";
+  // The Android app has offered externalAppV2 since 2025, externalApp before (the frontend
+  // checks both)
+  if (win?.externalAppV2 || win?.externalApp) return "the Android app";
   if (win?.webkit?.messageHandlers?.getExternalAuth) return "the iOS app";
   return "a browser";
 }

@@ -217,7 +217,9 @@ si risponde da una notifica la scheda chiede un tocco per sentire la porta. La
 scheda riproduce da sé il suono della porta, non il lettore della telecamera:
 durante una chiamata arriva dalla chiamata, e mentre monitori dal flusso della
 porta. Così anche un browser il cui lettore della telecamera non ha il suono
-G.711 (un iPad, che riproduce la telecamera con HLS) sente la porta. Per parlare
+G.711 (un iPad, che riproduce la telecamera con HLS) sente la porta. Con
+`video: player` il monitoraggio passa dal lettore della telecamera, che resta muto
+quando usa HLS (l'app di Home Assistant su Android spesso lo fa). Per parlare
 serve Home Assistant aperto in HTTPS.
 
 ## App per dispositivi mobili
