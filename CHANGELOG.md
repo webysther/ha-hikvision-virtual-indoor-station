@@ -6,6 +6,12 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+### Changed
+
+- A new dashboard comes named **Hikvision Intercom**, which fits the sidebar; the
+  name of the integration was cut there. A dashboard already added keeps its name
+  (change it in Settings → Dashboards).
+
 ## [2026.12.0] - 2026-12-06
 
 The first version: Home Assistant answers the calls of a Hikvision video door

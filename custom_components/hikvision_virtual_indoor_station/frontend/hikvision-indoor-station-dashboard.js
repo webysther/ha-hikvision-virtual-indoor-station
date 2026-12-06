@@ -135,11 +135,16 @@ export function stationOf(stations, config) {
 }
 
 /**
- * Return the title and icon Home Assistant suggests in its "Add dashboard" dialog (the
- * name of the integration: it is not translated).
+ * The title Home Assistant suggests for the dashboard: short enough for the sidebar,
+ * which cuts the name of the integration, and not translated, as a brand.
+ */
+export const DASHBOARD_TITLE = "Hikvision Intercom";
+
+/**
+ * Return the title and icon Home Assistant suggests in its "Add dashboard" dialog.
  */
 export function dashboardSuggestion() {
-  return { title: "Hikvision Virtual Indoor Station", icon: DASHBOARD_ICON };
+  return { title: DASHBOARD_TITLE, icon: DASHBOARD_ICON };
 }
 
 /**

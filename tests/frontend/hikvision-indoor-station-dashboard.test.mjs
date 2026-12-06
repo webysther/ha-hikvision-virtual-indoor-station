@@ -90,9 +90,9 @@ describe("texts", () => {
 });
 
 describe("dashboardSuggestion", () => {
-  it("is the name of the integration and its icon", () => {
+  it("is a title that fits the sidebar and the icon", () => {
     assert.deepEqual(dashboardSuggestion(), {
-      title: "Hikvision Virtual Indoor Station",
+      title: "Hikvision Intercom",
       icon: DASHBOARD_ICON,
     });
   });
