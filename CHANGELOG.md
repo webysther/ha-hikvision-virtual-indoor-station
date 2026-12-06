@@ -16,6 +16,9 @@ are `YEAR.MONTH.PATCH`.
 - The card can keep the door heard while you talk, both ways at once:
   `mute_while_talking: false` (**Mute the door while you talk** in its editor).
   Best with headphones, or on a phone or iPad, which cancel their own echo.
+- The card keeps the screen on while the door rings, during a call and while
+  you monitor, as an indoor station's (over HTTPS, where the browser allows it):
+  a tablet on the wall no longer dims in the middle of a call.
 
 ### Changed
 

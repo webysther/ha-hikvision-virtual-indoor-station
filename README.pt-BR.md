@@ -188,7 +188,9 @@ instalar.
     está livre, e o som da porta fica mudo enquanto você fala, a menos que o
     card esteja configurado para falar por cima dele;
   - à direita, na mesma linha, uma chave para cada porta que abre, e os seus
-    atalhos.
+    atalhos;
+  - a tela fica acesa enquanto o porteiro toca, durante uma chamada e enquanto
+    você monitora (em HTTPS, onde o navegador permite).
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/visits.png" alt="As visitas de um porteiro: quando a porta toca, as visitas de cada dia e as de cada semana" width="360">

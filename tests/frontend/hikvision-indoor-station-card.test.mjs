@@ -10,7 +10,9 @@ import {
   PANEL,
   RING,
   Ringer,
+  ScreenLock,
   answerFor,
+  keepsAwake,
   callMessage,
   callStateName,
   callStateOf,
@@ -861,5 +863,92 @@ describe("the live video", () => {
     const video = { localName: "video" };
     assert.equal(streamVideo(/** @type {any} */ ({ videoElement: video })), video);
     assert.equal(streamVideo(null), null);
+  });
+});
+
+describe("the screen kept awake", () => {
+  it("while the door rings, a call lasts or someone monitors, never out of sight", () => {
+    assert.equal(keepsAwake("idle", false, false), false);
+    assert.equal(keepsAwake("idle", true, false), true);
+    assert.equal(keepsAwake("ringing", false, false), true);
+    assert.equal(keepsAwake("answered", false, false), true);
+    assert.equal(keepsAwake("answered", false, true), false);
+    assert.equal(keepsAwake("idle", true, true), false);
+  });
+
+  /** A browser's wake lock: its requests, and whether it refuses them. */
+  function wakeLock(refuse = false) {
+    const lock = {
+      requests: 0,
+      /** @type {{ released: boolean, release(): Promise<void> }[]} */
+      sentinels: [],
+      async request() {
+        lock.requests += 1;
+        if (refuse) throw Object.assign(new Error("refused"), { name: "NotAllowedError" });
+        const sentinel = {
+          released: false,
+          async release() {
+            sentinel.released = true;
+          },
+        };
+        lock.sentinels.push(sentinel);
+        return sentinel;
+      },
+    };
+    return lock;
+  }
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  it("asks once, lets go, and asks again once the browser let it go", async () => {
+    const api = wakeLock();
+    const screen = new ScreenLock(api);
+    screen.hold(true);
+    screen.hold(true);
+    await settle();
+    assert.equal(api.requests, 1);
+    assert.equal(screen.held, true);
+    screen.hold(true);
+    assert.equal(api.requests, 1);
+    // Out of sight, the browser releases it: back in sight, the card asks again
+    api.sentinels[0].released = true;
+    assert.equal(screen.held, false);
+    screen.hold(true);
+    await settle();
+    assert.equal(api.requests, 2);
+    screen.hold(false);
+    await settle();
+    assert.equal(api.sentinels[1].released, true);
+    assert.equal(screen.held, false);
+  });
+
+  it("lets go of a lock granted once no longer wanted", async () => {
+    const api = wakeLock();
+    const screen = new ScreenLock(api);
+    screen.hold(true);
+    screen.hold(false);
+    await settle();
+    assert.equal(api.sentinels[0].released, true);
+    assert.equal(screen.held, false);
+  });
+
+  it("does not ask again a browser that refused, until wanted anew", async () => {
+    const api = wakeLock(true);
+    const screen = new ScreenLock(api);
+    screen.hold(true);
+    await settle();
+    screen.hold(true);
+    await settle();
+    assert.equal(api.requests, 1);
+    screen.hold(false);
+    screen.hold(true);
+    await settle();
+    assert.equal(api.requests, 2);
+  });
+
+  it("does nothing without the API (a page without HTTPS)", () => {
+    const screen = new ScreenLock(undefined);
+    screen.hold(true);
+    assert.equal(screen.held, false);
+    screen.hold(false);
   });
 });

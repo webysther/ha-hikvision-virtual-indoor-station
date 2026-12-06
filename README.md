@@ -184,7 +184,9 @@ install.
     call, or through the door's speaker while idle, and the door's sound is
     muted while you talk, unless the card is set to talk over it;
   - on the right of the same row, a key for each door that opens, and your
-    shortcuts.
+    shortcuts;
+  - the screen stays on while the door rings, during a call and while you
+    monitor (over HTTPS, where the browser allows it).
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/visits.png" alt="The visits of a door station: when the door rings, the visits of each day and those of each week" width="360">

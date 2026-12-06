@@ -1093,6 +1093,79 @@ export function stubConfig(hass) {
 }
 
 /**
+ * Whether the card keeps the screen awake: while the door rings, a call lasts or someone
+ * monitors the door, as the screen of an indoor station stays lit. Never out of sight:
+ * the browser lets the lock go there, and the card asks again once back.
+ *
+ * @param {CallState} state
+ * @param {boolean} monitoring
+ * @param {boolean} away
+ */
+export function keepsAwake(state, monitoring, away) {
+  return !away && (state !== "idle" || monitoring);
+}
+
+/**
+ * @typedef {{ released: boolean, release(): Promise<void> }} WakeLockSentinelLike
+ * @typedef {{ request(type: "screen"): Promise<WakeLockSentinelLike> }} WakeLockLike
+ */
+
+/**
+ * The screen kept awake with the Screen Wake Lock API, where the browser has it (a secure
+ * page: HTTPS, as the microphone). A browser that refuses the lock is not asked again
+ * until the card no longer wants it.
+ */
+export class ScreenLock {
+  /** @type {WakeLockLike | undefined} */
+  #api;
+  /** @type {WakeLockSentinelLike | null} */
+  #sentinel = null;
+  #wanted = false;
+  #asking = false;
+  #refused = false;
+
+  /** @param {WakeLockLike | undefined} [api] The browser's `navigator.wakeLock`. */
+  constructor(api = /** @type {any} */ (globalThis.navigator)?.wakeLock) {
+    this.#api = api;
+  }
+
+  /** Whether the screen is kept awake now. */
+  get held() {
+    return this.#sentinel !== null && !this.#sentinel.released;
+  }
+
+  /** @param {boolean} wanted Keep the screen awake, or let it sleep again. */
+  hold(wanted) {
+    this.#wanted = wanted;
+    if (!wanted) {
+      this.#refused = false;
+      const sentinel = this.#sentinel;
+      this.#sentinel = null;
+      sentinel?.release().catch(() => {});
+      return;
+    }
+    if (this.held || this.#asking || this.#refused || !this.#api) return;
+    this.#asking = true;
+    this.#api.request("screen").then(
+      (sentinel) => {
+        this.#asking = false;
+        if (this.#wanted) {
+          this.#sentinel = sentinel;
+          log("screen", "kept awake");
+        } else {
+          sentinel.release().catch(() => {});
+        }
+      },
+      (/** @type {any} */ err) => {
+        this.#asking = false;
+        this.#refused = true;
+        warn("screen", `not kept awake: ${err?.name ?? err}`);
+      },
+    );
+  }
+}
+
+/**
  * The ringer of the browser: it rings while the door station rings. Browsers let a page
  * play sound only after a tap on it: until then it is `blocked`, and `resume` (called on
  * a tap) lets it ring.
@@ -1376,6 +1449,8 @@ if (typeof customElements !== "undefined") {
     #streamDefined = null;
     #ringMuted = ringMutedHere();
     #ringer = new Ringer();
+    /** The screen, kept awake while the door rings, a call lasts or someone monitors. */
+    #screenLock = new ScreenLock();
     /** @type {string | null} The call to answer once it rings here (from a notification). */
     #answerToken = null;
     /** @type {Microphone | null} The talk in progress. */
@@ -1620,6 +1695,7 @@ if (typeof customElements !== "undefined") {
       this.#stop();
       this.#stopTalk();
       this.#ringer.close();
+      this.#screenLock.hold(false);
       this.#monitoring = false;
       this.#stream?.remove();
       this.#stream = null;
@@ -1929,6 +2005,7 @@ if (typeof customElements !== "undefined") {
         parts.keys.hidden = true;
         parts.extra.replaceChildren();
         this.#ringer.stop();
+        this.#screenLock.hold(false);
         // A door station gone during a call: its video and sound stop with it
         this.#listen(null);
         this.#stopScreen();
@@ -1959,6 +2036,7 @@ if (typeof customElements !== "undefined") {
       parts.state.textContent = label?.text ?? "";
       this.#tick(state === "answered");
       this.#ring(state === "ringing" && !this.#ringMuted);
+      this.#screenLock.hold(keepsAwake(state, this.#monitoring, pageAway()));
       const warnings = [];
       if (this.#snapshot && !this.#snapshot.registered) warnings.push(texts.unregistered);
       const ringHeld = this.#ringer.ringing && this.#ringer.blocked;

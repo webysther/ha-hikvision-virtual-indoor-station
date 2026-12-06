@@ -20,7 +20,7 @@ const LABEL_STYLE = "background:#41bdf5;color:#fff;border-radius:3px;padding:0 4
 
 /**
  * @typedef {"card" | "station" | "call" | "command" | "video" | "player" | "sound" | "talk" |
- *   "ring"} LogTopic What a line is about.
+ *   "ring" | "screen"} LogTopic What a line is about.
  */
 
 /** @type {LogEntry[]} The lines told before the card could send them to Home Assistant. */

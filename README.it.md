@@ -192,7 +192,9 @@ installare.
     della porta a riposo, e il suono della porta si spegne mentre parli, a meno
     che la scheda sia impostata per parlarci sopra;
   - a destra, sulla stessa riga, una chiave per ogni porta che si apre, e le tue
-    scorciatoie.
+    scorciatoie;
+  - lo schermo resta acceso mentre la porta suona, durante una chiamata e mentre
+    monitori (in HTTPS, dove il browser lo permette).
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/visits.png" alt="Le visite di un citofono: quando suona la porta, le visite di ogni giorno e quelle di ogni settimana" width="360">
