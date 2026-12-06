@@ -45,6 +45,8 @@ SETTING_KEYS: Final = {
     "talk_time": "talk_time",
     "max_ring_time": "max_ring_time",
     "message_time": "message_time",
+    # How long it rings Home Assistant: the timeout of its VoIP line's call priority
+    "voip_ring_time": "voip_ring_time",
     # What it says when a door opens
     "door_voice_prompt": "door_voice_prompt",
     "door_voice_prompt_type": "door_voice_prompt_type",

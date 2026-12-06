@@ -23,8 +23,10 @@ are `YEAR.MONTH.PATCH`.
   which the door station hangs up an answered call (90 seconds by default, up to
   1800 on a DS-KD8003). **Maximum ring duration** and **Maximum message duration**
   come too, disabled by default: they are the ring of an indoor station and the
-  message a visitor leaves, not the ring of a call to Home Assistant. Requires
-  aiohikvision 0.2.2.
+  message a visitor leaves, not the ring of a call to Home Assistant. That one is
+  **SIP ring duration**: how long a call rings Home Assistant before it is
+  missed (the Ring Duration of the call priority, 60 seconds by default, 30 to
+  120 on a DS-KD8003). Requires aiohikvision 0.2.2.
 
 ### Changed
 

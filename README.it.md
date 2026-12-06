@@ -137,7 +137,8 @@ Poi punta il citofono su Home Assistant, dalla sua pagina web:
 
 3. **Video Intercom → Call Parameters → Call Priority**: **Telephone Gateway**
    come **Priority1**, così il pulsante chiama Home Assistant. Il suo **Ring
-   Duration** è per quanto squilla una chiamata prima di essere persa.
+   Duration** è per quanto squilla una chiamata prima di essere persa (l'entità
+   **SIP ring duration** lo cambia in seguito).
 
    ![Telephone Gateway come prima priorità di chiamata](https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/call-priority.png)
 
@@ -467,7 +468,8 @@ con il modello e il firmware, che abbia funzionato o no, ed entra nella tabella.
 | Microphone volume, Speaker volume, Call volume (configurazione) | I volumi del citofono |
 | Door open time (configurazione) | Quanto resta aperta una porta, in secondi; una per porta |
 | Maximum call duration (configurazione) | Quanto dura una chiamata risposta prima che il citofono riagganci, in secondi (da 90 a 1800 su un DS-KD8003) |
-| Maximum ring duration, Maximum message duration (configurazione, disattivate di default) | Quanto squilla il citofono verso un posto interno, e il messaggio più lungo che un visitatore lascia; una chiamata verso Home Assistant squilla per il tempo della sua priorità di chiamata |
+| SIP ring duration (configurazione) | Quanto squilla una chiamata in Home Assistant prima di essere persa: il Ring Duration della priorità di chiamata della sua linea SIP, in secondi (da 30 a 120 su un DS-KD8003) |
+| Maximum ring duration, Maximum message duration (configurazione, disattivate di default) | Quanto squilla il citofono verso un posto interno, e il messaggio più lungo che un visitatore lascia; una chiamata verso Home Assistant squilla per il SIP ring duration |
 | Voice prompt when a door opens, Door voice prompt (configurazione) | Se il citofono parla quando si apre una porta, e cosa dice: `long`, `short`, `doorisopen` |
 | Day/night mode, Brightness, Contrast, Saturation, Sharpness, WDR (configurazione) | L'immagine della telecamera |
 | Brightness, Theme, Home page, Key tone (schermo touch, configurazione) | Le impostazioni dello schermo touch |

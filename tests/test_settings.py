@@ -61,6 +61,7 @@ SETTINGS = (
     _setting("door_voice_prompt_type", options=("long", "short", "doorIsOpen")),
     _setting("talk_time", minimum=90, maximum=1800),
     _setting("max_ring_time", minimum=65, maximum=255),
+    _setting("voip_ring_time", minimum=30, maximum=120),
     _setting("white_balance", options=("auto", "manual")),
 )
 VALUES = {
@@ -78,6 +79,7 @@ VALUES = {
     ),
     ("talk_time", "1"): SettingValue("talkTime", "600"),
     ("max_ring_time", "1"): SettingValue("maxRingTime", "65"),
+    ("voip_ring_time", "1"): SettingValue("timeout", "60"),
     ("white_balance", "1"): SettingValue("WhiteBalanceStyle", "auto"),
 }
 BRIGHTNESS = "number.door_station_brightness"
@@ -140,6 +142,10 @@ async def test_the_settings_are_entities(
     # The ring of an indoor station is not that of a SIP call: it starts disabled
     ring_time = entity_registry.async_get("number.door_station_maximum_ring_duration")
     assert ring_time.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    # How long it rings Home Assistant is: shown, within its call priority's range
+    sip_ring = hass.states.get("number.door_station_sip_ring_duration")
+    assert sip_ring.state == "60.0"
+    assert (sip_ring.attributes["min"], sip_ring.attributes["max"]) == (30, 120)
 
 
 async def test_changing_the_settings(

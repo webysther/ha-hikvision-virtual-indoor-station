@@ -187,6 +187,9 @@
             "message_time": {
                 "name": "Durata massima del messaggio"
             },
+            "voip_ring_time": {
+                "name": "Durata dello squillo SIP"
+            },
             "day_night_sensitivity": {
                 "name": "Sensibilità giorno/notte"
             },

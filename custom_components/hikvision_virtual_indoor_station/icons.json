@@ -91,6 +91,9 @@
             "message_time": {
                 "default": "mdi:message-text-clock"
             },
+            "voip_ring_time": {
+                "default": "mdi:phone-ring-outline"
+            },
             "day_night_sensitivity": {
                 "default": "mdi:brightness-auto"
             },

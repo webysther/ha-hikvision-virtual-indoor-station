@@ -187,6 +187,9 @@
             "message_time": {
                 "name": "Maximum message duration"
             },
+            "voip_ring_time": {
+                "name": "SIP ring duration"
+            },
             "day_night_sensitivity": {
                 "name": "Day/night sensitivity"
             },

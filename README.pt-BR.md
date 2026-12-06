@@ -133,7 +133,8 @@ Depois aponte o porteiro para o Home Assistant, na página web dele:
 
 3. **Video Intercom → Call Parameters → Call Priority**: **Telephone Gateway**
    como **Priority1**, para o botão ligar para o Home Assistant. O **Ring
-   Duration** é quanto tempo a chamada toca até ser perdida.
+   Duration** é quanto tempo a chamada toca até ser perdida (a entidade **SIP
+   ring duration** muda ele depois).
 
    ![Telephone Gateway como primeira prioridade de chamada](https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/call-priority.png)
 
@@ -454,7 +455,8 @@ com o modelo e o firmware, tendo funcionado ou não, e ele entra na tabela.
 | Microphone volume, Speaker volume, Call volume (configuração) | Os volumes do porteiro |
 | Door open time (configuração) | Quanto tempo uma porta fica aberta, em segundos; uma por porta |
 | Maximum call duration (configuração) | Quanto dura uma chamada atendida até o porteiro desligar, em segundos (de 90 a 1800 num DS-KD8003) |
-| Maximum ring duration, Maximum message duration (configuração, desativadas por padrão) | Quanto tempo o porteiro chama um monitor interno, e a mensagem mais longa que um visitante deixa; uma chamada para o Home Assistant toca pelo tempo da prioridade de chamada dela |
+| SIP ring duration (configuração) | Quanto tempo uma chamada toca no Home Assistant até ser perdida: o Ring Duration da prioridade de chamada da linha SIP dele, em segundos (de 30 a 120 num DS-KD8003) |
+| Maximum ring duration, Maximum message duration (configuração, desativadas por padrão) | Quanto tempo o porteiro chama um monitor interno, e a mensagem mais longa que um visitante deixa; uma chamada para o Home Assistant toca pelo SIP ring duration |
 | Voice prompt when a door opens, Door voice prompt (configuração) | Se o porteiro fala quando uma porta abre, e o quê: `long`, `short`, `doorisopen` |
 | Day/night mode, Brightness, Contrast, Saturation, Sharpness, WDR (configuração) | A imagem da câmera |
 | Brightness, Theme, Home page, Key tone (tela touch, configuração) | As configurações da tela touch |

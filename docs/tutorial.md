@@ -70,7 +70,9 @@ screen shows that line's name during calls.
 
 **Call Home Assistant first.** In **Video Intercom → Call Parameters → Call
 Priority**, tick **Telephone Gateway** as **Priority1**. Its **Ring Duration** is
-how long a call rings before it counts as missed.
+how long a call rings before it counts as missed; once the door station is in
+Home Assistant, its **SIP ring duration** entity changes it (30 to 120 seconds on
+a DS-KD8003).
 
 ![Telephone Gateway as the first call priority](images/call-priority.png)
 

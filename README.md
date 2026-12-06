@@ -132,7 +132,8 @@ Then point the door station at Home Assistant, in its web page:
 
 3. **Video Intercom → Call Parameters → Call Priority**: **Telephone Gateway**
    as **Priority1**, so the button calls Home Assistant. Its **Ring Duration**
-   is how long a call rings before it is missed.
+   is how long a call rings before it is missed (the **SIP ring duration**
+   entity changes it later).
 
    ![Telephone Gateway as the first call priority](https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/call-priority.png)
 
@@ -444,7 +445,8 @@ with its model and firmware, whether it worked or not, and it joins the table.
 | Microphone volume, Speaker volume, Call volume (configuration) | The volumes of the door station |
 | Door open time (configuration) | How long a door stays open, in seconds; one per door |
 | Maximum call duration (configuration) | How long an answered call lasts before the door station hangs it up, in seconds (90 to 1800 on a DS-KD8003) |
-| Maximum ring duration, Maximum message duration (configuration, disabled by default) | How long the door station rings an indoor station, and the longest message a visitor leaves; a call to Home Assistant rings for the time of its call priority instead |
+| SIP ring duration (configuration) | How long a call rings Home Assistant before it is missed: the Ring Duration of the call priority of its SIP line, in seconds (30 to 120 on a DS-KD8003) |
+| Maximum ring duration, Maximum message duration (configuration, disabled by default) | How long the door station rings an indoor station, and the longest message a visitor leaves; a call to Home Assistant rings for the SIP ring duration instead |
 | Voice prompt when a door opens, Door voice prompt (configuration) | Whether the door station speaks when a door opens, and what: `long`, `short`, `doorisopen` |
 | Day/night mode, Brightness, Contrast, Saturation, Sharpness, WDR (configuration) | The image of the camera |
 | Brightness, Theme, Home page, Key tone (touch screen, configuration) | The settings of the touch screen |
