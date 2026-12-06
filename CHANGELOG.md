@@ -6,6 +6,8 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+## [2026.12.3] - 2026-12-06
+
 ### Added
 
 - The card's lines in the browser's console also go to Home Assistant's log
@@ -244,7 +246,8 @@ station.
 - **Visit** on the device page opens the web page of the door station over
   HTTPS.
 
-[Unreleased]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.2...HEAD
+[Unreleased]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.3...HEAD
+[2026.12.3]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.2...v2026.12.3
 [2026.12.2]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.1...v2026.12.2
 [2026.12.1]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.0...v2026.12.1
 [2026.12.0]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/releases/tag/v2026.12.0
