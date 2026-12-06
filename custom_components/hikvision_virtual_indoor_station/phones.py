@@ -100,7 +100,13 @@ def notify_service_of(hass: HomeAssistant, device_id: str) -> str | None:
     device = dr.async_get(hass).async_get(device_id)
     if device is None:
         return None
-    for entry_id in device.config_entries:
+    # From Home Assistant 2026.12 a device belongs to one entry (config_entry_id)
+    entry_ids = (
+        {device.config_entry_id}
+        if hasattr(device, "config_entry_id")
+        else device.config_entries
+    )
+    for entry_id in entry_ids:
         app = hass.config_entries.async_get_entry(entry_id)
         if app is None or app.domain != MOBILE_APP or APP_DEVICE_NAME not in app.data:
             continue

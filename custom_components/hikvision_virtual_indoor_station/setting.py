@@ -4,8 +4,9 @@ The door station says which settings it offers and their choices or ranges (aioh
 reads its capabilities once, at setup); SettingsCoordinator follows their values. An
 entity exists for each offered setting this integration names (SETTING_KEYS): the image
 of its camera, its volumes, how long each door stays open, how long its calls last,
-what it says when a door opens, and its touch screen (on the screen's device). They are
-configuration: they change the door station itself.
+what it says when a door opens, its call buttons (the room each one calls, when they
+light up) and its touch screen (on the screen's device). They are configuration: they
+change the door station itself.
 """
 
 from __future__ import annotations
@@ -21,7 +22,8 @@ if TYPE_CHECKING:
     from .station import IndoorStation
 
 # The settings that are entities: aiohikvision's key of each one, and the key of its
-# entity (its unique ID is <serial>_<key>, with the door's number for a door's setting).
+# entity (its unique ID is <serial>_<key>, with the door's number for a door's setting
+# and the button's for a call button's).
 SETTING_KEYS: Final = {
     # The image of its camera
     "day_night": "day_night",
@@ -50,6 +52,10 @@ SETTING_KEYS: Final = {
     "motion_sensitivity": "motion_sensitivity",
     # How long it rings Home Assistant: the timeout of its VoIP line's call priority
     "voip_ring_time": "voip_ring_time",
+    # The room each call button calls (off by default: it leads to the indoor station,
+    # or the SIP number, the button rings), and when the buttons light up
+    "call_button_number": "call_button_number",
+    "button_backlight": "button_backlight",
     # What it says when a door opens
     "door_voice_prompt": "door_voice_prompt",
     "door_voice_prompt_type": "door_voice_prompt_type",
@@ -61,6 +67,8 @@ SETTING_KEYS: Final = {
 }
 # The source of the settings that belong to a door: their channel is the door's number.
 DOOR_SOURCE: Final = "door"
+# The source of the settings of a call button: their channel is the button's id.
+BUTTON_SOURCE: Final = "button"
 # The source of the settings of the touch screen: their channel is its sub module.
 SCREEN_SOURCE: Final = "screen"
 
@@ -94,14 +102,20 @@ class SettingEntity(IndoorStationEntity):
     _attr_entity_category = EntityCategory.CONFIG
 
     def __init__(self, station: IndoorStation, setting: Setting) -> None:
-        """Name the entity by its setting, and a door's setting by its door."""
+        """Name the entity by its setting, and a door's or a button's by its number."""
         key = SETTING_KEYS[setting.key]
-        is_door = setting.spec.source == DOOR_SOURCE
-        super().__init__(station, f"{key}_{setting.channel}" if is_door else key)
+        source = setting.spec.source
+        numbered = source in (DOOR_SOURCE, BUTTON_SOURCE)
+        super().__init__(station, f"{key}_{setting.channel}" if numbered else key)
         self.setting = setting
-        if is_door and len(station.info.doors) > 1:
+        info = station.info
+        if (
+            numbered
+            and (len(info.doors) if source == DOOR_SOURCE else len(info.call_buttons))
+            > 1
+        ):
             self._attr_translation_key = f"{key}_numbered"
-            self._attr_translation_placeholders = {"door": setting.channel}
+            self._attr_translation_placeholders = {source: setting.channel}
         else:
             self._attr_translation_key = key
         if setting.spec.source == SCREEN_SOURCE:

@@ -216,6 +216,12 @@
             },
             "screen_brightness": {
                 "name": "Luminosità"
+            },
+            "call_button_number": {
+                "name": "Numero del pulsante di chiamata"
+            },
+            "call_button_number_numbered": {
+                "name": "Numero del pulsante di chiamata {button}"
             }
         },
         "select": {
@@ -279,6 +285,15 @@
             },
             "screen_picture": {
                 "name": "Immagine mostrata"
+            },
+            "button_backlight": {
+                "name": "Retroilluminazione dei pulsanti",
+                "state": {
+                    "on": "Accesa",
+                    "off": "Spenta",
+                    "auto": "Automatica",
+                    "custom": "Orari personalizzati"
+                }
             }
         },
         "sensor": {

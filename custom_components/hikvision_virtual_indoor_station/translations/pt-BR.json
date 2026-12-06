@@ -216,6 +216,12 @@
             },
             "screen_brightness": {
                 "name": "Brilho"
+            },
+            "call_button_number": {
+                "name": "Número do botão de chamada"
+            },
+            "call_button_number_numbered": {
+                "name": "Número do botão de chamada {button}"
             }
         },
         "select": {
@@ -279,6 +285,15 @@
             },
             "screen_picture": {
                 "name": "Foto exibida"
+            },
+            "button_backlight": {
+                "name": "Luz de fundo dos botões",
+                "state": {
+                    "on": "Ligada",
+                    "off": "Desligada",
+                    "auto": "Automática",
+                    "custom": "Horário personalizado"
+                }
             }
         },
         "sensor": {

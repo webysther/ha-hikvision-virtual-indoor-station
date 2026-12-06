@@ -106,6 +106,7 @@ def test_every_setting_has_a_name() -> None:
     assert set(named) == {
         *SETTING_KEYS.values(),
         "open_time_numbered",
+        "call_button_number_numbered",
         "screen_picture",
         "screen_text_shown",
     }

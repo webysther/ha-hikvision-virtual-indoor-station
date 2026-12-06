@@ -64,6 +64,8 @@ SETTINGS = (
     _setting("voip_ring_time", minimum=30, maximum=120),
     _setting("motion_detection"),
     _setting("motion_sensitivity", minimum=1, maximum=6),
+    _setting("call_button_number", minimum=1, maximum=9999),
+    _setting("button_backlight", options=("on", "off", "auto", "custom")),
     _setting("white_balance", options=("auto", "manual")),
 )
 VALUES = {
@@ -86,6 +88,8 @@ VALUES = {
     ("motion_sensitivity", "1"): SettingValue(
         "MotionDetectionLayout/sensitivityLevel", "2"
     ),
+    ("call_button_number", "1"): SettingValue("callNumber", "1"),
+    ("button_backlight", "1"): SettingValue("backlightMode", "auto"),
     ("white_balance", "1"): SettingValue("WhiteBalanceStyle", "auto"),
 }
 BRIGHTNESS = "number.door_station_brightness"
@@ -157,6 +161,14 @@ async def test_the_settings_are_entities(
     sensitivity = hass.states.get("number.door_station_motion_sensitivity")
     assert sensitivity.state == "2.0"
     assert sensitivity.attributes["mode"] == "slider"
+    # When its buttons light up
+    backlight = hass.states.get("select.door_station_button_backlight")
+    assert backlight.state == "auto"
+    assert backlight.attributes["options"] == ["on", "off", "auto", "custom"]
+    # The room its one button calls: off by default, not numbered
+    button = entity_registry.async_get("number.door_station_call_button_number")
+    assert button.unique_id.endswith("_call_button_number_1")
+    assert button.disabled_by is er.RegistryEntryDisabler.INTEGRATION
 
 
 async def test_changing_the_settings(
@@ -315,6 +327,24 @@ async def test_a_single_door(
     settings.read_settings.return_value = SETTINGS[:5]
     await _set_up(hass, entry)
     assert hass.states.get("number.door_station_door_open_time").state == "1.0"
+
+
+async def test_two_call_buttons(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    entry: MockConfigEntry,
+    settings: MagicMock,
+) -> None:
+    """With more than one call button, each one's number is named after it."""
+    settings.read_info.return_value = replace(INFO, call_buttons=(1, 2))
+    settings.read_settings.return_value = (
+        _setting("call_button_number", "1", minimum=1, maximum=9999),
+        _setting("call_button_number", "2", minimum=1, maximum=9999),
+    )
+    await _set_up(hass, entry)
+    second = entity_registry.async_get("number.door_station_call_button_2_number")
+    assert second.unique_id.endswith("_call_button_number_2")
+    assert second.translation_key == "call_button_number_numbered"
 
 
 async def test_the_inputs_and_the_load(

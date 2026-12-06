@@ -181,7 +181,8 @@ Users' automations and dashboards depend on what the integration exposes.
   `cpu_usage`, `video_sessions`, `visits`, `missed_visits`, `visits_by_hour`,
   `visits_by_day`, `screen_picture` (select and image), `screen_text`,
   `screen_text_shown`, and the settings (`SETTING_KEYS` of
-  `setting.py`; a door's setting ends with `_<door number>`). The touch screen's
+  `setting.py`; a door's setting ends with `_<door number>`, a call button's with
+  `_<button id>`). The touch screen's
   device is `<serial>_screen_<sub module id>`.
 - Never rename the custom elements (`custom:hikvision-indoor-station-card`, the strategy
   `custom:hikvision-indoor-station`) nor the keys of the card's configuration

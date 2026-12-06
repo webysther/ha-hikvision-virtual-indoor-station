@@ -30,6 +30,10 @@ are `YEAR.MONTH.PATCH`.
 - Motion in front of the door: a **Motion** sensor, pushed by the door station's
   alert stream as it happens, and **Motion detection** and **Motion sensitivity**
   to switch and tune it from Home Assistant. Requires aiohikvision 0.2.2.
+- The call buttons: **Button backlight** chooses when they light up (on, off,
+  automatic, or the custom hours set on the door station's web page), and **Call
+  button number**, disabled by default, the room each button calls (one per
+  button). Requires aiohikvision 0.2.2.
 
 ### Changed
 
@@ -44,6 +48,9 @@ are `YEAR.MONTH.PATCH`.
 
 ### Fixed
 
+- Home Assistant 2026.12 no longer warns that the integration unpacks its
+  device's info or reads the config entries of a phone's device, which would stop
+  working in 2027.
 - Closing the Home Assistant app on Android, which keeps it running, no longer
   leaves the door's sound playing: out of sight, the card ends the monitoring
   and the talk, and the door's sound and video stop until it is back in sight.

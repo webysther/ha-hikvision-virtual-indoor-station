@@ -216,6 +216,12 @@
             },
             "screen_brightness": {
                 "name": "Brightness"
+            },
+            "call_button_number": {
+                "name": "Call button number"
+            },
+            "call_button_number_numbered": {
+                "name": "Call button {button} number"
             }
         },
         "select": {
@@ -279,6 +285,15 @@
             },
             "screen_picture": {
                 "name": "Picture shown"
+            },
+            "button_backlight": {
+                "name": "Button backlight",
+                "state": {
+                    "on": "On",
+                    "off": "Off",
+                    "auto": "Automatic",
+                    "custom": "Custom hours"
+                }
             }
         },
         "sensor": {

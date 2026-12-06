@@ -476,6 +476,8 @@ con il modello e il firmware, che abbia funzionato o no, ed entra nella tabella.
 | Door open time (configurazione) | Quanto resta aperta una porta, in secondi; una per porta |
 | Maximum call duration (configurazione) | Quanto dura una chiamata risposta prima che il citofono riagganci, in secondi (da 90 a 1800 su un DS-KD8003) |
 | Motion detection, Motion sensitivity (configurazione) | Se la telecamera del citofono rileva il movimento, e con quale sensibilità (da 1 a 6 su un DS-KD8003) |
+| Button backlight (configurazione) | Quando si illuminano i pulsanti di chiamata: `on`, `off`, `auto` o `custom` (gli orari impostati nella pagina web del citofono) |
+| Call button number (configurazione, disattivata di default; una per pulsante, numerate quando sono più d'uno) | L'interno che il pulsante di chiamata chiama (da 1 a 9999 su un DS-KD8003), che porta a un posto interno o al numero SIP che squilla in Home Assistant: cambiarlo solo insieme al Number Settings |
 | SIP ring duration (configurazione) | Quanto squilla una chiamata in Home Assistant prima di essere persa: il Ring Duration della priorità di chiamata della sua linea SIP, in secondi (da 30 a 120 su un DS-KD8003) |
 | Maximum ring duration, Maximum message duration (configurazione, disattivate di default) | Quanto squilla il citofono verso un posto interno, e il messaggio più lungo che un visitatore lascia; una chiamata verso Home Assistant squilla per il SIP ring duration |
 | Voice prompt when a door opens, Door voice prompt (configurazione) | Se il citofono parla quando si apre una porta, e cosa dice: `long`, `short`, `doorisopen` |

@@ -158,7 +158,7 @@ async def async_setup_entry(
     entry.runtime_data = station
     # Its device first: the touch screen's names it as the device it goes through
     dr.async_get(hass).async_get_or_create(
-        config_entry_id=entry.entry_id, **station.device_info
+        config_entry_id=entry.entry_id, **station.device_fields
     )
     # Its options apply to the next call it makes, without a reload: a call goes on
     await sip.async_check_choices(hass, entry)

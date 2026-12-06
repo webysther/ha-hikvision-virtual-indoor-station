@@ -123,6 +123,12 @@
             },
             "screen_brightness": {
                 "default": "mdi:brightness-6"
+            },
+            "call_button_number": {
+                "default": "mdi:dialpad"
+            },
+            "call_button_number_numbered": {
+                "default": "mdi:dialpad"
             }
         },
         "select": {
@@ -166,6 +172,15 @@
             },
             "screen_picture": {
                 "default": "mdi:image-multiple-outline"
+            },
+            "button_backlight": {
+                "default": "mdi:lightbulb-outline",
+                "state": {
+                    "on": "mdi:lightbulb-on-outline",
+                    "off": "mdi:lightbulb-off-outline",
+                    "auto": "mdi:lightbulb-auto-outline",
+                    "custom": "mdi:clock-time-four-outline"
+                }
             }
         },
         "sensor": {

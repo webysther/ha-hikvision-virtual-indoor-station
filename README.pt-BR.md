@@ -463,6 +463,8 @@ com o modelo e o firmware, tendo funcionado ou não, e ele entra na tabela.
 | Door open time (configuração) | Quanto tempo uma porta fica aberta, em segundos; uma por porta |
 | Maximum call duration (configuração) | Quanto dura uma chamada atendida até o porteiro desligar, em segundos (de 90 a 1800 num DS-KD8003) |
 | Motion detection, Motion sensitivity (configuração) | Se a câmera do porteiro detecta movimento, e com que sensibilidade (de 1 a 6 num DS-KD8003) |
+| Button backlight (configuração) | Quando os botões de chamada acendem: `on`, `off`, `auto` ou `custom` (o horário definido na página web do porteiro) |
+| Call button number (configuração, desativada por padrão; uma por botão, numeradas quando há vários) | O apartamento que o botão de chamada chama (de 1 a 9999 num DS-KD8003), que leva a um monitor interno ou ao número SIP que toca no Home Assistant: só mude junto com o Number Settings |
 | SIP ring duration (configuração) | Quanto tempo uma chamada toca no Home Assistant até ser perdida: o Ring Duration da prioridade de chamada da linha SIP dele, em segundos (de 30 a 120 num DS-KD8003) |
 | Maximum ring duration, Maximum message duration (configuração, desativadas por padrão) | Quanto tempo o porteiro chama um monitor interno, e a mensagem mais longa que um visitante deixa; uma chamada para o Home Assistant toca pelo SIP ring duration |
 | Voice prompt when a door opens, Door voice prompt (configuração) | Se o porteiro fala quando uma porta abre, e o quê: `long`, `short`, `doorisopen` |

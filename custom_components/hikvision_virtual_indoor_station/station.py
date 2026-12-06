@@ -13,7 +13,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta
 import hashlib
 import time
-from typing import TYPE_CHECKING, Final, overload
+from typing import TYPE_CHECKING, Final, TypedDict, overload
 
 from aiohikvision import (
     Call,
@@ -94,6 +94,20 @@ def wall_clock(monotonic: float | None) -> datetime | None:
     return dt_util.utcnow() - timedelta(seconds=time.monotonic() - monotonic)
 
 
+class DeviceFields(TypedDict):
+    """The fields of a door station's device (those of DeviceInfo it sets)."""
+
+    identifiers: set[tuple[str, str]]
+    connections: set[tuple[str, str]]
+    manufacturer: str
+    model: str | None
+    name: str | None
+    serial_number: str | None
+    sw_version: str
+    hw_version: str | None
+    configuration_url: str
+
+
 class IndoorStation:
     """The indoor station of one door station."""
 
@@ -147,23 +161,34 @@ class IndoorStation:
     @property
     def device_info(self) -> DeviceInfo:
         """The door station as a device."""
+        # DeviceFields sets some of DeviceInfo's optional keys, and mypy wants each
+        # optional key of the target named in the expanded one
+        return DeviceInfo(**self.device_fields)  # type: ignore[typeddict-item]
+
+    @property
+    def device_fields(self) -> DeviceFields:
+        """The fields of the door station's device, for the device registry.
+
+        Not a DeviceInfo: from Home Assistant 2026.12 that is a dataclass, which may no
+        longer be unpacked into async_get_or_create.
+        """
         identity = self.info.identity
         host = self.entry.data[CONF_HOST]
-        return DeviceInfo(
-            identifiers={(DOMAIN, self.unique_id)},
-            connections={(CONNECTION_NETWORK_MAC, identity.mac)}
+        return {
+            "identifiers": {(DOMAIN, self.unique_id)},
+            "connections": {(CONNECTION_NETWORK_MAC, identity.mac)}
             if identity.mac
             else set(),
-            manufacturer="Hikvision",
-            model=identity.model,
-            name=identity.name,
-            serial_number=identity.serial or None,
-            sw_version=str(identity.firmware),
-            hw_version=identity.hardware,
+            "manufacturer": "Hikvision",
+            "model": identity.model,
+            "name": identity.name,
+            "serial_number": identity.serial or None,
+            "sw_version": str(identity.firmware),
+            "hw_version": identity.hardware,
             # Its web page over HTTPS, on the standard port whatever port ISAPI is
             # reached on: the account is typed into it
-            configuration_url=f"https://{host}",
-        )
+            "configuration_url": f"https://{host}",
+        }
 
     @property
     def screen_configuration_url(self) -> str:

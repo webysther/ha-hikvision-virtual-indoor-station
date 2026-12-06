@@ -451,6 +451,8 @@ with its model and firmware, whether it worked or not, and it joins the table.
 | Door open time (configuration) | How long a door stays open, in seconds; one per door |
 | Maximum call duration (configuration) | How long an answered call lasts before the door station hangs it up, in seconds (90 to 1800 on a DS-KD8003) |
 | Motion detection, Motion sensitivity (configuration) | Whether the door station's camera detects motion, and how sensitive it is (1 to 6 on a DS-KD8003) |
+| Button backlight (configuration) | When the call buttons light up: `on`, `off`, `auto`, or `custom` (the hours set on the door station's web page) |
+| Call button number (configuration, disabled by default; one per button, numbered when there are several) | The room the call button calls (1 to 9999 on a DS-KD8003), which leads to an indoor station or to the SIP number that rings Home Assistant: change it only with Number Settings |
 | SIP ring duration (configuration) | How long a call rings Home Assistant before it is missed: the Ring Duration of the call priority of its SIP line, in seconds (30 to 120 on a DS-KD8003) |
 | Maximum ring duration, Maximum message duration (configuration, disabled by default) | How long the door station rings an indoor station, and the longest message a visitor leaves; a call to Home Assistant rings for the SIP ring duration instead |
 | Voice prompt when a door opens, Door voice prompt (configuration) | Whether the door station speaks when a door opens, and what: `long`, `short`, `doorisopen` |
