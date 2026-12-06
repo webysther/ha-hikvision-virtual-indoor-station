@@ -60,8 +60,8 @@ parli, riagganci o rifiuti la chiamata, e apri la porta.
   ogni browser (anche un iPad).
 - **Apri le porte** collegate al citofono, un pulsante per ciascuna.
 - **Regola il citofono** da Home Assistant: l'immagine della sua telecamera, i
-  suoi volumi, quanto resta aperta ogni porta e il suo messaggio vocale, entro
-  gli intervalli che indica.
+  suoi volumi, quanto resta aperta ogni porta, quanto può durare una chiamata e il
+  suo messaggio vocale, entro gli intervalli che indica.
 - **Gestisci il suo schermo touch** (un modulo DS-KD-TDM): luminosità, tema,
   pagina iniziale e suono dei tasti; le immagini che mostra quando nessuno lo usa
   (aggiungine una da un file, scegli quella mostrata e vedila in Home Assistant);
@@ -366,7 +366,7 @@ suo schermo touch.
   sulla stessa porta, come l'integrazione Voice over IP.
 - **Solo G.711.** L'Opus e il G.722.1 dei citofoni non sono standard.
 - **Il tempo di conversazione del citofono** chiude la chiamata (90 secondi per
-  impostazione predefinita): aumentalo dalla sua pagina web.
+  impostazione predefinita): aumentalo con la sua entità **Maximum call duration**.
 - **Half duplex.** Il cancellatore d'eco del citofono abbassa la voce del
   visitatore mentre parli: parlate a turno. La scheda silenzia il citofono mentre
   parli; `mute_while_talking: false` lo lascia udibile, con il rischio di un'eco
@@ -394,7 +394,7 @@ suo schermo touch.
 - **Nessun suono alla porta, o un suono a scatti.** Imposta l'audio SIP del
   citofono solo su G.711.
 - **La chiamata si chiude da sola dopo 90 secondi.** È il tempo di conversazione
-  del citofono.
+  del citofono: aumentalo con la sua entità **Maximum call duration**.
 - **Il pulsante della porta 2 non è disponibile.** La sua uscita comanda un
   campanello o niente (vedi il suo sensore **Output**): impostala su Electric
   Lock nella pagina web del citofono (Access Control → I/O Settings).
@@ -466,6 +466,8 @@ con il modello e il firmware, che abbia funzionato o no, ed entra nella tabella.
 | Answer, Hang up, Reject (pulsanti) | Agiscono sulla chiamata in corso |
 | Microphone volume, Speaker volume, Call volume (configurazione) | I volumi del citofono |
 | Door open time (configurazione) | Quanto resta aperta una porta, in secondi; una per porta |
+| Maximum call duration (configurazione) | Quanto dura una chiamata risposta prima che il citofono riagganci, in secondi (da 90 a 1800 su un DS-KD8003) |
+| Maximum ring duration, Maximum message duration (configurazione, disattivate di default) | Quanto squilla il citofono verso un posto interno, e il messaggio più lungo che un visitatore lascia; una chiamata verso Home Assistant squilla per il tempo della sua priorità di chiamata |
 | Voice prompt when a door opens, Door voice prompt (configurazione) | Se il citofono parla quando si apre una porta, e cosa dice: `long`, `short`, `doorisopen` |
 | Day/night mode, Brightness, Contrast, Saturation, Sharpness, WDR (configurazione) | L'immagine della telecamera |
 | Brightness, Theme, Home page, Key tone (schermo touch, configurazione) | Le impostazioni dello schermo touch |

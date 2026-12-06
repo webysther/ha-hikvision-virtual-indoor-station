@@ -82,6 +82,15 @@
             "open_time_numbered": {
                 "default": "mdi:timer-outline"
             },
+            "talk_time": {
+                "default": "mdi:phone-clock"
+            },
+            "max_ring_time": {
+                "default": "mdi:bell-ring-outline"
+            },
+            "message_time": {
+                "default": "mdi:message-text-clock"
+            },
             "day_night_sensitivity": {
                 "default": "mdi:brightness-auto"
             },

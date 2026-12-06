@@ -59,6 +59,8 @@ SETTINGS = (
     _setting("open_time", "2", minimum=1, maximum=255),
     _setting("door_voice_prompt"),
     _setting("door_voice_prompt_type", options=("long", "short", "doorIsOpen")),
+    _setting("talk_time", minimum=90, maximum=1800),
+    _setting("max_ring_time", minimum=65, maximum=255),
     _setting("white_balance", options=("auto", "manual")),
 )
 VALUES = {
@@ -74,6 +76,8 @@ VALUES = {
     ("door_voice_prompt_type", "1"): SettingValue(
         "openDoorVoicePromptType", "doorIsOpen"
     ),
+    ("talk_time", "1"): SettingValue("talkTime", "600"),
+    ("max_ring_time", "1"): SettingValue("maxRingTime", "65"),
     ("white_balance", "1"): SettingValue("WhiteBalanceStyle", "auto"),
 }
 BRIGHTNESS = "number.door_station_brightness"
@@ -82,6 +86,7 @@ DOOR_1_OPEN = "number.door_station_door_1_open_time"
 DAY_NIGHT = "select.door_station_day_night_mode"
 PROMPT_TYPE = "select.door_station_door_voice_prompt"
 PROMPT = "switch.door_station_voice_prompt_when_a_door_opens"
+TALK_TIME = "number.door_station_maximum_call_duration"
 
 
 @pytest.fixture
@@ -126,6 +131,15 @@ async def test_the_settings_are_entities(
     frequency = entity_registry.async_get("select.door_station_power_line_frequency")
     assert frequency.disabled_by is er.RegistryEntryDisabler.INTEGRATION
     assert entity_registry.async_get(BRIGHTNESS).entity_category == "config"
+    # How long a call lasts: seconds, typed in a box, within the door station's range
+    talk_time = hass.states.get(TALK_TIME)
+    assert talk_time.state == "600.0"
+    assert talk_time.attributes["unit_of_measurement"] == "s"
+    assert (talk_time.attributes["min"], talk_time.attributes["max"]) == (90, 1800)
+    assert talk_time.attributes["mode"] == "box"
+    # The ring of an indoor station is not that of a SIP call: it starts disabled
+    ring_time = entity_registry.async_get("number.door_station_maximum_ring_duration")
+    assert ring_time.disabled_by is er.RegistryEntryDisabler.INTEGRATION
 
 
 async def test_changing_the_settings(
@@ -145,6 +159,17 @@ async def test_changing_the_settings(
         by_ref[("brightness", "1")], 70, current=VALUES[("brightness", "1")]
     )
     assert hass.states.get(BRIGHTNESS).state == "70.0"
+
+    await hass.services.async_call(
+        "number",
+        SERVICE_SET_VALUE,
+        {ATTR_ENTITY_ID: TALK_TIME, ATTR_VALUE: 300},
+        blocking=True,
+    )
+    settings.write_setting.assert_awaited_with(
+        by_ref[("talk_time", "1")], 300, current=VALUES[("talk_time", "1")]
+    )
+    assert hass.states.get(TALK_TIME).state == "300.0"
 
     await hass.services.async_call(
         "select",

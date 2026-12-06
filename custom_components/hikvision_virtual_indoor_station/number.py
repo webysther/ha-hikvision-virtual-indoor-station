@@ -1,4 +1,4 @@
-"""Settings of the door station that are a level: image, volumes, door open time."""
+"""Settings of the door station that are a level: image, volumes, times."""
 
 from __future__ import annotations
 

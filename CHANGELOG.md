@@ -19,6 +19,12 @@ are `YEAR.MONTH.PATCH`.
 - The card keeps the screen on while the door rings, during a call and while
   you monitor, as an indoor station's (over HTTPS, where the browser allows it):
   a tablet on the wall no longer dims in the middle of a call.
+- How long a call may last, from Home Assistant: **Maximum call duration**, after
+  which the door station hangs up an answered call (90 seconds by default, up to
+  1800 on a DS-KD8003). **Maximum ring duration** and **Maximum message duration**
+  come too, disabled by default: they are the ring of an indoor station and the
+  message a visitor leaves, not the ring of a call to Home Assistant. Requires
+  aiohikvision 0.2.2.
 
 ### Changed
 

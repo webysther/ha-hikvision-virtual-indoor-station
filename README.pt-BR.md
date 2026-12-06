@@ -60,8 +60,8 @@ atende, fala, desliga ou recusa a chamada, e abre a porta.
   (inclusive no iPad).
 - **Abra as portas** ligadas ao porteiro, um botão para cada uma.
 - **Ajuste o porteiro** pelo Home Assistant: a imagem da câmera, os volumes, o
-  tempo que cada porta fica aberta e o aviso de voz, dentro das faixas que ele
-  informa.
+  tempo que cada porta fica aberta, quanto uma chamada pode durar e o aviso de
+  voz, dentro das faixas que ele informa.
 - **Gerencie a tela touch dele** (um módulo DS-KD-TDM): brilho, tema, página
   inicial e som das teclas; as fotos que ela mostra quando ninguém a usa
   (adicione uma a partir de um arquivo, escolha a exibida e veja-a no Home
@@ -358,7 +358,7 @@ das fotos adicionadas à tela touch dele.
   servidor SIP na mesma porta, como a integração Voice over IP.
 - **Só G.711.** O Opus e o G.722.1 dos porteiros não seguem o padrão.
 - **O tempo de conversa do porteiro** encerra a chamada (90 segundos por padrão):
-  aumente-o na página web dele.
+  aumente-o pela entidade **Maximum call duration** dele.
 - **Half duplex.** O cancelador de eco do porteiro abaixa a voz do visitante
   enquanto você fala: falem um de cada vez. O card silencia o porteiro enquanto
   você fala; `mute_while_talking: false` o mantém audível, com o risco de eco
@@ -383,7 +383,7 @@ das fotos adicionadas à tela touch dele.
 - **Sem som na porta, ou com som picotado.** Deixe o áudio SIP do porteiro só em
   G.711.
 - **A chamada cai sozinha depois de 90 segundos.** É o tempo de conversa do
-  porteiro.
+  porteiro: aumente-o pela entidade **Maximum call duration** dele.
 - **O botão da porta 2 está indisponível.** A saída dela aciona uma campainha ou
   nada (veja o sensor **Output** dela): mude para Electric Lock na página web do
   porteiro (Access Control → I/O Settings).
@@ -453,6 +453,8 @@ com o modelo e o firmware, tendo funcionado ou não, e ele entra na tabela.
 | Answer, Hang up, Reject (botões) | Agem na chamada atual |
 | Microphone volume, Speaker volume, Call volume (configuração) | Os volumes do porteiro |
 | Door open time (configuração) | Quanto tempo uma porta fica aberta, em segundos; uma por porta |
+| Maximum call duration (configuração) | Quanto dura uma chamada atendida até o porteiro desligar, em segundos (de 90 a 1800 num DS-KD8003) |
+| Maximum ring duration, Maximum message duration (configuração, desativadas por padrão) | Quanto tempo o porteiro chama um monitor interno, e a mensagem mais longa que um visitante deixa; uma chamada para o Home Assistant toca pelo tempo da prioridade de chamada dela |
 | Voice prompt when a door opens, Door voice prompt (configuração) | Se o porteiro fala quando uma porta abre, e o quê: `long`, `short`, `doorisopen` |
 | Day/night mode, Brightness, Contrast, Saturation, Sharpness, WDR (configuração) | A imagem da câmera |
 | Brightness, Theme, Home page, Key tone (tela touch, configuração) | As configurações da tela touch |

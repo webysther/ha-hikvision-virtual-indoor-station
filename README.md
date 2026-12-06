@@ -59,8 +59,8 @@ hang up or refuse the call, and open the door.
   browser (an iPad too).
 - **Open the doors** wired to the door station, one button each.
 - **Tune the door station** from Home Assistant: the image of its camera, its
-  volumes, how long each door stays open and its voice prompt, within the ranges
-  it reports.
+  volumes, how long each door stays open, how long a call may last and its voice
+  prompt, within the ranges it reports.
 - **Manage its touch screen** (a DS-KD-TDM module): its brightness, theme, home
   page and key tone; the pictures it shows while nobody uses it (add one from a
   file, choose the one shown and see it in Home Assistant); and the text over them.
@@ -348,7 +348,7 @@ added to its touch screen.
   same port, such as the Voice over IP integration.
 - **G.711 only.** The Opus and G.722.1 of the door stations are non-standard.
 - **The talk time of the door station** ends the call (90 seconds by default):
-  raise it in its web page.
+  raise it with its **Maximum call duration** entity.
 - **Half duplex.** The door station's echo canceller lowers the visitor's voice
   while you talk: talk by turns. The card mutes the door while you talk;
   `mute_while_talking: false` keeps it heard, at the risk of an echo from a
@@ -373,7 +373,7 @@ added to its touch screen.
 - **No sound to the door, or a choppy one.** Set the SIP audio of the door station
   to G.711 only.
 - **The call ends by itself after 90 seconds.** That is the talk time of the door
-  station.
+  station: raise it with its **Maximum call duration** entity.
 - **The button of door 2 is unavailable.** Its output rings a doorbell or drives
   nothing (see its **Output** sensor): set it to Electric Lock in the web page of
   the door station (Access Control → I/O Settings).
@@ -443,6 +443,8 @@ with its model and firmware, whether it worked or not, and it joins the table.
 | Answer, Hang up, Reject (buttons) | Act on the current call |
 | Microphone volume, Speaker volume, Call volume (configuration) | The volumes of the door station |
 | Door open time (configuration) | How long a door stays open, in seconds; one per door |
+| Maximum call duration (configuration) | How long an answered call lasts before the door station hangs it up, in seconds (90 to 1800 on a DS-KD8003) |
+| Maximum ring duration, Maximum message duration (configuration, disabled by default) | How long the door station rings an indoor station, and the longest message a visitor leaves; a call to Home Assistant rings for the time of its call priority instead |
 | Voice prompt when a door opens, Door voice prompt (configuration) | Whether the door station speaks when a door opens, and what: `long`, `short`, `doorisopen` |
 | Day/night mode, Brightness, Contrast, Saturation, Sharpness, WDR (configuration) | The image of the camera |
 | Brightness, Theme, Home page, Key tone (touch screen, configuration) | The settings of the touch screen |

@@ -178,6 +178,15 @@
             "open_time_numbered": {
                 "name": "Door {door} open time"
             },
+            "talk_time": {
+                "name": "Maximum call duration"
+            },
+            "max_ring_time": {
+                "name": "Maximum ring duration"
+            },
+            "message_time": {
+                "name": "Maximum message duration"
+            },
             "day_night_sensitivity": {
                 "name": "Day/night sensitivity"
             },

@@ -78,8 +78,9 @@ how long a call rings before it counts as missed.
 codecs are not standard, and Home Assistant speaks G.711.
 
 **How long a call may last.** The door station ends every call after its talk time,
-90 seconds by default. If that is too short, raise it in its Video Intercom
-settings (up to 1800 seconds).
+90 seconds by default. If that is too short, raise it once the door station is in
+Home Assistant, with its **Maximum call duration** entity (up to 1800 seconds on a
+DS-KD8003).
 
 ## 4. Ring the door
 
@@ -153,7 +154,8 @@ The README has these as YAML, under **Automation examples**.
 - **Setup is retried, saying port 5060 is taken**: another SIP server listens
   there, such as the Voice over IP integration.
 - **No sound to the door, or a choppy one**: set the SIP audio to G.711 only.
-- **The call ends after 90 seconds**: that is the talk time of the door station.
+- **The call ends after 90 seconds**: that is the talk time of the door station;
+  raise it with its **Maximum call duration** entity.
 - **A phone does not ring**: allow the notifications of the Home Assistant app on
   it, and check that it is not in **Do not disturb**.
 

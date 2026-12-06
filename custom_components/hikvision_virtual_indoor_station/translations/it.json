@@ -178,6 +178,15 @@
             "open_time_numbered": {
                 "name": "Tempo di apertura della porta {door}"
             },
+            "talk_time": {
+                "name": "Durata massima della chiamata"
+            },
+            "max_ring_time": {
+                "name": "Durata massima dello squillo"
+            },
+            "message_time": {
+                "name": "Durata massima del messaggio"
+            },
             "day_night_sensitivity": {
                 "name": "Sensibilità giorno/notte"
             },
