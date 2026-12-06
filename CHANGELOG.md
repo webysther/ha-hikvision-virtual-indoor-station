@@ -6,6 +6,8 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+## [2026.12.0] - 2026-12-06
+
 The first version: Home Assistant answers the calls of a Hikvision video door
 station.
 
@@ -195,4 +197,5 @@ station.
 - **Visit** on the device page opens the web page of the door station over
   HTTPS.
 
-[Unreleased]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/commits/main
+[Unreleased]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.0...HEAD
+[2026.12.0]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/releases/tag/v2026.12.0
