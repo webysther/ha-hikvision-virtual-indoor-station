@@ -22,8 +22,6 @@ Make Home Assistant the indoor station of your Hikvision video door station. Its
 button rings in Home Assistant, on your dashboards and phones: you answer, talk,
 hang up or refuse the call, and open the door.
 
-> **Status: in development.** Tested with a DS-KD8003-IME1(B), firmware V3.7.3.
-
 ## Why this integration
 
 - **All in one.** The SIP server the door station calls, the card and a dashboard
@@ -316,10 +314,18 @@ addresses, names or the account.
 
 ## Supported devices
 
-Hikvision video door stations with standard SIP (a VoIP line), such as the
-DS-KD8003 series with firmware V3.7.1 build250709 or newer. Tested: DS-KD8003-IME1(B)
-with V3.7.3. Other door stations of the DS-KD and DS-KV series are expected to work;
-please report yours.
+Hikvision video door stations with standard SIP (a VoIP line) in their firmware.
+
+| Model | Firmware | State |
+| --- | --- | --- |
+| DS-KD8003-IME1(B) | V3.7.3 | Tested: calls, talk, doors, video, settings |
+| Other models of the DS-KD8003 series | V3.7.1 build250709 or newer | Supported, not tested yet |
+| Other DS-KD and DS-KV door stations with a VoIP line | With standard SIP | Expected to work, not tested yet |
+
+Older firmware of the DS-KD8003 series has only Hikvision's own calls (P2P), which
+the integration does not speak. Tried it on another model? Please
+[open an issue](https://github.com/webysther/ha-hikvision-virtual-indoor-station/issues)
+with its model and firmware, whether it worked or not, and it joins the table.
 
 ## Entities
 

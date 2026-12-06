@@ -22,9 +22,6 @@ Faça do Home Assistant o monitor interno do seu porteiro eletrônico Hikvision.
 botão do porteiro toca no Home Assistant, nos seus dashboards e celulares: você
 atende, fala, desliga ou recusa a chamada, e abre a porta.
 
-> **Status: em desenvolvimento.** Testado com um DS-KD8003-IME1(B), firmware
-> V3.7.3.
-
 ## Por que esta integração
 
 - **Tudo em um.** O servidor SIP para onde o porteiro liga, o card e um dashboard
@@ -325,10 +322,18 @@ relatório do porteiro, lido sem mudar nada e sem endereços, nomes nem a conta.
 
 ## Dispositivos suportados
 
-Porteiros eletrônicos Hikvision com SIP padrão (uma linha VoIP), como a série
-DS-KD8003 com firmware V3.7.1 build250709 ou mais novo. Testado: DS-KD8003-IME1(B)
-com V3.7.3. Outros porteiros das séries DS-KD e DS-KV devem funcionar; por favor,
-conte como foi com o seu.
+Porteiros eletrônicos Hikvision com SIP padrão (uma linha VoIP) no firmware.
+
+| Modelo | Firmware | Situação |
+| --- | --- | --- |
+| DS-KD8003-IME1(B) | V3.7.3 | Testado: chamadas, conversa, portas, vídeo, ajustes |
+| Outros modelos da série DS-KD8003 | V3.7.1 build250709 ou mais novo | Suportado, ainda não testado |
+| Outros porteiros DS-KD e DS-KV com linha VoIP | Com SIP padrão | Deve funcionar, ainda não testado |
+
+Firmwares mais antigos da série DS-KD8003 só têm as chamadas próprias da Hikvision
+(P2P), que a integração não fala. Testou em outro modelo? Por favor,
+[abra uma issue](https://github.com/webysther/ha-hikvision-virtual-indoor-station/issues)
+com o modelo e o firmware, tendo funcionado ou não, e ele entra na tabela.
 
 ## Entidades
 

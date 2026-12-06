@@ -22,8 +22,6 @@ Fai di Home Assistant il posto interno del tuo citofono video Hikvision. Il suo
 pulsante suona in Home Assistant, sulle tue plance e sui telefoni: rispondi,
 parli, riagganci o rifiuti la chiamata, e apri la porta.
 
-> **Stato: in sviluppo.** Provato con un DS-KD8003-IME1(B), firmware V3.7.3.
-
 ## Perché questa integrazione
 
 - **Tutto in uno.** Il server SIP che il citofono chiama, la scheda e una plancia
@@ -332,10 +330,18 @@ rapporto del citofono, letto senza cambiare nulla e senza indirizzi, nomi né ac
 
 ## Dispositivi supportati
 
-Citofoni video Hikvision con SIP standard (una linea VoIP), come la serie
-DS-KD8003 con firmware V3.7.1 build250709 o più recente. Provato:
-DS-KD8003-IME1(B) con V3.7.3. Altri citofoni delle serie DS-KD e DS-KV dovrebbero
-funzionare; segnala il tuo.
+Citofoni video Hikvision con SIP standard (una linea VoIP) nel firmware.
+
+| Modello | Firmware | Stato |
+| --- | --- | --- |
+| DS-KD8003-IME1(B) | V3.7.3 | Provato: chiamate, conversazione, porte, video, impostazioni |
+| Altri modelli della serie DS-KD8003 | V3.7.1 build250709 o più recente | Supportato, non ancora provato |
+| Altri citofoni DS-KD e DS-KV con una linea VoIP | Con SIP standard | Dovrebbe funzionare, non ancora provato |
+
+I firmware più vecchi della serie DS-KD8003 hanno solo le chiamate proprie di
+Hikvision (P2P), che l'integrazione non parla. L'hai provato su un altro modello?
+[Apri una issue](https://github.com/webysther/ha-hikvision-virtual-indoor-station/issues)
+con il modello e il firmware, che abbia funzionato o no, ed entra nella tabella.
 
 ## Entità
 
