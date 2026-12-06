@@ -6,6 +6,8 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+## [2026.12.2] - 2026-12-06
+
 ### Fixed
 
 - Monitoring plays the door's sound on every browser: an iPad heard nothing, and
@@ -228,6 +230,7 @@ station.
 - **Visit** on the device page opens the web page of the door station over
   HTTPS.
 
-[Unreleased]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.1...HEAD
+[Unreleased]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.2...HEAD
+[2026.12.2]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.1...v2026.12.2
 [2026.12.1]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.0...v2026.12.1
 [2026.12.0]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/releases/tag/v2026.12.0
