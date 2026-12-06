@@ -1,4 +1,4 @@
-"""The call of the door station, its visits, its outputs, inputs and load."""
+"""The call of the door station, its visits, its outputs, inputs, load and clock."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from homeassistant.components.sensor import (
     SensorEntity,
     SensorStateClass,
 )
-from homeassistant.const import PERCENTAGE, EntityCategory
+from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -33,10 +33,10 @@ async def async_setup_entry(
     entry: IndoorStationConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add the call sensor, and the sensors of the outputs, inputs and load.
+    """Add the call sensor, and the sensors of the outputs, inputs, load and clock.
 
-    An output or input has a sensor when its use can change; the load, where the door
-    station says it.
+    An output or input has a sensor when its use can change; the load and the clock,
+    where the door station says them.
     """
     station = entry.runtime_data
     assert station.health is not None  # created before the platforms
@@ -58,6 +58,9 @@ async def async_setup_entry(
         entities.append(CpuSensor(station))
     if load.video_sessions is not None:
         entities.append(VideoSessionsSensor(station))
+    assert station.settings is not None  # created before the platforms
+    if station.settings.data.clock_ahead is not None:
+        entities.append(ClockOffsetSensor(station))
     async_add_entities(entities)
 
 
@@ -214,3 +217,48 @@ class VisitsSensor(IndoorStationEntity, SensorEntity):
     def native_value(self) -> int:
         """The number of visits so far."""
         return self.station.visits.total(self._outcome)
+
+
+class ClockOffsetSensor(IndoorStationEntity, SensorEntity):
+    """How far the door station's clock is ahead of Home Assistant's (negative: behind).
+
+    It stamps its access log, its snapshots and the date over its video with it. Read
+    with the settings; a repair issue says when it is minutes off (CLOCK_TOLERANCE).
+    """
+
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    # Of use when its clock is wrong; the repair issue says so meanwhile
+    _attr_entity_registry_enabled_default = False
+    _attr_native_unit_of_measurement = UnitOfTime.SECONDS
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_translation_key = "clock_offset"
+
+    def __init__(self, station: IndoorStation) -> None:
+        """Create the clock sensor of a station."""
+        super().__init__(station, "clock_offset")
+
+    @property
+    def available(self) -> bool:
+        """Available while the door station answers and tells its time."""
+        settings = self.station.settings
+        return (
+            super().available
+            and settings is not None
+            and settings.last_update_success
+            and settings.data.clock_ahead is not None
+        )
+
+    @property
+    def native_value(self) -> int | None:
+        """The seconds its clock is ahead, as last read."""
+        assert self.station.settings is not None
+        return self.station.settings.data.clock_ahead
+
+    async def async_added_to_hass(self) -> None:
+        """Follow the clock too (read with the settings)."""
+        await super().async_added_to_hass()
+        assert self.station.settings is not None
+        self.async_on_remove(
+            self.station.settings.async_add_listener(self.async_write_ha_state)
+        )

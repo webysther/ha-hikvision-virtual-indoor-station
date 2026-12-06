@@ -148,6 +148,12 @@
             },
             "call_button_number_numbered": {
                 "default": "mdi:dialpad"
+            },
+            "main_stream_keyframe_interval": {
+                "default": "mdi:filmstrip"
+            },
+            "sub_stream_keyframe_interval": {
+                "default": "mdi:filmstrip"
             }
         },
         "select": {
@@ -240,6 +246,9 @@
             },
             "video_sessions": {
                 "default": "mdi:cctv"
+            },
+            "clock_offset": {
+                "default": "mdi:clock-alert-outline"
             }
         },
         "switch": {
@@ -280,6 +289,18 @@
                 "default": "mdi:door-open",
                 "state": {
                     "off": "mdi:door-closed-lock"
+                }
+            },
+            "date_overlay": {
+                "default": "mdi:calendar-clock",
+                "state": {
+                    "off": "mdi:calendar-remove"
+                }
+            },
+            "name_overlay": {
+                "default": "mdi:format-text",
+                "state": {
+                    "off": "mdi:format-strikethrough"
                 }
             }
         },

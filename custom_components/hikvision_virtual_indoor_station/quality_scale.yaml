@@ -11,7 +11,7 @@ rules:
       The calls are pushed over SIP. Once a minute the door station is asked what its
       outputs drive and how loaded it is (three small ISAPI requests), to know whether
       it answers and whether a door gained or lost its lock. Its settings and inputs,
-      which rarely change, are read every 5 minutes: a door station streaming its
+      which rarely change, and its clock, are read every 5 minutes: a door station streaming its
       video runs its CPU high. Its access log, which it does not push, is searched
       every 10 seconds for what happened at its doors, as its own web page does.
   brands:
@@ -113,8 +113,10 @@ rules:
     comment: >-
       The settings of the camera image that are rarely changed (day/night sensitivity,
       WDR level, backlight compensation and its area, power line frequency) are
-      disabled by default, and so is holding a door open: a door left open by
-      mistake stays unlocked.
+      disabled by default, and so are the date and name written over the video and
+      the I-frame interval of each stream; and so is holding a door open: a door
+      left open by mistake stays unlocked. The clock offset is disabled too: a
+      repair issue says when the clock is wrong.
   entity-translations: done
   exception-translations: done
   icon-translations: done
@@ -127,7 +129,8 @@ rules:
       where the line registers first, and reads it back); a phone that left
       Home Assistant has one whose fix removes it from its door station; options that
       choose aiortc while it is not installed have a warning (the calls are read with
-      the defaults meanwhile).
+      the defaults meanwhile); a door station whose clock is more than 5 minutes off
+      has a warning (it stamps its access log and snapshots with it).
   stale-devices:
     status: exempt
     comment: >-

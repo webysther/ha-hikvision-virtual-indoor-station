@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import IndoorStationConfigEntry
-from .setting import SettingEntity, settings_of
+from .setting import STREAM_SOURCE, SettingEntity, settings_of
 from .station import IndoorStation
 
 # The station writes one setting at a time; each write is read back
@@ -45,6 +45,9 @@ class SettingNumber(SettingEntity, NumberEntity):
             # A time is typed: its range is wide (a door may stay open up to minutes)
             self._attr_device_class = NumberDeviceClass.DURATION
             self._attr_native_unit_of_measurement = UnitOfTime.SECONDS
+            self._attr_mode = NumberMode.BOX
+        elif setting.spec.source == STREAM_SOURCE:
+            # Frames, up to hundreds: typed (its unit is in the texts)
             self._attr_mode = NumberMode.BOX
         else:
             self._attr_mode = NumberMode.SLIDER

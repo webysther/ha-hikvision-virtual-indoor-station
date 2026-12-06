@@ -59,6 +59,11 @@ SETTINGS_INTERVAL: Final = timedelta(minutes=5)
 # "Access event log"), and its own web page reads it every few seconds. One search a
 # time; what happened shows within this delay.
 ACCESS_INTERVAL: Final = timedelta(seconds=10)
+# How far the door station's clock may be from Home Assistant's before a repair issue
+# says so: it stamps its access log, its snapshots and the date over its video with it,
+# and a clock set by NTP stays within a second. A read takes under a second, and a
+# clock set by hand drifts a few seconds a week: five minutes is a clock that is wrong.
+CLOCK_TOLERANCE: Final = timedelta(minutes=5)
 
 DEFAULT_USERNAME: Final = "admin"
 DEFAULT_PORT: Final = 80

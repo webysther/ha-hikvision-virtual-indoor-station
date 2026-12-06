@@ -244,6 +244,14 @@
             },
             "call_button_number_numbered": {
                 "name": "Número do botão de chamada {button}"
+            },
+            "main_stream_keyframe_interval": {
+                "name": "Intervalo de I-frame do fluxo principal",
+                "unit_of_measurement": "quadros"
+            },
+            "sub_stream_keyframe_interval": {
+                "name": "Intervalo de I-frame do fluxo secundário",
+                "unit_of_measurement": "quadros"
             }
         },
         "select": {
@@ -356,6 +364,9 @@
             },
             "video_sessions": {
                 "name": "Sessões de vídeo"
+            },
+            "clock_offset": {
+                "name": "Diferença do relógio"
             }
         },
         "switch": {
@@ -379,6 +390,12 @@
             },
             "hold_open_numbered": {
                 "name": "Manter porta {door} aberta"
+            },
+            "date_overlay": {
+                "name": "Data no vídeo"
+            },
+            "name_overlay": {
+                "name": "Nome no vídeo"
             }
         },
         "text": {
@@ -487,6 +504,10 @@
         "aiortc_not_installed": {
             "title": "{name} lê as chamadas sem o aiortc",
             "description": "As opções de {name} escolhem o aiortc, que não está instalado no Home Assistant, então enquanto isso as chamadas dele são lidas com o padrão.\n\nInstale o aiortc e reinicie o Home Assistant, ou escolha o padrão nas opções de {name} (**Configurar** na página da integração); então este aviso some."
+        },
+        "clock_off": {
+            "title": "O relógio de {name} está errado",
+            "description": "O relógio de {name} está a {minutes} minutos do relógio do Home Assistant. O porteiro marca com ele o registro de acesso, as fotos e a data sobre o vídeo.\n\nNa página web dele, nas configurações de hora, faça-o acertar por NTP com um servidor de hora que ele alcance (o seu roteador, ou `pool.ntp.org`), no seu fuso horário. O aviso some em até 5 minutos depois que o relógio estiver certo."
         }
     },
     "device": {

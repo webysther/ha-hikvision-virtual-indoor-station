@@ -244,6 +244,14 @@
             },
             "call_button_number_numbered": {
                 "name": "Call button {button} number"
+            },
+            "main_stream_keyframe_interval": {
+                "name": "Main stream I-frame interval",
+                "unit_of_measurement": "frames"
+            },
+            "sub_stream_keyframe_interval": {
+                "name": "Sub stream I-frame interval",
+                "unit_of_measurement": "frames"
             }
         },
         "select": {
@@ -356,6 +364,9 @@
             },
             "video_sessions": {
                 "name": "Video sessions"
+            },
+            "clock_offset": {
+                "name": "Clock offset"
             }
         },
         "switch": {
@@ -379,6 +390,12 @@
             },
             "hold_open_numbered": {
                 "name": "Hold door {door} open"
+            },
+            "date_overlay": {
+                "name": "Date on video"
+            },
+            "name_overlay": {
+                "name": "Name on video"
             }
         },
         "text": {
@@ -487,6 +504,10 @@
         "aiortc_not_installed": {
             "title": "{name} reads its calls without aiortc",
             "description": "The options of {name} choose aiortc, which is not installed in Home Assistant, so its calls are read with the defaults meanwhile.\n\nInstall aiortc and restart Home Assistant, or choose the defaults in the options of {name} (**Configure** on the integration's page); this issue then goes away."
+        },
+        "clock_off": {
+            "title": "The clock of {name} is wrong",
+            "description": "The clock of {name} is {minutes} minutes away from Home Assistant's. The door station stamps its access log, its snapshots and the date over its video with it.\n\nOn its web page, in its time settings, have it set by NTP from a time server it reaches (your router, or `pool.ntp.org`), in your time zone. The issue goes away within 5 minutes of the clock being right."
         }
     },
     "device": {

@@ -8,6 +8,18 @@ are `YEAR.MONTH.PATCH`.
 
 ### Added
 
+- What the camera writes over its picture: **Date on video** and **Name on
+  video**, disabled by default. The name shows on every snapshot the phones get:
+  turn it off to keep it out of them. Requires aiohikvision 0.2.2.
+- **Main stream I-frame interval** and **Sub stream I-frame interval**, disabled by
+  default: how often a stream sends a whole picture, in frames (60, 2 seconds, on
+  a DS-KD8003). A viewer waits for the next one: a shorter interval starts the
+  video sooner and costs bandwidth. Requires aiohikvision 0.2.2.
+- The door station's clock: **Clock offset**, a diagnostic sensor disabled by
+  default, says how far it is from Home Assistant's, and a repair issue says so
+  when it is more than 5 minutes off. The door station stamps its access log, its
+  snapshots and the date over its video with it. Requires aiohikvision 0.2.2.
+
 - Options for each door station (**Configure**): what reads the sound of its
   calls (Python's standard library, or aiortc) and what receives their video
   (PyAV, or aiortc). They apply from the next call, without a reload. aiortc is

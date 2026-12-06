@@ -61,7 +61,8 @@ parli, riagganci o rifiuti la chiamata, e apri la porta.
 - **Apri le porte** collegate al citofono, un pulsante per ciascuna.
 - **Regola il citofono** da Home Assistant: l'immagine della sua telecamera, i
   suoi volumi, quanto resta aperta ogni porta, quanto può durare una chiamata e il
-  suo messaggio vocale, entro gli intervalli che indica.
+  suo messaggio vocale, la data e il nome scritti sul suo video e ogni quanto i
+  suoi flussi mandano un'immagine intera, entro gli intervalli che indica.
 - **Vedi il movimento** davanti alla porta: un sensore di movimento, che il
   citofono segnala all'istante, e il suo rilevamento del movimento acceso e
   regolato da Home Assistant.
@@ -78,7 +79,8 @@ parli, riagganci o rifiuti la chiamata, e apri la porta.
   di uscita o da remoto, e i suoi allarmi (forzata, non chiusa, manomesso), come
   un evento; una porta si può tenere aperta.
 - **Mostra quanto è carico**: la sua CPU e quanti client trasmettono il suo
-  video, e a cosa è collegato ogni ingresso e ogni uscita.
+  video, e a cosa è collegato ogni ingresso e ogni uscita; e quanto il suo orologio
+  dista da quello di Home Assistant, con una riparazione quando sbaglia di minuti.
 - **Vedi quando arrivano le visite**: ogni visita è contata (risposta, persa,
   rifiutata), e due grafici mostrano le ore in cui suona la porta nelle ultime 8
   settimane e le visite di ciascuno degli ultimi 28 giorni.
@@ -365,7 +367,7 @@ suo schermo touch.
   successo alle sue porte (una ricerca): il citofono non lo invia, e l'evento
   degli accessi lo mostra entro quel tempo.
 - **Ogni 5 minuti** vengono letti le sue impostazioni e i suoi ingressi, se ogni
-  porta è tenuta aperta, e le immagini e il testo del suo schermo touch: un citofono che trasmette il suo
+  porta è tenuta aperta, il suo orologio, e le immagini e il testo del suo schermo touch: un citofono che trasmette il suo
   video ha la CPU alta, quindi ciò che cambia di rado viene letto meno spesso.
   Un'impostazione cambiata da Home Assistant viene riletta subito.
 - **La registrazione**: il citofono si registra al massimo ogni 10 minuti, e
@@ -428,7 +430,17 @@ suo schermo touch.
   notifica (`notify.mobile_app_<il suo nome>`).
 - **Il video tarda a partire.** Attiva **Precaricare il flusso della
   telecamera** nelle impostazioni della telecamera del citofono: il suo flusso è
-  allora sempre pronto (tiene aperto un flusso del citofono).
+  allora sempre pronto (tiene aperto un flusso del citofono). Oppure abbassa
+  l'**I-frame interval** del suo flusso (attivalo prima; 60 fotogrammi, 2 secondi,
+  su un DS-KD8003): chi guarda aspetta la prossima immagine intera, e un
+  intervallo più corto costa banda.
+- **Le istantanee sui telefoni mostrano il nome del citofono.** La sua telecamera
+  lo scrive sopra l'immagine: spegni **Name on video** (attivalo prima).
+- **Una riparazione dice che l'orologio del citofono è sbagliato.** Il citofono lo
+  usa per la data del registro degli accessi, delle istantanee e della data sul
+  video: nella sua pagina web, fallo regolare via NTP da un server dell'ora che
+  raggiunge, nel tuo fuso orario. Il sensore **Clock offset** (attivalo prima) lo
+  segue.
 - **Il video rallenta o si blocca.** Guarda **Video sessions** e **CPU usage**:
   ogni client che trasmette il citofono (Home Assistant, un registratore, l'app
   Hik-Connect) lo carica, e con la CPU vicina al 90% il video rallenta.
@@ -504,6 +516,9 @@ con il modello e il firmware, che abbia funzionato o no, ed entra nella tabella.
 | Brightness, Theme, Home page, Key tone (schermo touch, configurazione) | Le impostazioni dello schermo touch |
 | Picture shown (schermo touch, select e immagine) | L'immagine che lo schermo mostra a riposo: sceglila, e vedila quando l'ha aggiunta Home Assistant |
 | Text, Show text (schermo touch, configurazione) | Il testo sopra le immagini, e se si vede |
+| Date on video, Name on video (configurazione, disattivati di default) | Se la telecamera del citofono scrive la data e il suo nome sopra il video e le istantanee |
+| Main stream I-frame interval, Sub stream I-frame interval (configurazione, disattivati di default) | Ogni quanto un flusso manda un'immagine intera, in fotogrammi (da 1 a 400 su un DS-KD8003): chi guarda aspetta la prossima |
+| Clock offset (diagnostica, disattivato di default) | Di quanti secondi l'orologio del citofono è avanti rispetto a quello di Home Assistant (negativo: indietro) |
 
 Le impostazioni compaiono quando il citofono le offre, con i suoi intervalli e
 le sue scelte. Ci sono anche Day/night sensitivity, WDR level, Backlight

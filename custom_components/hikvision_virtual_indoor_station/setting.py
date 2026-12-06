@@ -5,7 +5,8 @@ reads its capabilities once, at setup); SettingsCoordinator follows their values
 entity exists for each offered setting this integration names (SETTING_KEYS): the image
 of its camera, its volumes, how long each door stays open, how long its calls last,
 what it says when a door opens, its call buttons (the room each one calls, when they
-light up) and its touch screen (on the screen's device). They are configuration: they
+light up), its touch screen (on the screen's device), what its camera writes over its
+picture and how often each stream sends a whole picture. They are configuration: they
 change the door station itself.
 """
 
@@ -22,8 +23,8 @@ if TYPE_CHECKING:
     from .station import IndoorStation
 
 # The settings that are entities: aiohikvision's key of each one, and the key of its
-# entity (its unique ID is <serial>_<key>, with the door's number for a door's setting
-# and the button's for a call button's).
+# entity (its unique ID is <serial>_<key>, with the door's number for a door's setting,
+# the button's for a call button's and the stream's id for a stream's).
 SETTING_KEYS: Final = {
     # The image of its camera
     "day_night": "day_night",
@@ -64,6 +65,11 @@ SETTING_KEYS: Final = {
     "keypad_tone": "keypad_tone",
     "home_screen": "home_screen",
     "screen_theme": "screen_theme",
+    # What its camera writes over its picture (and its snapshots, which phones show)
+    "date_overlay": "date_overlay",
+    "name_overlay": "name_overlay",
+    # How often a stream sends a whole picture: a viewer waits for the next one
+    "keyframe_interval": "keyframe_interval",
 }
 # The source of the settings that belong to a door: their channel is the door's number.
 DOOR_SOURCE: Final = "door"
@@ -71,6 +77,10 @@ DOOR_SOURCE: Final = "door"
 BUTTON_SOURCE: Final = "button"
 # The source of the settings of the touch screen: their channel is its sub module.
 SCREEN_SOURCE: Final = "screen"
+# The source of the settings of a stream: their channel is the stream's id, and the
+# entity is named after the stream, as its camera is (Main stream I-frame interval).
+STREAM_SOURCE: Final = "stream"
+STREAM_NAMES: Final = {"101": "main_stream", "102": "sub_stream"}
 
 
 def settings_of(station: IndoorStation, kind: SettingKind) -> list[Setting]:
@@ -90,6 +100,7 @@ def settings_of(station: IndoorStation, kind: SettingKind) -> list[Setting]:
             setting.spec.source != SCREEN_SOURCE
             or (module is not None and setting.channel == str(module.id))
         )
+        and (setting.spec.source != STREAM_SOURCE or setting.channel in STREAM_NAMES)
     ]
 
 
@@ -105,11 +116,13 @@ class SettingEntity(IndoorStationEntity):
         """Name the entity by its setting, and a door's or a button's by its number."""
         key = SETTING_KEYS[setting.key]
         source = setting.spec.source
-        numbered = source in (DOOR_SOURCE, BUTTON_SOURCE)
+        numbered = source in (DOOR_SOURCE, BUTTON_SOURCE, STREAM_SOURCE)
         super().__init__(station, f"{key}_{setting.channel}" if numbered else key)
         self.setting = setting
         info = station.info
-        if (
+        if source == STREAM_SOURCE:
+            self._attr_translation_key = f"{STREAM_NAMES[setting.channel]}_{key}"
+        elif (
             numbered
             and (len(info.doors) if source == DOOR_SOURCE else len(info.call_buttons))
             > 1

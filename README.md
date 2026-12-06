@@ -60,7 +60,8 @@ hang up or refuse the call, and open the door.
 - **Open the doors** wired to the door station, one button each.
 - **Tune the door station** from Home Assistant: the image of its camera, its
   volumes, how long each door stays open, how long a call may last and its voice
-  prompt, within the ranges it reports.
+  prompt, the date and name written over its video and how often its streams send
+  a whole picture, within the ranges it reports.
 - **See motion** in front of the door: a motion sensor, pushed by the door station
   as it happens, and its motion detection switched and tuned from Home Assistant.
 - **Manage its touch screen** (a DS-KD-TDM module): its brightness, theme, home
@@ -74,7 +75,8 @@ hang up or refuse the call, and open the door.
   its alarms (forced open, not closed, tampered with), as an event; a door can be
   held open.
 - **Shows how loaded it is**: its CPU and how many clients stream its video, and
-  what each input and output is wired for.
+  what each input and output is wired for; and how far its clock is from Home
+  Assistant's, with a repair issue when it is minutes off.
 - **See when visitors come**: every visit is counted (answered, missed, refused),
   and two charts show the hours the door rings over the last 8 weeks and the
   visits of each of the last 28 days.
@@ -348,7 +350,7 @@ added to its touch screen.
   search): the door station does not push it, and the access event shows it within
   that delay.
 - **Every 5 minutes** its settings and inputs are read, whether each door is held
-  open, and the pictures and text of its touch screen: a door station streaming its video runs its CPU high, so
+  open, its clock, and the pictures and text of its touch screen: a door station streaming its video runs its CPU high, so
   what rarely changes is read less often. A setting changed from Home Assistant
   is read back at once.
 - **The registration**: the door station registers every 10 minutes at most, and
@@ -405,7 +407,15 @@ added to its touch screen.
   (`notify.mobile_app_<its name>`).
 - **The video takes long to start.** Turn on **Preload camera stream** in the
   settings of the door station's camera: its stream is then always ready (it
-  keeps one stream of the door station open).
+  keeps one stream of the door station open). Or lower the **I-frame interval** of
+  its stream (turn it on first; 60 frames, 2 seconds, on a DS-KD8003): a viewer
+  waits for the next whole picture, and a shorter interval costs bandwidth.
+- **The snapshots on the phones show the door station's name.** Its camera writes
+  it over its picture: turn **Name on video** off (turn it on first).
+- **A repair issue says the clock of the door station is wrong.** It stamps its
+  access log, its snapshots and the date over its video with it: in its web page,
+  have it set by NTP from a time server it reaches, in your time zone. The
+  **Clock offset** sensor (turn it on first) follows it.
 - **The video lags or freezes.** Look at **Video sessions** and **CPU usage**:
   every client that streams the door station (Home Assistant, a recorder, the
   Hik-Connect app) loads it, and with its CPU near 90% the video slows down.
@@ -479,6 +489,9 @@ with its model and firmware, whether it worked or not, and it joins the table.
 | Brightness, Theme, Home page, Key tone (touch screen, configuration) | The settings of the touch screen |
 | Picture shown (touch screen, select and image) | The picture the screen shows while idle: choose it, and see it when Home Assistant added it |
 | Text, Show text (touch screen, configuration) | The text over the pictures, and whether it shows |
+| Date on video, Name on video (configuration, disabled by default) | Whether the door station's camera writes the date and its name over its video and snapshots |
+| Main stream I-frame interval, Sub stream I-frame interval (configuration, disabled by default) | How often a stream sends a whole picture, in frames (1 to 400 on a DS-KD8003): a viewer waits for the next one |
+| Clock offset (diagnostic, disabled by default) | How many seconds the door station's clock is ahead of Home Assistant's (negative: behind) |
 
 The settings appear when the door station offers them, with its ranges and
 choices. Day/night sensitivity, WDR level, Backlight compensation, its area and

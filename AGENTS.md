@@ -84,12 +84,14 @@ custom_components/hikvision_virtual_indoor_station/
                    drive and how loaded it is once a minute; the entities are
                    unavailable while it does not answer, and the station checks
                    whether the door still calls (the repair issue
-                   door_unheard). SettingsCoordinator: its settings, inputs and
-                   whether each door is held open, every 5 minutes.
+                   door_unheard). SettingsCoordinator: its settings, inputs,
+                   whether each door is held open and how far its clock is
+                   (the repair issue clock_off), every 5 minutes.
                    AccessCoordinator: what its access log tells since the last
                    read, every 10 seconds (the access event)
   setting.py       SettingEntity: a setting the door station offers (the image
-                   of its camera, volumes, door open time, voice prompt, its
+                   of its camera and what it writes over it, volumes, door
+                   open time, voice prompt, each stream's I-frame interval, its
                    touch screen's), as number.py, select.py or switch.py
   screen.py        the touch screen (a DS-KD-TDM sub module), a device of its
                    own through the door station's: ScreenCoordinator (its
@@ -185,11 +187,11 @@ Users' automations and dashboards depend on what the integration exposes.
   (the other streams, `camera_102`), `answer`, `hang_up`,
   `reject`, `open_door_<number>`, `hold_open_<number>`, `access`,
   `output_<number>`, `input_<number>`,
-  `cpu_usage`, `video_sessions`, `visits`, `missed_visits`, `visits_by_hour`,
+  `cpu_usage`, `video_sessions`, `clock_offset`, `visits`, `missed_visits`, `visits_by_hour`,
   `visits_by_day`, `screen_picture` (select and image), `screen_text`,
   `screen_text_shown`, and the settings (`SETTING_KEYS` of
   `setting.py`; a door's setting ends with `_<door number>`, a call button's with
-  `_<button id>`). The touch screen's
+  `_<button id>`, a stream's with `_<stream id>`: `keyframe_interval_101`). The touch screen's
   device is `<serial>_screen_<sub module id>`.
 - Never rename the custom elements (`custom:hikvision-indoor-station-card`, the strategy
   `custom:hikvision-indoor-station`) nor the keys of the card's configuration

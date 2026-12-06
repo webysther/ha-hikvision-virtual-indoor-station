@@ -18,7 +18,10 @@ from custom_components.hikvision_virtual_indoor_station.sensor import (
     INPUT_USES,
     OUTPUT_USES,
 )
-from custom_components.hikvision_virtual_indoor_station.setting import SETTING_KEYS
+from custom_components.hikvision_virtual_indoor_station.setting import (
+    SETTING_KEYS,
+    STREAM_NAMES,
+)
 
 INTEGRATION = (
     Path(__file__).parent.parent
@@ -104,8 +107,11 @@ def test_every_setting_has_a_name() -> None:
     assert len(named) == len(set(named))
     # Besides the settings, the picture the touch screen shows and whether its text
     # does, and the doors held open
+    # A stream's setting is named after its stream, as its camera is
+    streams = {f"{stream}_keyframe_interval" for stream in STREAM_NAMES.values()}
     assert set(named) == {
-        *SETTING_KEYS.values(),
+        *(key for key in SETTING_KEYS.values() if key != "keyframe_interval"),
+        *streams,
         "open_time_numbered",
         "call_button_number_numbered",
         "screen_picture",

@@ -61,7 +61,8 @@ atende, fala, desliga ou recusa a chamada, e abre a porta.
 - **Abra as portas** ligadas ao porteiro, um botão para cada uma.
 - **Ajuste o porteiro** pelo Home Assistant: a imagem da câmera, os volumes, o
   tempo que cada porta fica aberta, quanto uma chamada pode durar e o aviso de
-  voz, dentro das faixas que ele informa.
+  voz, a data e o nome escritos sobre o vídeo e de quanto em quanto tempo os
+  fluxos mandam uma imagem inteira, dentro das faixas que ele informa.
 - **Veja o movimento** na frente da porta: um sensor de movimento, que o porteiro
   avisa na hora, e a detecção de movimento dele ligada e ajustada pelo Home
   Assistant.
@@ -77,7 +78,8 @@ atende, fala, desliga ou recusa a chamada, e abre a porta.
   remotamente, e os alarmes dele (arrombada, não fechada, violado), como um
   evento; uma porta pode ser mantida aberta.
 - **Mostra o quanto ele está carregado**: a CPU e quantos clientes transmitem o
-  vídeo dele, e para que serve cada entrada e cada saída.
+  vídeo dele, e para que serve cada entrada e cada saída; e a diferença entre o
+  relógio dele e o do Home Assistant, com um reparo quando ela passa de minutos.
 - **Veja quando as visitas chegam**: cada visita é contada (atendida, perdida,
   recusada), e dois gráficos mostram as horas em que a porta toca nas últimas 8
   semanas e as visitas de cada um dos últimos 28 dias.
@@ -359,7 +361,7 @@ das fotos adicionadas à tela touch dele.
   portas (uma busca): o porteiro não o envia, e o evento de acessos mostra isso
   dentro desse tempo.
 - **A cada 5 minutos** as configurações e as entradas dele são lidas, se cada
-  porta está mantida aberta, e as fotos e o texto da tela touch: um porteiro transmitindo o vídeo fica com a CPU alta,
+  porta está mantida aberta, o relógio dele, e as fotos e o texto da tela touch: um porteiro transmitindo o vídeo fica com a CPU alta,
   então o que muda pouco é lido com menos frequência. Uma configuração alterada
   pelo Home Assistant é relida na hora.
 - **O registro**: o porteiro se registra a cada 10 minutos no máximo, e manda um
@@ -418,7 +420,15 @@ das fotos adicionadas à tela touch dele.
   (`notify.mobile_app_<nome dele>`).
 - **O vídeo demora a começar.** Ligue **Pré-carregar o fluxo da câmera** nas
   configurações da câmera do porteiro: o fluxo dela fica sempre pronto (ele
-  mantém um fluxo do porteiro aberto).
+  mantém um fluxo do porteiro aberto). Ou diminua o **I-frame interval** do fluxo
+  (ative-o antes; 60 quadros, 2 segundos, num DS-KD8003): quem assiste espera a
+  próxima imagem inteira, e um intervalo menor gasta mais banda.
+- **As fotos nos celulares mostram o nome do porteiro.** A câmera dele escreve o
+  nome sobre a imagem: desligue **Name on video** (ative-o antes).
+- **Um reparo diz que o relógio do porteiro está errado.** O porteiro marca com
+  ele o registro de acesso, as fotos e a data sobre o vídeo: na página web dele,
+  faça-o acertar por NTP com um servidor de hora que ele alcance, no seu fuso
+  horário. O sensor **Clock offset** (ative-o antes) acompanha a diferença.
 - **O vídeo atrasa ou trava.** Veja **Video sessions** e **CPU usage**: cada
   cliente que transmite o porteiro (o Home Assistant, um gravador, o app
   Hik-Connect) pesa nele, e com a CPU perto de 90% o vídeo fica lento. Transmita
@@ -492,6 +502,9 @@ com o modelo e o firmware, tendo funcionado ou não, e ele entra na tabela.
 | Brightness, Theme, Home page, Key tone (tela touch, configuração) | As configurações da tela touch |
 | Picture shown (tela touch, select e imagem) | A foto que a tela mostra em repouso: escolha-a, e veja-a quando o Home Assistant a adicionou |
 | Text, Show text (tela touch, configuração) | O texto sobre as fotos, e se ele aparece |
+| Date on video, Name on video (configuração, desativados por padrão) | Se a câmera do porteiro escreve a data e o nome dele sobre o vídeo e as fotos |
+| Main stream I-frame interval, Sub stream I-frame interval (configuração, desativados por padrão) | De quanto em quanto tempo um fluxo manda uma imagem inteira, em quadros (de 1 a 400 num DS-KD8003): quem assiste espera a próxima |
+| Clock offset (diagnóstico, desativado por padrão) | Quantos segundos o relógio do porteiro está adiantado em relação ao do Home Assistant (negativo: atrasado) |
 
 As configurações aparecem quando o porteiro as oferece, com as faixas e as
 opções dele. Também há Day/night sensitivity, WDR level, Backlight compensation,

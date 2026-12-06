@@ -45,6 +45,7 @@ from .const import (
     CALL_ANSWERED,
     CALL_IDLE,
     CALL_RINGING,
+    CLOCK_TOLERANCE,
     DOMAIN,
     SIP_KEEPALIVE_TIMEOUT,
     SIP_UNHEARD_GRACE,
@@ -266,6 +267,11 @@ class IndoorStation:
         return f"door_unheard_{self.entry.entry_id}"
 
     @property
+    def clock_issue_id(self) -> str:
+        """The repair issue of a door station whose clock is wrong."""
+        return f"clock_off_{self.entry.entry_id}"
+
+    @property
     def talk_codec(self) -> str | None:
         """The G.711 variant of the microphone during the answered call."""
         call = self.call
@@ -430,6 +436,31 @@ class IndoorStation:
             return
         self.info = replace(self.info, inputs=settings.inputs)
         self._notify()
+
+    @callback
+    def async_check_clock(self) -> None:
+        """Say when the door station's clock is minutes away from Home Assistant's.
+
+        It stamps its access log, its snapshots and the date over its video with it.
+        """
+        settings = self.settings.data if self.settings is not None else None
+        ahead = settings.clock_ahead if settings is not None else None
+        if ahead is None or abs(ahead) <= CLOCK_TOLERANCE.total_seconds():
+            ir.async_delete_issue(self.hass, DOMAIN, self.clock_issue_id)
+            return
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            self.clock_issue_id,
+            is_fixable=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="clock_off",
+            translation_placeholders={
+                "name": self.entry.title,
+                "minutes": str(round(abs(ahead) / 60)),
+            },
+            learn_more_url="https://github.com/webysther/ha-hikvision-virtual-indoor-station#troubleshooting",
+        )
 
     @callback
     def registration_changed(self, registration: Registration | None) -> None:
@@ -699,8 +730,9 @@ class IndoorStation:
         )
 
     async def async_close(self) -> None:
-        """End the talk and the RTSP sessions, write the visits, drop the issue."""
+        """End the talk and the RTSP sessions, write the visits, drop the issues."""
         ir.async_delete_issue(self.hass, DOMAIN, self.issue_id)
+        ir.async_delete_issue(self.hass, DOMAIN, self.clock_issue_id)
         await self.visits.async_flush()
         if self.live is not None:
             await self.live.close()

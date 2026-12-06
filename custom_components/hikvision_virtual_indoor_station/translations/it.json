@@ -244,6 +244,14 @@
             },
             "call_button_number_numbered": {
                 "name": "Numero del pulsante di chiamata {button}"
+            },
+            "main_stream_keyframe_interval": {
+                "name": "Intervallo I-frame del flusso principale",
+                "unit_of_measurement": "fotogrammi"
+            },
+            "sub_stream_keyframe_interval": {
+                "name": "Intervallo I-frame del flusso secondario",
+                "unit_of_measurement": "fotogrammi"
             }
         },
         "select": {
@@ -356,6 +364,9 @@
             },
             "video_sessions": {
                 "name": "Sessioni video"
+            },
+            "clock_offset": {
+                "name": "Scarto dell'orologio"
             }
         },
         "switch": {
@@ -379,6 +390,12 @@
             },
             "hold_open_numbered": {
                 "name": "Tieni aperta la porta {door}"
+            },
+            "date_overlay": {
+                "name": "Data sul video"
+            },
+            "name_overlay": {
+                "name": "Nome sul video"
             }
         },
         "text": {
@@ -487,6 +504,10 @@
         "aiortc_not_installed": {
             "title": "{name} legge le sue chiamate senza aiortc",
             "description": "Le opzioni di {name} scelgono aiortc, che non è installato in Home Assistant, quindi nel frattempo le sue chiamate sono lette con le scelte predefinite.\n\nInstalla aiortc e riavvia Home Assistant, o scegli le scelte predefinite nelle opzioni di {name} (**Configura** nella pagina dell'integrazione); allora questo problema scompare."
+        },
+        "clock_off": {
+            "title": "L'orologio di {name} è sbagliato",
+            "description": "L'orologio di {name} dista {minutes} minuti da quello di Home Assistant. Il posto esterno lo usa per la data del suo registro degli accessi, delle sue istantanee e della data sul suo video.\n\nNella sua pagina web, nelle impostazioni dell'ora, fallo regolare via NTP da un server dell'ora che raggiunge (il tuo router, o `pool.ntp.org`), nel tuo fuso orario. Il problema sparisce entro 5 minuti da quando l'orologio è giusto."
         }
     },
     "device": {

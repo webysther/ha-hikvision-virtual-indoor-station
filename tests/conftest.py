@@ -304,6 +304,8 @@ def door(streaming: MagicMock) -> Generator[MagicMock]:
         # An access log with nothing new; the doors' modes, when it holds them open
         station.read_access_events.return_value = ()
         station.read_door_modes.return_value = {}
+        # A door station that does not tell its time (test_system.py tells it)
+        station.read_clock.return_value = None
         # No touch screen (an attribute of the instance, which autospec leaves out)
         station.screen = create_autospec(Screen, instance=True)
         station.screen.limits.return_value = None
