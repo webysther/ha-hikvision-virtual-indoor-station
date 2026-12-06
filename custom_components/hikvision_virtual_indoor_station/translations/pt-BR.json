@@ -157,6 +157,9 @@
             },
             "visits_by_day": {
                 "name": "Visitas por dia"
+            },
+            "screen_picture": {
+                "name": "Foto exibida"
             }
         },
         "number": {
@@ -192,6 +195,9 @@
             },
             "wdr_level": {
                 "name": "Nível do WDR"
+            },
+            "screen_brightness": {
+                "name": "Brilho"
             }
         },
         "select": {
@@ -236,6 +242,25 @@
                     "short": "Curto",
                     "doorisopen": "A porta está aberta"
                 }
+            },
+            "home_screen": {
+                "name": "Página inicial",
+                "state": {
+                    "dial": "Teclado",
+                    "contacts": "Contatos",
+                    "callbutton": "Botão de chamada",
+                    "card": "Cartão"
+                }
+            },
+            "screen_theme": {
+                "name": "Tema",
+                "state": {
+                    "dark": "Escuro",
+                    "light": "Claro"
+                }
+            },
+            "screen_picture": {
+                "name": "Foto exibida"
             }
         },
         "sensor": {
@@ -284,6 +309,17 @@
             },
             "blc": {
                 "name": "Compensação de contraluz"
+            },
+            "keypad_tone": {
+                "name": "Som das teclas"
+            },
+            "screen_text_shown": {
+                "name": "Mostrar texto"
+            }
+        },
+        "text": {
+            "screen_text": {
+                "name": "Texto"
             }
         }
     },
@@ -326,6 +362,27 @@
         },
         "setting_failed": {
             "message": "O porteiro não aceitou a mudança: {error}"
+        },
+        "screen_failed": {
+            "message": "A tela touch não aceitou a mudança: {error}"
+        },
+        "picture_refused": {
+            "message": "O porteiro recusou a foto ({error})"
+        },
+        "no_screen": {
+            "message": "{name} não tem tela touch"
+        },
+        "screen_full": {
+            "message": "A tela touch já guarda {max} fotos, o máximo que aceita: remova uma antes"
+        },
+        "path_not_allowed": {
+            "message": "O Home Assistant não pode ler {path}: adicione a pasta dele em allowlist_external_dirs"
+        },
+        "picture_unreadable": {
+            "message": "{path} não é uma foto que a tela touch consiga mostrar: {error}"
+        },
+        "unknown_picture": {
+            "message": "A tela touch não guarda nenhuma foto chamada {picture}"
         }
     },
     "issues": {
@@ -341,6 +398,49 @@
                         "title": "Remover {phone} de {name}",
                         "description": "O aplicativo móvel {phone}, um ramal de {name}, não é mais um dispositivo do Home Assistant (o app foi removido ou saiu da conta), então não consegue tocar.\n\nSelecione **Enviar** para removê-lo de {name}. Quando o app voltar, adicione-o de novo com **Adicionar aplicativo móvel**."
                     }
+                }
+            }
+        }
+    },
+    "device": {
+        "touch_screen": {
+            "name": "Tela touch de {name}"
+        }
+    },
+    "services": {
+        "add_screen_picture": {
+            "name": "Adicionar uma foto à tela touch",
+            "description": "Envia uma foto à tela touch de um porteiro, que a mostra enquanto ninguém usa a tela. Ela vira um JPG do tamanho da tela.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Porteiro",
+                    "description": "O porteiro cuja tela touch recebe a foto."
+                },
+                "file": {
+                    "name": "Arquivo",
+                    "description": "O caminho da foto, numa pasta que o Home Assistant pode ler (allowlist_external_dirs, que inclui /config/www)."
+                },
+                "name": {
+                    "name": "Nome",
+                    "description": "O nome com que a foto fica guardada, em letras e números. O nome do arquivo, se omitido."
+                },
+                "show": {
+                    "name": "Mostrar",
+                    "description": "Mostrar a foto na tela na hora."
+                }
+            }
+        },
+        "remove_screen_picture": {
+            "name": "Remover uma foto da tela touch",
+            "description": "Apaga uma foto que a tela touch de um porteiro guarda.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Porteiro",
+                    "description": "O porteiro cuja tela touch guarda a foto."
+                },
+                "picture": {
+                    "name": "Foto",
+                    "description": "O nome da foto, como a Foto exibida da tela touch a lista."
                 }
             }
         }

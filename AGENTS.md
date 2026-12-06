@@ -85,8 +85,18 @@ custom_components/hikvision_virtual_indoor_station/
                    door_unheard). SettingsCoordinator: its settings and inputs,
                    every 5 minutes
   setting.py       SettingEntity: a setting the door station offers (the image
-                   of its camera, volumes, door open time, voice prompt), as
-                   number.py, select.py or switch.py
+                   of its camera, volumes, door open time, voice prompt, its
+                   touch screen's), as number.py, select.py or switch.py
+  screen.py        the touch screen (a DS-KD-TDM sub module), a device of its
+                   own through the door station's: ScreenCoordinator (its
+                   pictures, the one shown, its text, every 5 minutes),
+                   ScreenCopies (the pictures Home Assistant added, kept in
+                   .storage: the door station never gives them back), and a
+                   picture made to fit (Pillow); entity.py's ScreenEntity, the
+                   select and image of the picture shown, text.py (its text)
+                   and a switch (whether it shows)
+  services.py      the actions: add_screen_picture (a file Home Assistant may
+                   read) and remove_screen_picture (services.yaml)
   visits.py        VisitLog: each ring once its call is over (when, and how it
                    ended), kept 8 weeks in the storage of Home Assistant, with
                    the totals the counters read (sensor.py); charts.py draws
@@ -167,15 +177,18 @@ Users' automations and dashboards depend on what the integration exposes.
   (the other streams, `camera_102`), `answer`, `hang_up`,
   `reject`, `open_door_<number>`, `output_<number>`, `input_<number>`,
   `cpu_usage`, `video_sessions`, `visits`, `missed_visits`, `visits_by_hour`,
-  `visits_by_day`, and the settings (`SETTING_KEYS` of
-  `setting.py`; a door's setting ends with `_<door number>`).
+  `visits_by_day`, `screen_picture` (select and image), `screen_text`,
+  `screen_text_shown`, and the settings (`SETTING_KEYS` of
+  `setting.py`; a door's setting ends with `_<door number>`). The touch screen's
+  device is `<serial>_screen_<sub module id>`.
 - Never rename the custom elements (`custom:hikvision-indoor-station-card`, the strategy
   `custom:hikvision-indoor-station`) nor the keys of the card's configuration
   (`device_id`, `talk_mode`, `video`, `shortcuts`, `show_name`, `show_state`, `show_monitor`,
   `show_talk`, `show_ringer`, `columns`, `rows`): they are in users' dashboards.
 - Never rename the states of the call sensor (`CALL_STATES`), the event types of the
   doorbell (`EVENT_TYPES`), nor the fields of the websocket commands and of the
-  doorbell's events (`call_id`, `caller`, `callee`, `end_reason`).
+  doorbell's events (`call_id`, `caller`, `callee`, `end_reason`), nor the actions
+  and their fields (`services.yaml`).
 - Changing the shape of entry data needs a migration and a new `MINOR_VERSION`,
   and so does the data of the phones (subentry `extension`).
 - Never change the panel's path (`/hikvision-indoor-station`) nor its query

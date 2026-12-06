@@ -1,0 +1,32 @@
+add_screen_picture:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: hikvision_virtual_indoor_station
+    file:
+      required: true
+      example: /config/www/welcome.jpg
+      selector:
+        text:
+    name:
+      example: welcome
+      selector:
+        text:
+    show:
+      default: true
+      selector:
+        boolean:
+remove_screen_picture:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: hikvision_virtual_indoor_station
+    picture:
+      required: true
+      example: welcome
+      selector:
+        text:

@@ -1,8 +1,10 @@
 rules:
   # Bronze
   action-setup:
-    status: exempt
-    comment: The integration has no actions; its commands are buttons.
+    status: done
+    comment: >-
+      The actions of the touch screen (add and remove a picture) are registered in
+      async_setup, and refuse a door station that is not loaded or has no screen.
   appropriate-polling:
     status: done
     comment: >-
@@ -30,9 +32,7 @@ rules:
   dependency-transparency:
     status: done
     comment: aiohikvision, on PyPI, built and published by its own GitHub workflow.
-  docs-actions:
-    status: exempt
-    comment: The integration has no actions.
+  docs-actions: done
   docs-high-level-description: done
   docs-installation-instructions: done
   docs-removal-instructions: done
@@ -58,7 +58,9 @@ rules:
     comment: >-
       The buttons raise translated errors: no call ringing or in progress, a call
       answered elsewhere, a door that did not open, a setting the door station did
-      not take.
+      not take. The actions too: no touch screen, a full screen, a file Home
+      Assistant may not read or that is no picture, a picture the door station
+      refused, a picture it does not keep.
   config-entry-unloading: done
   docs-configuration-parameters:
     status: done
@@ -99,7 +101,9 @@ rules:
   docs-use-cases: done
   dynamic-devices:
     status: exempt
-    comment: Each entry is one door station, its one device.
+    comment: >-
+      Each entry is one door station, its device, and the device of its touch screen
+      when one is plugged in (read at setup: a module is not plugged in while it runs).
   entity-category: done
   entity-device-class: done
   entity-disabled-by-default:
@@ -120,7 +124,9 @@ rules:
       Home Assistant has one whose fix removes it from its door station.
   stale-devices:
     status: exempt
-    comment: Each entry is one door station; its device goes with the entry.
+    comment: >-
+      Each entry is one door station; its device, and its touch screen's, go with the
+      entry.
 
   # Platinum
   async-dependency: done

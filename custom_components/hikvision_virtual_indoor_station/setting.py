@@ -3,8 +3,9 @@
 The door station says which settings it offers and their choices or ranges (aiohikvision
 reads its capabilities once, at setup); SettingsCoordinator follows their values. An
 entity exists for each offered setting this integration names (SETTING_KEYS): the image
-of its camera, its volumes, how long each door stays open, and what it says when a door
-opens. They are configuration: they change the door station itself.
+of its camera, its volumes, how long each door stays open, what it says when a door
+opens, and its touch screen (on the screen's device). They are configuration: they
+change the door station itself.
 """
 
 from __future__ import annotations
@@ -43,18 +44,35 @@ SETTING_KEYS: Final = {
     # What it says when a door opens
     "door_voice_prompt": "door_voice_prompt",
     "door_voice_prompt_type": "door_voice_prompt_type",
+    # Its touch screen (a device of its own): backlight, keypad tone, home page, theme
+    "screen_brightness": "screen_brightness",
+    "keypad_tone": "keypad_tone",
+    "home_screen": "home_screen",
+    "screen_theme": "screen_theme",
 }
 # The source of the settings that belong to a door: their channel is the door's number.
 DOOR_SOURCE: Final = "door"
+# The source of the settings of the touch screen: their channel is its sub module.
+SCREEN_SOURCE: Final = "screen"
 
 
 def settings_of(station: IndoorStation, kind: SettingKind) -> list[Setting]:
-    """Return the settings of a platform that the door station offers, as entities."""
+    """Return the settings of a platform that the door station offers, as entities.
+
+    The screen's are those of its touch screen (the first sub module): a door station
+    has one, and its entities are named without the module.
+    """
     assert station.settings is not None  # created before the platforms
+    module = station.screen_module
     return [
         setting
         for setting in station.settings.settings
-        if setting.key in SETTING_KEYS and setting.spec.kind is kind
+        if setting.key in SETTING_KEYS
+        and setting.spec.kind is kind
+        and (
+            setting.spec.source != SCREEN_SOURCE
+            or (module is not None and setting.channel == str(module.id))
+        )
     ]
 
 
@@ -77,6 +95,8 @@ class SettingEntity(IndoorStationEntity):
             self._attr_translation_placeholders = {"door": setting.channel}
         else:
             self._attr_translation_key = key
+        if setting.spec.source == SCREEN_SOURCE:
+            self._attr_device_info = station.screen_device_info
         self._attr_entity_registry_enabled_default = setting.spec.enabled_default
 
     @property

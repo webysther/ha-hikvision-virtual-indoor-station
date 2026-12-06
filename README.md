@@ -61,6 +61,9 @@ hang up or refuse the call, and open the door.
 - **Tune the door station** from Home Assistant: the image of its camera, its
   volumes, how long each door stays open and its voice prompt, within the ranges
   it reports.
+- **Manage its touch screen** (a DS-KD-TDM module): its brightness, theme, home
+  page and key tone; the pictures it shows while nobody uses it (add one from a
+  file, choose the one shown and see it in Home Assistant); and the text over them.
 - **Your phones ring with the door**: a notification with the door's picture,
   through focus modes, with **Answer**, **Open door** and **Reject** on it.
 - **Knows when the door cannot call**: a sensor of the SIP registration, and a
@@ -246,6 +249,45 @@ once the call is answered elsewhere, missed or over. A tap on the notification
 opens the panel without answering. A mobile app that leaves Home Assistant has a
 repair issue, whose fix removes it from the door station.
 
+## Touch screen
+
+A door station with a touch screen module (DS-KD-TDM) has a second device, its
+**touch screen**, linked to the door station's. Its settings are entities:
+**Brightness**, **Theme** (`dark`, `light`), **Home page** (`dial`, `contacts`,
+`callbutton`, `card`) and **Key tone**.
+
+While nobody uses it, the screen shows one of the JPG pictures the door station
+keeps (5 at most on a DS-KD8003). **Picture shown** (a select) chooses it among
+them; **Picture shown** (an image) shows it in Home Assistant, when Home Assistant
+added it: the door station never gives its pictures back. **Text** and **Show text**
+are the text over the pictures (64 characters at most).
+
+Two actions add and remove the pictures:
+
+| Action | Field | What it does |
+| --- | --- | --- |
+| `hikvision_virtual_indoor_station.add_screen_picture` | `config_entry_id` | The door station |
+| | `file` | The picture: a file in a folder Home Assistant may read (`allowlist_external_dirs`, which holds `/config/www`) |
+| | `name` (optional) | Its name, in letters and digits; the file's name by default |
+| | `show` (optional) | Show it at once (`true` by default) |
+| `hikvision_virtual_indoor_station.remove_screen_picture` | `config_entry_id` | The door station |
+| | `picture` | Its name, as **Picture shown** lists it (`welcome.jpg`) |
+
+A picture is made to fit the screen first: turned as it was taken, made smaller to
+fit its window (600 × 1024 on a DS-KD8003) and saved as a JPG small enough for the
+door station (1 MB). For example, a Christmas picture in December:
+
+```yaml
+triggers:
+  - trigger: template
+    value_template: "{{ now().month == 12 and now().day == 1 }}"
+actions:
+  - action: hikvision_virtual_indoor_station.add_screen_picture
+    data:
+      config_entry_id: YOUR_ENTRY_ID
+      file: /config/www/christmas.jpg
+```
+
 ## Removal
 
 **Settings → Devices & services → Hikvision Virtual Indoor Station**: **Delete**
@@ -253,7 +295,8 @@ in the three dots of the door station removes it, with its device and entities.
 Then point the VoIP line of the door station elsewhere (or disable it), and
 uninstall the integration from the Marketplace. A mobile app alone is removed
 with **Delete** in the three dots of its line, under its door station. The
-visits of a door station are forgotten with it.
+visits of a door station are forgotten with it, and the copies of the pictures
+added to its touch screen.
 
 ## How the data is updated
 
@@ -262,9 +305,10 @@ visits of a door station are forgotten with it.
 - **Once a minute** the door station is asked what its outputs drive and how
   loaded it is (three small requests): its entities are unavailable while it does
   not answer, and a door whose output no longer drives a lock no longer opens.
-- **Every 5 minutes** its settings and inputs are read: a door station streaming
-  its video runs its CPU high, so what rarely changes is read less often. A
-  setting changed from Home Assistant is read back at once.
+- **Every 5 minutes** its settings and inputs are read, and the pictures and text
+  of its touch screen: a door station streaming its video runs its CPU high, so
+  what rarely changes is read less often. A setting changed from Home Assistant
+  is read back at once.
 - **The registration**: the door station registers every 10 minutes at most, and
   sends a keepalive every 20 seconds while it does.
 - **The camera** streams on demand; its picture is taken when a dashboard asks.
@@ -288,6 +332,8 @@ visits of a door station are forgotten with it.
   only.
 - **The notifications need the phone online**: they go through the push service
   of the Home Assistant app, which limits how many a phone gets a day.
+- **The touch screen's pictures**: the door station never gives them back, so only
+  those added from Home Assistant can be seen in it. It shows one at a time.
 
 ## Troubleshooting
 
@@ -346,6 +392,7 @@ Hikvision video door stations with standard SIP (a VoIP line) in their firmware.
 | DS-KD8003-IME1(B) | V3.7.3 | Tested: calls, talk, doors, video, settings |
 | Other models of the DS-KD8003 series | V3.7.1 build250709 or newer | Supported, not tested yet |
 | Other DS-KD and DS-KV door stations with a VoIP line | With standard SIP | Expected to work, not tested yet |
+| DS-KD-TDM touch screen module (on a DS-KD8003) | V1.0.3 | Tested: settings, pictures, text |
 
 Older firmware of the DS-KD8003 series has only Hikvision's own calls (P2P), which
 the integration does not speak. Tried it on another model? Please
@@ -372,6 +419,9 @@ with its model and firmware, whether it worked or not, and it joins the table.
 | Door open time (configuration) | How long a door stays open, in seconds; one per door |
 | Voice prompt when a door opens, Door voice prompt (configuration) | Whether the door station speaks when a door opens, and what: `long`, `short`, `doorisopen` |
 | Day/night mode, Brightness, Contrast, Saturation, Sharpness, WDR (configuration) | The image of the camera |
+| Brightness, Theme, Home page, Key tone (touch screen, configuration) | The settings of the touch screen |
+| Picture shown (touch screen, select and image) | The picture the screen shows while idle: choose it, and see it when Home Assistant added it |
+| Text, Show text (touch screen, configuration) | The text over the pictures, and whether it shows |
 
 The settings appear when the door station offers them, with its ranges and
 choices. Day/night sensitivity, WDR level, Backlight compensation, its area and

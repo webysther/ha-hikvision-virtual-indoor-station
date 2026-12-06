@@ -61,6 +61,9 @@
             },
             "visits_by_day": {
                 "default": "mdi:chart-bar"
+            },
+            "screen_picture": {
+                "default": "mdi:image-outline"
             }
         },
         "number": {
@@ -96,6 +99,9 @@
             },
             "wdr_level": {
                 "default": "mdi:hdr"
+            },
+            "screen_brightness": {
+                "default": "mdi:brightness-6"
             }
         },
         "select": {
@@ -120,6 +126,25 @@
             },
             "door_voice_prompt_type": {
                 "default": "mdi:account-voice"
+            },
+            "home_screen": {
+                "default": "mdi:home-outline",
+                "state": {
+                    "dial": "mdi:dialpad",
+                    "contacts": "mdi:account-box-multiple-outline",
+                    "callbutton": "mdi:phone-outline",
+                    "card": "mdi:card-account-details-outline"
+                }
+            },
+            "screen_theme": {
+                "default": "mdi:theme-light-dark",
+                "state": {
+                    "dark": "mdi:weather-night",
+                    "light": "mdi:white-balance-sunny"
+                }
+            },
+            "screen_picture": {
+                "default": "mdi:image-multiple-outline"
             }
         },
         "sensor": {
@@ -171,7 +196,32 @@
             },
             "blc": {
                 "default": "mdi:brightness-7"
+            },
+            "keypad_tone": {
+                "default": "mdi:dialpad",
+                "state": {
+                    "off": "mdi:volume-off"
+                }
+            },
+            "screen_text_shown": {
+                "default": "mdi:text-box-check-outline",
+                "state": {
+                    "off": "mdi:text-box-remove-outline"
+                }
             }
+        },
+        "text": {
+            "screen_text": {
+                "default": "mdi:text-box-outline"
+            }
+        }
+    },
+    "services": {
+        "add_screen_picture": {
+            "service": "mdi:image-plus"
+        },
+        "remove_screen_picture": {
+            "service": "mdi:image-remove"
         }
     }
 }

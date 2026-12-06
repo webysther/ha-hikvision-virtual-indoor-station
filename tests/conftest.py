@@ -28,6 +28,7 @@ from aiohikvision import (
     Output,
     OutputUse,
     ReceiverStats,
+    Screen,
     Stream,
     StreamId,
     Streaming,
@@ -297,6 +298,9 @@ def door(streaming: MagicMock) -> Generator[MagicMock]:
         station.read_health.return_value = DoorStationHealth(88, 5)
         station.read_settings.return_value = ()
         station.read_setting_values.return_value = {}
+        # No touch screen (an attribute of the instance, which autospec leaves out)
+        station.screen = create_autospec(Screen, instance=True)
+        station.screen.limits.return_value = None
         yield station
 
 

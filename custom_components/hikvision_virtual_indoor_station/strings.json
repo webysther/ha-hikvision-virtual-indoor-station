@@ -157,6 +157,9 @@
             },
             "visits_by_day": {
                 "name": "Visits by day"
+            },
+            "screen_picture": {
+                "name": "Picture shown"
             }
         },
         "number": {
@@ -192,6 +195,9 @@
             },
             "wdr_level": {
                 "name": "WDR level"
+            },
+            "screen_brightness": {
+                "name": "Brightness"
             }
         },
         "select": {
@@ -236,6 +242,25 @@
                     "short": "Short",
                     "doorisopen": "The door is open"
                 }
+            },
+            "home_screen": {
+                "name": "Home page",
+                "state": {
+                    "dial": "Dial",
+                    "contacts": "Contacts",
+                    "callbutton": "Call button",
+                    "card": "Swipe card"
+                }
+            },
+            "screen_theme": {
+                "name": "Theme",
+                "state": {
+                    "dark": "Dark",
+                    "light": "Light"
+                }
+            },
+            "screen_picture": {
+                "name": "Picture shown"
             }
         },
         "sensor": {
@@ -284,6 +309,17 @@
             },
             "blc": {
                 "name": "Backlight compensation"
+            },
+            "keypad_tone": {
+                "name": "Key tone"
+            },
+            "screen_text_shown": {
+                "name": "Show text"
+            }
+        },
+        "text": {
+            "screen_text": {
+                "name": "Text"
             }
         }
     },
@@ -326,6 +362,27 @@
         },
         "setting_failed": {
             "message": "The door station did not take the change: {error}"
+        },
+        "screen_failed": {
+            "message": "The touch screen did not take the change: {error}"
+        },
+        "picture_refused": {
+            "message": "The door station refused the picture ({error})"
+        },
+        "no_screen": {
+            "message": "{name} has no touch screen"
+        },
+        "screen_full": {
+            "message": "The touch screen already keeps {max} pictures, as many as it takes: remove one first"
+        },
+        "path_not_allowed": {
+            "message": "Home Assistant may not read {path}: add its folder to allowlist_external_dirs"
+        },
+        "picture_unreadable": {
+            "message": "{path} is not a picture the touch screen can show: {error}"
+        },
+        "unknown_picture": {
+            "message": "The touch screen keeps no picture named {picture}"
         }
     },
     "issues": {
@@ -341,6 +398,49 @@
                         "title": "Remove {phone} from {name}",
                         "description": "The mobile app {phone}, an extension of {name}, is no longer a device of Home Assistant (the app was removed or signed out), so it cannot ring.\n\nSelect **Submit** to remove it from {name}. Once the app is back, add it again with **Add mobile app**."
                     }
+                }
+            }
+        }
+    },
+    "device": {
+        "touch_screen": {
+            "name": "{name} touch screen"
+        }
+    },
+    "services": {
+        "add_screen_picture": {
+            "name": "Add a picture to the touch screen",
+            "description": "Sends a picture to the touch screen of a door station, which shows it while nobody uses the screen. It is made a JPG that fits the screen.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Door station",
+                    "description": "The door station whose touch screen gets the picture."
+                },
+                "file": {
+                    "name": "File",
+                    "description": "The path of the picture, in a folder Home Assistant may read (allowlist_external_dirs, which holds /config/www)."
+                },
+                "name": {
+                    "name": "Name",
+                    "description": "The name the picture is kept under, in letters and digits. The file's name when left out."
+                },
+                "show": {
+                    "name": "Show",
+                    "description": "Show the picture on the screen at once."
+                }
+            }
+        },
+        "remove_screen_picture": {
+            "name": "Remove a picture from the touch screen",
+            "description": "Deletes a picture the touch screen of a door station keeps.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Door station",
+                    "description": "The door station whose touch screen keeps the picture."
+                },
+                "picture": {
+                    "name": "Picture",
+                    "description": "The name of the picture, as the touch screen's Picture shown lists it."
                 }
             }
         }

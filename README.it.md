@@ -62,6 +62,10 @@ parli, riagganci o rifiuti la chiamata, e apri la porta.
 - **Regola il citofono** da Home Assistant: l'immagine della sua telecamera, i
   suoi volumi, quanto resta aperta ogni porta e il suo messaggio vocale, entro
   gli intervalli che indica.
+- **Gestisci il suo schermo touch** (un modulo DS-KD-TDM): luminosità, tema,
+  pagina iniziale e suono dei tasti; le immagini che mostra quando nessuno lo usa
+  (aggiungine una da un file, scegli quella mostrata e vedila in Home Assistant);
+  e il testo sopra di esse.
 - **I tuoi telefoni suonano con la porta**: una notifica con la foto della
   porta, anche con le modalità full immersion, con **Rispondi**, **Apri porta** e
   **Rifiuta**.
@@ -255,6 +259,47 @@ quando la chiamata riceve risposta altrove, viene persa o finisce. Un tocco sull
 notifica apre il pannello senza rispondere. Un'app che lascia Home Assistant ha
 una riparazione, che la rimuove dal citofono.
 
+## Schermo touch
+
+Un citofono con un modulo schermo touch (DS-KD-TDM) ha un secondo dispositivo, il
+suo **schermo touch**, collegato a quello del citofono. Le sue impostazioni sono
+entità: **Brightness**, **Theme** (`dark`, `light`), **Home page** (`dial`,
+`contacts`, `callbutton`, `card`) e **Key tone**.
+
+Quando nessuno lo usa, lo schermo mostra una delle immagini JPG che il citofono
+conserva (al massimo 5 su un DS-KD8003). **Picture shown** (un select) la sceglie
+tra queste; **Picture shown** (un'immagine) la mostra in Home Assistant, quando è
+stato Home Assistant ad aggiungerla: il citofono non restituisce mai le sue
+immagini. **Text** e **Show text** sono il testo sopra le immagini (al massimo 64
+caratteri).
+
+Due azioni aggiungono e rimuovono le immagini:
+
+| Azione | Campo | Cosa fa |
+| --- | --- | --- |
+| `hikvision_virtual_indoor_station.add_screen_picture` | `config_entry_id` | Il citofono |
+| | `file` | L'immagine: un file in una cartella che Home Assistant può leggere (`allowlist_external_dirs`, che comprende `/config/www`) |
+| | `name` (facoltativo) | Il suo nome, in lettere e cifre; per impostazione predefinita il nome del file |
+| | `show` (facoltativo) | La mostra subito (`true` per impostazione predefinita) |
+| `hikvision_virtual_indoor_station.remove_screen_picture` | `config_entry_id` | Il citofono |
+| | `picture` | Il suo nome, come lo elenca **Picture shown** (`welcome.jpg`) |
+
+Prima l'immagine viene adattata allo schermo: girata come è stata scattata,
+rimpicciolita per entrare nella sua finestra (600 × 1024 su un DS-KD8003) e
+salvata come un JPG abbastanza piccolo per il citofono (1 MB). Per esempio,
+un'immagine di Natale a dicembre:
+
+```yaml
+triggers:
+  - trigger: template
+    value_template: "{{ now().month == 12 and now().day == 1 }}"
+actions:
+  - action: hikvision_virtual_indoor_station.add_screen_picture
+    data:
+      config_entry_id: YOUR_ENTRY_ID
+      file: /config/www/christmas.jpg
+```
+
 ## Rimozione
 
 **Impostazioni → Dispositivi e servizi → Hikvision Virtual Indoor Station**:
@@ -262,7 +307,8 @@ una riparazione, che la rimuove dal citofono.
 sue entità. Poi punta la linea VoIP del citofono altrove (o disattivala), e
 disinstalla l'integrazione dal Marketplace. Una sola app si rimuove con
 **Elimina** nei tre puntini della sua riga, sotto il suo citofono. Le visite di
-un citofono vengono dimenticate con lui.
+un citofono vengono dimenticate con lui, e le copie delle immagini aggiunte al
+suo schermo touch.
 
 ## Come vengono aggiornati i dati
 
@@ -273,10 +319,10 @@ un citofono vengono dimenticate con lui.
   uscite e quanto è carico (tre piccole richieste): le sue entità non sono
   disponibili finché non risponde, e una porta la cui uscita non comanda più una
   serratura non si apre più.
-- **Ogni 5 minuti** vengono letti le sue impostazioni e i suoi ingressi: un
-  citofono che trasmette il suo video ha la CPU alta, quindi ciò che cambia di
-  rado viene letto meno spesso. Un'impostazione cambiata da Home Assistant viene
-  riletta subito.
+- **Ogni 5 minuti** vengono letti le sue impostazioni e i suoi ingressi, e le
+  immagini e il testo del suo schermo touch: un citofono che trasmette il suo
+  video ha la CPU alta, quindi ciò che cambia di rado viene letto meno spesso.
+  Un'impostazione cambiata da Home Assistant viene riletta subito.
 - **La registrazione**: il citofono si registra al massimo ogni 10 minuti, e
   manda un keepalive ogni 20 secondi mentre è registrato.
 - **La telecamera** trasmette su richiesta; la sua foto viene scattata quando
@@ -302,6 +348,9 @@ un citofono vengono dimenticate con lui.
   serratura.
 - **Le notifiche richiedono il telefono online**: passano dal servizio push
   dell'app di Home Assistant, che limita quante un telefono ne riceve al giorno.
+- **Le immagini dello schermo touch**: il citofono non le restituisce mai, quindi
+  in Home Assistant si vedono solo quelle aggiunte da lì. Ne mostra una alla
+  volta.
 
 ## Risoluzione dei problemi
 
@@ -364,6 +413,7 @@ Citofoni video Hikvision con SIP standard (una linea VoIP) nel firmware.
 | DS-KD8003-IME1(B) | V3.7.3 | Provato: chiamate, conversazione, porte, video, impostazioni |
 | Altri modelli della serie DS-KD8003 | V3.7.1 build250709 o più recente | Supportato, non ancora provato |
 | Altri citofoni DS-KD e DS-KV con una linea VoIP | Con SIP standard | Dovrebbe funzionare, non ancora provato |
+| Modulo schermo touch DS-KD-TDM (su un DS-KD8003) | V1.0.3 | Provato: impostazioni, immagini, testo |
 
 I firmware più vecchi della serie DS-KD8003 hanno solo le chiamate proprie di
 Hikvision (P2P), che l'integrazione non parla. L'hai provato su un altro modello?
@@ -390,6 +440,9 @@ con il modello e il firmware, che abbia funzionato o no, ed entra nella tabella.
 | Door open time (configurazione) | Quanto resta aperta una porta, in secondi; una per porta |
 | Voice prompt when a door opens, Door voice prompt (configurazione) | Se il citofono parla quando si apre una porta, e cosa dice: `long`, `short`, `doorisopen` |
 | Day/night mode, Brightness, Contrast, Saturation, Sharpness, WDR (configurazione) | L'immagine della telecamera |
+| Brightness, Theme, Home page, Key tone (schermo touch, configurazione) | Le impostazioni dello schermo touch |
+| Picture shown (schermo touch, select e immagine) | L'immagine che lo schermo mostra a riposo: sceglila, e vedila quando l'ha aggiunta Home Assistant |
+| Text, Show text (schermo touch, configurazione) | Il testo sopra le immagini, e se si vede |
 
 Le impostazioni compaiono quando il citofono le offre, con i suoi intervalli e
 le sue scelte. Ci sono anche Day/night sensitivity, WDR level, Backlight

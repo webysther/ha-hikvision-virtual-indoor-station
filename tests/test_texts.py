@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 
 from custom_components.hikvision_virtual_indoor_station.button import CALL_BUTTONS
 from custom_components.hikvision_virtual_indoor_station.const import (
@@ -76,6 +77,7 @@ def test_every_entity_has_a_name_and_an_icon() -> None:
             "select",
             "sensor",
             "switch",
+            "text",
         }
     )
     for platform, names in entities.items():
@@ -100,11 +102,27 @@ def test_every_setting_has_a_name() -> None:
     named = [*entities["number"], *entities["select"], *entities["switch"]]
 
     assert len(named) == len(set(named))
-    assert set(named) == {*SETTING_KEYS.values(), "open_time_numbered"}
+    # Besides the settings, the picture the touch screen shows and whether its text does
+    assert set(named) == {
+        *SETTING_KEYS.values(),
+        "open_time_numbered",
+        "screen_picture",
+        "screen_text_shown",
+    }
     assert "{door}" in entities["number"]["open_time_numbered"]["name"]
     # The options of the selects are the door station's, in lower case
     for name in entities["select"].values():
-        assert all(option == option.lower() for option in name["state"])
+        assert all(option == option.lower() for option in name.get("state", {}))
+
+
+def test_every_action_has_its_texts_and_icon() -> None:
+    """Test that each action of services.yaml has a name, its fields and an icon."""
+    actions = yaml.safe_load((INTEGRATION / "services.yaml").read_text("utf-8"))
+
+    assert set(actions) == set(STRINGS["services"]) == set(ICONS["services"])
+    for action, described in actions.items():
+        texts = STRINGS["services"][action]
+        assert set(described["fields"]) == set(texts["fields"]), action
 
 
 def test_the_sensors_of_the_outputs_and_inputs() -> None:

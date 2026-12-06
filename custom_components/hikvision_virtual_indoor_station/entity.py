@@ -1,11 +1,17 @@
-"""The base of the entities of a door station."""
+"""The base of the entities of a door station, and of its touch screen."""
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+from homeassistant.core import callback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .coordinator import HealthCoordinator
 from .station import IndoorStation
+
+if TYPE_CHECKING:
+    from .screen import ScreenCoordinator
 
 
 class IndoorStationEntity(CoordinatorEntity[HealthCoordinator]):
@@ -29,3 +35,39 @@ class IndoorStationEntity(CoordinatorEntity[HealthCoordinator]):
         """Follow the station."""
         await super().async_added_to_hass()
         self.async_on_remove(self.station.async_add_listener(self.async_write_ha_state))
+
+
+class ScreenEntity(IndoorStationEntity):
+    """An entity of the door station's touch screen, on the screen's device.
+
+    It follows the pictures and the text the screen keeps (ScreenCoordinator), and is
+    unavailable while they cannot be read. Only created for a door station with a
+    screen.
+    """
+
+    def __init__(self, station: IndoorStation, key: str) -> None:
+        """Name the entity by its key, on the touch screen's device."""
+        super().__init__(station, key)
+        self._attr_translation_key = key
+        self._attr_device_info = station.screen_device_info
+
+    @property
+    def screen(self) -> ScreenCoordinator:
+        """What the screen keeps and shows, as last read."""
+        assert self.station.screen is not None  # these entities exist only with it
+        return self.station.screen
+
+    @property
+    def available(self) -> bool:
+        """Available while the door station answers and the screen was read."""
+        return super().available and self.screen.last_update_success
+
+    async def async_added_to_hass(self) -> None:
+        """Follow the screen too."""
+        await super().async_added_to_hass()
+        self.async_on_remove(self.screen.async_add_listener(self._screen_changed))
+
+    @callback
+    def _screen_changed(self) -> None:
+        """Write the state again; an entity with more to do overrides this."""
+        self.async_write_ha_state()

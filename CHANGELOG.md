@@ -6,6 +6,17 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+### Added
+
+- The touch screen of a door station (a DS-KD-TDM module) is a device of its own,
+  next to the door station's: its brightness, theme, home page and key tone are
+  entities; **Picture shown** chooses which of its pictures the screen shows
+  while nobody uses it, and shows it in Home Assistant when Home Assistant added
+  it; **Text** and **Show text** are the text over the pictures.
+- Two actions: **Add a picture to the touch screen** (from a file Home Assistant
+  may read, made to fit the screen, and shown at once unless told not to) and
+  **Remove a picture from the touch screen**.
+
 ## [2026.12.3] - 2026-12-06
 
 ### Added

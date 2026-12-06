@@ -24,15 +24,19 @@ from aiohikvision import (
     HikvisionError,
     LiveHub,
     LiveView,
+    PictureRefused,
+    ScreenLimits,
+    ScreenPicture,
     Setting,
     SettingValue,
     StreamId,
+    SubModule,
     VideoAnswer,
 )
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers import device_registry as dr, issue_registry as ir
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
 from homeassistant.util import dt as dt_util
 
@@ -44,6 +48,7 @@ from .const import (
     SIP_KEEPALIVE_TIMEOUT,
     SIP_UNHEARD_GRACE,
 )
+from .screen import ScreenCopies
 from .visits import VisitLog
 
 if TYPE_CHECKING:
@@ -51,6 +56,7 @@ if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
 
     from .coordinator import HealthCoordinator, SettingsCoordinator
+    from .screen import ScreenCoordinator
     from .sip import SipServer
 
 
@@ -108,6 +114,9 @@ class IndoorStation:
         # hand its H.264 packets to a browser WebCodecs decoder.
         self.live: LiveHub | None = None
         self.settings: SettingsCoordinator | None = None
+        # Its touch screen: the module, and the pictures it shows (when it shows any)
+        self.screen: ScreenCoordinator | None = None
+        self.screen_copies = ScreenCopies(hass, info.identity.stable_id)
         self.visits = VisitLog(hass, entry.entry_id)
         # When the door's last keepalive arrived, and since when it is unheard
         self.last_heard: float | None = None
@@ -141,6 +150,44 @@ class IndoorStation:
             # Its web page over HTTPS, on the standard port whatever port ISAPI is
             # reached on: the account is typed into it
             configuration_url=f"https://{host}",
+        )
+
+    @property
+    def screen_module(self) -> SubModule | None:
+        """The touch screen plugged into the door station, if any.
+
+        The sub module that offers the screen's settings; else the first one listed (a
+        door station whose settings are not read yet, or a screen that offers none).
+        """
+        modules = self.info.sub_modules
+        offered = {
+            setting.channel
+            for setting in (self.settings.settings if self.settings else ())
+            if setting.spec.source == "screen"
+        }
+        screen = next((module for module in modules if str(module.id) in offered), None)
+        return screen or (modules[0] if modules else None)
+
+    @property
+    def screen_device_info(self) -> DeviceInfo:
+        """The touch screen as a device of its own, through the door station's.
+
+        Without a sub module listed, its entities are the door station's.
+        """
+        module = self.screen_module
+        if module is None:
+            return self.device_info
+        return DeviceInfo(
+            identifiers={(DOMAIN, f"{self.unique_id}_screen_{module.id}")},
+            manufacturer="Hikvision",
+            model=module.type or None,
+            sw_version=module.firmware,
+            translation_key="touch_screen",
+            translation_placeholders={"name": self.info.identity.name},
+            # The door station's device is registered at setup, before the platforms
+            via_device_id=dr.async_get_device_id_by_identifier(
+                self.hass, (DOMAIN, self.unique_id), config_entry_id=self.entry.entry_id
+            ),
         )
 
     # ------------------------------------------------------------ state
@@ -478,6 +525,90 @@ class IndoorStation:
             setting.ref: SettingValue(field, setting.written(value)),
         }
         self.settings.async_set_updated_data(replace(self.settings.data, values=values))
+
+    def require_screen(self) -> ScreenCoordinator:
+        """Return the touch screen, for an action; one without a screen is refused."""
+        if self.screen is None:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="no_screen",
+                translation_placeholders={"name": self.entry.title},
+            )
+        return self.screen
+
+    @property
+    def screen_limits(self) -> ScreenLimits:
+        """What the screen saver takes; only asked of a door station with a screen."""
+        return self.require_screen().limits
+
+    async def async_show_picture(self, picture: ScreenPicture) -> None:
+        """Have the screen show one of its pictures at once (it is read back)."""
+        assert self.screen is not None  # only the screen's entities and actions ask
+        try:
+            await self.door.screen.show([picture.id])
+        except HikvisionError as err:
+            raise self._screen_failed(err) from err
+        await self.screen.async_refresh()
+
+    async def async_add_picture(
+        self, name: str, jpeg: bytes, *, show: bool
+    ) -> ScreenPicture:
+        """Add a picture to the screen and keep its copy; show it if asked."""
+        screen = self.require_screen()
+        limits = screen.limits
+        if len(screen.data.pictures) >= limits.max_pictures:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="screen_full",
+                translation_placeholders={"max": str(limits.max_pictures)},
+            )
+        try:
+            added = await self.door.screen.add_picture(name, jpeg)
+        except PictureRefused as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="picture_refused",
+                translation_placeholders={"error": err.sub_status or str(err)},
+            ) from err
+        except HikvisionError as err:
+            raise self._screen_failed(err) from err
+        await self.screen_copies.async_save(added.id, jpeg)
+        if show:
+            await self.async_show_picture(added)
+        else:
+            await screen.async_refresh()
+        return added
+
+    async def async_remove_picture(self, picture: ScreenPicture) -> None:
+        """Delete a picture of the screen, and its copy."""
+        assert self.screen is not None
+        try:
+            await self.door.screen.remove_picture(picture.id)
+        except HikvisionError as err:
+            raise self._screen_failed(err) from err
+        await self.screen.async_refresh()
+        await self.screen_copies.async_keep(
+            {kept.id for kept in self.screen.data.pictures}
+        )
+
+    async def async_set_screen_text(
+        self, *, enabled: bool | None = None, content: str | None = None
+    ) -> None:
+        """Change the text over the pictures, or whether it shows (read back)."""
+        assert self.screen is not None
+        try:
+            await self.door.screen.set_text(enabled=enabled, content=content)
+        except HikvisionError as err:
+            raise self._screen_failed(err) from err
+        await self.screen.async_refresh()
+
+    @staticmethod
+    def _screen_failed(err: HikvisionError) -> HomeAssistantError:
+        return HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="screen_failed",
+            translation_placeholders={"error": str(err)},
+        )
 
     async def async_close(self) -> None:
         """End the talk and the RTSP sessions, write the visits, drop the issue."""

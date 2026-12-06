@@ -28,15 +28,16 @@ from homeassistant.exceptions import (
     ConfigEntryError,
     ConfigEntryNotReady,
 )
-from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
-from . import live, sip, websocket
+from . import live, services, sip, websocket
 from .const import DEFAULT_PORT, DOMAIN
 from .coordinator import Health, HealthCoordinator, Settings, SettingsCoordinator
 from .dashboard import async_offer_the_frontend
 from .phones import Phones
+from .screen import ScreenCoordinator, ScreenCopies, read_screen
 from .station import IndoorStation
 from .visits import VisitLog
 
@@ -52,6 +53,7 @@ PLATFORMS = [
     Platform.SELECT,
     Platform.SENSOR,
     Platform.SWITCH,
+    Platform.TEXT,
 ]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -61,6 +63,7 @@ type IndoorStationConfigEntry = ConfigEntry[IndoorStation]
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the commands of the cards, and offer the card and the dashboard."""
     websocket.async_register_commands(hass)
+    services.async_register(hass)
     if "http" in hass.config.components:
         live.async_register(hass)
     await async_offer_the_frontend(hass)
@@ -91,6 +94,9 @@ async def async_setup_entry(
         # What it offers is read once (its capabilities); their values are followed
         settings = await door.read_settings()
         values = await door.read_setting_values(settings)
+        # The pictures of its touch screen, when it shows any
+        screen_limits = await door.screen.limits()
+        screen = await read_screen(door) if screen_limits is not None else None
     except (BadCredentials, LockedOut) as err:
         raise ConfigEntryAuthFailed(
             translation_domain=DOMAIN,
@@ -131,6 +137,12 @@ async def async_setup_entry(
     station.settings = SettingsCoordinator(hass, entry, door, settings)
     station.settings.async_set_updated_data(Settings(values, info.inputs))
     entry.async_on_unload(station.settings.async_add_listener(station.inputs_changed))
+    if screen_limits is not None and screen is not None:
+        station.screen = ScreenCoordinator(hass, entry, door, screen_limits)
+        station.screen.async_set_updated_data(screen)
+        await station.screen_copies.async_keep(
+            {picture.id for picture in screen.pictures}
+        )
     try:
         station.sip = await sip.async_acquire(hass, station)
     except OSError as err:
@@ -140,6 +152,10 @@ async def async_setup_entry(
             translation_placeholders={"port": str(sip.PORT), "error": str(err)},
         ) from err
     entry.runtime_data = station
+    # Its device first: the touch screen's names it as the device it goes through
+    dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id, **station.device_info
+    )
     # The phones ring with the door station
     entry.async_on_unload(await Phones(hass, station).async_start())
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -162,8 +178,10 @@ async def async_unload_entry(
 async def async_remove_entry(
     hass: HomeAssistant, entry: IndoorStationConfigEntry
 ) -> None:
-    """Forget the visits of a door station that is removed."""
+    """Forget the visits of a door station that is removed, and its pictures' copies."""
     await VisitLog(hass, entry.entry_id).async_remove()
+    assert entry.unique_id is not None  # the serial of the door station (config flow)
+    await ScreenCopies(hass, entry.unique_id).async_remove()
 
 
 async def _address(host: str) -> str:

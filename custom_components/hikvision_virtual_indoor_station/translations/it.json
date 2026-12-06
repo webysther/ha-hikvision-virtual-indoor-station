@@ -157,6 +157,9 @@
             },
             "visits_by_day": {
                 "name": "Visite per giorno"
+            },
+            "screen_picture": {
+                "name": "Immagine mostrata"
             }
         },
         "number": {
@@ -192,6 +195,9 @@
             },
             "wdr_level": {
                 "name": "Livello WDR"
+            },
+            "screen_brightness": {
+                "name": "Luminosità"
             }
         },
         "select": {
@@ -236,6 +242,25 @@
                     "short": "Breve",
                     "doorisopen": "La porta è aperta"
                 }
+            },
+            "home_screen": {
+                "name": "Pagina iniziale",
+                "state": {
+                    "dial": "Tastierino",
+                    "contacts": "Contatti",
+                    "callbutton": "Pulsante di chiamata",
+                    "card": "Tessera"
+                }
+            },
+            "screen_theme": {
+                "name": "Tema",
+                "state": {
+                    "dark": "Scuro",
+                    "light": "Chiaro"
+                }
+            },
+            "screen_picture": {
+                "name": "Immagine mostrata"
             }
         },
         "sensor": {
@@ -284,6 +309,17 @@
             },
             "blc": {
                 "name": "Compensazione del controluce"
+            },
+            "keypad_tone": {
+                "name": "Suono dei tasti"
+            },
+            "screen_text_shown": {
+                "name": "Mostra il testo"
+            }
+        },
+        "text": {
+            "screen_text": {
+                "name": "Testo"
             }
         }
     },
@@ -326,6 +362,27 @@
         },
         "setting_failed": {
             "message": "Il citofono non ha accettato la modifica: {error}"
+        },
+        "screen_failed": {
+            "message": "Lo schermo touch non ha accettato la modifica: {error}"
+        },
+        "picture_refused": {
+            "message": "Il citofono ha rifiutato l'immagine ({error})"
+        },
+        "no_screen": {
+            "message": "{name} non ha uno schermo touch"
+        },
+        "screen_full": {
+            "message": "Lo schermo touch conserva già {max} immagini, quante ne accetta: rimuovine prima una"
+        },
+        "path_not_allowed": {
+            "message": "Home Assistant non può leggere {path}: aggiungi la sua cartella a allowlist_external_dirs"
+        },
+        "picture_unreadable": {
+            "message": "{path} non è un'immagine che lo schermo touch può mostrare: {error}"
+        },
+        "unknown_picture": {
+            "message": "Lo schermo touch non conserva nessuna immagine chiamata {picture}"
         }
     },
     "issues": {
@@ -341,6 +398,49 @@
                         "title": "Rimuovi {phone} da {name}",
                         "description": "L'app {phone}, un interno di {name}, non è più un dispositivo di Home Assistant (l'app è stata rimossa o è uscita), quindi non può suonare.\n\nSeleziona **Invia** per rimuoverla da {name}. Quando l'app torna, aggiungila di nuovo con **Aggiungi app per dispositivi mobili**."
                     }
+                }
+            }
+        }
+    },
+    "device": {
+        "touch_screen": {
+            "name": "Schermo touch di {name}"
+        }
+    },
+    "services": {
+        "add_screen_picture": {
+            "name": "Aggiungi un'immagine allo schermo touch",
+            "description": "Invia un'immagine allo schermo touch di un citofono, che la mostra mentre nessuno usa lo schermo. Diventa un JPG che entra nello schermo.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Citofono",
+                    "description": "Il citofono il cui schermo touch riceve l'immagine."
+                },
+                "file": {
+                    "name": "File",
+                    "description": "Il percorso dell'immagine, in una cartella che Home Assistant può leggere (allowlist_external_dirs, che comprende /config/www)."
+                },
+                "name": {
+                    "name": "Nome",
+                    "description": "Il nome con cui l'immagine è conservata, in lettere e cifre. Il nome del file se omesso."
+                },
+                "show": {
+                    "name": "Mostra",
+                    "description": "Mostra subito l'immagine sullo schermo."
+                }
+            }
+        },
+        "remove_screen_picture": {
+            "name": "Rimuovi un'immagine dallo schermo touch",
+            "description": "Elimina un'immagine conservata dallo schermo touch di un citofono.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Citofono",
+                    "description": "Il citofono il cui schermo touch conserva l'immagine."
+                },
+                "picture": {
+                    "name": "Immagine",
+                    "description": "Il nome dell'immagine, come lo elenca Immagine mostrata dello schermo touch."
                 }
             }
         }

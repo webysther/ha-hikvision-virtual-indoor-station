@@ -62,6 +62,10 @@ atende, fala, desliga ou recusa a chamada, e abre a porta.
 - **Ajuste o porteiro** pelo Home Assistant: a imagem da câmera, os volumes, o
   tempo que cada porta fica aberta e o aviso de voz, dentro das faixas que ele
   informa.
+- **Gerencie a tela touch dele** (um módulo DS-KD-TDM): brilho, tema, página
+  inicial e som das teclas; as fotos que ela mostra quando ninguém a usa
+  (adicione uma a partir de um arquivo, escolha a exibida e veja-a no Home
+  Assistant); e o texto sobre elas.
 - **Os seus celulares tocam junto com a porta**: uma notificação com a foto da
   porta, mesmo em modo foco, com **Atender**, **Abrir porta** e **Recusar**.
 - **Sabe quando a porta não consegue chamar**: um sensor do registro SIP e um
@@ -249,6 +253,45 @@ a chamada é atendida em outro lugar, perdida ou encerrada. Um toque na
 notificação abre o painel sem atender. Um aplicativo móvel que sai do Home
 Assistant ganha um reparo, que o remove do porteiro.
 
+## Tela touch
+
+Um porteiro com módulo de tela touch (DS-KD-TDM) tem um segundo dispositivo, a
+**tela touch** dele, ligado ao do porteiro. As configurações dela são entidades:
+**Brightness**, **Theme** (`dark`, `light`), **Home page** (`dial`, `contacts`,
+`callbutton`, `card`) e **Key tone**.
+
+Enquanto ninguém a usa, a tela mostra uma das fotos JPG que o porteiro guarda (no
+máximo 5 num DS-KD8003). **Picture shown** (um select) escolhe qual delas;
+**Picture shown** (uma imagem) a mostra no Home Assistant, quando foi o Home
+Assistant que a adicionou: o porteiro nunca devolve as fotos dele. **Text** e
+**Show text** são o texto sobre as fotos (no máximo 64 caracteres).
+
+Duas ações adicionam e removem as fotos:
+
+| Ação | Campo | O que faz |
+| --- | --- | --- |
+| `hikvision_virtual_indoor_station.add_screen_picture` | `config_entry_id` | O porteiro |
+| | `file` | A foto: um arquivo numa pasta que o Home Assistant pode ler (`allowlist_external_dirs`, que inclui `/config/www`) |
+| | `name` (opcional) | O nome dela, em letras e números; por padrão, o nome do arquivo |
+| | `show` (opcional) | Mostrá-la na hora (`true` por padrão) |
+| `hikvision_virtual_indoor_station.remove_screen_picture` | `config_entry_id` | O porteiro |
+| | `picture` | O nome dela, como **Picture shown** lista (`welcome.jpg`) |
+
+Antes, a foto é ajustada à tela: girada como foi tirada, reduzida para caber na
+janela dela (600 × 1024 num DS-KD8003) e salva como um JPG pequeno o bastante
+para o porteiro (1 MB). Por exemplo, uma foto de Natal em dezembro:
+
+```yaml
+triggers:
+  - trigger: template
+    value_template: "{{ now().month == 12 and now().day == 1 }}"
+actions:
+  - action: hikvision_virtual_indoor_station.add_screen_picture
+    data:
+      config_entry_id: YOUR_ENTRY_ID
+      file: /config/www/christmas.jpg
+```
+
 ## Remoção
 
 **Configurações → Dispositivos e serviços → Hikvision Virtual Indoor Station**:
@@ -256,7 +299,8 @@ Assistant ganha um reparo, que o remove do porteiro.
 e as entidades dele. Depois aponte a linha VoIP do porteiro para outro lugar (ou
 desligue-a) e desinstale a integração pelo Marketplace. Um aplicativo móvel
 sozinho é removido com **Excluir** nos três pontinhos da linha dele, debaixo do
-porteiro. As visitas de um porteiro são esquecidas junto com ele.
+porteiro. As visitas de um porteiro são esquecidas junto com ele, e as cópias
+das fotos adicionadas à tela touch dele.
 
 ## Como os dados são atualizados
 
@@ -267,10 +311,10 @@ porteiro. As visitas de um porteiro são esquecidas junto com ele.
   o quanto ele está carregado (três requisições pequenas): as entidades dele
   ficam indisponíveis enquanto ele não responde, e uma porta cuja saída deixou de
   acionar uma fechadura deixa de abrir.
-- **A cada 5 minutos** as configurações e as entradas dele são lidas: um porteiro
-  transmitindo o vídeo fica com a CPU alta, então o que muda pouco é lido com
-  menos frequência. Uma configuração alterada pelo Home Assistant é relida na
-  hora.
+- **A cada 5 minutos** as configurações e as entradas dele são lidas, e as fotos
+  e o texto da tela touch: um porteiro transmitindo o vídeo fica com a CPU alta,
+  então o que muda pouco é lido com menos frequência. Uma configuração alterada
+  pelo Home Assistant é relida na hora.
 - **O registro**: o porteiro se registra a cada 10 minutos no máximo, e manda um
   keepalive a cada 20 segundos enquanto está registrado.
 - **A câmera** transmite sob demanda; a foto dela é tirada quando um dashboard
@@ -296,6 +340,8 @@ porteiro. As visitas de um porteiro são esquecidas junto com ele.
   fechadura.
 - **As notificações precisam do celular online**: elas passam pelo serviço de
   push do app do Home Assistant, que limita quantas um celular recebe por dia.
+- **As fotos da tela touch**: o porteiro nunca as devolve, então no Home
+  Assistant só se veem as adicionadas por ele. A tela mostra uma de cada vez.
 
 ## Solução de problemas
 
@@ -354,6 +400,7 @@ Porteiros eletrônicos Hikvision com SIP padrão (uma linha VoIP) no firmware.
 | DS-KD8003-IME1(B) | V3.7.3 | Testado: chamadas, conversa, portas, vídeo, ajustes |
 | Outros modelos da série DS-KD8003 | V3.7.1 build250709 ou mais novo | Suportado, ainda não testado |
 | Outros porteiros DS-KD e DS-KV com linha VoIP | Com SIP padrão | Deve funcionar, ainda não testado |
+| Módulo de tela touch DS-KD-TDM (num DS-KD8003) | V1.0.3 | Testado: configurações, fotos, texto |
 
 Firmwares mais antigos da série DS-KD8003 só têm as chamadas próprias da Hikvision
 (P2P), que a integração não fala. Testou em outro modelo? Por favor,
@@ -380,6 +427,9 @@ com o modelo e o firmware, tendo funcionado ou não, e ele entra na tabela.
 | Door open time (configuração) | Quanto tempo uma porta fica aberta, em segundos; uma por porta |
 | Voice prompt when a door opens, Door voice prompt (configuração) | Se o porteiro fala quando uma porta abre, e o quê: `long`, `short`, `doorisopen` |
 | Day/night mode, Brightness, Contrast, Saturation, Sharpness, WDR (configuração) | A imagem da câmera |
+| Brightness, Theme, Home page, Key tone (tela touch, configuração) | As configurações da tela touch |
+| Picture shown (tela touch, select e imagem) | A foto que a tela mostra em repouso: escolha-a, e veja-a quando o Home Assistant a adicionou |
+| Text, Show text (tela touch, configuração) | O texto sobre as fotos, e se ele aparece |
 
 As configurações aparecem quando o porteiro as oferece, com as faixas e as
 opções dele. Também há Day/night sensitivity, WDR level, Backlight compensation,
