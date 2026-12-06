@@ -424,7 +424,23 @@
     "issues": {
         "door_unheard": {
             "title": "{name} does not call Home Assistant",
-            "description": "Home Assistant has not heard the VoIP line of {name} for more than 11 minutes, so its button does not ring here.\n\nIn the web page of the door station, under the VoIP (SIP) settings: enable the line, set the server to `{address}` and the port to `{port}`, and set the audio to G.711 only. The SIP registration sensor turns on when the door station registers; this issue then goes away."
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Point the VoIP line of {name} at Home Assistant",
+                        "description": "Home Assistant has not heard the VoIP line of {name} for more than 11 minutes, so its button does not ring here. The line registers with {now} now.\n\nSelect **Submit** to have its first line register with `{address}`, port `{port}`: the line is turned on and P2P off. Its number, name, password and expiry stay as they are (a line without a number takes `100`). The SIP registration sensor turns on once the door station registers.\n\nThe rooms of the door station still call the line through its Number Settings, and its audio stays as it is: G.711 only (see Configuration)."
+                    }
+                },
+                "error": {
+                    "not_pointed": "The door station did not take the change. Try again, or set the line in its web page."
+                },
+                "abort": {
+                    "already_pointed": "The VoIP line of {name} already registers with `{address}`, port `{port}`, and does not call by P2P. Check that UDP port {port} is open between them, and that the line is registered in the web page of the door station.",
+                    "no_voip_line": "{name} has no standard SIP: its firmware has no VoIP line to point at Home Assistant.",
+                    "cannot_connect": "{name} did not answer. Try again once it is back.",
+                    "not_loaded": "The door station is not set up. Try again once it is."
+                }
+            }
         },
         "phone_gone": {
             "title": "A mobile app of {name} left Home Assistant",

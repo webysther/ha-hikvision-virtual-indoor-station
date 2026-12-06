@@ -69,7 +69,7 @@ hang up or refuse the call, and open the door.
 - **Your phones ring with the door**: a notification with the door's picture,
   through focus modes, with **Answer**, **Open door** and **Reject** on it.
 - **Knows when the door cannot call**: a sensor of the SIP registration, and a
-  repair issue that says how to point the door station at Home Assistant.
+  repair issue whose fix points the door station's VoIP line at Home Assistant.
 - **Shows how loaded it is**: its CPU and how many clients stream its video, and
   what each input and output is wired for.
 - **See when visitors come**: every visit is counted (answered, missed, refused),
@@ -141,8 +141,12 @@ Then point the door station at Home Assistant, in its web page:
 
 4. Set the SIP audio to G.711 only.
 
-The **SIP registration** sensor turns on once the door station registers. The
-address, account and password can be changed later with **Reconfigure**.
+The **SIP registration** sensor turns on once the door station registers. If it
+stays off, a repair issue comes after ten minutes: its fix shows where the VoIP
+line registers now, and on **Submit** points it at Home Assistant (step 1, but
+for its number, name and password, which stay as they are; it is read back).
+Steps 2 to 4 stay yours. The address, account and password can be changed later
+with **Reconfigure**.
 
 ### Options
 
@@ -373,7 +377,8 @@ added to its touch screen.
 
 - **The button does not ring.** Check the **SIP registration** sensor. Off: the
   VoIP line does not point at Home Assistant (see Configuration), or port 5060 is
-  blocked between them. A repair issue says the address and port to set.
+  blocked between them. A repair issue points the line at Home Assistant, or
+  says the line already does.
 - **Setup is retried, saying port 5060 is taken.** Another SIP server listens there:
   stop it, or the Voice over IP integration.
 - **The door station beeps three times and shows nothing.** No SIP server answered:

@@ -73,7 +73,7 @@ parli, riagganci o rifiuti la chiamata, e apri la porta.
   porta, anche con le modalità full immersion, con **Rispondi**, **Apri porta** e
   **Rifiuta**.
 - **Sa quando la porta non può chiamare**: un sensore della registrazione SIP, e
-  una riparazione che spiega come puntare il citofono su Home Assistant.
+  una riparazione che punta la linea VoIP del citofono su Home Assistant.
 - **Mostra quanto è carico**: la sua CPU e quanti client trasmettono il suo
   video, e a cosa è collegato ogni ingresso e ogni uscita.
 - **Vedi quando arrivano le visite**: ogni visita è contata (risposta, persa,
@@ -147,9 +147,12 @@ Poi punta il citofono su Home Assistant, dalla sua pagina web:
 
 4. Imposta l'audio SIP solo su G.711.
 
-Il sensore **SIP registration** si accende quando il citofono si registra.
-L'indirizzo, l'account e la password si possono cambiare in seguito con
-**Riconfigura**.
+Il sensore **SIP registration** si accende quando il citofono si registra. Se
+resta spento, dopo dieci minuti arriva una riparazione: mostra presso chi si
+registra ora la linea VoIP e, con **Invia**, la punta su Home Assistant (il passo
+1, tranne il numero, il nome e la password, che restano come sono; viene riletta).
+I passi da 2 a 4 restano a te. L'indirizzo, l'account e la password si possono
+cambiare in seguito con **Riconfigura**.
 
 ### Opzioni
 
@@ -394,8 +397,8 @@ suo schermo touch.
 
 - **Il pulsante non suona.** Controlla il sensore **SIP registration**. Spento:
   la linea VoIP non punta su Home Assistant (vedi Configurazione), oppure la
-  porta 5060 è bloccata tra i due. Una riparazione indica l'indirizzo e la porta
-  da impostare.
+  porta 5060 è bloccata tra i due. Una riparazione punta la linea su Home
+  Assistant, o dice che lo fa già.
 - **La configurazione viene ritentata, dicendo che la porta 5060 è occupata.**
   Un altro server SIP la sta usando: fermalo, oppure ferma l'integrazione Voice
   over IP.

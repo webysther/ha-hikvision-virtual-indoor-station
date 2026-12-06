@@ -20,7 +20,7 @@ This file is an overview for language models. The README is the user guide; AGEN
 - Camera: RTSP stream with sound, and snapshots reshaped to the stream's aspect ratio.
 - Doorbell (event): `ring`, `answered`, `rejected`, `missed`, `ended`, with `call_id`, `caller`, `callee`, `end_reason`.
 - Call (sensor): `idle`, `ringing`, `answered`.
-- SIP registration (diagnostic binary sensor): on while the door station can call Home Assistant.
+- SIP registration (diagnostic binary sensor): on while the door station can call Home Assistant. Unheard for longer than a registration, the door station gets the repair issue `door_unheard`, whose fix points its first VoIP line at Home Assistant (line on, server and port, P2P off; its number, name and password kept) once confirmed.
 - Motion (binary sensor, device class motion): on while the door station's camera sees motion, pushed over its alert stream, which Home Assistant keeps open; unavailable while it is closed. Only when the door station notifies motion.
 - Buttons: one Open door per door whose output drives a lock (none for a door whose output rings a doorbell; the entry reloads when a door gains or loses its lock), Answer, Hang up, Reject.
 - Output (diagnostic sensor): what a changeable output drives (`electric_lock`, `doorbell`, `disabled`).

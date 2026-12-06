@@ -424,7 +424,23 @@
     "issues": {
         "door_unheard": {
             "title": "{name} não chama o Home Assistant",
-            "description": "O Home Assistant não ouve a linha VoIP de {name} há mais de 11 minutos, então o botão dele não toca aqui.\n\nNa página web do porteiro, nas configurações de VoIP (SIP): habilite a linha, ponha o servidor `{address}` e a porta `{port}`, e deixe o áudio só em G.711. O sensor Registro SIP liga quando o porteiro se registra, e este aviso some."
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Apontar a linha VoIP de {name} para o Home Assistant",
+                        "description": "O Home Assistant não ouve a linha VoIP de {name} há mais de 11 minutos, então o botão dele não toca aqui. Hoje a linha se registra em {now}.\n\nSelecione **Enviar** para que a primeira linha dele se registre em `{address}`, porta `{port}`: a linha é habilitada e o P2P desligado. O número, o nome, a senha e a expiração dela ficam como estão (uma linha sem número recebe `100`). O sensor Registro SIP liga quando o porteiro se registra.\n\nAs salas do porteiro continuam chamando a linha pelas Number Settings dele, e o áudio fica como está: só G.711 (veja Configuração)."
+                    }
+                },
+                "error": {
+                    "not_pointed": "O porteiro não aceitou a mudança. Tente de novo, ou configure a linha na página web dele."
+                },
+                "abort": {
+                    "already_pointed": "A linha VoIP de {name} já se registra em `{address}`, porta `{port}`, e não chama por P2P. Confira se a porta UDP {port} está aberta entre eles, e se a linha aparece registrada na página web do porteiro.",
+                    "no_voip_line": "{name} não tem SIP padrão: o firmware dele não tem linha VoIP para apontar para o Home Assistant.",
+                    "cannot_connect": "{name} não respondeu. Tente de novo quando ele voltar.",
+                    "not_loaded": "O porteiro não está configurado. Tente de novo quando estiver."
+                }
+            }
         },
         "phone_gone": {
             "title": "Um aplicativo móvel de {name} saiu do Home Assistant",

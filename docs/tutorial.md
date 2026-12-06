@@ -96,7 +96,8 @@ Press the button on the door station. In Home Assistant:
 
 If nothing rings, check the **SIP registration** sensor first: off means the VoIP
 line does not reach Home Assistant. After ten minutes without it, a repair issue
-says the address and port to set.
+comes: its fix shows where the line registers now and, on **Submit**, points it
+at Home Assistant.
 
 ## 5. Add the dashboard
 

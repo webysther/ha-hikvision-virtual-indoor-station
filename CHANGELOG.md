@@ -34,6 +34,11 @@ are `YEAR.MONTH.PATCH`.
   automatic, or the custom hours set on the door station's web page), and **Call
   button number**, disabled by default, the room each button calls (one per
   button). Requires aiohikvision 0.2.2.
+- The repair issue of a door station that does not call Home Assistant can now
+  fix it: it shows where the door station's VoIP line registers, and on
+  **Submit** points it at Home Assistant (the line turned on, P2P off; its
+  number, name and password stay as they are), then reads it back. Requires
+  aiohikvision 0.2.2.
 
 ### Changed
 

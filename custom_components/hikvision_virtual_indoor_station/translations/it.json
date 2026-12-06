@@ -424,7 +424,23 @@
     "issues": {
         "door_unheard": {
             "title": "{name} non chiama Home Assistant",
-            "description": "Home Assistant non sente la linea VoIP di {name} da più di 11 minuti, quindi il suo pulsante non suona qui.\n\nNella pagina web del posto esterno, nelle impostazioni VoIP (SIP): abilita la linea, imposta il server `{address}` e la porta `{port}`, e lascia l'audio solo in G.711. Il sensore Registrazione SIP si accende quando il posto esterno si registra, e questo avviso scompare."
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Punta la linea VoIP di {name} su Home Assistant",
+                        "description": "Home Assistant non sente la linea VoIP di {name} da più di 11 minuti, quindi il suo pulsante non suona qui. Ora la linea si registra presso {now}.\n\nSeleziona **Invia** perché la sua prima linea si registri presso `{address}`, porta `{port}`: la linea viene abilitata e il P2P disattivato. Il suo numero, nome, password e scadenza restano come sono (una linea senza numero prende `100`). Il sensore Registrazione SIP si accende quando il posto esterno si registra.\n\nLe stanze del posto esterno chiamano ancora la linea tramite le sue Impostazioni numero, e il suo audio resta com'è: solo G.711 (vedi Configurazione)."
+                    }
+                },
+                "error": {
+                    "not_pointed": "Il posto esterno non ha accettato la modifica. Riprova, o imposta la linea nella sua pagina web."
+                },
+                "abort": {
+                    "already_pointed": "La linea VoIP di {name} si registra già presso `{address}`, porta `{port}`, e non chiama in P2P. Controlla che la porta UDP {port} sia aperta tra loro, e che la linea risulti registrata nella pagina web del posto esterno.",
+                    "no_voip_line": "{name} non ha SIP standard: il suo firmware non ha una linea VoIP da puntare su Home Assistant.",
+                    "cannot_connect": "{name} non ha risposto. Riprova quando torna.",
+                    "not_loaded": "Il posto esterno non è configurato. Riprova quando lo è."
+                }
+            }
         },
         "phone_gone": {
             "title": "Un'app per dispositivi mobili di {name} ha lasciato Home Assistant",

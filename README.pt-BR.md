@@ -72,7 +72,7 @@ atende, fala, desliga ou recusa a chamada, e abre a porta.
 - **Os seus celulares tocam junto com a porta**: uma notificação com a foto da
   porta, mesmo em modo foco, com **Atender**, **Abrir porta** e **Recusar**.
 - **Sabe quando a porta não consegue chamar**: um sensor do registro SIP e um
-  reparo que explica como apontar o porteiro para o Home Assistant.
+  reparo que aponta a linha VoIP do porteiro para o Home Assistant.
 - **Mostra o quanto ele está carregado**: a CPU e quantos clientes transmitem o
   vídeo dele, e para que serve cada entrada e cada saída.
 - **Veja quando as visitas chegam**: cada visita é contada (atendida, perdida,
@@ -143,8 +143,12 @@ Depois aponte o porteiro para o Home Assistant, na página web dele:
 
 4. Deixe o áudio SIP só em G.711.
 
-O sensor **SIP registration** liga quando o porteiro se registra. O endereço, a
-conta e a senha podem ser trocados depois em **Reconfigurar**.
+O sensor **SIP registration** liga quando o porteiro se registra. Se ele ficar
+desligado, um reparo aparece depois de dez minutos: mostra onde a linha VoIP se
+registra hoje e, em **Enviar**, aponta-a para o Home Assistant (o passo 1, menos o
+número, o nome e a senha, que ficam como estão; ela é relida). Os passos 2 a 4
+continuam com você. O endereço, a conta e a senha podem ser trocados depois em
+**Reconfigurar**.
 
 ### Opções
 
@@ -386,7 +390,8 @@ das fotos adicionadas à tela touch dele.
 
 - **O botão não toca.** Veja o sensor **SIP registration**. Desligado: a linha
   VoIP não aponta para o Home Assistant (veja Configuração), ou a porta 5060 está
-  bloqueada entre eles. Um reparo informa o endereço e a porta a configurar.
+  bloqueada entre eles. Um reparo aponta a linha para o Home Assistant, ou diz
+  que ela já aponta.
 - **A configuração é tentada de novo, dizendo que a porta 5060 está ocupada.**
   Outro servidor SIP escuta nela: pare-o, ou pare a integração Voice over IP.
 - **O porteiro apita três vezes e não mostra nada.** Nenhum servidor SIP

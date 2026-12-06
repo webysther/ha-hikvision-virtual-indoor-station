@@ -121,7 +121,9 @@ custom_components/hikvision_virtual_indoor_station/
                    app's notify action, its buttons (answer in the panel, open
                    the door, reject) valid while their call lasts, taken back
                    when the call moves on; the repair issue phone_gone
-  repairs.py       the fix of phone_gone: remove the phone from the door station
+  repairs.py       the fixes: phone_gone removes the phone from the door station;
+                   door_unheard points the door's VoIP line at Home Assistant
+                   (aiohikvision's point_voip_line), once confirmed
   diagnostics.py   masked: no addresses, names, account or SIP Call-ID
   dashboard.py     serves frontend/ and has the frontend load it; registers the
                    indoor station panel (/hikvision-indoor-station, out of the

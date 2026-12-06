@@ -121,7 +121,8 @@ rules:
     status: done
     comment: >-
       A door station whose VoIP line has not reached Home Assistant for longer than a
-      registration lasts has an issue saying how to point it here; a phone that left
+      registration lasts has an issue whose fix points its VoIP line here (it shows
+      where the line registers first, and reads it back); a phone that left
       Home Assistant has one whose fix removes it from its door station; options that
       choose aiortc while it is not installed have a warning (the calls are read with
       the defaults meanwhile).

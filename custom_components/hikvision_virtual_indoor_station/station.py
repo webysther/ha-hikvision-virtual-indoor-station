@@ -458,7 +458,9 @@ class IndoorStation:
                 self.hass,
                 DOMAIN,
                 self.issue_id,
-                is_fixable=False,
+                # Its fix points the door's VoIP line at Home Assistant (repairs.py)
+                is_fixable=True,
+                data={"entry_id": self.entry.entry_id},
                 severity=ir.IssueSeverity.WARNING,
                 translation_key="door_unheard",
                 translation_placeholders={
@@ -555,6 +557,21 @@ class IndoorStation:
                 translation_key="open_door_failed",
                 translation_placeholders={"door": str(door), "error": str(err)},
             ) from err
+
+    @property
+    def sip_contact(self) -> tuple[str, int]:
+        """Where the door's VoIP line registers: our address as the door reaches it."""
+        return self._server().contact
+
+    async def async_point_voip_line(self) -> None:
+        """Have the door's VoIP line register with Home Assistant (it is read back).
+
+        The door registers again within moments: the repair issue comes back only if it
+        still is not heard once a registration has had time to arrive.
+        """
+        address, port = self.sip_contact
+        await self.door.point_voip_line(address, port)
+        self._unheard_since = time.monotonic()
 
     async def async_set_setting(
         self, setting: Setting, value: bool | int | str
