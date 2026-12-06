@@ -45,6 +45,9 @@ SETTING_KEYS: Final = {
     "talk_time": "talk_time",
     "max_ring_time": "max_ring_time",
     "message_time": "message_time",
+    # The motion detection of its camera: on or off, and how sensitive
+    "motion_detection": "motion_detection",
+    "motion_sensitivity": "motion_sensitivity",
     # How long it rings Home Assistant: the timeout of its VoIP line's call priority
     "voip_ring_time": "voip_ring_time",
     # What it says when a door opens

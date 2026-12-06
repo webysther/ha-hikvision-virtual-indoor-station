@@ -12,7 +12,7 @@ import asyncio
 import logging
 import socket
 
-from aiohikvision import HikvisionError, NotADoorStation, connect
+from aiohikvision import EventMonitor, HikvisionError, NotADoorStation, connect
 from aiohikvision.isapi.wire.faults import BadCredentials, LockedOut
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
@@ -127,8 +127,7 @@ async def async_setup_entry(
         )
 
     station = IndoorStation(hass, entry, door, info, await _address(host))
-    station.device = device
-    station.streaming = device.streaming
+    station.device, station.streaming = device, device.streaming
     station.streams = streams
     await station.visits.async_load()
     station.health = HealthCoordinator(hass, entry, door)
@@ -155,6 +154,7 @@ async def async_setup_entry(
             translation_key="sip_port_in_use",
             translation_placeholders={"port": str(sip.PORT), "error": str(err)},
         ) from err
+    _follow_motion(hass, entry, station, hik.events)
     entry.runtime_data = station
     # Its device first: the touch screen's names it as the device it goes through
     dr.async_get(hass).async_get_or_create(
@@ -168,6 +168,30 @@ async def async_setup_entry(
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _LOGGER.debug("%s", "\n  ".join(station.summary()))
     return True
+
+
+def _follow_motion(
+    hass: HomeAssistant,
+    entry: IndoorStationConfigEntry,
+    station: IndoorStation,
+    events: EventMonitor | None,
+) -> None:
+    """Keep its alert stream open while it notifies the motion of its camera.
+
+    The stream ends with the entry; a door station that refuses it (or has none) leaves
+    the motion sensor unavailable.
+    """
+    motion = (
+        next((source for source in events.sources if source.kind == "motion"), None)
+        if events is not None
+        else None
+    )
+    if events is None or motion is None:
+        return
+    station.events, station.motion = events, motion
+    entry.async_create_background_task(
+        hass, events.run(), f"{DOMAIN} alert stream {entry.entry_id}"
+    )
 
 
 async def _async_entry_updated(

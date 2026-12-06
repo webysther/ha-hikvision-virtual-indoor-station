@@ -62,6 +62,9 @@ parli, riagganci o rifiuti la chiamata, e apri la porta.
 - **Regola il citofono** da Home Assistant: l'immagine della sua telecamera, i
   suoi volumi, quanto resta aperta ogni porta, quanto può durare una chiamata e il
   suo messaggio vocale, entro gli intervalli che indica.
+- **Vedi il movimento** davanti alla porta: un sensore di movimento, che il
+  citofono segnala all'istante, e il suo rilevamento del movimento acceso e
+  regolato da Home Assistant.
 - **Gestisci il suo schermo touch** (un modulo DS-KD-TDM): luminosità, tema,
   pagina iniziale e suono dei tasti; le immagini che mostra quando nessuno lo usa
   (aggiungine una da un file, scegli quella mostrata e vedila in Home Assistant);
@@ -342,6 +345,9 @@ suo schermo touch.
 - **Le chiamate arrivano subito**: il citofono chiama Home Assistant via SIP, e
   il sensore della chiamata, l'evento del campanello e le schede cambiano
   all'istante.
+- **Anche il movimento arriva subito**: Home Assistant tiene aperto il flusso di
+  allarmi del citofono, e il sensore di movimento è non disponibile mentre è
+  chiuso.
 - **Una volta al minuto** al citofono viene chiesto cosa comandano le sue
   uscite e quanto è carico (tre piccole richieste): le sue entità non sono
   disponibili finché non risponde, e una porta la cui uscita non comanda più una
@@ -458,6 +464,7 @@ con il modello e il firmware, che abbia funzionato o no, ed entra nella tabella.
 | Doorbell (evento) | `ring`, `answered`, `rejected`, `missed`, `ended`, con l'id della chiamata |
 | Call (sensore) | `idle`, `ringing`, `answered` |
 | SIP registration (diagnostica) | Acceso finché il citofono può chiamare Home Assistant |
+| Motion (sensore binario) | Acceso finché la telecamera del citofono vede movimento; solo quando il citofono segnala il movimento |
 | Open door (pulsante) | Uno per porta, numerati quando sono più di una; non disponibile finché la sua uscita non comanda una serratura |
 | Output (diagnostica) | Cosa comanda un'uscita configurabile: `electric_lock`, `doorbell`, `disabled` |
 | Input (diagnostica) | A cosa è collegato un ingresso configurabile: `door_contact`, `exit_button`, `disabled` |
@@ -468,6 +475,7 @@ con il modello e il firmware, che abbia funzionato o no, ed entra nella tabella.
 | Microphone volume, Speaker volume, Call volume (configurazione) | I volumi del citofono |
 | Door open time (configurazione) | Quanto resta aperta una porta, in secondi; una per porta |
 | Maximum call duration (configurazione) | Quanto dura una chiamata risposta prima che il citofono riagganci, in secondi (da 90 a 1800 su un DS-KD8003) |
+| Motion detection, Motion sensitivity (configurazione) | Se la telecamera del citofono rileva il movimento, e con quale sensibilità (da 1 a 6 su un DS-KD8003) |
 | SIP ring duration (configurazione) | Quanto squilla una chiamata in Home Assistant prima di essere persa: il Ring Duration della priorità di chiamata della sua linea SIP, in secondi (da 30 a 120 su un DS-KD8003) |
 | Maximum ring duration, Maximum message duration (configurazione, disattivate di default) | Quanto squilla il citofono verso un posto interno, e il messaggio più lungo che un visitatore lascia; una chiamata verso Home Assistant squilla per il SIP ring duration |
 | Voice prompt when a door opens, Door voice prompt (configurazione) | Se il citofono parla quando si apre una porta, e cosa dice: `long`, `short`, `doorisopen` |

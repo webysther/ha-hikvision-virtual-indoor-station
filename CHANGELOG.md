@@ -27,6 +27,9 @@ are `YEAR.MONTH.PATCH`.
   **SIP ring duration**: how long a call rings Home Assistant before it is
   missed (the Ring Duration of the call priority, 60 seconds by default, 30 to
   120 on a DS-KD8003). Requires aiohikvision 0.2.2.
+- Motion in front of the door: a **Motion** sensor, pushed by the door station's
+  alert stream as it happens, and **Motion detection** and **Motion sensitivity**
+  to switch and tune it from Home Assistant. Requires aiohikvision 0.2.2.
 
 ### Changed
 

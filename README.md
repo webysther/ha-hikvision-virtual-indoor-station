@@ -61,6 +61,8 @@ hang up or refuse the call, and open the door.
 - **Tune the door station** from Home Assistant: the image of its camera, its
   volumes, how long each door stays open, how long a call may last and its voice
   prompt, within the ranges it reports.
+- **See motion** in front of the door: a motion sensor, pushed by the door station
+  as it happens, and its motion detection switched and tuned from Home Assistant.
 - **Manage its touch screen** (a DS-KD-TDM module): its brightness, theme, home
   page and key tone; the pictures it shows while nobody uses it (add one from a
   file, choose the one shown and see it in Home Assistant); and the text over them.
@@ -327,6 +329,8 @@ added to its touch screen.
 
 - **Calls are pushed**, as they happen: the door station calls Home Assistant over
   SIP, and the call sensor, the doorbell event and the cards change at once.
+- **Motion is pushed** too: Home Assistant keeps the door station's alert stream
+  open, and the motion sensor is unavailable while it is closed.
 - **Once a minute** the door station is asked what its outputs drive and how
   loaded it is (three small requests): its entities are unavailable while it does
   not answer, and a door whose output no longer drives a lock no longer opens.
@@ -435,6 +439,7 @@ with its model and firmware, whether it worked or not, and it joins the table.
 | Doorbell (event) | `ring`, `answered`, `rejected`, `missed`, `ended`, with the call's id |
 | Call (sensor) | `idle`, `ringing`, `answered` |
 | SIP registration (diagnostic) | On while the door station can call Home Assistant |
+| Motion (binary sensor) | On while the door station's camera sees motion; only when the door station notifies it |
 | Open door (button) | One per door, numbered when there are several; unavailable while its output drives no lock |
 | Output (diagnostic) | What a changeable output drives: `electric_lock`, `doorbell`, `disabled` |
 | Input (diagnostic) | What a changeable input is wired for: `door_contact`, `exit_button`, `disabled` |
@@ -445,6 +450,7 @@ with its model and firmware, whether it worked or not, and it joins the table.
 | Microphone volume, Speaker volume, Call volume (configuration) | The volumes of the door station |
 | Door open time (configuration) | How long a door stays open, in seconds; one per door |
 | Maximum call duration (configuration) | How long an answered call lasts before the door station hangs it up, in seconds (90 to 1800 on a DS-KD8003) |
+| Motion detection, Motion sensitivity (configuration) | Whether the door station's camera detects motion, and how sensitive it is (1 to 6 on a DS-KD8003) |
 | SIP ring duration (configuration) | How long a call rings Home Assistant before it is missed: the Ring Duration of the call priority of its SIP line, in seconds (30 to 120 on a DS-KD8003) |
 | Maximum ring duration, Maximum message duration (configuration, disabled by default) | How long the door station rings an indoor station, and the longest message a visitor leaves; a call to Home Assistant rings for the SIP ring duration instead |
 | Voice prompt when a door opens, Door voice prompt (configuration) | Whether the door station speaks when a door opens, and what: `long`, `short`, `doorisopen` |

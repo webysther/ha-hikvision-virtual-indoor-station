@@ -102,6 +102,9 @@
         "binary_sensor": {
             "sip_registered": {
                 "name": "Registro SIP"
+            },
+            "motion": {
+                "name": "Movimento"
             }
         },
         "button": {
@@ -189,6 +192,9 @@
             },
             "voip_ring_time": {
                 "name": "Duração do toque SIP"
+            },
+            "motion_sensitivity": {
+                "name": "Sensibilidade ao movimento"
             },
             "day_night_sensitivity": {
                 "name": "Sensibilidade dia/noite"
@@ -318,6 +324,9 @@
         "switch": {
             "door_voice_prompt": {
                 "name": "Aviso de voz ao abrir uma porta"
+            },
+            "motion_detection": {
+                "name": "Detecção de movimento"
             },
             "blc": {
                 "name": "Compensação de contraluz"

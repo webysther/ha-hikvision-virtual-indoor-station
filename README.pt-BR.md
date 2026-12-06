@@ -62,6 +62,9 @@ atende, fala, desliga ou recusa a chamada, e abre a porta.
 - **Ajuste o porteiro** pelo Home Assistant: a imagem da câmera, os volumes, o
   tempo que cada porta fica aberta, quanto uma chamada pode durar e o aviso de
   voz, dentro das faixas que ele informa.
+- **Veja o movimento** na frente da porta: um sensor de movimento, que o porteiro
+  avisa na hora, e a detecção de movimento dele ligada e ajustada pelo Home
+  Assistant.
 - **Gerencie a tela touch dele** (um módulo DS-KD-TDM): brilho, tema, página
   inicial e som das teclas; as fotos que ela mostra quando ninguém a usa
   (adicione uma a partir de um arquivo, escolha a exibida e veja-a no Home
@@ -334,6 +337,9 @@ das fotos adicionadas à tela touch dele.
 - **As chamadas chegam na hora**: o porteiro liga para o Home Assistant por SIP,
   e o sensor de chamada, o evento da campainha e os cards mudam no mesmo
   instante.
+- **O movimento também chega na hora**: o Home Assistant mantém aberto o fluxo
+  de alertas do porteiro, e o sensor de movimento fica indisponível enquanto ele
+  está fechado.
 - **Uma vez por minuto** o porteiro é perguntado o que as saídas dele acionam e
   o quanto ele está carregado (três requisições pequenas): as entidades dele
   ficam indisponíveis enquanto ele não responde, e uma porta cuja saída deixou de
@@ -445,6 +451,7 @@ com o modelo e o firmware, tendo funcionado ou não, e ele entra na tabela.
 | Doorbell (evento) | `ring`, `answered`, `rejected`, `missed`, `ended`, com o id da chamada |
 | Call (sensor) | `idle`, `ringing`, `answered` |
 | SIP registration (diagnóstico) | Ligado enquanto o porteiro consegue chamar o Home Assistant |
+| Motion (sensor binário) | Ligado enquanto a câmera do porteiro vê movimento; só quando o porteiro avisa o movimento |
 | Open door (botão) | Um por porta, numerado quando há mais de uma; indisponível enquanto a saída dela não aciona uma fechadura |
 | Output (diagnóstico) | O que uma saída configurável aciona: `electric_lock`, `doorbell`, `disabled` |
 | Input (diagnóstico) | Para que serve uma entrada configurável: `door_contact`, `exit_button`, `disabled` |
@@ -455,6 +462,7 @@ com o modelo e o firmware, tendo funcionado ou não, e ele entra na tabela.
 | Microphone volume, Speaker volume, Call volume (configuração) | Os volumes do porteiro |
 | Door open time (configuração) | Quanto tempo uma porta fica aberta, em segundos; uma por porta |
 | Maximum call duration (configuração) | Quanto dura uma chamada atendida até o porteiro desligar, em segundos (de 90 a 1800 num DS-KD8003) |
+| Motion detection, Motion sensitivity (configuração) | Se a câmera do porteiro detecta movimento, e com que sensibilidade (de 1 a 6 num DS-KD8003) |
 | SIP ring duration (configuração) | Quanto tempo uma chamada toca no Home Assistant até ser perdida: o Ring Duration da prioridade de chamada da linha SIP dele, em segundos (de 30 a 120 num DS-KD8003) |
 | Maximum ring duration, Maximum message duration (configuração, desativadas por padrão) | Quanto tempo o porteiro chama um monitor interno, e a mensagem mais longa que um visitante deixa; uma chamada para o Home Assistant toca pelo SIP ring duration |
 | Voice prompt when a door opens, Door voice prompt (configuração) | Se o porteiro fala quando uma porta abre, e o quê: `long`, `short`, `doorisopen` |

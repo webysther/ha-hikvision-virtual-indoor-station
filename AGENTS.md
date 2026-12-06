@@ -105,7 +105,7 @@ custom_components/hikvision_virtual_indoor_station/
                    them as SVG without words (pure), image.py serves them
   entity.py        the device of the door station; event.py (the doorbell:
                    ring, answered, rejected, missed, ended), sensor.py (the
-                   call; outputs, inputs, CPU, video sessions), binary_sensor.py (SIP registration), button.py (open
+                   call; outputs, inputs, CPU, video sessions), binary_sensor.py (SIP registration; motion, from the alert stream), button.py (open
                    each door; answer, hang up, reject), camera.py (RTSP)
   websocket.py     the commands of the cards: subscribe, call, open_door, talk
                    (binary frames routed to the call or to the speaker), listen
@@ -175,7 +175,7 @@ Users' automations and dashboards depend on what the integration exposes.
 
 - Never change unique IDs: entries are the serial of the door station
   (`Identity.stable_id`), as its device; entities are `<serial>_<key>`, with the
-  keys `call`, `doorbell`, `sip_registered`, `camera` (the main stream), `camera_<stream id>`
+  keys `call`, `doorbell`, `sip_registered`, `motion`, `camera` (the main stream), `camera_<stream id>`
   (the other streams, `camera_102`), `answer`, `hang_up`,
   `reject`, `open_door_<number>`, `output_<number>`, `input_<number>`,
   `cpu_usage`, `video_sessions`, `visits`, `missed_visits`, `visits_by_hour`,

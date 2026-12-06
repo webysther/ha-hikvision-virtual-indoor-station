@@ -1,7 +1,8 @@
-"""Whether the door station's VoIP line is registered here (so that it can call)."""
+"""Whether the door station's VoIP line is registered here; whether it sees motion."""
 
 from __future__ import annotations
 
+from aiohikvision import EventMonitor, EventSource
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
     BinarySensorEntity,
@@ -22,8 +23,12 @@ async def async_setup_entry(
     entry: IndoorStationConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add the registration sensor."""
-    async_add_entities([RegisteredSensor(entry.runtime_data)])
+    """Add the registration sensor, and the motion sensor when it notifies motion."""
+    station = entry.runtime_data
+    sensors: list[BinarySensorEntity] = [RegisteredSensor(station)]
+    if station.events is not None and station.motion is not None:
+        sensors.append(MotionSensor(station, station.events, station.motion))
+    async_add_entities(sensors)
 
 
 class RegisteredSensor(IndoorStationEntity, BinarySensorEntity):
@@ -41,3 +46,38 @@ class RegisteredSensor(IndoorStationEntity, BinarySensorEntity):
     def is_on(self) -> bool:
         """Whether the door is registered."""
         return self.station.registered
+
+
+class MotionSensor(IndoorStationEntity, BinarySensorEntity):
+    """On while its camera sees motion, as its alert stream says.
+
+    Unavailable while the stream is closed: what it would have said is unknown.
+    """
+
+    _attr_device_class = BinarySensorDeviceClass.MOTION
+    _attr_translation_key = "motion"
+
+    def __init__(
+        self, station: IndoorStation, events: EventMonitor, source: EventSource
+    ) -> None:
+        """Create the motion sensor of a station, on the event its camera notifies."""
+        super().__init__(station, "motion")
+        self._events = events
+        self._source = source
+
+    async def async_added_to_hass(self) -> None:
+        """Follow the motion, and whether the stream is open."""
+        await super().async_added_to_hass()
+        self.async_on_remove(
+            self._events.subscribe(self.async_write_ha_state, self._source)
+        )
+
+    @property
+    def available(self) -> bool:
+        """Whether its alert stream is open."""
+        return super().available and self._events.connected
+
+    @property
+    def is_on(self) -> bool:
+        """Whether the camera sees motion now."""
+        return self._events.state(self._source).active

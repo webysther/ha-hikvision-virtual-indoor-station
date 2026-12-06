@@ -52,7 +52,14 @@ from .screen import ScreenCopies
 from .visits import VisitLog
 
 if TYPE_CHECKING:
-    from aiohikvision import Device, Registration, Stream, Streaming
+    from aiohikvision import (
+        Device,
+        EventMonitor,
+        EventSource,
+        Registration,
+        Stream,
+        Streaming,
+    )
     from homeassistant.config_entries import ConfigEntry
 
     from .coordinator import HealthCoordinator, SettingsCoordinator
@@ -117,6 +124,9 @@ class IndoorStation:
         # hand its H.264 packets to a browser WebCodecs decoder.
         self.live: LiveHub | None = None
         self.settings: SettingsCoordinator | None = None
+        # Its events (the alert stream) and, of them, the motion of its camera
+        self.events: EventMonitor | None = None
+        self.motion: EventSource | None = None
         # Its touch screen: the module, and the pictures it shows (when it shows any)
         self.screen: ScreenCoordinator | None = None
         self.screen_copies = ScreenCopies(hass, info.identity.stable_id)

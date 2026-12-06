@@ -102,6 +102,9 @@
         "binary_sensor": {
             "sip_registered": {
                 "name": "Registrazione SIP"
+            },
+            "motion": {
+                "name": "Movimento"
             }
         },
         "button": {
@@ -189,6 +192,9 @@
             },
             "voip_ring_time": {
                 "name": "Durata dello squillo SIP"
+            },
+            "motion_sensitivity": {
+                "name": "Sensibilità al movimento"
             },
             "day_night_sensitivity": {
                 "name": "Sensibilità giorno/notte"
@@ -318,6 +324,9 @@
         "switch": {
             "door_voice_prompt": {
                 "name": "Messaggio vocale all'apertura di una porta"
+            },
+            "motion_detection": {
+                "name": "Rilevamento del movimento"
             },
             "blc": {
                 "name": "Compensazione del controluce"

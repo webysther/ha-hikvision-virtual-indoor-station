@@ -62,6 +62,8 @@ SETTINGS = (
     _setting("talk_time", minimum=90, maximum=1800),
     _setting("max_ring_time", minimum=65, maximum=255),
     _setting("voip_ring_time", minimum=30, maximum=120),
+    _setting("motion_detection"),
+    _setting("motion_sensitivity", minimum=1, maximum=6),
     _setting("white_balance", options=("auto", "manual")),
 )
 VALUES = {
@@ -80,6 +82,10 @@ VALUES = {
     ("talk_time", "1"): SettingValue("talkTime", "600"),
     ("max_ring_time", "1"): SettingValue("maxRingTime", "65"),
     ("voip_ring_time", "1"): SettingValue("timeout", "60"),
+    ("motion_detection", "1"): SettingValue("enabled", "true"),
+    ("motion_sensitivity", "1"): SettingValue(
+        "MotionDetectionLayout/sensitivityLevel", "2"
+    ),
     ("white_balance", "1"): SettingValue("WhiteBalanceStyle", "auto"),
 }
 BRIGHTNESS = "number.door_station_brightness"
@@ -146,6 +152,11 @@ async def test_the_settings_are_entities(
     sip_ring = hass.states.get("number.door_station_sip_ring_duration")
     assert sip_ring.state == "60.0"
     assert (sip_ring.attributes["min"], sip_ring.attributes["max"]) == (30, 120)
+    # Its motion detection: on, and how sensitive, on a slider
+    assert hass.states.get("switch.door_station_motion_detection").state == STATE_ON
+    sensitivity = hass.states.get("number.door_station_motion_sensitivity")
+    assert sensitivity.state == "2.0"
+    assert sensitivity.attributes["mode"] == "slider"
 
 
 async def test_changing_the_settings(

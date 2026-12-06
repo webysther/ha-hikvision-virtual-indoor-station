@@ -279,6 +279,8 @@ def door(streaming: MagicMock) -> Generator[MagicMock]:
     )
     hik = MagicMock(device=device, door_station=station, model=INFO.identity.model)
     hik.camera.streams = STREAMS
+    # No alert stream: a test that wants motion gives one (tests/test_motion.py)
+    hik.events = None
 
     async def connecting(*args: Any, **kwargs: Any) -> MagicMock:
         station.info = await station.read_info()

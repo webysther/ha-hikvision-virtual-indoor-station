@@ -6,6 +6,12 @@
                 "state": {
                     "off": "mdi:phone-off"
                 }
+            },
+            "motion": {
+                "default": "mdi:motion-sensor-off",
+                "state": {
+                    "on": "mdi:motion-sensor"
+                }
             }
         },
         "button": {
@@ -93,6 +99,9 @@
             },
             "voip_ring_time": {
                 "default": "mdi:phone-ring-outline"
+            },
+            "motion_sensitivity": {
+                "default": "mdi:tune-variant"
             },
             "day_night_sensitivity": {
                 "default": "mdi:brightness-auto"
@@ -204,6 +213,12 @@
                 "default": "mdi:account-voice",
                 "state": {
                     "off": "mdi:account-voice-off"
+                }
+            },
+            "motion_detection": {
+                "default": "mdi:motion-sensor",
+                "state": {
+                    "off": "mdi:motion-sensor-off"
                 }
             },
             "blc": {
