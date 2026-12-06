@@ -22,6 +22,10 @@ Faça do Home Assistant o monitor interno do seu porteiro eletrônico Hikvision.
 botão do porteiro toca no Home Assistant, nos seus dashboards e celulares: você
 atende, fala, desliga ou recusa a chamada, e abre a porta.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="O card de um porteiro, em repouso: a câmera e as teclas embaixo dela" width="600">
+</p>
+
 ## Por que esta integração
 
 - **Tudo em um.** O servidor SIP para onde o porteiro liga, o card e um dashboard
@@ -163,6 +167,11 @@ instalar.
     está livre, e o som da porta fica mudo enquanto você fala;
   - à direita, na mesma linha, uma chave para cada porta que abre, e os seus
     atalhos.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/visits.png" alt="As visitas de um porteiro: quando a porta toca, as visitas de cada dia e as de cada semana" width="360">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card-editor.png" alt="O editor visual do card" width="440">
+</p>
 
 ```yaml
 type: custom:hikvision-indoor-station-card

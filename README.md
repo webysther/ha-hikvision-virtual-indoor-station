@@ -22,6 +22,10 @@ Make Home Assistant the indoor station of your Hikvision video door station. Its
 button rings in Home Assistant, on your dashboards and phones: you answer, talk,
 hang up or refuse the call, and open the door.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="The card of a door station, idle: its camera, and its keys below it" width="600">
+</p>
+
 ## Why this integration
 
 - **All in one.** The SIP server the door station calls, the card and a dashboard
@@ -161,6 +165,11 @@ install.
     muted while you talk;
   - on the right of the same row, a key for each door that opens, and your
     shortcuts.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/visits.png" alt="The visits of a door station: when the door rings, the visits of each day and those of each week" width="360">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card-editor.png" alt="The visual editor of the card" width="440">
+</p>
 
 ```yaml
 type: custom:hikvision-indoor-station-card

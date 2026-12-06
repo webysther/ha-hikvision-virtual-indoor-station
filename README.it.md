@@ -22,6 +22,10 @@ Fai di Home Assistant il posto interno del tuo citofono video Hikvision. Il suo
 pulsante suona in Home Assistant, sulle tue plance e sui telefoni: rispondi,
 parli, riagganci o rifiuti la chiamata, e apri la porta.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="La scheda di un citofono, a riposo: la sua telecamera, e i suoi tasti sotto" width="600">
+</p>
+
 ## Perché questa integrazione
 
 - **Tutto in uno.** Il server SIP che il citofono chiama, la scheda e una plancia
@@ -167,6 +171,11 @@ installare.
     della porta a riposo, e il suono della porta si spegne mentre parli;
   - a destra, sulla stessa riga, una chiave per ogni porta che si apre, e le tue
     scorciatoie.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/visits.png" alt="Le visite di un citofono: quando suona la porta, le visite di ogni giorno e quelle di ogni settimana" width="360">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card-editor.png" alt="L'editor visuale della scheda" width="440">
+</p>
 
 ```yaml
 type: custom:hikvision-indoor-station-card
