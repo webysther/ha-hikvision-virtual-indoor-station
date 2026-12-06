@@ -217,7 +217,7 @@ toca por HLS (o que os apps do Home Assistant muitas vezes fazem). Para
 falar, o Home Assistant precisa estar aberto por HTTPS.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/media-flow.svg" alt="Como o vídeo e o som da porta chegam até você: a câmera e o som do porteiro vão ao Home Assistant, que manda os dois ao card; o navegador decodifica o vídeo e o card toca o som">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/media-flow.pt-BR.svg" alt="Como o vídeo e o som da porta chegam até você: a câmera e o som do porteiro vão ao Home Assistant, que manda os dois ao card; o navegador decodifica o vídeo e o card toca o som">
 </p>
 
 ## Aplicativos móveis

@@ -29,10 +29,10 @@
   <text class="h" x="110" y="201">Door station</text>
   <rect class="chip" x="110" y="232" width="320" height="110" rx="16"/>
   <text class="t" x="270" y="280" text-anchor="middle">Camera stream</text>
-  <text class="s" x="270" y="312" text-anchor="middle">video (H.264)</text>
+  <text class="s" x="270" y="313" text-anchor="middle">video (H.264)</text>
   <rect class="chip" x="470" y="232" width="320" height="110" rx="16"/>
   <text class="t" x="630" y="280" text-anchor="middle">Door's sound</text>
-  <text class="s" x="630" y="312" text-anchor="middle">G.711 (stream or call)</text>
+  <text class="s" x="630" y="313" text-anchor="middle">G.711 (stream or call)</text>
 
   <line class="video" x1="270" y1="342" x2="270" y2="448"/>
   <path d="M256 444 L284 444 L270 466 Z" fill="#d4d4d8"/>
@@ -67,5 +67,5 @@
   <text class="s" x="630" y="976" text-anchor="middle">(Web Audio)</text>
 
   <rect x="110" y="1022" width="680" height="64" rx="32" fill="url(#screen)"/>
-  <text class="t" x="450" y="1062" text-anchor="middle" fill="#ffffff">Tap Monitor or Answer to hear the door</text>
+  <text class="t" x="450" y="1062" fill="#ffffff" text-anchor="middle">Tap Monitor or Answer to hear the door</text>
 </svg>

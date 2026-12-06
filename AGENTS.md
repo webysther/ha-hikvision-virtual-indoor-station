@@ -134,6 +134,8 @@ tests/             pytest-homeassistant-custom-component; aiohikvision mocked
 tests/frontend/    node --test of the card and the strategy (fixtures.mjs: door
                    stations as the frontend has them)
 release.sh         releases, run by the maintainer
+docs/images/media_flow.py  draws media-flow*.svg, the README figure of the
+                   video and sound, in each README's language
 ```
 
 ## Checks
