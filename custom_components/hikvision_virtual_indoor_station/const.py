@@ -86,6 +86,10 @@ SUBENTRY_EXTENSION: Final = "extension"
 CONF_DO_NOT_DISTURB: Final = "do_not_disturb"
 # The phone's notification may open the door.
 CONF_OPEN_DOOR: Final = "open_door"
+# How a door station's calls are read (its options), as aiohikvision's strings: what
+# reads their sound (RtpParser) and what receives their video (VideoSource).
+CONF_RTP_PARSER: Final = "rtp_parser"
+CONF_VIDEO_SOURCE: Final = "video_source"
 # The integration of the Home Assistant app on phones, whose devices are extensions.
 MOBILE_APP: Final = "mobile_app"
 # The path of the indoor station panel: a door station's card on a page of its own,

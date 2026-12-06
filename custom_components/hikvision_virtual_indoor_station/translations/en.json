@@ -400,6 +400,10 @@
                     }
                 }
             }
+        },
+        "aiortc_not_installed": {
+            "title": "{name} reads its calls without aiortc",
+            "description": "The options of {name} choose aiortc, which is not installed in Home Assistant, so its calls are read with the defaults meanwhile.\n\nInstall aiortc and restart Home Assistant, or choose the defaults in the options of {name} (**Configure** on the integration's page); this issue then goes away."
         }
     },
     "device": {
@@ -442,6 +446,39 @@
                     "name": "Picture",
                     "description": "The name of the picture, as the touch screen's Picture shown lists it."
                 }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "How calls are read",
+                "description": "What reads the sound and the video of this door station's calls. The defaults use what Home Assistant ships; aiortc must be installed first. A change applies from the next call: a call in progress goes on.",
+                "data": {
+                    "rtp_parser": "Call sound",
+                    "video_source": "Call video"
+                },
+                "data_description": {
+                    "rtp_parser": "What reads the packets of the door's sound during a call.",
+                    "video_source": "What receives the door's video of a call, when a card asks for it on answering (`video: sip`)."
+                }
+            }
+        },
+        "error": {
+            "aiortc_not_installed": "aiortc is not installed in Home Assistant: keep the defaults, or install aiortc first."
+        }
+    },
+    "selector": {
+        "rtp_parser": {
+            "options": {
+                "stdlib": "Python's standard library (default)",
+                "aiortc": "aiortc"
+            }
+        },
+        "video_source": {
+            "options": {
+                "pyav": "PyAV (default)",
+                "aiortc": "aiortc"
             }
         }
     }

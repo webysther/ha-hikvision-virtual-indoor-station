@@ -8,10 +8,11 @@ entries, and hands each call and registration to the station of its address.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from dataclasses import replace
 from datetime import datetime, timedelta
 import logging
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Final
 
 from aiohikvision import (
     Call,
@@ -20,6 +21,7 @@ from aiohikvision import (
     CallState,
     Registrar,
     Registration,
+    RtpParser,
     SipPeerProfile,
     Transport,
     VideoSource,
@@ -27,12 +29,22 @@ from aiohikvision import (
 from homeassistant.components.network import async_get_source_ip
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util.hass_dict import HassKey
 
-from .const import DOMAIN, SIP_MAX_EXPIRES, SIP_PORT, SIP_PRUNE_SECONDS
+from .const import (
+    CONF_RTP_PARSER,
+    CONF_VIDEO_SOURCE,
+    DOMAIN,
+    SIP_MAX_EXPIRES,
+    SIP_PORT,
+    SIP_PRUNE_SECONDS,
+)
 
 if TYPE_CHECKING:
+    from homeassistant.config_entries import ConfigEntry
+
     from .station import IndoorStation
 
 _LOGGER = logging.getLogger(__name__)
@@ -42,6 +54,20 @@ DATA_SIP_LOCK: HassKey[asyncio.Lock] = HassKey(f"{DOMAIN}_sip_lock")
 # Where the server listens (read at start, so that the tests can listen on loopback).
 BIND_HOST = "0.0.0.0"
 PORT = SIP_PORT
+
+
+# How a door station's calls are read unless its options say otherwise: with what Home
+# Assistant ships. aiortc is not installed with it (it holds PyAV back), and PyAV is.
+DEFAULT_RTP_PARSER: Final = RtpParser.STDLIB
+DEFAULT_VIDEO_SOURCE: Final = VideoSource.PYAV
+
+
+def call_choices(options: Mapping[str, Any]) -> tuple[RtpParser, VideoSource]:
+    """Return how a door station's options read its calls: its sound, and its video."""
+    return (
+        RtpParser(options.get(CONF_RTP_PARSER, DEFAULT_RTP_PARSER)),
+        VideoSource(options.get(CONF_VIDEO_SOURCE, DEFAULT_VIDEO_SOURCE)),
+    )
 
 
 class SipServer:
@@ -64,9 +90,10 @@ class SipServer:
             rtp_host=host,
             on_change=self._changed,
             on_audio=self._door_audio,
-            # The door's video of a call, when a card asks for it on answering: read
-            # with PyAV, which Home Assistant ships, not aiortc, which holds PyAV back
-            video_source=VideoSource.PYAV,
+            # The door's video of a call, when a card asks for it on answering; each
+            # door station's options may choose otherwise (its profile)
+            rtp_parser=DEFAULT_RTP_PARSER,
+            video_source=DEFAULT_VIDEO_SOURCE,
             registrar=self.registrar,
         )
         self._stations: dict[str, IndoorStation] = {}
@@ -116,15 +143,26 @@ class SipServer:
         """Hear a door station, and tell its station what is already known of it."""
         self._stations[station.door_ip] = station
         self.transport.allowed_hosts.add(station.door_ip)
-        if station.device is not None:  # pragma: no branch  # set before it rings
-            # How its device wants calls: the sound of each packet (DS-KD8003: 40 ms)
-            self.calls.profiles[station.door_ip] = SipPeerProfile.of(
-                station.device.behaviours
-            )
+        self.update(station)
         if registration := self.registrar.registration(station.door_ip):
             station.registration_changed(registration)
         if call := self.calls.current(station.door_ip):
             station.call_changed(call)
+
+    def update(self, station: IndoorStation) -> None:
+        """Answer a door station's calls as its device and its options want them.
+
+        Its device: the sound of each packet (DS-KD8003: 40 ms); its options: what reads
+        their sound and video. Read at each answer: a call in progress goes on. Called
+        for a door station it hears (``add``, then its entry's updates).
+        """
+        if station.device is not None:  # pragma: no branch  # set before it rings
+            rtp_parser, video_source = call_choices(station.entry.options)
+            self.calls.profiles[station.door_ip] = replace(
+                SipPeerProfile.of(station.device.behaviours),
+                rtp_parser=rtp_parser,
+                video_source=video_source,
+            )
 
     async def remove(self, station: IndoorStation) -> bool:
         """Stop hearing a door station, ending its call; True while others remain."""
@@ -188,3 +226,32 @@ async def async_release(hass: HomeAssistant, station: IndoorStation) -> None:
         if server is not None and not await server.remove(station):
             del hass.data[DATA_SIP]
             await server.stop()
+
+
+def missing_issue_id(entry: ConfigEntry) -> str:
+    """Return the repair issue of a door station whose options need what is missing."""
+    return f"aiortc_not_installed_{entry.entry_id}"
+
+
+async def async_check_choices(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Tell, as a repair issue, when a door station's options choose what is missing.
+
+    Only aiortc can be: Home Assistant ships the rest. Its calls are read meanwhile as
+    by default (aiohikvision falls back), so the issue warns and fixes nothing.
+    """
+    chosen = call_choices(entry.options)
+    installed = await hass.async_add_executor_job(
+        lambda: all(choice.installed for choice in chosen)
+    )
+    if installed:
+        ir.async_delete_issue(hass, DOMAIN, missing_issue_id(entry))
+        return
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        missing_issue_id(entry),
+        is_fixable=False,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key="aiortc_not_installed",
+        translation_placeholders={"name": entry.title},
+    )

@@ -147,6 +147,21 @@ Il sensore **SIP registration** si accende quando il citofono si registra.
 L'indirizzo, l'account e la password si possono cambiare in seguito con
 **Riconfigura**.
 
+### Opzioni
+
+**Configura** sulla voce del citofono sceglie come si leggono le sue chiamate.
+Le scelte predefinite usano ciò che Home Assistant include; una modifica vale
+dalla prossima chiamata, e una chiamata in corso continua.
+
+| Opzione | Scelte |
+| --- | --- |
+| Audio della chiamata | Cosa legge l'audio della porta durante una chiamata: la libreria standard di Python (predefinita) o aiortc |
+| Video della chiamata | Cosa riceve il video della porta in una chiamata, quando una scheda lo chiede rispondendo (`video: sip`): PyAV (predefinito) o aiortc |
+
+aiortc non è installato con Home Assistant: le opzioni lo rifiutano finché non
+lo è. Se poi sparisce, un problema da riparare lo dice, e nel frattempo le
+chiamate sono lette con le scelte predefinite.
+
 Passo dopo passo, dal citofono alla plancia e ai telefoni:
 [il tutorial](https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/docs/tutorial.md) (in inglese).
 
@@ -161,7 +176,9 @@ installare.
   porta (un orologio di 24 ore delle ultime 8 settimane), le visite di ciascuno
   degli ultimi 28 giorni (con i fine settimana in ombra) e quelle di ogni
   settimana dell'ultimo trimestre. Verde è risposta, ambra persa e rosso
-  rifiutata, come i tasti della scheda.
+  rifiutata, come i tasti della scheda. Un citofono con lo schermo touch lo
+  mostra anche nella sua vista: l'immagine che mostra, quando l'ha aggiunta Home
+  Assistant, e la selezione che la sceglie.
 - **La scheda**: **Hikvision Virtual Indoor Station** nella scelta delle schede
   di qualsiasi plancia, con un editor visuale. È disegnata come lo schermo di un
   posto interno:
@@ -172,7 +189,8 @@ installare.
     risposto, **Monitora** a riposo, e **Silenzia suoneria** per questo browser;
   - **Premi per parlare**: tienilo premuto (o la barra spaziatrice con il
     pulsante selezionato). La tua voce va con la chiamata, o dall'altoparlante
-    della porta a riposo, e il suono della porta si spegne mentre parli;
+    della porta a riposo, e il suono della porta si spegne mentre parli, a meno
+    che la scheda sia impostata per parlarci sopra;
   - a destra, sulla stessa riga, una chiave per ogni porta che si apre, e le tue
     scorciatoie.
 
@@ -187,6 +205,10 @@ type: custom:hikvision-indoor-station-card
 device_id: 0123456789abcdef0123456789abcdef
 # hold (predefinito) o toggle: premi una volta per parlare, una per smettere
 talk_mode: hold
+# false: la porta si sente anche mentre parli (entrambi i lati insieme).
+# Meglio con le cuffie, o su un dispositivo che cancella la propria eco
+# (telefoni, iPad)
+mute_while_talking: true
 # Il video mentre la porta squilla e durante la chiamata: webcodecs (predefinito,
 # decodificato dal browser, parte prima), player (il lettore della telecamera,
 # WebRTC o HLS) o sip (il video della chiamata stessa, dopo la risposta). Ognuno
@@ -223,8 +245,10 @@ durante una chiamata arriva dalla chiamata, e mentre monitori dal flusso della
 porta. Così anche un browser il cui lettore della telecamera non ha il suono
 G.711 (un iPad, che riproduce la telecamera con HLS) sente la porta. Il
 monitoraggio lo fa qualunque sia `video`, perché il lettore della telecamera resta
-muto quando usa HLS (le app di Home Assistant spesso lo fanno). Per parlare
-serve Home Assistant aperto in HTTPS.
+muto quando usa HLS (le app di Home Assistant spesso lo fanno). Una chiamata si
+sente solo sul dispositivo che ha risposto: gli altri schermi aperti sullo stesso
+citofono la mostrano senza suono, e il loro **Rispondi** la raggiunge anche lì.
+Per parlare serve Home Assistant aperto in HTTPS.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/media-flow.it.svg" alt="Come il video e il suono della porta arrivano a te: la telecamera e il suono della porta vanno a Home Assistant, che li manda alla scheda; il browser decodifica il video e la scheda riproduce il suono">
@@ -342,7 +366,9 @@ suo schermo touch.
 - **Il tempo di conversazione del citofono** chiude la chiamata (90 secondi per
   impostazione predefinita): aumentalo dalla sua pagina web.
 - **Half duplex.** Il cancellatore d'eco del citofono abbassa la voce del
-  visitatore mentre parli: parlate a turno.
+  visitatore mentre parli: parlate a turno. La scheda silenzia il citofono mentre
+  parli; `mute_while_talking: false` lo lascia udibile, con il rischio di un'eco
+  da un altoparlante vicino al microfono.
 - **Per parlare serve HTTPS** nel browser (per il microfono).
 - **Tre pulsanti su Android**: una notifica apre solo la prima porta con una
   serratura.

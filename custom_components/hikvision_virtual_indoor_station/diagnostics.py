@@ -54,6 +54,8 @@ async def async_get_config_entry_diagnostics(
     return {
         "version": __version__,
         "entry": async_redact_data(dict(entry.data), TO_REDACT),
+        # How its calls are read: the choices, no address
+        "options": dict(entry.options),
         "device": {
             "model": identity.model,
             "firmware": str(identity.firmware),

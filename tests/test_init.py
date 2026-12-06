@@ -353,6 +353,7 @@ async def test_diagnostics(
     assert data["version"] == "develop"  # the release workflow writes the tag
     assert data["entry"]["host"] == "**REDACTED**"
     assert data["entry"]["password"] == "**REDACTED**"
+    assert data["options"] == {}
     assert data["device"]["model"] == "DS-KD8003-IME1(B)"
     assert data["doors"] == [1, 2]
     assert data["speaker"] == "G.711ulaw"

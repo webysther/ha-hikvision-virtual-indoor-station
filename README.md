@@ -141,6 +141,21 @@ Then point the door station at Home Assistant, in its web page:
 The **SIP registration** sensor turns on once the door station registers. The
 address, account and password can be changed later with **Reconfigure**.
 
+### Options
+
+**Configure** on the door station's entry chooses how its calls are read. The
+defaults use what Home Assistant ships; a change applies from the next call,
+and a call in progress goes on.
+
+| Option | Choices |
+| --- | --- |
+| Call sound | What reads the door's sound during a call: Python's standard library (default) or aiortc |
+| Call video | What receives the door's video of a call, when a card asks for it on answering (`video: sip`): PyAV (default) or aiortc |
+
+aiortc is not installed with Home Assistant: the options refuse it until it is.
+If it goes away later, a repair issue says so, and the calls are read with the
+defaults meanwhile.
+
 Step by step, from the door station to the dashboard and the phones:
 [the tutorial](https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/docs/tutorial.md).
 
@@ -154,7 +169,9 @@ install.
   activity (rings, calls, registration) and its visits: when the door rings (a
   24-hour clock of the last 8 weeks), the visits of each of the last 28 days
   (weekends shaded) and those of each week of the last quarter. Green is
-  answered, amber missed and red refused, as the keys of the card.
+  answered, amber missed and red refused, as the keys of the card. A door
+  station with a touch screen has it in its view too: the picture it shows,
+  when Home Assistant added it, and the select that chooses it.
 - **The card**: **Hikvision Virtual Indoor Station** in the card picker of any
   dashboard, with a visual editor. It is laid out like the screen of an indoor
   station:
@@ -165,7 +182,7 @@ install.
     **Monitor** while idle, and **Mute ringer** for this browser;
   - **Push to talk**: hold it (or the space bar on it). Your voice goes with the
     call, or through the door's speaker while idle, and the door's sound is
-    muted while you talk;
+    muted while you talk, unless the card is set to talk over it;
   - on the right of the same row, a key for each door that opens, and your
     shortcuts.
 
@@ -180,6 +197,9 @@ type: custom:hikvision-indoor-station-card
 device_id: 0123456789abcdef0123456789abcdef
 # hold (the default) or toggle: press once to talk, once to stop
 talk_mode: hold
+# false: the door is still heard while you talk (both ways at once). Best
+# with headphones, or a device that cancels its own echo (phones, iPads)
+mute_while_talking: true
 # The video while the door rings and during a call: webcodecs (the default,
 # decoded by the browser, fastest to start), player (the camera player,
 # WebRTC or HLS) or sip (the call's own video once answered). Each falls
@@ -215,6 +235,8 @@ while you monitor from the door's stream. So a browser whose camera player has
 no G.711 sound (an iPad, which plays the camera with HLS) hears the door too.
 Monitoring does so whatever `video` says, since the camera player is silent
 when it plays HLS (the Home Assistant apps often do).
+A call is heard only on the device that answered it: other screens open on the
+same door station show it without sound, and their **Answer** joins it there too.
 Talking needs Home Assistant opened over HTTPS.
 
 <p align="center">
@@ -326,7 +348,9 @@ added to its touch screen.
 - **The talk time of the door station** ends the call (90 seconds by default):
   raise it in its web page.
 - **Half duplex.** The door station's echo canceller lowers the visitor's voice
-  while you talk: talk by turns.
+  while you talk: talk by turns. The card mutes the door while you talk;
+  `mute_while_talking: false` keeps it heard, at the risk of an echo from a
+  loudspeaker near the microphone.
 - **Talking needs HTTPS** in the browser (the microphone).
 - **Three buttons on Android**: a notification opens the first door with a lock
   only.

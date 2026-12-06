@@ -400,6 +400,10 @@
                     }
                 }
             }
+        },
+        "aiortc_not_installed": {
+            "title": "{name} legge le sue chiamate senza aiortc",
+            "description": "Le opzioni di {name} scelgono aiortc, che non è installato in Home Assistant, quindi nel frattempo le sue chiamate sono lette con le scelte predefinite.\n\nInstalla aiortc e riavvia Home Assistant, o scegli le scelte predefinite nelle opzioni di {name} (**Configura** nella pagina dell'integrazione); allora questo problema scompare."
         }
     },
     "device": {
@@ -442,6 +446,39 @@
                     "name": "Immagine",
                     "description": "Il nome dell'immagine, come lo elenca Immagine mostrata dello schermo touch."
                 }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Come si leggono le chiamate",
+                "description": "Cosa legge l'audio e il video delle chiamate di questo citofono. Le scelte predefinite usano ciò che Home Assistant include; aiortc va prima installato. Una modifica vale dalla prossima chiamata: una chiamata in corso continua.",
+                "data": {
+                    "rtp_parser": "Audio della chiamata",
+                    "video_source": "Video della chiamata"
+                },
+                "data_description": {
+                    "rtp_parser": "Cosa legge i pacchetti dell'audio della porta durante una chiamata.",
+                    "video_source": "Cosa riceve il video della porta in una chiamata, quando una scheda lo chiede rispondendo (`video: sip`)."
+                }
+            }
+        },
+        "error": {
+            "aiortc_not_installed": "aiortc non è installato in Home Assistant: mantieni le scelte predefinite, o installa prima aiortc."
+        }
+    },
+    "selector": {
+        "rtp_parser": {
+            "options": {
+                "stdlib": "Libreria standard di Python (predefinita)",
+                "aiortc": "aiortc"
+            }
+        },
+        "video_source": {
+            "options": {
+                "pyav": "PyAV (predefinito)",
+                "aiortc": "aiortc"
             }
         }
     }

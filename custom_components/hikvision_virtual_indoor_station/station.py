@@ -64,6 +64,9 @@ if TYPE_CHECKING:
 # notifications cross Apple's and Google's push services, and a Call-ID can carry the
 # door's address. 16 hex digits (64 bits) cannot be guessed while a call lasts.
 TOKEN_LENGTH: Final = 16
+# The page of a door station's web interface (DS-KD8003, V3.7.3) where its sub modules,
+# the touch screen among them, are set
+SUB_MODULES_PAGE: Final = "/doc/index.html#/config/door/subModuleConfig"
 
 
 def call_token(call_id: str) -> str:
@@ -153,6 +156,11 @@ class IndoorStation:
         )
 
     @property
+    def screen_configuration_url(self) -> str:
+        """The door station's web page where its sub modules are set."""
+        return f"https://{self.entry.data[CONF_HOST]}{SUB_MODULES_PAGE}"
+
+    @property
     def screen_module(self) -> SubModule | None:
         """The touch screen plugged into the door station, if any.
 
@@ -184,6 +192,7 @@ class IndoorStation:
             sw_version=module.firmware,
             translation_key="touch_screen",
             translation_placeholders={"name": self.info.identity.name},
+            configuration_url=self.screen_configuration_url,
             # The door station's device is registered at setup, before the platforms
             via_device_id=dr.async_get_device_id_by_identifier(
                 self.hass, (DOMAIN, self.unique_id), config_entry_id=self.entry.entry_id

@@ -109,7 +109,8 @@ On the card:
   answered;
 - **Push to talk**: hold it while you speak. During a call your voice goes with
   the call; outside a call, through the door's speaker. The door station hears and
-  speaks by turns, so the card mutes the door while you talk;
+  speaks by turns, so the card mutes the door while you talk (unless set with
+  `mute_while_talking: false`);
 - a key for each door, and shortcuts to other entities, such as the porch light.
 
 Browsers play a page's sound only after a tap on it: tap the card once, and it can

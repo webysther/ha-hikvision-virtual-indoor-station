@@ -77,7 +77,9 @@ custom_components/hikvision_virtual_indoor_station/
                    open a door), each naming its call
   config_flow.py   address and account; reauthentication; reconfiguration;
                    the phones (subentry extension: device_id, do_not_disturb,
-                   open_door)
+                   open_door); the options (rtp_parser, video_source:
+                   aiohikvision's strings), applied by sip.py to the door's
+                   SipPeerProfile from the next call, without a reload
   coordinator.py   HealthCoordinator: asks the door station what its outputs
                    drive and how loaded it is once a minute; the entities are
                    unavailable while it does not answer, and the station checks
@@ -183,14 +185,17 @@ Users' automations and dashboards depend on what the integration exposes.
   device is `<serial>_screen_<sub module id>`.
 - Never rename the custom elements (`custom:hikvision-indoor-station-card`, the strategy
   `custom:hikvision-indoor-station`) nor the keys of the card's configuration
-  (`device_id`, `talk_mode`, `video`, `shortcuts`, `show_name`, `show_state`, `show_monitor`,
-  `show_talk`, `show_ringer`, `columns`, `rows`): they are in users' dashboards.
+  (`device_id`, `talk_mode`, `mute_while_talking`, `video`, `shortcuts`, `show_name`,
+  `show_state`, `show_monitor`, `show_talk`, `show_ringer`, `columns`, `rows`): they
+  are in users' dashboards.
 - Never rename the states of the call sensor (`CALL_STATES`), the event types of the
   doorbell (`EVENT_TYPES`), nor the fields of the websocket commands and of the
   doorbell's events (`call_id`, `caller`, `callee`, `end_reason`), nor the actions
   and their fields (`services.yaml`).
 - Changing the shape of entry data needs a migration and a new `MINOR_VERSION`,
-  and so does the data of the phones (subentry `extension`).
+  and so does the data of the phones (subentry `extension`) and the options
+  (`rtp_parser`, `video_source`, whose values are aiohikvision's `RtpParser` and
+  `VideoSource`).
 - Never change the panel's path (`/hikvision-indoor-station`) nor its query
   (`entry`, `call`, `answer`): notifications already on phones open it.
 - Supported Home Assistant: from the `homeassistant` version in `hacs.json`

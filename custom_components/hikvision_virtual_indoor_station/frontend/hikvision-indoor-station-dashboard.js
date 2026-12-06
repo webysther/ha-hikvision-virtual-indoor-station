@@ -64,6 +64,7 @@ export const STATISTICS_DAYS = 13 * 7;
  *   name_by_user?: string | null,
  *   config_entries?: string[],
  *   primary_config_entry?: string | null,
+ *   via_device_id?: string | null,
  * }} DeviceEntry A device of the registry, as the frontend has it.
  * @typedef {{
  *   entities: Record<string, EntityEntry>,
@@ -83,9 +84,19 @@ export const STATISTICS_DAYS = 13 * 7;
  *   name: string,
  *   camera: string | null,
  *   entities: Record<string, string>,
- * }} Station A door station: its device, its config entry, its camera and its
- *   entities by translation key.
+ *   screen: Screen | null,
+ * }} Station A door station: its device, its config entry, its camera, its
+ *   entities by translation key, and its touch screen.
+ * @typedef {{
+ *   name: string,
+ *   picture: string | null,
+ *   image: string | null,
+ * }} Screen The touch screen of a door station, a device through the door station's:
+ *   the select of the picture it shows, and that picture.
  */
+
+/** The translation key of the touch screen's picture shown: a select, and an image. */
+export const SCREEN_PICTURE = "screen_picture";
 
 /**
  * Return the door stations of the integration, sorted by name.
@@ -96,10 +107,29 @@ export const STATISTICS_DAYS = 13 * 7;
 export function findStations(hass) {
   /** @type {Map<string, Station>} */
   const stations = new Map();
+  /** @type {Map<string, Screen>} The touch screens, by the device they are through. */
+  const screens = new Map();
   for (const entry of Object.values(hass.entities ?? {})) {
     if (entry.platform !== PLATFORM || !entry.device_id) continue;
     const device = hass.devices?.[entry.device_id];
     if (!device) continue;
+    // A device through another (the touch screen) is a part of its door station
+    if (device.via_device_id) {
+      let screen = screens.get(device.via_device_id);
+      if (!screen) {
+        screen = {
+          name: device.name_by_user || device.name || device.id,
+          picture: null,
+          image: null,
+        };
+        screens.set(device.via_device_id, screen);
+      }
+      if (entry.translation_key === SCREEN_PICTURE) {
+        if (entry.entity_id.startsWith("select.")) screen.picture = entry.entity_id;
+        if (entry.entity_id.startsWith("image.")) screen.image = entry.entity_id;
+      }
+      continue;
+    }
     let station = stations.get(device.id);
     if (!station) {
       station = {
@@ -108,6 +138,7 @@ export function findStations(hass) {
         name: device.name_by_user || device.name || device.id,
         camera: null,
         entities: {},
+        screen: null,
       };
       stations.set(device.id, station);
     }
@@ -118,6 +149,10 @@ export function findStations(hass) {
     } else if (entry.translation_key && KEYS.includes(entry.translation_key)) {
       station.entities[entry.translation_key] = entry.entity_id;
     }
+  }
+  for (const [device, screen] of screens) {
+    const station = stations.get(device);
+    if (station && (screen.picture || screen.image)) station.screen = screen;
   }
   return [...stations.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -202,6 +237,8 @@ export const TEXTS = {
     tap_to_hear: "Tap the card to hear the door.",
     editor_device: "Door station",
     editor_talk_mode: "Push-to-talk",
+    editor_mute_while_talking: "Mute the door while you talk",
+    answered_elsewhere: "Answered on another device: Answer to hear and talk here too.",
     talk_hold: "Hold to talk",
     talk_toggle: "Press to talk, press again to stop",
     editor_video: "Video while ringing and in a call",
@@ -243,6 +280,9 @@ export const TEXTS = {
     tap_to_hear: "Tocca la scheda per sentire la porta.",
     editor_device: "Citofono",
     editor_talk_mode: "Premi per parlare",
+    editor_mute_while_talking: "Silenzia il citofono mentre parli",
+    answered_elsewhere:
+      "Risposto su un altro dispositivo: Rispondi per sentire e parlare anche qui.",
     talk_hold: "Tieni premuto per parlare",
     talk_toggle: "Premi per parlare, premi di nuovo per smettere",
     editor_video: "Video durante lo squillo e la chiamata",
@@ -284,6 +324,8 @@ export const TEXTS = {
     tap_to_hear: "Toque no card para ouvir a porta.",
     editor_device: "Porteiro",
     editor_talk_mode: "Apertar para falar",
+    editor_mute_while_talking: "Silenciar o porteiro enquanto você fala",
+    answered_elsewhere: "Atendida em outro aparelho: Atender para ouvir e falar aqui também.",
     talk_hold: "Segurar para falar",
     talk_toggle: "Apertar para falar, apertar de novo para parar",
     editor_video: "Vídeo tocando e na chamada",
@@ -369,7 +411,35 @@ export function visitsStatistics(entities) {
 }
 
 /**
- * Return the view of a door station: the card, its activity, and its visits.
+ * Return the section of a touch screen: the picture it shows, while Home Assistant has
+ * it (it keeps only the pictures it added), and the select that chooses it.
+ *
+ * @param {Screen} screen
+ */
+export function screenSection(screen) {
+  return {
+    type: "grid",
+    cards: [
+      { type: "heading", heading: screen.name },
+      ...(screen.image
+        ? [
+            {
+              type: "conditional",
+              conditions: [{ condition: "state", entity: screen.image, state_not: "unavailable" }],
+              card: { ...chartPicture(screen.image) },
+            },
+          ]
+        : []),
+      ...(screen.picture
+        ? [{ type: "tile", entity: screen.picture, grid_options: { columns: 12 } }]
+        : []),
+    ],
+  };
+}
+
+/**
+ * Return the view of a door station: the card, its activity, its visits and its touch
+ * screen. Its tab shows its name: a tab with an icon shows the icon alone.
  *
  * @param {Station} station
  * @param {Hass} hass
@@ -398,7 +468,6 @@ export function stationView(station, hass, path = viewPath(station.name, new Set
   return {
     title: station.name,
     path,
-    icon: DASHBOARD_ICON,
     type: "sections",
     max_columns: 3,
     sections: [
@@ -411,6 +480,7 @@ export function stationView(station, hass, path = viewPath(station.name, new Set
         ],
       },
       ...visits,
+      ...(station.screen ? [screenSection(station.screen)] : []),
     ],
   };
 }

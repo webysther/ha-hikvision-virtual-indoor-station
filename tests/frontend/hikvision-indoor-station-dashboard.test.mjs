@@ -15,7 +15,7 @@ import {
   viewPath,
   withTexts,
 } from "../../custom_components/hikvision_virtual_indoor_station/frontend/hikvision-indoor-station-dashboard.js";
-import { STATIONS, homeAssistant } from "./fixtures.mjs";
+import { SCREEN, STATIONS, homeAssistant, withScreen } from "./fixtures.mjs";
 
 describe("findStations", () => {
   it("finds each door station with its entry, camera and entities, by name", () => {
@@ -39,6 +39,28 @@ describe("findStations", () => {
     const [front] = findStations(homeAssistant(["front"]));
     assert.equal(front.entities.call, STATIONS.front.entities.call);
     assert.equal(findStations(homeAssistant([])).length, 0);
+  });
+
+  it("keeps the touch screen with its door station, not as one of its own", () => {
+    const stations = findStations(withScreen(homeAssistant(["front", "back"])));
+    assert.deepEqual(
+      stations.map((station) => station.name),
+      ["Back gate", "Front door"],
+    );
+    assert.deepEqual(stations[1].screen, {
+      name: SCREEN.name,
+      picture: SCREEN.picture,
+      image: SCREEN.image,
+    });
+    assert.equal(stations[0].screen, null);
+  });
+
+  it("ignores a touch screen without its picture shown", () => {
+    const hass = withScreen(homeAssistant(["front"]));
+    delete hass.entities[SCREEN.picture];
+    delete hass.entities[SCREEN.image];
+    const [front] = findStations(hass);
+    assert.equal(front.screen, null);
   });
 
   it("prefers the name the user gave the device", () => {
@@ -160,6 +182,43 @@ describe("generateDashboard", () => {
     assert.deepEqual(
       visits.cards.map((card) => card.type),
       ["heading", "picture-entity", "picture-entity"],
+    );
+  });
+
+  it("names each tab: a view with an icon shows the icon alone", () => {
+    const { views } = generateDashboard(homeAssistant(["front", "back"]));
+    assert.ok(views.every((view) => view.icon === undefined));
+  });
+
+  it("shows the touch screen in its door station's view: the picture, while kept, and its select", () => {
+    const { views } = generateDashboard(withScreen(homeAssistant(["front", "back"])));
+    assert.equal(views.length, 2);
+    const screen = views[1].sections.at(-1);
+    assert.deepEqual(screen.cards, [
+      { type: "heading", heading: SCREEN.name },
+      {
+        type: "conditional",
+        conditions: [{ condition: "state", entity: SCREEN.image, state_not: "unavailable" }],
+        card: {
+          type: "picture-entity",
+          entity: SCREEN.image,
+          show_name: false,
+          show_state: false,
+          grid_options: { columns: 12 },
+        },
+      },
+      { type: "tile", entity: SCREEN.picture, grid_options: { columns: 12 } },
+    ]);
+    assert.equal(views[0].sections.length, 2);
+  });
+
+  it("shows the select alone when the touch screen has no image", () => {
+    const hass = withScreen(homeAssistant(["front"]));
+    delete hass.entities[SCREEN.image];
+    const screen = generateDashboard(hass).views[0].sections.at(-1);
+    assert.deepEqual(
+      screen.cards.map((card) => card.type),
+      ["heading", "tile"],
     );
   });
 

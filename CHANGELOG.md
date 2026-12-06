@@ -6,6 +6,37 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+### Added
+
+- Options for each door station (**Configure**): what reads the sound of its
+  calls (Python's standard library, or aiortc) and what receives their video
+  (PyAV, or aiortc). They apply from the next call, without a reload. aiortc is
+  refused while it is not installed, and a repair issue tells when options that
+  chose it lost it.
+- The card can keep the door heard while you talk, both ways at once:
+  `mute_while_talking: false` (**Mute the door while you talk** in its editor).
+  Best with headphones, or on a phone or iPad, which cancel their own echo.
+
+### Changed
+
+- The dashboard shows a door station's touch screen in the door station's view
+  (the picture it shows, and the select that chooses it), not in a view of its
+  own; the tabs show the name of each door station instead of the same icon.
+- **Visit** on the touch screen's device opens the door station's page of its
+  sub modules.
+- Requires aiohikvision 0.2.1: each door station chooses what reads its calls,
+  and Home Assistant stopping during a call with video no longer logs an error
+  from the video's thread.
+
+### Fixed
+
+- Closing the Home Assistant app on Android, which keeps it running, no longer
+  leaves the door's sound playing: out of sight, the card ends the monitoring
+  and the talk, and the door's sound and video stop until it is back in sight.
+- A call is heard only on the device that answered it: a dashboard left open on
+  another computer no longer plays it. Other screens show the call without
+  sound, and their **Answer** joins it.
+
 ## [2026.12.4] - 2026-12-06
 
 ### Added

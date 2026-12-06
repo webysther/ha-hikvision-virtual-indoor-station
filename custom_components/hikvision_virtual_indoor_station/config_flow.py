@@ -6,7 +6,14 @@ from collections.abc import Mapping
 import logging
 from typing import Any
 
-from aiohikvision import DoorStationInfo, HikvisionError, NotADoorStation, connect
+from aiohikvision import (
+    DoorStationInfo,
+    HikvisionError,
+    NotADoorStation,
+    RtpParser,
+    VideoSource,
+    connect,
+)
 from aiohikvision.isapi.wire.faults import (
     BadCredentials,
     LockedOut,
@@ -18,6 +25,7 @@ from homeassistant.config_entries import (
     ConfigFlow,
     ConfigFlowResult,
     ConfigSubentryFlow,
+    OptionsFlow,
     SubentryFlowResult,
 )
 from homeassistant.const import (
@@ -30,18 +38,27 @@ from homeassistant.const import (
 from homeassistant.core import callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.selector import DeviceSelector, DeviceSelectorConfig
+from homeassistant.helpers.selector import (
+    DeviceSelector,
+    DeviceSelectorConfig,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+)
 import probatio
 
 from .const import (
     CONF_DO_NOT_DISTURB,
     CONF_OPEN_DOOR,
+    CONF_RTP_PARSER,
+    CONF_VIDEO_SOURCE,
     DEFAULT_PORT,
     DEFAULT_USERNAME,
     DOMAIN,
     MOBILE_APP,
     SUBENTRY_EXTENSION,
 )
+from .sip import DEFAULT_RTP_PARSER, DEFAULT_VIDEO_SOURCE, call_choices
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -82,11 +99,39 @@ EXTENSION_SCHEMA = probatio.Schema(
 )
 EXTENSION_SETTINGS_SCHEMA = probatio.Schema(EXTENSION_SETTINGS)
 
+# How the door station's calls are read: aiohikvision's choices, by their strings
+OPTIONS_SCHEMA = probatio.Schema(
+    {
+        probatio.Required(CONF_RTP_PARSER, default=DEFAULT_RTP_PARSER): SelectSelector(
+            SelectSelectorConfig(
+                options=[choice.value for choice in RtpParser],
+                translation_key=CONF_RTP_PARSER,
+                mode=SelectSelectorMode.LIST,
+            )
+        ),
+        probatio.Required(
+            CONF_VIDEO_SOURCE, default=DEFAULT_VIDEO_SOURCE
+        ): SelectSelector(
+            SelectSelectorConfig(
+                options=[choice.value for choice in VideoSource],
+                translation_key=CONF_VIDEO_SOURCE,
+                mode=SelectSelectorMode.LIST,
+            )
+        ),
+    }
+)
+
 
 class IndoorStationConfigFlow(ConfigFlow, domain=DOMAIN):
     """The config flow of a door station."""
 
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> IndoorStationOptionsFlow:
+        """Return the options of a door station: how its calls are read."""
+        return IndoorStationOptionsFlow()
 
     @classmethod
     @callback
@@ -233,4 +278,35 @@ class ExtensionSubentryFlow(ConfigSubentryFlow):
             data_schema=self.add_suggested_values_to_schema(
                 EXTENSION_SETTINGS_SCHEMA, dict(subentry.data)
             ),
+        )
+
+
+class IndoorStationOptionsFlow(OptionsFlow):
+    """How a door station's calls are read: what reads their sound and their video.
+
+    Saved options apply from the next call, without a reload: a call goes on.
+    """
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Choose the implementations; one that is not installed is refused."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            chosen = call_choices(user_input)
+            installed = await self.hass.async_add_executor_job(
+                lambda: all(choice.installed for choice in chosen)
+            )
+            if installed:
+                return self.async_create_entry(data=user_input)
+            errors["base"] = "aiortc_not_installed"
+        rtp_parser, video_source = call_choices(self.config_entry.options)
+        return self.async_show_form(
+            step_id="init",
+            data_schema=self.add_suggested_values_to_schema(
+                OPTIONS_SCHEMA,
+                user_input
+                or {CONF_RTP_PARSER: rtp_parser, CONF_VIDEO_SOURCE: video_source},
+            ),
+            errors=errors,
         )

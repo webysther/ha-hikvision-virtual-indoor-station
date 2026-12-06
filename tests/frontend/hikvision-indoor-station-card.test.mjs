@@ -30,6 +30,7 @@ import {
   panelTarget,
   screenLabel,
   screenOf,
+  pageAway,
   soundHeld,
   streamVideo,
   shortcutService,
@@ -122,6 +123,11 @@ describe("configuration", () => {
       columns: 6,
     });
     assert.throws(() => checkConfig({ type: CARD, show_talk: "no" }));
+    assert.deepEqual(checkConfig({ type: CARD, mute_while_talking: false }), {
+      type: CARD,
+      mute_while_talking: false,
+    });
+    assert.throws(() => checkConfig({ type: CARD, mute_while_talking: "no" }));
     for (const columns of [0, 2.5, 13, "4"]) {
       assert.throws(() => checkConfig({ type: CARD, columns }));
     }
@@ -148,6 +154,16 @@ describe("the screen", () => {
     assert.deepEqual(screenOf("answered", false), { live: true, audible: true, source: "call" });
     // Monitored, the door is heard from the camera
     assert.deepEqual(screenOf("idle", true), { live: true, audible: true, source: "camera" });
+  });
+
+  it("is heard only where the call was answered: other devices show it silent", () => {
+    assert.deepEqual(screenOf("answered", false, { elsewhere: true }), {
+      live: true,
+      audible: false,
+      source: "call",
+    });
+    // Answered elsewhere matters only to a call: monitoring is heard
+    assert.equal(screenOf("idle", true, { elsewhere: true }).audible, true);
   });
 });
 
@@ -195,11 +211,33 @@ describe("talking", () => {
     assert.equal(talkAllowed("idle", { ...withSpeaker, speaker: false }), false);
     assert.equal(talkAllowed("idle", null), false);
     assert.equal(talkAllowed("ringing", snapshot("ringing")), false);
+    // A call answered on another device is joined first
+    assert.equal(talkAllowed("answered", snapshot("answered"), true), false);
+    assert.equal(talkAllowed("idle", withSpeaker, true), true);
   });
 
-  it("mutes the door while you talk: it hears and speaks by turns", () => {
-    assert.equal(screenOf("answered", false, true).audible, false);
-    assert.equal(screenOf("idle", true, true).audible, false);
+  it("mutes the door while you talk, unless the card talks over it", () => {
+    assert.equal(screenOf("answered", false, { talking: true }).audible, false);
+    assert.equal(screenOf("idle", true, { talking: true }).audible, false);
+    const over = { talking: true, muteWhileTalking: false };
+    assert.equal(screenOf("answered", false, over).audible, true);
+    assert.equal(screenOf("idle", true, over).audible, true);
+    assert.equal(screenOf("answered", false, { ...over, elsewhere: true }).audible, false);
+  });
+
+  it("shows and plays nothing out of sight: an app in the background goes on running", () => {
+    const nothing = { live: false, audible: false, source: null };
+    assert.deepEqual(screenOf("answered", false, { away: true }), nothing);
+    assert.deepEqual(screenOf("idle", true, { away: true }), nothing);
+    assert.deepEqual(screenOf("ringing", false, { away: true }), nothing);
+    assert.equal(pageAway(), false);
+    const before = globalThis.document;
+    globalThis.document = /** @type {any} */ ({ visibilityState: "hidden" });
+    try {
+      assert.equal(pageAway(), true);
+    } finally {
+      globalThis.document = before;
+    }
   });
 
   it("has a text in every language for every way a talk can fail or end", () => {
@@ -363,6 +401,7 @@ describe("the editor", () => {
     assert.deepEqual(editorData(config), {
       device_id: "device_front",
       talk_mode: "hold",
+      mute_while_talking: true,
       video: "webcodecs",
       shortcuts: ["light.porch", "scene.welcome"],
       show_name: true,
@@ -404,6 +443,15 @@ describe("the editor", () => {
     });
     assert.deepEqual(configFromEditor({ type: CARD }, { show_state: true }), { type: CARD });
     assert.equal(editorData({ type: CARD, show_state: false }).show_state, false);
+    // Talking mutes the door unless turned off
+    assert.deepEqual(configFromEditor({ type: CARD }, { mute_while_talking: false }), {
+      type: CARD,
+      mute_while_talking: false,
+    });
+    assert.deepEqual(configFromEditor({ type: CARD }, { mute_while_talking: true }), {
+      type: CARD,
+    });
+    assert.equal(editorData({ type: CARD, mute_while_talking: false }).mute_while_talking, false);
     // The keys that can be hidden, and how many keys a row takes, chosen from a list
     assert.deepEqual(
       configFromEditor(
@@ -474,6 +522,7 @@ describe("the editor", () => {
       [
         "device_id",
         "talk_mode",
+        "mute_while_talking",
         "video",
         "shortcuts",
         "show_name",
@@ -501,10 +550,12 @@ describe("the editor", () => {
     assert.equal(columns.at(-1), String(MAX_COLUMNS));
     assert.deepEqual(rows, [AUTO, "1", "2", "3", "4"]);
     assert.equal(layout.schema[0].selector.select.options[0].label, "Automático");
-    assert.equal(schema[4].label, "Mostrar nome");
-    assert.equal(schema[5].label, "Mostrar estado");
+    assert.equal(schema[5].label, "Mostrar nome");
+    assert.equal(schema[6].label, "Mostrar estado");
+    assert.deepEqual(schema[6].selector, { boolean: {} });
     assert.deepEqual(schema[5].selector, { boolean: {} });
-    assert.deepEqual(schema[4].selector, { boolean: {} });
+    assert.equal(schema[2].label, "Silenciar o porteiro enquanto você fala");
+    assert.deepEqual(schema[2].selector, { boolean: {} });
     assert.deepEqual(schema[0].selector.device.filter, {
       integration: "hikvision_virtual_indoor_station",
     });
@@ -549,6 +600,13 @@ describe("the keys under the screen", () => {
       ["hang_up", true],
       ["monitor", false],
       ["talk", true],
+    ]);
+    // Answered on another device: Answer joins the call here, and hanging up still ends it
+    assert.deepEqual(keys({ state: "answered", elsewhere: true }).slice(0, 4), [
+      ["answer", true],
+      ["hang_up", true],
+      ["monitor", false],
+      ["talk", false],
     ]);
   });
 

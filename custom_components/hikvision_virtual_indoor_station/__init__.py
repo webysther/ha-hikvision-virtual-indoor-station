@@ -28,7 +28,11 @@ from homeassistant.exceptions import (
     ConfigEntryError,
     ConfigEntryNotReady,
 )
-from homeassistant.helpers import config_validation as cv, device_registry as dr
+from homeassistant.helpers import (
+    config_validation as cv,
+    device_registry as dr,
+    issue_registry as ir,
+)
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
@@ -156,11 +160,24 @@ async def async_setup_entry(
     dr.async_get(hass).async_get_or_create(
         config_entry_id=entry.entry_id, **station.device_info
     )
+    # Its options apply to the next call it makes, without a reload: a call goes on
+    await sip.async_check_choices(hass, entry)
+    entry.async_on_unload(entry.add_update_listener(_async_entry_updated))
     # The phones ring with the door station
     entry.async_on_unload(await Phones(hass, station).async_start())
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _LOGGER.debug("%s", "\n  ".join(station.summary()))
     return True
+
+
+async def _async_entry_updated(
+    hass: HomeAssistant, entry: IndoorStationConfigEntry
+) -> None:
+    """Answer the next calls as the options now say (a phone changed too: harmless)."""
+    station = entry.runtime_data
+    if station.sip is not None:  # pragma: no branch  # attached before this listener
+        station.sip.update(station)
+    await sip.async_check_choices(hass, entry)
 
 
 async def async_unload_entry(
@@ -178,8 +195,12 @@ async def async_unload_entry(
 async def async_remove_entry(
     hass: HomeAssistant, entry: IndoorStationConfigEntry
 ) -> None:
-    """Forget the visits of a door station that is removed, and its pictures' copies."""
+    """Forget what is kept of a door station that is removed.
+
+    Its visits, its pictures' copies, and the repair issue of its options.
+    """
     await VisitLog(hass, entry.entry_id).async_remove()
+    ir.async_delete_issue(hass, DOMAIN, sip.missing_issue_id(entry))
     assert entry.unique_id is not None  # the serial of the door station (config flow)
     await ScreenCopies(hass, entry.unique_id).async_remove()
 

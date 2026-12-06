@@ -104,3 +104,41 @@ export function homeAssistant(names = ["front"], texts = {}) {
     localize: (/** @type {string} */ key) => texts[key] ?? "",
   };
 }
+
+/** The touch screen of the front door: a device through the door station's. */
+export const SCREEN = {
+  device: "device_front_screen",
+  name: "Front door touch screen",
+  picture: "select.front_door_picture_shown",
+  image: "image.front_door_picture_shown",
+  brightness: "number.front_door_brightness",
+};
+
+/**
+ * Give the front door of a `hass` its touch screen.
+ *
+ * @param {ReturnType<typeof homeAssistant>} hass
+ */
+export function withScreen(hass) {
+  hass.devices[SCREEN.device] = {
+    id: SCREEN.device,
+    name: SCREEN.name,
+    name_by_user: null,
+    config_entries: [STATIONS.front.entry],
+    primary_config_entry: STATIONS.front.entry,
+    via_device_id: STATIONS.front.device,
+  };
+  for (const [entityId, key] of [
+    [SCREEN.picture, "screen_picture"],
+    [SCREEN.image, "screen_picture"],
+    [SCREEN.brightness, "screen_brightness"],
+  ]) {
+    hass.entities[entityId] = {
+      entity_id: entityId,
+      device_id: SCREEN.device,
+      platform: PLATFORM,
+      translation_key: key,
+    };
+  }
+  return hass;
+}

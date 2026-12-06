@@ -55,7 +55,7 @@ from custom_components.hikvision_virtual_indoor_station.screen import (
     screen_picture,
 )
 
-from .conftest import INFO, UNIQUE_ID
+from .conftest import DOOR_IP, INFO, UNIQUE_ID
 
 # As a DS-KD8003 with a DS-KD-TDM (V1.0.3) answers: five pictures, a 600x1024 window
 LIMITS = ScreenLimits(5, 1_048_576, 600, 1024, 1, (1, 120))
@@ -211,6 +211,10 @@ async def test_the_touch_screen_is_a_device(
     assert device.model == "DS-KD-TDM"
     assert device.sw_version == "V1.0.3 build250519"
     assert device.name == "Door Station touch screen"
+    # Visit opens the page of the door station's sub modules
+    assert device.configuration_url == (
+        f"https://{DOOR_IP}/doc/index.html#/config/door/subModuleConfig"
+    )
     on_screen = {
         entity.entity_id: entity.unique_id
         for entity in er.async_entries_for_device(entity_registry, device.id)

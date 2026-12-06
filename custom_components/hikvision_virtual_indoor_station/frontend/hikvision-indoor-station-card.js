@@ -69,8 +69,8 @@ export { CARD };
  * @typedef {"stream" | "call" | "monitor"} LiveSource What the live video decodes: the
  *   door's stream (RTSP), the video of the answered call (SIP), or the door's stream with
  *   its sound (monitoring).
- * @typedef {{ type: string, device_id?: string, talk_mode?: TalkMode, video?: VideoChoice,
- *   shortcuts?: Array<string | Shortcut>, show_name?: boolean, show_state?: boolean,
+ * @typedef {{ type: string, device_id?: string, talk_mode?: TalkMode,
+ *   mute_while_talking?: boolean, video?: VideoChoice, shortcuts?: Array<string | Shortcut>, show_name?: boolean, show_state?: boolean,
  *   show_monitor?: boolean, show_talk?: boolean, show_ringer?: boolean,
  *   columns?: number, rows?: number }} CardConfig
  * @typedef {{ media: HTMLElement, overlay: HTMLElement, name: HTMLElement, state: HTMLElement,
@@ -85,6 +85,12 @@ export const CALL_ACTIONS = { answer: "answer", reject: "reject", hang_up: "hang
 
 /** Where the browser remembers that its ringer is muted (one choice per browser). */
 export const RING_MUTED_KEY = `${PLATFORM}.ring_muted`;
+/**
+ * Where a page keeps the call it answered, by door station (`<key>.<entry id>`): for this
+ * tab only (sessionStorage), so that it is still heard after the page reloads or the
+ * panel opened from a notification moves to a dashboard.
+ */
+export const ANSWERED_KEY = `${PLATFORM}.answered`;
 
 /** The custom element of the indoor station panel (dashboard.py registers it). */
 export const PANEL = "hikvision-indoor-station-panel";
@@ -523,10 +529,11 @@ export function elapsed(since, now) {
 /**
  * Return the keys under the screen, as on an indoor station: always the same ones in the
  * same places, lit when the state allows them. Answer is green and hang up red; hang up
- * refuses a call that rings, and ends one that is answered.
+ * refuses a call that rings, and ends one that is answered. A call answered on another
+ * device keeps Answer lit: it joins the call here.
  *
  * @param {{ state: CallState, monitoring?: boolean, ringMuted?: boolean, talkable?: boolean,
- *   talking?: boolean }} now
+ *   talking?: boolean, elsewhere?: boolean }} now
  * @returns {Key[]}
  */
 export function deviceKeys({
@@ -535,13 +542,14 @@ export function deviceKeys({
   ringMuted = false,
   talkable = false,
   talking = false,
+  elsewhere = false,
 }) {
   return [
     {
       key: "answer",
       icon: "mdi:phone",
       tone: "accept",
-      enabled: state === "ringing",
+      enabled: state === "ringing" || (state === "answered" && elsewhere),
       active: false,
     },
     {
@@ -593,21 +601,36 @@ export function keyName(hass, key) {
 /**
  * Return what the screen shows: the live camera or its picture, whether the door's sound
  * plays, and where it comes from: the call once answered (over SIP, which every browser
- * plays), the camera while monitored. It is muted while you talk: the door station hears
- * and speaks by turns.
+ * plays), the camera while monitored. A call is heard only where it was answered: another
+ * screen of the same door station shows it silent. The door is muted while you talk,
+ * unless the card is set to talk over it (`mute_while_talking: false`). A page out of
+ * sight (an app sent to the background, which an Android phone keeps running) shows and
+ * plays nothing.
  *
  * @param {CallState} state
  * @param {boolean} monitoring
- * @param {boolean} [talking]
+ * @param {{ talking?: boolean, away?: boolean, elsewhere?: boolean,
+ *   muteWhileTalking?: boolean }} [now] Whether you talk; whether the page is out of
+ *   sight; whether the call was answered on another device; whether talking mutes the door.
  * @returns {{ live: boolean, audible: boolean, source: "call" | "camera" | null }}
  */
-export function screenOf(state, monitoring, talking = false) {
+export function screenOf(
+  state,
+  monitoring,
+  { talking = false, away = false, elsewhere = false, muteWhileTalking = true } = {},
+) {
+  if (away) return { live: false, audible: false, source: null };
   const source = state === "answered" ? "call" : monitoring ? "camera" : null;
   return {
     live: state !== "idle" || monitoring,
-    audible: source !== null && !talking,
+    audible: source !== null && !(source === "call" && elsewhere) && !(talking && muteWhileTalking),
     source,
   };
+}
+
+/** Whether the page is out of sight: the app in the background, another tab. */
+export function pageAway() {
+  return globalThis.document?.visibilityState === "hidden";
 }
 
 /**
@@ -656,14 +679,16 @@ export function soundHeld(video, audible) {
 }
 
 /**
- * Return whether you can talk to the door: with an answered call, or through the door's
- * speaker while idle. Not while it rings: the call is answered first.
+ * Return whether you can talk to the door: with a call answered here, or through the
+ * door's speaker while idle. Not while it rings, nor in a call answered on another device:
+ * the call is answered (or joined) first.
  *
  * @param {CallState} state
  * @param {Snapshot | null} snapshot
+ * @param {boolean} [elsewhere] Whether the call was answered on another device.
  */
-export function talkAllowed(state, snapshot) {
-  return state === "answered" || (state === "idle" && Boolean(snapshot?.speaker));
+export function talkAllowed(state, snapshot, elsewhere = false) {
+  return (state === "answered" && !elsewhere) || (state === "idle" && Boolean(snapshot?.speaker));
 }
 
 /**
@@ -800,7 +825,7 @@ export function checkConfig(config) {
   if (config.video !== undefined && !VIDEO_CHOICES.includes(config.video)) {
     throw new Error(`video must be one of ${VIDEO_CHOICES.join(", ")}`);
   }
-  for (const option of SHOW_OPTIONS) {
+  for (const option of [...SHOW_OPTIONS, "mute_while_talking"]) {
     if (config[option] !== undefined && typeof config[option] !== "boolean") {
       throw new Error(`${option} must be true or false`);
     }
@@ -918,6 +943,7 @@ export function editorData(config) {
   return {
     device_id: config.device_id,
     talk_mode: config.talk_mode ?? "hold",
+    mute_while_talking: config.mute_while_talking ?? true,
     video: config.video ?? "webcodecs",
     shortcuts: shortcutsOf(config).map((shortcut) => shortcut.entity),
     ...Object.fromEntries(SHOW_OPTIONS.map((option) => [option, config[option] ?? true])),
@@ -940,8 +966,8 @@ function chosenNumber(choice) {
  * given in YAML, and the defaults are left out.
  *
  * @param {CardConfig} config
- * @param {{ device_id?: string, talk_mode?: TalkMode, video?: VideoChoice,
- *   shortcuts?: string[],
+ * @param {{ device_id?: string, talk_mode?: TalkMode, mute_while_talking?: boolean,
+ *   video?: VideoChoice, shortcuts?: string[],
  *   show_name?: boolean, show_state?: boolean, show_monitor?: boolean,
  *   show_talk?: boolean, show_ringer?: boolean, columns?: string, rows?: string }} value
  * @returns {CardConfig}
@@ -952,6 +978,7 @@ export function configFromEditor(config, value) {
   const result = { type: config.type };
   if (value.device_id) result.device_id = value.device_id;
   if (value.talk_mode && value.talk_mode !== "hold") result.talk_mode = value.talk_mode;
+  if (value.mute_while_talking === false) result.mute_while_talking = false;
   if (value.video && value.video !== "webcodecs") result.video = value.video;
   const shortcuts = (value.shortcuts ?? []).map((entity) => {
     const shortcut = given.get(entity);
@@ -1011,6 +1038,11 @@ export function editorSchema(hass) {
           ],
         },
       },
+    },
+    {
+      name: "mute_while_talking",
+      label: texts.editor_mute_while_talking,
+      selector: { boolean: {} },
     },
     {
       name: "video",
@@ -1219,6 +1251,39 @@ if (typeof customElements !== "undefined") {
     }
   }
 
+  /** @type {Map<string, string>} The calls answered here, for a page without storage. */
+  const answeredInPage = new Map();
+
+  /**
+   * Return the call this page answered at a door station, if any.
+   *
+   * @param {string} entryId
+   */
+  function answeredHere(entryId) {
+    try {
+      return sessionStorage.getItem(`${ANSWERED_KEY}.${entryId}`);
+    } catch (_err) {
+      return answeredInPage.get(entryId) ?? null;
+    }
+  }
+
+  /**
+   * Remember the call this page answered at a door station, or forget it (null).
+   *
+   * @param {string} entryId
+   * @param {string | null} callId
+   */
+  function rememberAnswered(entryId, callId) {
+    if (callId) answeredInPage.set(entryId, callId);
+    else answeredInPage.delete(entryId);
+    try {
+      if (callId) sessionStorage.setItem(`${ANSWERED_KEY}.${entryId}`, callId);
+      else sessionStorage.removeItem(`${ANSWERED_KEY}.${entryId}`);
+    } catch (_err) {
+      /* remembered for this page only */
+    }
+  }
+
   /** @param {boolean} muted */
   function rememberRingMuted(muted) {
     try {
@@ -1354,7 +1419,23 @@ if (typeof customElements !== "undefined") {
     /** What the screen shows now (see `screenOf`). */
     #screen() {
       const state = callStateOf(this.#snapshot);
-      return screenOf(state, this.#monitoring, this.#microphone !== null);
+      return screenOf(state, this.#monitoring, {
+        talking: this.#microphone !== null,
+        away: pageAway(),
+        elsewhere: this.#elsewhere(),
+        muteWhileTalking: this.#config?.mute_while_talking !== false,
+      });
+    }
+
+    /**
+     * Whether the answered call was answered on another device (another browser, the app
+     * on a tablet): this page neither answered nor joined it.
+     */
+    #elsewhere() {
+      const call = this.#snapshot?.call;
+      const entry = this.#station?.entry_id;
+      if (call?.state !== "answered" || !entry) return false;
+      return answeredHere(entry) !== call.id;
     }
 
     /**
@@ -1530,10 +1611,12 @@ if (typeof customElements !== "undefined") {
     connectedCallback() {
       if (this.#speakerClose) clearTimeout(this.#speakerClose);
       this.#speakerClose = null;
+      globalThis.document?.addEventListener("visibilitychange", this.#visibility);
       this.#follow();
     }
 
     disconnectedCallback() {
+      globalThis.document?.removeEventListener("visibilitychange", this.#visibility);
       this.#stop();
       this.#stopTalk();
       this.#ringer.close();
@@ -1555,6 +1638,20 @@ if (typeof customElements !== "undefined") {
         this.#speaker.close();
       }, SPEAKER_KEEP_MS);
     }
+
+    /**
+     * The page goes out of sight (the app to the background, which an Android phone
+     * keeps running) or comes back: out of sight, the monitoring and the talk end and
+     * the door's sound and video stop; the ring goes on, as a ringing indoor station's.
+     */
+    #visibility = () => {
+      if (pageAway()) {
+        if (this.#monitoring || this.#microphone) log("sound", "page out of sight: the door stops");
+        this.#monitoring = false;
+        this.#stopTalk();
+      }
+      this.#render();
+    };
 
     /** Subscribe to the state of the door station of the card, once. */
     #follow() {
@@ -1660,6 +1757,9 @@ if (typeof customElements !== "undefined") {
         );
       } catch (err) {
         warn("command", `${key} refused: ${/** @type {any} */ (err)?.message ?? err}`);
+        // A call answered elsewhere first is not heard here
+        const entry = this.#station?.entry_id;
+        if (key === "answer" && entry) rememberAnswered(entry, null);
         this.#notify(/** @type {any} */ (err)?.message ?? String(err));
       } finally {
         this.#busy = null;
@@ -1671,6 +1771,16 @@ if (typeof customElements !== "undefined") {
     #press(key) {
       const entry = this.#station?.entry_id;
       const call = this.#snapshot?.call;
+      if (key === "answer" && entry && call) {
+        // This page hears the call it answers, or joins one answered on another device
+        rememberAnswered(entry, call.id);
+        if (call.state === "answered") {
+          log("call", "joined here: its sound plays on this device too");
+          this.#hearDoor("call");
+          this.#render();
+          return;
+        }
+      }
       // Within the tap: the sound of an answered or monitored door may start
       if (key === "answer") this.#hearDoor("call");
       if (key === "monitor" && !this.#monitoring) this.#hearDoor("camera");
@@ -1828,7 +1938,12 @@ if (typeof customElements !== "undefined") {
       const texts = textsIn(hass.language);
       const state = callStateOf(this.#snapshot);
       const talking = this.#microphone !== null;
-      const talkable = talkAllowed(state, this.#snapshot);
+      // The call this page answered, forgotten once it is over
+      if (state === "idle" && answeredHere(station.entry_id)) {
+        rememberAnswered(station.entry_id, null);
+      }
+      const elsewhere = this.#elsewhere();
+      const talkable = talkAllowed(state, this.#snapshot, elsewhere);
       // A talk the state no longer allows stops; one the door ends ends by itself
       if (talking && !talkable) this.#stopTalk();
       parts.keys.hidden = false;
@@ -1851,10 +1966,16 @@ if (typeof customElements !== "undefined") {
       if (ringHeld && !this.#ringHeldTold)
         warn("ring", "the browser holds the ring until a tap on the card");
       this.#ringHeldTold = ringHeld;
-      const screen = screenOf(state, this.#monitoring, this.#microphone !== null);
-      // The call's sound: heard on every card that shows the answered call, muted while
-      // you talk; a browser that allows sound without a new tap plays it at once
-      this.#listen(state === "answered" ? (this.#snapshot?.call?.id ?? null) : null);
+      if (elsewhere) warnings.push(texts.answered_elsewhere);
+      const screen = this.#screen();
+      // The call's sound: heard only where the call was answered (or joined), muted while
+      // you talk unless the card talks over it, and not at all out of sight; a browser
+      // that allows sound without a new tap plays it at once
+      this.#listen(
+        state === "answered" && screen.source === "call" && !elsewhere
+          ? (this.#snapshot?.call?.id ?? null)
+          : null,
+      );
       const speakerPlays = this.#speakerPlays(screen);
       this.#speaker.mute(!screen.audible || !speakerPlays);
       if (speakerPlays && this.#speaker.held) this.#speaker.unlock();
@@ -1864,7 +1985,7 @@ if (typeof customElements !== "undefined") {
       parts.warning.textContent = warnings.join(" ");
       parts.warning.hidden = !warnings.length;
       this.#renderScreen(hass, station, screen);
-      this.#renderKeys(hass, state, talkable);
+      this.#renderKeys(hass, state, talkable, elsewhere);
       this.#renderExtra(hass, station);
       // A grid of keys: full rows line up, and a last row with fewer keys is centred
       const shown = parts.keys.querySelectorAll(".key:not([hidden])").length;
@@ -2022,8 +2143,13 @@ if (typeof customElements !== "undefined") {
       this.#playerLook = null;
     }
 
-    /** @param {Hass} hass @param {CallState} state @param {boolean} talkable */
-    #renderKeys(hass, state, talkable) {
+    /**
+     * @param {Hass} hass
+     * @param {CallState} state
+     * @param {boolean} talkable
+     * @param {boolean} elsewhere Whether the call was answered on another device.
+     */
+    #renderKeys(hass, state, talkable, elsewhere) {
       const { buttons } = /** @type {Parts} */ (this.#parts);
       const hasCall = Boolean(this.#snapshot?.call);
       const keys = deviceKeys({
@@ -2032,6 +2158,7 @@ if (typeof customElements !== "undefined") {
         ringMuted: this.#ringMuted,
         talkable,
         talking: this.#microphone !== null,
+        elsewhere,
       });
       keys.forEach((key, index) => {
         const name = /** @type {KeyName} */ (

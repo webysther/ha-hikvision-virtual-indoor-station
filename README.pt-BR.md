@@ -142,6 +142,21 @@ Depois aponte o porteiro para o Home Assistant, na página web dele:
 O sensor **SIP registration** liga quando o porteiro se registra. O endereço, a
 conta e a senha podem ser trocados depois em **Reconfigurar**.
 
+### Opções
+
+**Configurar** na entrada do porteiro escolhe como as chamadas dele são lidas. O
+padrão usa o que vem com o Home Assistant; uma mudança vale a partir da próxima
+chamada, e uma chamada em andamento continua.
+
+| Opção | Escolhas |
+| --- | --- |
+| Som da chamada | O que lê o som da porta durante uma chamada: a biblioteca padrão do Python (padrão) ou o aiortc |
+| Vídeo da chamada | O que recebe o vídeo da porta numa chamada, quando um card o pede ao atender (`video: sip`): PyAV (padrão) ou aiortc |
+
+O aiortc não vem instalado com o Home Assistant: as opções o recusam até que
+ele esteja instalado. Se ele sumir depois, um aviso de reparo diz isso, e as
+chamadas são lidas com o padrão enquanto isso.
+
 Passo a passo, do porteiro ao dashboard e aos celulares:
 [o tutorial](https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/docs/tutorial.md) (em inglês).
 
@@ -156,7 +171,9 @@ instalar.
   (um relógio de 24 horas das últimas 8 semanas), as visitas de cada um dos
   últimos 28 dias (com os fins de semana sombreados) e as de cada semana do
   último trimestre. Verde é atendida, âmbar perdida e vermelho recusada, como as
-  teclas do card.
+  teclas do card. Um porteiro com tela touch também a mostra na sua aba: a foto
+  que ela exibe, quando foi o Home Assistant que a enviou, e a seleção que a
+  escolhe.
 - **O card**: **Hikvision Virtual Indoor Station** no seletor de cards de
   qualquer dashboard, com editor visual. Ele tem a cara da tela de um monitor
   interno:
@@ -168,7 +185,8 @@ instalar.
     navegador;
   - **Aperte para falar**: segure o botão (ou a barra de espaço com ele em
     foco). A sua voz vai com a chamada, ou pelo alto-falante da porta quando ela
-    está livre, e o som da porta fica mudo enquanto você fala;
+    está livre, e o som da porta fica mudo enquanto você fala, a menos que o
+    card esteja configurado para falar por cima dele;
   - à direita, na mesma linha, uma chave para cada porta que abre, e os seus
     atalhos.
 
@@ -183,6 +201,10 @@ type: custom:hikvision-indoor-station-card
 device_id: 0123456789abcdef0123456789abcdef
 # hold (o padrão) ou toggle: aperte uma vez para falar, outra para parar
 talk_mode: hold
+# false: a porta continua sendo ouvida enquanto você fala (os dois lados ao
+# mesmo tempo). Melhor com fone, ou num aparelho que cancela o próprio eco
+# (celulares, iPads)
+mute_while_talking: true
 # O vídeo com a porta tocando e na chamada: webcodecs (o padrão, decodificado
 # pelo navegador, o que começa mais rápido), player (o player da câmera,
 # WebRTC ou HLS) ou sip (o vídeo da própria chamada, depois de atender). Cada
@@ -217,7 +239,9 @@ card toca o som da porta, não o player da câmera: na chamada, ele vem da chama
 e ao monitorar, do stream da porta. Assim, um navegador cujo player da câmera não
 tem o som G.711 (o iPad, que toca a câmera por HLS) também ouve a porta. Monitorar
 faz isso qualquer que seja o `video`, já que o player da câmera fica mudo quando
-toca por HLS (o que os apps do Home Assistant muitas vezes fazem). Para
+toca por HLS (o que os apps do Home Assistant muitas vezes fazem). Uma chamada
+só é ouvida no aparelho que a atendeu: as outras telas abertas no mesmo porteiro
+a mostram sem som, e o **Atender** delas entra na chamada ali também. Para
 falar, o Home Assistant precisa estar aberto por HTTPS.
 
 <p align="center">
@@ -334,7 +358,9 @@ das fotos adicionadas à tela touch dele.
 - **O tempo de conversa do porteiro** encerra a chamada (90 segundos por padrão):
   aumente-o na página web dele.
 - **Half duplex.** O cancelador de eco do porteiro abaixa a voz do visitante
-  enquanto você fala: falem um de cada vez.
+  enquanto você fala: falem um de cada vez. O card silencia o porteiro enquanto
+  você fala; `mute_while_talking: false` o mantém audível, com o risco de eco
+  de um alto-falante perto do microfone.
 - **Para falar, é preciso HTTPS** no navegador (por causa do microfone).
 - **Três botões no Android**: uma notificação só abre a primeira porta com
   fechadura.
