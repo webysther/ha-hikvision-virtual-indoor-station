@@ -617,27 +617,6 @@
                     "not_loaded": "O porteiro não está configurado. Tente de novo quando estiver."
                 }
             }
-        },
-        "webhook_not_pointed": {
-            "title": "{name} não envia os eventos dele ao Home Assistant",
-            "fix_flow": {
-                "step": {
-                    "confirm": {
-                        "title": "Fazer {name} enviar os eventos dele ao Home Assistant",
-                        "description": "{name} entrega o fluxo de alarmes dele, que traz o movimento para cá, a um cliente por vez: enquanto outro o segura (um gravador, outra integração), o sensor Movimento fica indisponível. Ele também pode enviar os eventos por HTTP a um host de notificação, e o Home Assistant mantém para eles um webhook que só este porteiro conhece.\n\nSelecione **Enviar** para apontar o host de notificação {slot} dele para o Home Assistant, `{target}`. Esse host envia agora para {now}: o que estiver lá deixa de receber os eventos do porteiro. Para desfazer, aponte o host de volta na página web do porteiro (nas configurações de rede dele: HTTP Listening, ou Alarm Server)."
-                    }
-                },
-                "error": {
-                    "not_pointed": "O porteiro não aceitou a mudança. Tente de novo, ou aponte o host de notificação dele para o Home Assistant na página web."
-                },
-                "abort": {
-                    "already_pointed": "{name} já envia os eventos dele ao Home Assistant.",
-                    "no_notification_host": "{name} não lista nenhum host de notificação para apontar para o Home Assistant.",
-                    "no_url": "O Home Assistant não tem um endereço na rede local para dar a {name}: defina um em **Configurações → Sistema → Rede**, e tente de novo.",
-                    "cannot_connect": "{name} não respondeu. Tente de novo quando ele voltar.",
-                    "not_loaded": "O porteiro não está configurado. Tente de novo quando estiver."
-                }
-            }
         }
     },
     "device": {

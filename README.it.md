@@ -185,33 +185,6 @@ registra ora la linea VoIP e, con **Invia**, la punta su Home Assistant (il pass
 I passi da 2 a 4 restano a te. L'indirizzo, l'account e la password si possono
 cambiare in seguito con **Riconfigura**.
 
-### Eventi via HTTP
-
-Il citofono porta il suo movimento a Home Assistant con il suo flusso di allarmi,
-che dà a un client alla volta: mentre un altro lo tiene (un registratore, un'altra
-integrazione), il sensore **Motion** non è disponibile. Può anche inviare i suoi
-eventi via HTTP a un host di notifica, e Home Assistant tiene un webhook per ogni
-citofono: `/api/webhook/<id>`, un id che conosce solo quel citofono, ascoltato
-solo dalla rete locale.
-
-Ogni 5 minuti Home Assistant legge dove invia il citofono. Quando nessuno dei
-suoi host di notifica punta sul webhook, una riparazione lo dice. La sua
-correzione mostra quale host prende (uno che invia già a Home Assistant,
-altrimenti uno libero, altrimenti il primo: un DS-KD8003 ne ha uno solo) e dove
-invia ora quell'host; con **Invia**, e solo allora, punta quell'host
-sull'indirizzo di Home Assistant nella rete locale (**Impostazioni → Sistema →
-Rete**), e lo rilegge. Ciò a cui quell'host inviava prima non riceve più gli
-eventi del citofono. Il sensore **Motion** è poi disponibile finché l'una o
-l'altra via li porta.
-
-Rimuovere il citofono libera quell'host. Per annullare prima, ripunta quell'host
-di notifica dov'era nella pagina web del citofono: **Configuration → Network →
-Advanced Settings → HTTP(S)**, la sua parte **HTTP Listening** (indirizzo IP o
-nome host, URL, porta, protocollo; **Reset** la svuota), poi **Ignora** la
-riparazione quando torna. La pagina web mostra quella parte solo a un citofono che
-descrive i suoi host di notifica: un DS-KD8003 non lo fa (la sua pagina HTTP(S) ha
-solo le porte), quindi lì si può ripuntarlo altrove solo via ISAPI.
-
 ### Opzioni
 
 **Configura** sulla voce del citofono sceglie come si leggono le sue chiamate,
@@ -464,23 +437,49 @@ accetta un tono di richiamata rifiuta l'azione.
 **Impostazioni → Dispositivi e servizi → Hikvision Virtual Indoor Station**:
 **Elimina**, nei tre puntini del citofono, lo rimuove con il suo dispositivo e le
 sue entità. Poi punta la linea VoIP del citofono altrove (o disattivala), e
-disinstalla l'integrazione dal Marketplace. Il suo host di notifica che invia a
-Home Assistant (vedi [Eventi via HTTP](#eventi-via-http)) viene liberato
-all'uscita, come il citofono elenca uno inutilizzato; uno che non si è potuto
-raggiungere lo tiene (il log di Home Assistant lo dice). Una sola app si rimuove con
+disinstalla l'integrazione dal Marketplace. Una sola app si rimuove con
 **Elimina** nei tre puntini della sua riga, sotto il suo citofono. Le visite e il
 movimento di un citofono vengono dimenticati con lui, e le copie delle immagini
 aggiunte al suo schermo touch.
 
 ## Come vengono aggiornati i dati
 
+Come ogni parte del citofono arriva a Home Assistant:
+
+```text
+                              Citofono
+   ┌───────────────────────┬──────────────┬────────────────────────┐
+   │ SIP  UDP 5060         │ RTSP 554     │ ISAPI HTTP 80          │
+   │ (il citofono chiama)  │ (HA chiede)  │ (HA chiede)            │
+   ▼                       ▼              ▼                        │
+┌─────────────── Home Assistant (integrazione) ─────────────────┐  │
+│ sip.py CallServer       live.py (LiveHub)                     │  │
+│  ├ squillo/risposta/BYE  └ H.264 + G.711 ─► scheda (WebCodecs)│  │
+│  ├ audio della chiamata (RTP) ─► scheda (door-sound.js)       │  │
+│  └ station.py ─► sensore Call, evento Doorbell, telefoni,     │  │
+│                  segreteria, visite (VisitLog)                │  │
+│                                                               │  │
+│ GET /ISAPI/Event/notification/alertStream ◄───────────────────┼──┤
+│  (una connessione sempre aperta: il citofono scrive un frame  │  │
+│   VMD "active" ogni pochi secondi mentre vede movimento)      │  │
+│   └ EventMonitor ─► Motion (on; off quando i frame smettono)  │  │
+│                       └ MotionLog: conta ogni "on" per 15 min │  │
+│                         ─► Motion events / ora / giorno       │  │
+│                                                               │  │
+│ Letture (ISAPI GET):                                          │  │
+│   HealthCoordinator    1 min  uscite, CPU, sessioni ◄─────────┼──┤
+│   SettingsCoordinator  5 min  impostazioni, ingressi, ◄───────┼──┤
+│                               porte, orologio                 │  │
+│   AccessCoordinator   10 s    accessi ─► evento Access ◄──────┼──┘
+└───────────────────────────────────────────────────────────────┘
+```
+
 - **Le chiamate arrivano subito**: il citofono chiama Home Assistant via SIP, e
   il sensore della chiamata, l'evento del campanello e le schede cambiano
   all'istante.
 - **Anche il movimento arriva subito**: Home Assistant tiene aperto il flusso di
-  allarmi del citofono, e ascolta il suo webhook quando il citofono vi invia i
-  suoi eventi (vedi [Eventi via HTTP](#eventi-via-http)); il sensore di movimento
-  è non disponibile mentre nessuno dei due li porta.
+  allarmi del citofono, e il sensore di movimento è non disponibile mentre è
+  chiuso.
 - **Una volta al minuto** al citofono viene chiesto cosa comandano le sue
   uscite e quanto è carico (tre piccole richieste): le sue entità non sono
   disponibili finché non risponde. Una porta la cui uscita non comanda più una
@@ -490,7 +489,7 @@ aggiunte al suo schermo touch.
   successo alle sue porte (una ricerca): il citofono non lo invia, e l'evento
   degli accessi lo mostra entro quel tempo.
 - **Ogni 5 minuti** vengono letti le sue impostazioni e i suoi ingressi, se ogni
-  porta è tenuta aperta, il suo orologio, dove invia i suoi eventi, e le immagini e il testo del suo schermo touch: un citofono che trasmette il suo
+  porta è tenuta aperta, il suo orologio, e le immagini e il testo del suo schermo touch: un citofono che trasmette il suo
   video ha la CPU alta, quindi ciò che cambia di rado viene letto meno spesso.
   Un'impostazione cambiata da Home Assistant viene riletta subito.
 - **La registrazione**: il citofono si registra al massimo ogni 10 minuti, e
@@ -593,9 +592,7 @@ aggiunte al suo schermo touch.
   integrazione. Synology Surveillance Station può tenerlo finché la telecamera del
   citofono è attiva lì, anche con il suo rilevamento del movimento spento; in tal
   caso disattiva lì la telecamera, o non far più prendere all'altro sistema gli
-  eventi del citofono. Oppure fai inviare al citofono i suoi eventi a Home
-  Assistant: una riparazione lo propone (vedi [Eventi via HTTP](#eventi-via-http)),
-  e arrivano allora chiunque tenga il flusso.
+  eventi del citofono.
 - **Per vedere cosa fa la scheda.** Apri la console del browser (su un computer,
   F12; su un telefono, con il debug remoto) e filtrala per
   `hikvision-indoor-station`. La scheda vi dice, una riga per cambiamento: come
@@ -635,8 +632,8 @@ registrazione di debug**: Home Assistant scarica il log. Allegali entrambi.
 Cosa contiene:
 
 - La versione dell'integrazione, e la voce: la sua porta, ma non l'indirizzo,
-  l'account, la password né l'id del webhook, che sono mascherati. Le sue opzioni,
-  senza il saluto della segreteria (può nominare la famiglia).
+  l'account né la password, che sono mascherati. Le sue opzioni, senza il saluto
+  della segreteria (può nominare la famiglia).
 - Il citofono: modello, firmware, hardware e tipo di dispositivo; le sue porte,
   l'altoparlante, la porta RTSP e i flussi (codec, dimensione, frequenza dei
   fotogrammi, bitrate, suono); la sua registrazione SIP (se è registrato, il suo
@@ -647,8 +644,6 @@ Cosa contiene:
 - I telefoni: se ognuno è in non disturbare, può aprire la porta e ha un'azione
   di notifica; non chi sono.
 - Quante visite e quanti rilevamenti di movimento sono conservati, mai quando.
-- Se il citofono invia i suoi eventi al webhook, e con quale host di notifica, mai
-  verso dove.
 - Il rapporto del citofono, fatto da aiohikvision: i documenti che risponde via
   ISAPI, letti solo con GET (cos'è, le sue capacità, flussi, ingressi e uscite,
   eventi, citofonia e controllo accessi), interi, con ciò che la libreria ne

@@ -617,27 +617,6 @@
                     "not_loaded": "The door station is not set up. Try again once it is."
                 }
             }
-        },
-        "webhook_not_pointed": {
-            "title": "{name} does not post its events to Home Assistant",
-            "fix_flow": {
-                "step": {
-                    "confirm": {
-                        "title": "Have {name} post its events to Home Assistant",
-                        "description": "{name} gives its alert stream, which brings its motion here, to one client at a time: while another one holds it (a recorder, another integration), the Motion sensor is unavailable. It can also post its events over HTTP to a notification host, and Home Assistant keeps a webhook for them, known only to this door station.\n\nSelect **Submit** to point its notification host {slot} at Home Assistant, `{target}`. That host posts to {now} now: whatever is there stops getting the door station's events. To undo it, point the host back in the web page of the door station (in its network settings: HTTP Listening, or Alarm Server)."
-                    }
-                },
-                "error": {
-                    "not_pointed": "The door station did not take the change. Try again, or point its notification host at Home Assistant in its web page."
-                },
-                "abort": {
-                    "already_pointed": "{name} already posts its events to Home Assistant.",
-                    "no_notification_host": "{name} lists no notification host to point at Home Assistant.",
-                    "no_url": "Home Assistant has no address on the local network to give {name}: set one in **Settings → System → Network**, then try again.",
-                    "cannot_connect": "{name} did not answer. Try again once it is back.",
-                    "not_loaded": "The door station is not set up. Try again once it is."
-                }
-            }
         }
     },
     "device": {

@@ -4,8 +4,7 @@ The call itself lives in the SIP server (aiohikvision's ``CallServer``); the sta
 keeps the latest call of its door, tells the entities and the cards when it changes, and
 carries out the commands: answer, hang up, reject (each naming the call, so a late click
 never touches the next call), and open a door. Its voicemail answers the rings nobody
-answers, when its options want it (voicemail.py). Its events come over its alert
-stream and, once its notification hosts point there, the entry's webhook.
+answers, when its options want it (voicemail.py).
 """
 
 from __future__ import annotations
@@ -18,7 +17,6 @@ import time
 from typing import TYPE_CHECKING, Final, TypedDict, overload
 
 from aiohikvision import (
-    AlarmServer,
     Call,
     CallError,
     CallState,
@@ -37,15 +35,12 @@ from aiohikvision import (
     SubModule,
     VideoAnswer,
 )
-from homeassistant.components import webhook
-from homeassistant.const import CONF_HOST, CONF_WEBHOOK_ID
+from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr, issue_registry as ir
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
-from homeassistant.helpers.network import NoURLAvailableError, get_url
 from homeassistant.util import dt as dt_util
-from yarl import URL
 
 from .const import (
     CALL_ANSWERED,
@@ -88,36 +83,6 @@ TOKEN_LENGTH: Final = 16
 SUB_MODULES_PAGE: Final = "/doc/index.html#/config/door/subModuleConfig"
 # aiohikvision's setting of how long the door station rings its VoIP line (seconds)
 RING_TIME_SETTING: Final = "voip_ring_time"
-# The addresses of a notification host that posts nowhere: Hikvision devices list their
-# unused slots with 0.0.0.0, or no address at all
-UNSET_HOSTS: Final = frozenset({"", "0.0.0.0", "::"})
-
-
-def is_free(server: AlarmServer) -> bool:
-    """Whether a notification host of the door station posts nowhere."""
-    return (server.host or "") in UNSET_HOSTS
-
-
-def posts_to(server: AlarmServer, url: URL) -> bool:
-    """Whether a notification host posts to an address and port, whatever its path."""
-    return (server.host or "").lower() == (url.host or "").lower() and (
-        server.port == url.port
-    )
-
-
-def choose_webhook_slot(servers: tuple[AlarmServer, ...], url: URL) -> AlarmServer:
-    """Choose the notification host to point at Home Assistant (there is one at least).
-
-    One that already posts to this Home Assistant (another integration's webhook, gone
-    since, or this one's before its id changed), else the first that posts nowhere,
-    else the first: a door station that holds a single host (a DS-KD8003) has it
-    taken.
-    """
-    return (
-        next((server for server in servers if posts_to(server, url)), None)
-        or next((server for server in servers if is_free(server)), None)
-        or min(servers, key=lambda server: server.id)
-    )
 
 
 def call_token(call_id: str) -> str:
@@ -187,9 +152,6 @@ class IndoorStation:
         # Its events (the alert stream) and, of them, the motion of its camera
         self.events: EventMonitor | None = None
         self.motion: EventSource | None = None
-        # The notification host that posts its events to the entry's webhook; None while
-        # none does (async_check_webhook)
-        self.webhook_slot: AlarmServer | None = None
         # Its touch screen: the module, and the pictures it shows (when it shows any)
         self.screen: ScreenCoordinator | None = None
         self.screen_copies = ScreenCopies(hass, info.identity.stable_id)
@@ -348,32 +310,6 @@ class IndoorStation:
     def priority_issue_id(self) -> str:
         """The repair issue of a door station that rings its VoIP line late."""
         return f"voip_not_first_{self.entry.entry_id}"
-
-    @property
-    def webhook_issue_id(self) -> str:
-        """The repair issue of a door station that does not post to the webhook."""
-        return f"webhook_not_pointed_{self.entry.entry_id}"
-
-    @property
-    def webhook_path(self) -> str:
-        """The path of the entry's webhook: its id is a secret, never logged."""
-        return webhook.async_generate_path(self.entry.data[CONF_WEBHOOK_ID])
-
-    def webhook_url(self) -> URL | None:
-        """Home Assistant's address on the local network; None when it has none."""
-        try:
-            return URL(get_url(self.hass, prefer_external=False, allow_cloud=False))
-        except NoURLAvailableError:
-            return None
-
-    def posts_to_webhook(self, server: AlarmServer, url: URL | None) -> bool:
-        """Whether a notification host posts to the entry's webhook.
-
-        Its path names the webhook; its address must be Home Assistant's, when known.
-        """
-        if server.path != self.webhook_path:
-            return False
-        return url is None or (server.protocol == url.scheme and posts_to(server, url))
 
     @property
     def clock_issue_id(self) -> str:
@@ -613,51 +549,6 @@ class IndoorStation:
             translation_placeholders={"name": self.entry.title},
             data={"entry_id": self.entry.entry_id},
         )
-
-    @callback
-    def async_check_webhook(self) -> None:
-        """Say when the door station does not post its events to the entry's webhook.
-
-        Its alert stream serves one client at a time, and a recorder may hold it;
-        posted, its events reach Home Assistant whoever holds it. Only for a door
-        station that notifies motion and lists notification hosts (SettingsCoordinator
-        reads them).
-        """
-        settings = self.settings.data if self.settings is not None else None
-        servers = settings.alarm_servers if settings is not None else ()
-        url = self.webhook_url()
-        slot = next((s for s in servers if self.posts_to_webhook(s, url)), None)
-        if slot != self.webhook_slot:
-            # The motion sensor is available while either path brings the events
-            self.webhook_slot = slot
-            self._notify()
-        if slot is not None or not servers:
-            ir.async_delete_issue(self.hass, DOMAIN, self.webhook_issue_id)
-            return
-        ir.async_create_issue(
-            self.hass,
-            DOMAIN,
-            self.webhook_issue_id,
-            # Its fix points a notification host here, once confirmed (repairs.py)
-            is_fixable=True,
-            severity=ir.IssueSeverity.WARNING,
-            translation_key="webhook_not_pointed",
-            translation_placeholders={"name": self.entry.title},
-            data={"entry_id": self.entry.entry_id},
-        )
-
-    async def async_point_webhook(self, slot: AlarmServer, url: URL) -> None:
-        """Point a notification host of the door station at the entry's webhook.
-
-        aiohikvision writes it and reads it back; the settings are read again at once,
-        so the issue goes and the motion sensor follows.
-        """
-        assert self.events is not None  # the issue is raised only with events
-        await self.events.events.set_alarm_server(
-            AlarmServer(slot.id, url.host, url.port, self.webhook_path, url.scheme)
-        )
-        if self.settings is not None:  # pragma: no branch  # set up with the station
-            await self.settings.async_request_refresh()
 
     async def async_ring_voip_first(self) -> None:
         """Have the door station ring its VoIP line first; read its settings again."""
@@ -988,7 +879,6 @@ class IndoorStation:
         ir.async_delete_issue(self.hass, DOMAIN, self.issue_id)
         ir.async_delete_issue(self.hass, DOMAIN, self.clock_issue_id)
         ir.async_delete_issue(self.hass, DOMAIN, self.priority_issue_id)
-        ir.async_delete_issue(self.hass, DOMAIN, self.webhook_issue_id)
         await self.visits.async_flush()
         await self.motion_log.async_flush()
         if self.live is not None:

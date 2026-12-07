@@ -6,6 +6,20 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+### Added
+
+- How the data is updated, in the README, starts with a drawing of how each part of
+  the door station reaches Home Assistant: SIP, RTSP, its alert stream and what is
+  read over ISAPI.
+
+### Removed
+
+- The door station's webhook and its repair issue (**… does not post its events to
+  Home Assistant**). The alert stream already brings its motion, also while a
+  recorder follows it, and a DS-KD8003 posted nothing to its notification host.
+  Its id leaves the entry data. If you confirmed that repair, the door station's
+  notification host still points at the webhook: harmless, as nothing posts there.
+
 ## [2026.12.6] - 2026-12-07
 
 ### Added

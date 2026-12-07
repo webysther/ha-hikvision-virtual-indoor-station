@@ -178,6 +178,39 @@ async def test_the_picture_takes_the_shape_of_the_stream(
     assert image.content == b"\xff\xd8jpeg\xff\xd9"
 
 
+@pytest.mark.usefixtures("door")
+async def test_the_webhook_id_of_2026_12_6_is_dropped(hass: HomeAssistant) -> None:
+    """An entry of 1.2 kept a webhook's id: 1.3 has none."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Door Station",
+        unique_id=UNIQUE_ID,
+        data={**ENTRY_DATA, "webhook_id": "secret"},
+        minor_version=2,
+    )
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.minor_version == 3
+    assert dict(entry.data) == ENTRY_DATA
+
+
+@pytest.mark.usefixtures("door")
+async def test_an_entry_of_a_later_minor_version(hass: HomeAssistant) -> None:
+    """One written by a later release reads as this one, as it is."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Door Station",
+        unique_id=UNIQUE_ID,
+        data=ENTRY_DATA,
+        minor_version=4,
+    )
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.minor_version == 4
+
+
 async def test_a_refused_account_asks_to_sign_in_again(
     hass: HomeAssistant, entry: MockConfigEntry, door: MagicMock
 ) -> None:
@@ -353,13 +386,6 @@ async def test_diagnostics(
     assert data["version"] == "develop"  # the release workflow writes the tag
     assert data["entry"]["host"] == "**REDACTED**"
     assert data["entry"]["password"] == "**REDACTED**"
-    # The webhook's id is a secret: the path the door station posts its events to
-    assert data["entry"]["webhook_id"] == "**REDACTED**"
-    assert data["webhook"] == {
-        "notification_hosts": 0,
-        "posts_here": False,
-        "slot": None,
-    }
     assert data["options"] == {}
     assert data["device"]["model"] == "DS-KD8003-IME1(B)"
     assert data["doors"] == [1, 2]

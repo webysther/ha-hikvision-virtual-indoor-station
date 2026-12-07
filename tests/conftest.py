@@ -38,13 +38,7 @@ from aiohikvision import (
 )
 from aiohikvision.services.intercom.talk import TalkChannel
 from aiohikvision.sip.call_video import CallVideo
-from homeassistant.const import (
-    CONF_HOST,
-    CONF_PASSWORD,
-    CONF_PORT,
-    CONF_USERNAME,
-    CONF_WEBHOOK_ID,
-)
+from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_PORT, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -99,14 +93,11 @@ STREAMS = (
     ),
 )
 UNIQUE_ID = IDENTITY.stable_id
-# The id of the entry's webhook (a secret in a real entry: 64 hex digits)
-WEBHOOK_ID = "0123456789abcdef" * 4
 ENTRY_DATA = {
     CONF_HOST: DOOR_IP,
     CONF_USERNAME: "admin",
     CONF_PASSWORD: "s3cret-pass",
     CONF_PORT: 80,
-    CONF_WEBHOOK_ID: WEBHOOK_ID,
 }
 
 
@@ -289,7 +280,6 @@ def door(streaming: MagicMock) -> Generator[MagicMock]:
     )
     hik = MagicMock(device=device, door_station=station, model=INFO.identity.model)
     hik.camera.streams = STREAMS
-    hik.close = AsyncMock()
     # No alert stream: a test that wants motion gives one (tests/test_motion.py)
     hik.events = None
 
@@ -328,11 +318,7 @@ def door(streaming: MagicMock) -> Generator[MagicMock]:
 def entry() -> MockConfigEntry:
     """Return the entry of the door station."""
     return MockConfigEntry(
-        domain=DOMAIN,
-        title="Door Station",
-        unique_id=UNIQUE_ID,
-        data=ENTRY_DATA,
-        minor_version=2,
+        domain=DOMAIN, title="Door Station", unique_id=UNIQUE_ID, data=ENTRY_DATA
     )
 
 

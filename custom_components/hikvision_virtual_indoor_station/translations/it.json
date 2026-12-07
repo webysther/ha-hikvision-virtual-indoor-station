@@ -617,27 +617,6 @@
                     "not_loaded": "Il posto esterno non è configurato. Riprova quando lo è."
                 }
             }
-        },
-        "webhook_not_pointed": {
-            "title": "{name} non invia i suoi eventi a Home Assistant",
-            "fix_flow": {
-                "step": {
-                    "confirm": {
-                        "title": "Fai inviare a {name} i suoi eventi a Home Assistant",
-                        "description": "{name} dà il suo flusso di allarmi, che porta qui il suo movimento, a un client alla volta: mentre un altro lo tiene (un videoregistratore, un'altra integrazione), il sensore Movimento non è disponibile. Può anche inviare i suoi eventi via HTTP a un host di notifica, e Home Assistant tiene per loro un webhook che conosce solo questo posto esterno.\n\nSeleziona **Invia** per puntare il suo host di notifica {slot} su Home Assistant, `{target}`. Ora quell'host invia a {now}: ciò che c'è lì smette di ricevere gli eventi del posto esterno. Per annullare, ripunta l'host nella pagina web del posto esterno (nelle sue impostazioni di rete: HTTP Listening, o Alarm Server)."
-                    }
-                },
-                "error": {
-                    "not_pointed": "Il posto esterno non ha accettato la modifica. Riprova, o punta il suo host di notifica su Home Assistant nella sua pagina web."
-                },
-                "abort": {
-                    "already_pointed": "{name} invia già i suoi eventi a Home Assistant.",
-                    "no_notification_host": "{name} non elenca alcun host di notifica da puntare su Home Assistant.",
-                    "no_url": "Home Assistant non ha un indirizzo sulla rete locale da dare a {name}: impostane uno in **Impostazioni → Sistema → Rete**, poi riprova.",
-                    "cannot_connect": "{name} non ha risposto. Riprova quando torna.",
-                    "not_loaded": "Il posto esterno non è configurato. Riprova quando lo è."
-                }
-            }
         }
     },
     "device": {

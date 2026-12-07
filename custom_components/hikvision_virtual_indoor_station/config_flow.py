@@ -20,7 +20,6 @@ from aiohikvision.isapi.wire.faults import (
     NotIsapi,
     Unreachable,
 )
-from homeassistant.components import webhook
 from homeassistant.config_entries import (
     ConfigEntry,
     ConfigEntryState,
@@ -36,7 +35,6 @@ from homeassistant.const import (
     CONF_PASSWORD,
     CONF_PORT,
     CONF_USERNAME,
-    CONF_WEBHOOK_ID,
 )
 from homeassistant.core import callback
 from homeassistant.helpers import device_registry as dr
@@ -170,8 +168,8 @@ class IndoorStationConfigFlow(ConfigFlow, domain=DOMAIN):
     """The config flow of a door station."""
 
     VERSION = 1
-    # 1.2: the id of its webhook (async_migrate_entry gives it to older entries)
-    MINOR_VERSION = 2
+    # 1.3: no webhook id (async_migrate_entry drops the one 1.2 kept)
+    MINOR_VERSION = 3
 
     @staticmethod
     @callback
@@ -224,12 +222,7 @@ class IndoorStationConfigFlow(ConfigFlow, domain=DOMAIN):
                 )
                 return self.async_create_entry(
                     title=info.identity.name,
-                    # The webhook's id is a secret: the path its events are posted to
-                    data={
-                        **data,
-                        CONF_PORT: DEFAULT_PORT,
-                        CONF_WEBHOOK_ID: webhook.async_generate_id(),
-                    },
+                    data={**data, CONF_PORT: DEFAULT_PORT},
                 )
             errors["base"] = error or "unknown"
         return self.async_show_form(

@@ -49,10 +49,9 @@ class RegisteredSensor(IndoorStationEntity, BinarySensorEntity):
 
 
 class MotionSensor(IndoorStationEntity, BinarySensorEntity):
-    """On while its camera sees motion, as its alert stream or its webhook says.
+    """On while its camera sees motion, as its alert stream says.
 
-    Unavailable while the stream is closed and the door station posts no events to the
-    webhook: what they would have said is unknown.
+    Unavailable while the stream is closed: what it would have said is unknown.
     """
 
     _attr_device_class = BinarySensorDeviceClass.MOTION
@@ -75,10 +74,8 @@ class MotionSensor(IndoorStationEntity, BinarySensorEntity):
 
     @property
     def available(self) -> bool:
-        """Whether its alert stream is open, or it posts its events to the webhook."""
-        return super().available and (
-            self._events.connected or self.station.webhook_slot is not None
-        )
+        """Whether its alert stream is open."""
+        return super().available and self._events.connected
 
     @property
     def is_on(self) -> bool:

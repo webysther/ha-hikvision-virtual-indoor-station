@@ -17,13 +17,7 @@ from homeassistant.config_entries import (
     ConfigEntryState,
     SubentryFlowResult,
 )
-from homeassistant.const import (
-    CONF_DEVICE_ID,
-    CONF_HOST,
-    CONF_PASSWORD,
-    CONF_USERNAME,
-    CONF_WEBHOOK_ID,
-)
+from homeassistant.const import CONF_DEVICE_ID, CONF_HOST, CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr
@@ -55,18 +49,13 @@ async def test_adding_a_door_station(hass: HomeAssistant, door: MagicMock) -> No
     await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Door Station"
-    webhook_id = result["data"][CONF_WEBHOOK_ID]
     assert result["data"] == {
         CONF_HOST: DOOR_IP,
         CONF_USERNAME: "admin",
         CONF_PASSWORD: "pw",
         "port": 80,
-        # A secret of its own: the path the door station posts its events to
-        CONF_WEBHOOK_ID: webhook_id,
     }
-    assert len(webhook_id) == 64
     assert result["result"].unique_id == UNIQUE_ID
-    assert result["result"].minor_version == 2
 
 
 @pytest.mark.parametrize(

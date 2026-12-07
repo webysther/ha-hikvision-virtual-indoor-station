@@ -176,32 +176,6 @@ for its number, name and password, which stay as they are; it is read back).
 Steps 2 to 4 stay yours. The address, account and password can be changed later
 with **Reconfigure**.
 
-### Events over HTTP
-
-The door station brings its motion to Home Assistant over its alert stream, which
-it gives to one client at a time: while another one holds it (a recorder, another
-integration), the **Motion** sensor is unavailable. It can also post its events
-over HTTP to a notification host, and Home Assistant keeps a webhook for each
-door station: `/api/webhook/<id>`, an id only that door station knows, heard from
-the local network only.
-
-Every 5 minutes Home Assistant reads where the door station posts. When none of
-its notification hosts points at the webhook, a repair issue says so. Its fix
-shows which host it takes (one that already posts to Home Assistant, else a free
-one, else the first: a DS-KD8003 has a single one) and where that host posts
-now; on **Submit**, and only then, it points that host at Home Assistant's
-address on the local network (**Settings → System → Network**), and reads it
-back. Whatever that host posted to before no longer gets the door station's
-events. The **Motion** sensor is then available while either way brings them.
-
-Removing the door station frees that host. To undo it before, point it back where
-it was in the web page of the door station: **Configuration → Network → Advanced
-Settings → HTTP(S)**, its **HTTP Listening** part (IP address or host name, URL,
-port, protocol; **Reset** empties it), then **Ignore** the repair issue when it
-comes back. The web page shows that part only to a door station that describes its
-notification hosts: a DS-KD8003 does not (its HTTP(S) page has only the ports), so
-there it can only be pointed elsewhere over ISAPI.
-
 ### Options
 
 **Configure** on the door station's entry chooses how its calls are read, and
@@ -442,22 +416,47 @@ ringback tone refuses the action.
 **Settings → Devices & services → Hikvision Virtual Indoor Station**: **Delete**
 in the three dots of the door station removes it, with its device and entities.
 Then point the VoIP line of the door station elsewhere (or disable it), and
-uninstall the integration from the Marketplace. Its notification host that posts
-to Home Assistant (see [Events over HTTP](#events-over-http)) is freed on the way
-out, as the door station lists an unused one; one it could not reach then keeps
-it (Home Assistant's log says so). A mobile app alone is removed
+uninstall the integration from the Marketplace. A mobile app alone is removed
 with **Delete** in the three dots of its line, under its door station. The
 visits and the motion of a door station are forgotten with it, and the copies
 of the pictures added to its touch screen.
 
 ## How the data is updated
 
+How each part of the door station reaches Home Assistant:
+
+```text
+                            Door station
+   ┌───────────────────────┬──────────────┬────────────────────────┐
+   │ SIP  UDP 5060         │ RTSP 554     │ ISAPI HTTP 80          │
+   │ (the door calls HA)   │ (HA asks)    │ (HA asks)              │
+   ▼                       ▼              ▼                        │
+┌─────────────── Home Assistant (integration) ──────────────────┐  │
+│ sip.py CallServer       live.py (LiveHub)                     │  │
+│  ├ ring/answer/BYE       └ H.264 + G.711 ─► card (WebCodecs)  │  │
+│  ├ call audio (RTP) ─► card (door-sound.js)                   │  │
+│  └ station.py ─► Call sensor, Doorbell event, phones,         │  │
+│                  voicemail, visits (VisitLog)                 │  │
+│                                                               │  │
+│ GET /ISAPI/Event/notification/alertStream ◄───────────────────┼──┤
+│  (a connection that stays open; the door writes a VMD         │  │
+│   "active" frame every few seconds while it sees motion)      │  │
+│   └ EventMonitor ─► Motion (on; off when the frames stop)     │  │
+│                       └ MotionLog: counts each "on" per 15 min│  │
+│                         ─► Motion events / by hour / by day   │  │
+│                                                               │  │
+│ Polls (ISAPI GET):                                            │  │
+│   HealthCoordinator    1 min  outputs, CPU, sessions ◄────────┼──┤
+│   SettingsCoordinator  5 min  settings, inputs, doors, ◄──────┼──┤
+│                               clock                           │  │
+│   AccessCoordinator   10 s    access log ─► Access event ◄────┼──┘
+└───────────────────────────────────────────────────────────────┘
+```
+
 - **Calls are pushed**, as they happen: the door station calls Home Assistant over
   SIP, and the call sensor, the doorbell event and the cards change at once.
 - **Motion is pushed** too: Home Assistant keeps the door station's alert stream
-  open, and hears its webhook once the door station posts its events there (see
-  [Events over HTTP](#events-over-http)); the motion sensor is unavailable while
-  neither brings them.
+  open, and the motion sensor is unavailable while it is closed.
 - **Once a minute** the door station is asked what its outputs drive and how
   loaded it is (three small requests): its entities are unavailable while it does
   not answer. A door whose output no longer drives a lock loses its button, and
@@ -466,7 +465,7 @@ of the pictures added to its touch screen.
   search): the door station does not push it, and the access event shows it within
   that delay.
 - **Every 5 minutes** its settings and inputs are read, whether each door is held
-  open, its clock, where it posts its events, and the pictures and text of its touch screen: a door station streaming its video runs its CPU high, so
+  open, its clock, and the pictures and text of its touch screen: a door station streaming its video runs its CPU high, so
   what rarely changes is read less often. A setting changed from Home Assistant
   is read back at once.
 - **The registration**: the door station registers every 10 minutes at most, and
@@ -558,10 +557,7 @@ of the pictures added to its touch screen.
   one client at a time, and another system holds it: a recorder, or another
   integration. Synology Surveillance Station may hold it while the door station's
   camera is enabled there, even with its motion detection off; if so, disable the
-  camera there, or stop the other system taking the door station's events. Or
-  have the door station post its events to Home Assistant: a repair issue offers
-  it (see [Events over HTTP](#events-over-http)), and they then arrive whoever
-  holds the stream.
+  camera there, or stop the other system taking the door station's events.
 - **To see what the card does.** Open the browser's console (on a computer, F12;
   on a phone, through remote debugging) and filter it by
   `hikvision-indoor-station`. The card tells there, one line per change: how it
@@ -599,8 +595,8 @@ downloads the log. Attach both.
 What they hold:
 
 - The version of the integration, and the entry: its port, but not the address,
-  the account, the password nor the id of the webhook, which are masked. Its
-  options, without the voicemail's greeting (it may name the household).
+  the account nor the password, which are masked. Its options, without the
+  voicemail's greeting (it may name the household).
 - The door station: model, firmware, hardware and device type; its doors,
   speaker, RTSP port and streams (codec, size, frame rate, bitrate, sound); its
   SIP registration (whether it is registered, its user agent, when it runs out);
@@ -610,8 +606,6 @@ What they hold:
 - The phones: whether each is in do not disturb, may open the door and has a
   notify action; not who they are.
 - How many visits and motion detections are kept, never when.
-- Whether the door station posts its events to the webhook, and by which
-  notification host, never where to.
 - The door station's report, made by aiohikvision: the documents it answers over
   ISAPI, read with GET only (what it is, its capabilities, streams, inputs and
   outputs, events, intercom and access control), whole, with what the library

@@ -6,9 +6,9 @@ import asyncio
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Any
-from unittest.mock import MagicMock, create_autospec
+from unittest.mock import MagicMock
 
-from aiohikvision import Events, EventSource, EventState
+from aiohikvision import EventSource, EventState
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.image import async_get_image
 from homeassistant.config_entries import ConfigEntryState
@@ -38,10 +38,7 @@ MORNING = datetime(2026, 11, 27, 9, 7, tzinfo=UTC)
 
 
 class FakeEvents:
-    """The events of a door station, as aiohikvision's EventMonitor has them.
-
-    Its alert stream, and what its notification hosts post to the webhook.
-    """
+    """The alert stream of a door station, as aiohikvision's EventMonitor has it."""
 
     def __init__(self, sources: tuple[EventSource, ...]) -> None:
         """Notify these events; closed until a test opens it."""
@@ -51,11 +48,6 @@ class FakeEvents:
         self.callbacks: dict[EventSource | None, list[Callable[[], object]]] = {}
         self.running = asyncio.Event()
         self.stopped = False
-        # The device's events: its notification hosts (none until a test lists them)
-        self.events = create_autospec(Events, instance=True)
-        self.events.alarm_servers.return_value = ()
-        # What the door station posted to the webhook: (body, content type)
-        self.pushed: list[tuple[bytes, str]] = []
 
     def state(self, source: EventSource) -> EventState:
         """How an event stands; off until told."""
@@ -75,11 +67,6 @@ class FakeEvents:
             await asyncio.Event().wait()
         finally:
             self.stopped = True
-
-    def push(self, body: bytes, content_type: str) -> int:
-        """Take what the door station posted; a test tells what it says."""
-        self.pushed.append((body, content_type))
-        return 1
 
     def tell(
         self,
