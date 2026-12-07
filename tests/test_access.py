@@ -17,7 +17,7 @@ from homeassistant.const import (
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
 )
-from homeassistant.core import Event, HomeAssistant
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 import pytest
@@ -140,6 +140,9 @@ async def test_what_the_access_log_tells(
     assert hass.states.get(ACCESS).state == STATE_UNKNOWN
     told: list[tuple[str, int | None]] = []
 
+    # In the event loop, in the order of the bus: a plain function would run in the
+    # executor, one thread per event, and append them in any order
+    @callback
     def heard(event: Event) -> None:
         state = event.data["new_state"]
         if event.data["entity_id"] == ACCESS and "event_type" in state.attributes:
