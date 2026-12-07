@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Generator
+from importlib.machinery import ModuleSpec
 import importlib.util
 from typing import Any
 from unittest.mock import MagicMock, patch
@@ -38,6 +39,18 @@ def without_aiortc() -> Generator[None]:
         yield
 
 
+@pytest.fixture
+def with_aiortc() -> Generator[None]:
+    """Home Assistant with aiortc, which the tests' requirements leave out."""
+    with patch(
+        "importlib.util.find_spec",
+        side_effect=lambda name, *args: (
+            ModuleSpec(name, None) if name == "aiortc" else FIND_SPEC(name)
+        ),
+    ):
+        yield
+
+
 def schema_values(schema: dict[Any, Any]) -> dict[str, str]:
     """Return the values a form suggests."""
     return {str(key): key.description["suggested_value"] for key in schema}
@@ -63,6 +76,7 @@ async def test_the_calls_are_read_with_what_home_assistant_ships(
     assert _issue(hass, loaded) is None
 
 
+@pytest.mark.usefixtures("with_aiortc")
 async def test_choosing_how_the_calls_are_read(
     hass: HomeAssistant,
     loaded: MockConfigEntry,
