@@ -33,7 +33,6 @@ schermo touch.
 <p align="center">
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-controls.png" alt="I controlli di un citofono: rispondi, riaggancia, apri la porta 1, rifiuta e tieni aperta la porta 1" width="260">
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-sensors.png" alt="I sensori e gli eventi di un citofono: la chiamata, i suoi flussi, le visite e il movimento, con i loro grafici, gli accessi e il campanello" width="260">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-diagnostic.png" alt="La diagnostica di un citofono: lo scarto del suo orologio, ingressi, uscite, sessioni video e VoIP, e i suoi dispositivi collegati" width="260">
 </p>
 
 <p align="center">
@@ -43,6 +42,8 @@ schermo touch.
 </p>
 
 <p align="center">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-diagnostic-1.png" alt="La diagnostica di un citofono, prima parte: il registro accessi, le tessere, lo scarto dell'orologio, le impronte digitali, il firmware, Hik-Connect, gli ingressi e i citofoni collegati" width="260">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-diagnostic-2.png" alt="La diagnostica di un citofono, seconda parte: i posti interni collegati, il modello, l'uscita, le persone, il numero di serie, le sessioni video, il VoIP e la rete cablata, e i suoi dispositivi collegati" width="260">
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-screen.png" alt="Il dispositivo di uno schermo touch: l'immagine che mostra, la luminosità, la pagina iniziale, il suono dei tasti, il testo e il tema" width="260">
 </p>
 

@@ -354,10 +354,10 @@
                 "default": "mdi:doorbell"
             },
             "linked_indoor_stations_online": {
-                "default": "mdi:tablet"
+                "default": "mdi:tablet-dashboard"
             },
             "linked_indoor_stations_offline": {
-                "default": "mdi:tablet-off"
+                "default": "mdi:tablet"
             },
             "model": {
                 "default": "mdi:information-outline"

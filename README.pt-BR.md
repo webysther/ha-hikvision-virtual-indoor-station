@@ -32,7 +32,6 @@ configurações e o diagnóstico do porteiro, e o dispositivo da tela touch dele
 <p align="center">
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-controls.png" alt="Os controles de um porteiro: atender, desligar, abrir a porta 1, recusar e manter a porta 1 aberta" width="260">
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-sensors.png" alt="Os sensores e eventos de um porteiro: a chamada, os streams, as visitas e o movimento, com os gráficos, os acessos e a campainha" width="260">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-diagnostic.png" alt="O diagnóstico de um porteiro: a diferença do relógio, entradas, saídas, sessões de vídeo e VoIP, e os dispositivos conectados" width="260">
 </p>
 
 <p align="center">
@@ -42,6 +41,8 @@ configurações e o diagnóstico do porteiro, e o dispositivo da tela touch dele
 </p>
 
 <p align="center">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-diagnostic-1.png" alt="O diagnóstico de um porteiro, primeira parte: os registros de acesso, os cartões, a diferença do relógio, as digitais, o firmware, o Hik-Connect, as entradas e os porteiros vinculados" width="260">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-diagnostic-2.png" alt="O diagnóstico de um porteiro, segunda parte: os monitores internos vinculados, o modelo, a saída, as pessoas, o número de série, as sessões de vídeo, o VoIP e a rede cabeada, e os dispositivos conectados" width="260">
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-screen.png" alt="O dispositivo de uma tela touch: a foto que ela mostra, o brilho, a página inicial, o som das teclas, o texto e o tema" width="260">
 </p>
 
