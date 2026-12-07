@@ -38,10 +38,10 @@ are `YEAR.MONTH.PATCH`.
   notification hosts points at it. Its fix shows which host it takes and where that
   host posts now, and points it at Home Assistant once you confirm (what it posted
   to before no longer gets the events; removing the door station frees that host
-  again). The
-  **Motion** sensor then stays available while a recorder or another integration
-  holds the door station's alert stream, which serves one client at a time. The
-  diagnostics say whether the door station posts there, never the webhook's id.
+  again). The **Motion** sensor then stays available while a recorder or another
+  integration holds the door station's alert stream, which serves one client at a
+  time. The diagnostics say whether the door station posts there, never the
+  webhook's id.
   Requires aiohikvision 0.2.5.
 
 ### Changed

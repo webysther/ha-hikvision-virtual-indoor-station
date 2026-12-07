@@ -7,6 +7,9 @@ PyTurboJPEG==1.8.3
 # Requirement of Home Assistant's TTS (the voicemail's greeting), not installed by the
 # test harness
 mutagen==1.48.1
+# Requirement of Home Assistant's FFmpeg, which its TTS imports, not installed by the
+# test harness
+ha-ffmpeg==3.2.2
 # Requirement of the integration (manifest.json), not installed by the test harness.
 aiohikvision[isapi,rtp,rtsp,sip]>=0.2.3,<0.3
 aiosipua==0.7.1
