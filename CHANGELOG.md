@@ -6,6 +6,12 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+### Changed
+
+- Accepts any aiohikvision 0.2 from 0.2.3, as Hikvision Bridge does, so the two
+  integrations share one installed library instead of asking for different
+  versions of it.
+
 ## [2026.12.5] - 2026-12-07
 
 ### Added
