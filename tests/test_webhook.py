@@ -442,3 +442,64 @@ async def test_an_entry_of_a_later_version_is_not_read(
     entry.add_to_hass(hass)
     assert not await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.MIGRATION_ERROR
+
+
+async def test_removing_the_door_station_frees_its_host(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    door: MagicMock,
+    events: FakeEvents,
+) -> None:
+    """Its host that posts to the webhook goes back to unused; the others stay."""
+    pointed = AlarmServer(2, HA_IP, 8123, PATH, "http")
+    events.events.alarm_servers.return_value = (RECORDER, pointed)
+    await set_up(hass, entry)
+    door.hik.close.reset_mock()
+    await hass.config_entries.async_remove(entry.entry_id)
+    events.events.set_alarm_server.assert_awaited_once_with(
+        AlarmServer(2, "0.0.0.0", 80, "/", "http")
+    )
+    door.hik.close.assert_awaited_once()
+
+
+async def test_a_door_station_unreachable_when_removed(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    door: MagicMock,
+    events: FakeEvents,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Unreachable or refusing, it keeps its host: the removal goes on."""
+    events.events.alarm_servers.return_value = (POINTED,)
+    await set_up(hass, entry)
+    events.events.set_alarm_server.side_effect = DeviceRejected("no", 400)
+    await hass.config_entries.async_remove(entry.entry_id)
+    assert "keeps a notification host posting to its webhook" in caplog.text
+    door.hik.close.assert_awaited()
+    caplog.clear()
+    # Unreachable: nothing to close
+    other = MockConfigEntry(
+        domain=DOMAIN,
+        title="Door Station",
+        unique_id=UNIQUE_ID,
+        data=ENTRY_DATA,
+        minor_version=2,
+    )
+    await set_up(hass, other)
+    door.hik.close.reset_mock()
+    door.read_info.side_effect = Unreachable("192.0.2.10")
+    await hass.config_entries.async_remove(other.entry_id)
+    assert "keeps a notification host posting to its webhook" in caplog.text
+    door.hik.close.assert_not_awaited()
+    assert hass.config_entries.async_entries(DOMAIN) == []
+
+
+async def test_an_entry_without_a_webhook_is_removed(
+    hass: HomeAssistant, door: MagicMock
+) -> None:
+    """An entry never brought to 1.2 has no webhook: the door station is not reached."""
+    data = {key: value for key, value in ENTRY_DATA.items() if key != CONF_WEBHOOK_ID}
+    old = MockConfigEntry(domain=DOMAIN, unique_id=UNIQUE_ID, data=data)
+    old.add_to_hass(hass)
+    await hass.config_entries.async_remove(old.entry_id)
+    door.hik.close.assert_not_awaited()

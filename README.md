@@ -175,13 +175,13 @@ address on the local network (**Settings → System → Network**), and reads it
 back. Whatever that host posted to before no longer gets the door station's
 events. The **Motion** sensor is then available while either way brings them.
 
-To undo it, point that notification host back where it was in the web page of the
-door station: **Configuration → Network → Advanced Settings → HTTP(S)**, its
-**HTTP Listening** part (IP address or host name, URL, port, protocol; **Reset**
-empties it), then **Ignore** the repair issue when it comes back. The web page
-shows that part only to a door station that describes its notification hosts: a
-DS-KD8003 does not (its HTTP(S) page has only the ports), so there it can only be
-pointed elsewhere over ISAPI.
+Removing the door station frees that host. To undo it before, point it back where
+it was in the web page of the door station: **Configuration → Network → Advanced
+Settings → HTTP(S)**, its **HTTP Listening** part (IP address or host name, URL,
+port, protocol; **Reset** empties it), then **Ignore** the repair issue when it
+comes back. The web page shows that part only to a door station that describes its
+notification hosts: a DS-KD8003 does not (its HTTP(S) page has only the ports), so
+there it can only be pointed elsewhere over ISAPI.
 
 ### Options
 
@@ -419,9 +419,10 @@ ringback tone refuses the action.
 **Settings → Devices & services → Hikvision Virtual Indoor Station**: **Delete**
 in the three dots of the door station removes it, with its device and entities.
 Then point the VoIP line of the door station elsewhere (or disable it), and
-uninstall the integration from the Marketplace; if the door station posts its
-events to Home Assistant (see [Events over HTTP](#events-over-http)), point its
-notification host elsewhere too. A mobile app alone is removed
+uninstall the integration from the Marketplace. Its notification host that posts
+to Home Assistant (see [Events over HTTP](#events-over-http)) is freed on the way
+out, as the door station lists an unused one; one it could not reach then keeps
+it (Home Assistant's log says so). A mobile app alone is removed
 with **Delete** in the three dots of its line, under its door station. The
 visits and the motion of a door station are forgotten with it, and the copies
 of the pictures added to its touch screen.

@@ -13,11 +13,14 @@ import asyncio
 from http import HTTPStatus
 import logging
 import socket
+from typing import Final
 
 from aiohikvision import (
+    AlarmServer,
     DoorStation,
     EventMonitor,
     EventSource,
+    Hikvision,
     HikvisionError,
     NotADoorStation,
     Setting,
@@ -67,6 +70,9 @@ from .station import IndoorStation
 from .visits import VisitLog
 
 _LOGGER = logging.getLogger(__name__)
+# A notification host that posts nowhere, as Hikvision devices list an unused one (and
+# their web page's Reset leaves it): address 0.0.0.0, port 80, path /, HTTP
+UNUSED_HOST: Final = ("0.0.0.0", 80, "/", "http")
 
 PLATFORMS = [
     Platform.BINARY_SENSOR,
@@ -370,13 +376,52 @@ async def async_remove_entry(
 ) -> None:
     """Forget what is kept of a door station that is removed.
 
-    Its visits, its motion, its pictures' copies, and the repair issue of its options.
+    Its visits, its motion, its pictures' copies, the repair issue of its options, and
+    the notification host that posts to its webhook.
     """
+    await _async_free_webhook_host(hass, entry)
     await VisitLog(hass, entry.entry_id).async_remove()
     await MotionLog(hass, entry.entry_id).async_remove()
     ir.async_delete_issue(hass, DOMAIN, sip.missing_issue_id(entry))
     assert entry.unique_id is not None  # the serial of the door station (config flow)
     await ScreenCopies(hass, entry.unique_id).async_remove()
+
+
+async def _async_free_webhook_host(
+    hass: HomeAssistant, entry: IndoorStationConfigEntry
+) -> None:
+    """Free the door station's notification host that posts to the entry's webhook.
+
+    Nothing hears that webhook once the entry is gone: the host goes back to how the
+    door station lists an unused one (its web page's Reset), the others as they are.
+    A door station that cannot be reached or refuses keeps it: the removal goes on.
+    """
+    webhook_id: str | None = entry.data.get(CONF_WEBHOOK_ID)
+    if webhook_id is None:
+        return
+    path = webhook.async_generate_path(webhook_id)
+    hik: Hikvision | None = None
+    try:
+        hik = await connect(
+            entry.data[CONF_HOST],
+            entry.data[CONF_USERNAME],
+            entry.data[CONF_PASSWORD],
+            session=async_get_clientsession(hass),
+            port=entry.data.get(CONF_PORT, DEFAULT_PORT),
+            trusted=True,
+        )
+        if hik.events is not None:
+            events = hik.events.events
+            for server in await events.alarm_servers():
+                if server.path == path:
+                    await events.set_alarm_server(AlarmServer(server.id, *UNUSED_HOST))
+    except HikvisionError as err:
+        _LOGGER.warning(
+            "%s keeps a notification host posting to its webhook: %s", entry.title, err
+        )
+    finally:
+        if hik is not None:
+            await hik.close()
 
 
 async def _address(host: str) -> str:

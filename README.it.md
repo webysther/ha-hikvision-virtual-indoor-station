@@ -184,13 +184,13 @@ Rete**), e lo rilegge. Ciò a cui quell'host inviava prima non riceve più gli
 eventi del citofono. Il sensore **Motion** è poi disponibile finché l'una o
 l'altra via li porta.
 
-Per annullare, ripunta quell'host di notifica dov'era nella pagina web del
-citofono: **Configuration → Network → Advanced Settings → HTTP(S)**, la sua parte
-**HTTP Listening** (indirizzo IP o nome host, URL, porta, protocollo; **Reset** la
-svuota), poi **Ignora** la riparazione quando torna. La pagina web mostra quella
-parte solo a un citofono che descrive i suoi host di notifica: un DS-KD8003 non lo
-fa (la sua pagina HTTP(S) ha solo le porte), quindi lì si può ripuntarlo altrove
-solo via ISAPI.
+Rimuovere il citofono libera quell'host. Per annullare prima, ripunta quell'host
+di notifica dov'era nella pagina web del citofono: **Configuration → Network →
+Advanced Settings → HTTP(S)**, la sua parte **HTTP Listening** (indirizzo IP o
+nome host, URL, porta, protocollo; **Reset** la svuota), poi **Ignora** la
+riparazione quando torna. La pagina web mostra quella parte solo a un citofono che
+descrive i suoi host di notifica: un DS-KD8003 non lo fa (la sua pagina HTTP(S) ha
+solo le porte), quindi lì si può ripuntarlo altrove solo via ISAPI.
 
 ### Opzioni
 
@@ -440,9 +440,10 @@ accetta un tono di richiamata rifiuta l'azione.
 **Impostazioni → Dispositivi e servizi → Hikvision Virtual Indoor Station**:
 **Elimina**, nei tre puntini del citofono, lo rimuove con il suo dispositivo e le
 sue entità. Poi punta la linea VoIP del citofono altrove (o disattivala), e
-disinstalla l'integrazione dal Marketplace; se il citofono invia i suoi eventi a
-Home Assistant (vedi [Eventi via HTTP](#eventi-via-http)), punta altrove anche il
-suo host di notifica. Una sola app si rimuove con
+disinstalla l'integrazione dal Marketplace. Il suo host di notifica che invia a
+Home Assistant (vedi [Eventi via HTTP](#eventi-via-http)) viene liberato
+all'uscita, come il citofono elenca uno inutilizzato; uno che non si è potuto
+raggiungere lo tiene (il log di Home Assistant lo dice). Una sola app si rimuove con
 **Elimina** nei tre puntini della sua riga, sotto il suo citofono. Le visite e il
 movimento di un citofono vengono dimenticati con lui, e le copie delle immagini
 aggiunte al suo schermo touch.

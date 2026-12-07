@@ -72,7 +72,8 @@ custom_components/hikvision_virtual_indoor_station/
                    webhook's id, a secret in the entry data); its webhook
                    (/api/webhook/<id>, local only, POST, body capped at
                    WEBHOOK_MAX_BODY), whose bodies go to the event monitor's
-                   push, as the alert stream's frames do
+                   push, as the alert stream's frames do; its removal frees
+                   the notification host posting there (UNUSED_HOST)
   sip.py           the SIP server shared by all entries (one UDP port, 5060):
                    starts with the first entry, stops with the last, hears
                    only the doors of the entries

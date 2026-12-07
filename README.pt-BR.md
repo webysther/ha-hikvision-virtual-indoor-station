@@ -177,13 +177,14 @@ rede local (**Configurações → Sistema → Rede**), e o relê. O que recebia 
 host antes deixa de receber os eventos do porteiro. O sensor **Motion** fica
 então disponível enquanto um dos dois caminhos os trouxer.
 
-Para desfazer, aponte esse host de notificação de volta para onde estava na
-página web do porteiro: **Configuration → Network → Advanced Settings →
-HTTP(S)**, na parte **HTTP Listening** (endereço IP ou nome do host, URL, porta,
-protocolo; **Reset** a esvazia), e **Ignore** o reparo quando ele voltar. A página
-web só mostra essa parte a um porteiro que descreve os hosts de notificação dele:
-um DS-KD8003 não descreve (a página HTTP(S) dele tem só as portas), então nele só
-dá para apontá-lo para outro lugar por ISAPI.
+Remover o porteiro libera esse host. Para desfazer antes, aponte esse host de
+notificação de volta para onde estava na página web do porteiro: **Configuration →
+Network → Advanced Settings → HTTP(S)**, na parte **HTTP Listening** (endereço IP
+ou nome do host, URL, porta, protocolo; **Reset** a esvazia), e **Ignore** o
+reparo quando ele voltar. A página web só mostra essa parte a um porteiro que
+descreve os hosts de notificação dele: um DS-KD8003 não descreve (a página HTTP(S)
+dele tem só as portas), então nele só dá para apontá-lo para outro lugar por
+ISAPI.
 
 ### Opções
 
@@ -427,9 +428,10 @@ chamada recusa a ação.
 **Configurações → Dispositivos e serviços → Hikvision Virtual Indoor Station**:
 **Excluir**, nos três pontinhos do porteiro, remove o porteiro com o dispositivo
 e as entidades dele. Depois aponte a linha VoIP do porteiro para outro lugar (ou
-desligue-a) e desinstale a integração pelo Marketplace; se o porteiro envia os
-eventos ao Home Assistant (veja [Eventos por HTTP](#eventos-por-http)), aponte o
-host de notificação dele para outro lugar também. Um aplicativo móvel
+desligue-a) e desinstale a integração pelo Marketplace. O host de notificação
+dele que envia ao Home Assistant (veja [Eventos por HTTP](#eventos-por-http)) é
+liberado na saída, como o porteiro lista um sem uso; um porteiro que não pôde ser
+alcançado o mantém (o log do Home Assistant diz). Um aplicativo móvel
 sozinho é removido com **Excluir** nos três pontinhos da linha dele, debaixo do
 porteiro. As visitas e o movimento de um porteiro são esquecidos junto com ele,
 e as cópias das fotos adicionadas à tela touch dele.
