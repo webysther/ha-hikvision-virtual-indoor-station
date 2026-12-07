@@ -54,12 +54,15 @@ are `YEAR.MONTH.PATCH`.
 - The dashboard is shorter: each door station's view has its card, then its
   motion and its visits side by side. The activity and the touch screen's picture
   left it; they are still on the door station's device page.
-- Accepts any aiohikvision 0.2 from 0.2.3, as Hikvision Bridge does, so the two
-  integrations share one installed library instead of asking for different
-  versions of it.
+- Requires aiohikvision 0.2.5 exactly. Hikvision Bridge accepts it, so the two
+  integrations still share one installed library.
 
 ### Fixed
 
+- 2026.12.6b1 failed to set up a door station ("'DoorStation' object has no
+  attribute 'read_voip_first'") where aiohikvision 0.2.3 was installed: it accepted
+  that release, which lacks what this version calls. It now requires 0.2.5, which
+  Home Assistant installs when it restarts.
 - The door station's access log no longer fills with Home Assistant's reads: each
   read of its CPU, once a minute, was an entry there (757 of the 913 a DS-KD8003
   held), pushing out the real accesses. **CPU usage** is now disabled by default,

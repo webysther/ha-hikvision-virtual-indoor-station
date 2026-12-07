@@ -285,14 +285,19 @@ Users' automations and dashboards depend on what the integration exposes.
 
 ## The library
 
-aiohikvision is required as a range in `manifest.json` (`requirements`) and in
-`requirements_test.txt`: from the release the integration needs up to the next minor
-version (`>=0.2.3,<0.3`), the same range as Hikvision Bridge, so both share one
-installed library. Change both together, and only once the release is on PyPI.
+aiohikvision is pinned (`==0.2.5`) in `manifest.json` (`requirements`) and in
+`requirements_test.txt`, the same line in both. Home Assistant installs a requirement
+only when the installed version does not match it: a range keeps an older release in
+place, and an integration calling something newer fails to set up (2026.12.6b1, which
+accepted 0.2.3 and called 0.2.4's `read_voip_first`). With a pin, the tests and mypy
+run on the release users get. Move the pin only once the release is on PyPI, and to
+the release every "Requires aiohikvision X" of the changelog fits in. Hikvision
+Bridge's requirement must accept the pin, so both share one installed library.
+`tests/test_requirements.py` checks all of this.
 
 From 0.2 each part of the library is an extra: require
-`aiohikvision[isapi,rtp,rtsp,sip]>=X,<Y` and, next to it, `aiosipua` at the version the
-library pins (check it again when a release in the range changes that pin). Home Assistant checks only the name and version of a requirement,
+`aiohikvision[isapi,rtp,rtsp,sip]==X` and, next to it, `aiosipua` at the version the
+library pins. Home Assistant checks only the name and version of a requirement,
 not its extras: an aiohikvision installed without `[sip]` (by another
 integration) would leave aiosipua out.
 

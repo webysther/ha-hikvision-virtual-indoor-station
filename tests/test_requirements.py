@@ -31,13 +31,13 @@ REQUIRES_LIBRARY = re.compile(rf"Requires {LIBRARY} (\d+\.\d+\.\d+)")
 
 
 def manifest_requirements() -> dict[str, Requirement]:
-    """The manifest's requirements, by name."""
+    """Read the manifest's requirements, by name."""
     lines = json.loads(MANIFEST.read_text())["requirements"]
     return {(r := Requirement(line)).name: r for line in lines}
 
 
 def pinned_release(requirement: Requirement) -> Version:
-    """The one release a requirement pins (`==`)."""
+    """Give the one release a requirement pins (`==`)."""
     (spec,) = requirement.specifier
     assert spec.operator == "==", f"{requirement} is not pinned"
     return Version(spec.version)
@@ -61,7 +61,7 @@ def test_the_tests_run_on_the_pinned_library() -> None:
 
 
 def test_aiosipua_at_the_library_s_pin() -> None:
-    """aiosipua is required at the version aiohikvision's [sip] extra pins.
+    """Require aiosipua at the version aiohikvision's [sip] extra pins.
 
     Home Assistant checks no extras: an aiohikvision installed without [sip] would
     leave aiosipua out.
