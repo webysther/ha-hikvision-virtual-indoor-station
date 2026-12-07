@@ -24,6 +24,15 @@ are `YEAR.MONTH.PATCH`.
   **Set the ringback tone** action takes a sound file (MP3, WAV, OGG...) and makes it
   the WAV the door station takes; **Remove the ringback tone** brings its own back.
   Requires aiohikvision 0.2.4.
+- Voicemail, in a door station's options and off by default: a ring nobody answers
+  within the delay (30 seconds by default, kept below the door station's SIP ring
+  duration) is answered by Home Assistant, which says your greeting through a
+  text-to-speech entity, plays a tone and records the visitor's message (30 seconds
+  at most) as a WAV in its media, kept 8 weeks. The doorbell tells it with the new
+  event `voicemail` and the message (`recording`), the Call sensor shows `voicemail`
+  meanwhile, the visits count it, and the phones get a notification. Answering or
+  talking from a card takes the call over. Recording visitors may need their consent
+  where you live: see the README.
 
 ### Changed
 

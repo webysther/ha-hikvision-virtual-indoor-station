@@ -67,8 +67,8 @@ rules:
     status: done
     comment: >-
       The README describes the options of a door station (what reads the sound and the
-      video of its calls) and the settings of each phone (do not disturb, may open the
-      door).
+      video of its calls, and its voicemail: the delay, the TTS entity and the greeting)
+      and the settings of each phone (do not disturb, may open the door).
   docs-installation-parameters: done
   entity-unavailable: done
   integration-owner: done

@@ -21,6 +21,7 @@ import asyncio
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from functools import partial
 from itertools import count
 import logging
 from pathlib import Path
@@ -130,6 +131,11 @@ def media_folder(hass: HomeAssistant) -> tuple[str, Path] | None:
     return source, Path(folders[source]) / MEDIA_FOLDER
 
 
+def message_stem(moment: datetime) -> str:
+    """Return the name of a message without its extension: when, in local time."""
+    return dt_util.as_local(moment).strftime("%Y-%m-%d_%H-%M-%S")
+
+
 def write_message(folder: Path, stem: str, data: bytes) -> str:
     """Write a message as a new file of the folder; return its name. In the executor.
 
@@ -170,13 +176,11 @@ class _Session:
     """Voicemail holds the call: nobody took it over."""
     payload_type: int = g711.PCMU
     message: bytearray = field(default_factory=bytearray)
-    recording: bool = False
     ended: bool = False
     stops: list[CALLBACK_TYPE] = field(default_factory=list)
 
     def stop(self) -> None:
         """Stop hearing the door and the limit of the message."""
-        self.recording = False
         for stop in self.stops:
             stop()
         self.stops.clear()
@@ -266,7 +270,7 @@ class Voicemail:
             )
         self._waiting = call
         self._cancel_answer = async_call_later(
-            self.hass, delay, lambda _now: self._answer(call)
+            self.hass, delay, partial(self._answer, call)
         )
         self._prepare_greeting(options)
 
@@ -277,7 +281,7 @@ class Voicemail:
         self._waiting = None
 
     @callback
-    def _answer(self, call: Call) -> None:
+    def _answer(self, call: Call, _now: datetime) -> None:
         """Answer the call once the delay is over, if it still rings."""
         self._cancel_answer = None
         self._waiting = None
@@ -297,8 +301,7 @@ class Voicemail:
         except HomeAssistantError as err:
             # Someone answered first, or the door gave up meanwhile
             _LOGGER.debug("Voicemail could not answer: %s", err)
-            if self._session is session:
-                self._session = None
+            self._session = None
             return
         if not self._playing(session):
             return
@@ -333,12 +336,11 @@ class Voicemail:
 
     def _record(self, session: _Session) -> None:
         """Record the door's sound until the message is full or the call ends."""
-        session.recording = True
         limit = MESSAGE_SECONDS * RATE
 
         @callback
         def heard(call: Call, payload: bytes) -> None:
-            if call is not session.call or not session.recording:
+            if call is not session.call:
                 return
             session.message += payload[: limit - len(session.message)]
             if len(session.message) >= limit:
@@ -346,13 +348,11 @@ class Voicemail:
 
         session.stops.append(self.station.async_add_audio_listener(heard))
         session.stops.append(
-            async_call_later(
-                self.hass, MESSAGE_SECONDS, lambda _now: self._full(session)
-            )
+            async_call_later(self.hass, MESSAGE_SECONDS, partial(self._full, session))
         )
 
     @callback
-    def _full(self, session: _Session) -> None:
+    def _full(self, session: _Session, _now: datetime | None = None) -> None:
         """Hang up: the message is as long as it may be."""
         session.stop()
         self.station.entry.async_create_background_task(
@@ -403,7 +403,7 @@ class Voicemail:
             _LOGGER.warning("No media folder to keep the visitor's message in")
             return None
         source, folder = found
-        stem = dt_util.as_local(session.answered_at).strftime("%Y-%m-%d_%H-%M-%S")
+        stem = message_stem(session.answered_at)
         pcm = g711.decode(bytes(session.message), session.payload_type)
         try:
             name = await self.hass.async_add_executor_job(
@@ -455,7 +455,9 @@ class Voicemail:
     def async_start(self) -> CALLBACK_TYPE:
         """Delete the old messages now and every day; return what stops it."""
         self._cleanup(dt_util.utcnow())
-        return async_track_time_interval(self.hass, self._cleanup, CLEANUP_INTERVAL)
+        return async_track_time_interval(
+            self.hass, self._cleanup, CLEANUP_INTERVAL, cancel_on_shutdown=True
+        )
 
     @callback
     def _cleanup(self, now: datetime) -> None:

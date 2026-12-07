@@ -71,6 +71,9 @@ atende, fala, desliga ou recusa a chamada, e abre a porta.
   inicial e som das teclas; as fotos que ela mostra quando ninguém a usa
   (adicione uma a partir de um arquivo, escolha a exibida e veja-a no Home
   Assistant); e o texto sobre elas.
+- **Caixa postal**, se você quiser (desligada por padrão): um toque que
+  ninguém atende é atendido depois de um atraso, uma saudação é dita por uma
+  entidade TTS, e o recado do visitante é gravado na mídia do Home Assistant.
 - **Os seus celulares tocam junto com a porta**: uma notificação com a foto da
   porta, mesmo em modo foco, com **Atender**, **Abrir porta** e **Recusar**.
 - **Sabe quando a porta não consegue chamar**: um sensor do registro SIP e um
@@ -81,9 +84,9 @@ atende, fala, desliga ou recusa a chamada, e abre a porta.
 - **Mostra o quanto ele está carregado**: a CPU e quantos clientes transmitem o
   vídeo dele, e para que serve cada entrada e cada saída; e a diferença entre o
   relógio dele e o do Home Assistant, com um reparo quando ela passa de minutos.
-- **Veja quando as visitas chegam**: cada visita é contada (atendida, perdida,
-  recusada), e dois gráficos mostram as horas em que a porta toca nas últimas 8
-  semanas e as visitas de cada um dos últimos 28 dias.
+- **Veja quando as visitas chegam**: cada visita é contada (atendida, um
+  recado deixado, perdida, recusada), e dois gráficos mostram as horas em que a
+  porta toca nas últimas 8 semanas e as visitas de cada um dos últimos 28 dias.
 
 ## Casos de uso
 
@@ -158,7 +161,8 @@ continuam com você. O endereço, a conta e a senha podem ser trocados depois em
 
 ### Opções
 
-**Configurar** na entrada do porteiro escolhe como as chamadas dele são lidas. O
+**Configurar** na entrada do porteiro escolhe como as chamadas dele são lidas,
+e a [caixa postal](#caixa-postal) dele (desligada por padrão). O
 padrão usa o que vem com o Home Assistant; uma mudança vale a partir da próxima
 chamada, e uma chamada em andamento continua.
 
@@ -341,6 +345,41 @@ actions:
       file: /config/www/christmas.jpg
 ```
 
+## Caixa postal
+
+Quando ninguém atende, o Home Assistant pode atender: depois de um atraso ele
+atende o toque, diz uma saudação com uma entidade de texto para fala (TTS), toca
+um bipe e grava o que o visitante diz, depois desliga. Vem desligada; ligue-a
+nas opções do porteiro (**Configurar**):
+
+| Opção | O que faz |
+| --- | --- |
+| Caixa postal | Ligada ou desligada (desligada por padrão) |
+| Atender depois de | Segundos que o porteiro toca antes de o Home Assistant atender, de 5 a 118 (30 por padrão). Deve ficar abaixo da **duração do toque SIP** do porteiro (de 30 a 120 s num DS-KD8003), depois da qual a porta desiste: as opções recusam um atraso maior, e se a duração do toque for encurtada depois, a caixa postal atende 2 s antes do fim (o log diz isso) |
+| Voz da saudação | A entidade TTS que diz a saudação (Home Assistant Cloud, Piper, Google Translate...) |
+| Saudação | O que o visitante ouve antes do bipe. Vazia: só o bipe |
+
+O recado, de no máximo 30 segundos, é um WAV na mídia do Home Assistant
+(**Mídia** > **Minha mídia** > `hikvision_virtual_indoor_station` > `voicemail`,
+com o nome de quando foi gravado), guardado por 8 semanas como as visitas e
+depois apagado. A campainha o informa com o evento `voicemail`, cujo `recording`
+é o id da fonte de mídia do recado (`media-source://media_source/local/...`,
+que um media player toca); os celulares recebem uma notificação que abre a
+mídia. Enquanto a caixa postal segura a chamada, o sensor Call fica em
+`voicemail`, e a visita é contada como um recado deixado (um visitante que vai
+embora antes do bipe é uma chamada perdida).
+
+Atender de um card enquanto isso (Atender, ou Aperte para falar depois de
+entrar) assume a chamada: a saudação ou a gravação para, e nada é guardado. Uma
+chamada atendida, recusada ou encerrada antes do atraso fica como está.
+
+> [!IMPORTANT]
+> Gravar visitantes pode exigir o consentimento deles, ou ao menos um aviso na
+> porta, onde você mora (leis de privacidade e de proteção de dados, como a LGPD
+> no Brasil ou o GDPR na União Europeia). Você é responsável por usá-la dentro da
+> lei: diga na saudação que o recado é gravado, e confira as regras locais antes
+> de ligá-la. Por isso ela vem desligada.
+
 ## Tom de chamada
 
 Enquanto o porteiro chama, o visitante ouve o tom de chamada dele. Duas ações o
@@ -513,8 +552,8 @@ com o modelo e o firmware, tendo funcionado ou não, e ele entra na tabela.
 | --- | --- |
 | Fluxo principal (câmera) | A imagem e o som da porta (RTSP), e as fotos |
 | Fluxo secundário (câmera, desativada por padrão) | O mesmo, mais leve de tocar (720p num DS-KD8003); uma câmera para cada outro fluxo do porteiro |
-| Doorbell (evento) | `ring`, `answered`, `rejected`, `missed`, `ended`, com o id da chamada |
-| Call (sensor) | `idle`, `ringing`, `answered` |
+| Doorbell (evento) | `ring`, `answered`, `rejected`, `missed`, `ended`, com o id da chamada; `voicemail`, com o recado (`recording`) |
+| Call (sensor) | `idle`, `ringing`, `answered`, `voicemail` |
 | SIP registration (diagnóstico) | Ligado enquanto o porteiro consegue chamar o Home Assistant |
 | Motion (sensor binário) | Ligado enquanto a câmera do porteiro vê movimento; só quando o porteiro avisa o movimento |
 | Open door (botão) | Um por porta cuja saída aciona uma fechadura, numerado quando o porteiro tem mais de uma porta; uma porta cuja saída toca uma campainha, ou não aciona nada, não tem |

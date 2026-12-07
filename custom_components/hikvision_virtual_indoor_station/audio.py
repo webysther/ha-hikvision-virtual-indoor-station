@@ -27,7 +27,7 @@ def mono_pcm(data: bytes, rate: int) -> bytes:
     Raise ValueError for a file without sound, or one PyAV cannot read.
     """
     try:
-        with av.open(io.BytesIO(data)) as container:
+        with av.open(io.BytesIO(data), mode="r") as container:
             if not container.streams.audio:
                 msg = "no sound in the file"
                 raise ValueError(msg)

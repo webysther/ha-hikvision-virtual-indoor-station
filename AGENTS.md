@@ -79,7 +79,9 @@ custom_components/hikvision_virtual_indoor_station/
                    the phones (subentry extension: device_id, do_not_disturb,
                    open_door); the options (rtp_parser, video_source:
                    aiohikvision's strings), applied by sip.py to the door's
-                   SipPeerProfile from the next call, without a reload
+                   SipPeerProfile from the next call, without a reload; the
+                   voicemail's (voicemail, voicemail_delay, voicemail_tts,
+                   voicemail_greeting), read at each ring
   coordinator.py   HealthCoordinator: asks the door station what its outputs
                    drive and how loaded it is once a minute; the entities are
                    unavailable while it does not answer, and the station checks
@@ -107,6 +109,15 @@ custom_components/hikvision_virtual_indoor_station/
                    (services.yaml)
   audio.py         sound files decoded with PyAV: mono 16-bit PCM at a rate,
                    and WAVs (pure, for the executor)
+  voicemail.py     Voicemail (off by default, its options): a ring still
+                   unanswered after the delay (below the door's
+                   voip_ring_time) is answered, a greeting said through a TTS
+                   entity (audio.py, G.711 frames paced into the call), a tone,
+                   then the door's sound (on_audio) recorded for 30 s at most
+                   into <media dir>/hikvision_virtual_indoor_station/voicemail/
+                   as a WAV, kept 8 weeks; the doorbell's voicemail event
+                   (recording), the call sensor's voicemail state, the visit's
+                   outcome; a card answering or talking takes the call over
   visits.py        VisitLog: each ring once its call is over (when, and how it
                    ended), kept 8 weeks in the storage of Home Assistant, with
                    the totals the counters read (sensor.py); charts.py draws
@@ -116,8 +127,8 @@ custom_components/hikvision_virtual_indoor_station/
                    the total the counter reads; drawn as the visits
   entity.py        the device of the door station, and each phone's
                    (PhoneEntity, on its subentry); event.py (the doorbell:
-                   ring, answered, rejected, missed, ended; the access: how a
-                   door opened, the alarms), sensor.py (the
+                   ring, answered, rejected, missed, ended, voicemail; the
+                   access: how a door opened, the alarms), sensor.py (the
                    call; outputs, inputs, CPU, video sessions), binary_sensor.py (SIP registration; motion, from the alert stream), button.py (open
                    each door; answer, hang up, reject), switch.py (the settings;
                    hold each door open; each phone's do not disturb),

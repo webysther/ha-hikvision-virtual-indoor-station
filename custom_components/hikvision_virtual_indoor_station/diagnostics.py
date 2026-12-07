@@ -19,6 +19,7 @@ from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 
 from . import IndoorStationConfigEntry
+from .const import CONF_VOICEMAIL_GREETING
 from .phones import extensions_of, notify_service_of
 from .version import __version__
 from .visits import Outcome
@@ -54,8 +55,9 @@ async def async_get_config_entry_diagnostics(
     return {
         "version": __version__,
         "entry": async_redact_data(dict(entry.data), TO_REDACT),
-        # How its calls are read: the choices, no address
-        "options": dict(entry.options),
+        # How its calls are read and its voicemail: the choices, no address; the
+        # greeting may name the household
+        "options": async_redact_data(dict(entry.options), {CONF_VOICEMAIL_GREETING}),
         "device": {
             "model": identity.model,
             "firmware": str(identity.firmware),

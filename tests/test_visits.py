@@ -104,7 +104,8 @@ async def test_each_visit_is_counted_and_drawn(
     hours = await chart(hass_client, BY_HOUR)
     days = await chart(hass_client, BY_DAY)
     assert '<path d="' in hours
-    for color in COLORS.values():
+    for outcome in (Outcome.ANSWERED, Outcome.REJECTED, Outcome.MISSED):
+        color = COLORS[outcome]
         assert color in hours
         assert color in days
     assert ">3</text>" in hours  # the number of visits, in the middle of the clock

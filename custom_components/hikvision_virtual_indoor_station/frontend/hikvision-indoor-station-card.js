@@ -51,8 +51,10 @@ export { CARD };
  *   answered_at?: string | null,
  *   ended_at?: string | null,
  *   video?: boolean,
+ *   voicemail?: boolean,
  * }} Call A call of the door station, as `subscribe` gives it (`video`: the door's
- *   video comes with the call, asked for on answering).
+ *   video comes with the call, asked for on answering; `voicemail`: voicemail answered
+ *   it, and answering takes it over).
  * @typedef {{ registered: boolean, doors: number[], locks?: number[], speaker: boolean,
  *   call: Call | null }} Snapshot
  *   The state of a door station, as `subscribe` gives it (IndoorStation.snapshot).
@@ -1853,6 +1855,8 @@ if (typeof customElements !== "undefined") {
         if (call.state === "answered") {
           log("call", "joined here: its sound plays on this device too");
           this.#hearDoor("call");
+          // A call voicemail holds is taken from it: its greeting or recording stops
+          if (call.voicemail) this.#send(key, callMessage(entry, call, key, this.#config?.video));
           this.#render();
           return;
         }

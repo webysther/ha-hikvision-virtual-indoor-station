@@ -68,6 +68,9 @@ hang up or refuse the call, and open the door.
 - **Manage its touch screen** (a DS-KD-TDM module): its brightness, theme, home
   page and key tone; the pictures it shows while nobody uses it (add one from a
   file, choose the one shown and see it in Home Assistant); and the text over them.
+- **Voicemail**, if you want it (off by default): a ring nobody answers is
+  answered after a delay, a greeting is said through a TTS entity, and the
+  visitor's message is recorded in Home Assistant's media.
 - **Your phones ring with the door**: a notification with the door's picture,
   through focus modes, with **Answer**, **Open door** and **Reject** on it.
 - **Knows when the door cannot call**: a sensor of the SIP registration, and a
@@ -78,9 +81,9 @@ hang up or refuse the call, and open the door.
 - **Shows how loaded it is**: its CPU and how many clients stream its video, and
   what each input and output is wired for; and how far its clock is from Home
   Assistant's, with a repair issue when it is minutes off.
-- **See when visitors come**: every visit is counted (answered, missed, refused),
-  and two charts show the hours the door rings over the last 8 weeks and the
-  visits of each of the last 28 days.
+- **See when visitors come**: every visit is counted (answered, a message left,
+  missed, refused), and two charts show the hours the door rings over the last
+  8 weeks and the visits of each of the last 28 days.
 
 ## Use cases
 
@@ -156,7 +159,8 @@ with **Reconfigure**.
 
 ### Options
 
-**Configure** on the door station's entry chooses how its calls are read. The
+**Configure** on the door station's entry chooses how its calls are read, and
+its [voicemail](#voicemail) (off by default). The
 defaults use what Home Assistant ships; a change applies from the next call,
 and a call in progress goes on.
 
@@ -333,6 +337,41 @@ actions:
       file: /config/www/christmas.jpg
 ```
 
+## Voicemail
+
+When nobody answers, Home Assistant can: after a delay it answers the ring, says
+a greeting through a text-to-speech (TTS) entity, plays a tone and records what
+the visitor says, then hangs up. It is off by default; turn it on in the door
+station's options (**Configure**):
+
+| Option | What it does |
+| --- | --- |
+| Voicemail | On or off (off by default) |
+| Answer after | Seconds the door rings before Home Assistant answers, 5 to 118 (30 by default). It must stay below the door station's **SIP ring duration** (30 to 120 s on a DS-KD8003), after which the door gives up: the options refuse a longer delay, and if the ring duration is shortened later, voicemail answers 2 s before it ends (the log says so) |
+| Voice of the greeting | The TTS entity that says the greeting (Home Assistant Cloud, Piper, Google Translate...) |
+| Greeting | What the visitor hears before the tone. Empty: the tone only |
+
+The message, 30 seconds at most, is a WAV in Home Assistant's media
+(**Media** > **My media** > `hikvision_virtual_indoor_station` > `voicemail`,
+named after when it was recorded), kept 8 weeks like the visits and then
+deleted. The doorbell tells it with the event `voicemail`, whose `recording` is
+the message's media source id (`media-source://media_source/local/...`, playable
+on a media player); the phones get a notification that opens the media. While
+voicemail holds the call the Call sensor is `voicemail`, and the visit is
+counted as a message left (a visitor who leaves before the tone is a missed
+call).
+
+Answering from a card meanwhile (Answer, or Push to talk once joined) takes the
+call over: the greeting or the recording stops, and nothing is kept. A call
+answered, refused or over before the delay is left alone.
+
+> [!IMPORTANT]
+> Recording visitors may need their consent, or at least a notice at the door,
+> where you live (privacy and data protection laws, such as the GDPR in the
+> European Union or the LGPD in Brazil). You are responsible for using it
+> lawfully: say in the greeting that the message is recorded, and check your
+> local rules before turning it on. That is why it is off by default.
+
 ## Ringback tone
 
 While the door station rings, the visitor hears its ringback tone. Two actions
@@ -500,8 +539,8 @@ with its model and firmware, whether it worked or not, and it joins the table.
 | --- | --- |
 | Main stream (camera) | The door's picture and sound (RTSP), and snapshots |
 | Sub stream (camera, disabled by default) | The same, lighter to play (720p on a DS-KD8003); one camera per other stream of the door station |
-| Doorbell (event) | `ring`, `answered`, `rejected`, `missed`, `ended`, with the call's id |
-| Call (sensor) | `idle`, `ringing`, `answered` |
+| Doorbell (event) | `ring`, `answered`, `rejected`, `missed`, `ended`, with the call's id; `voicemail`, with the message (`recording`) |
+| Call (sensor) | `idle`, `ringing`, `answered`, `voicemail` |
 | SIP registration (diagnostic) | On while the door station can call Home Assistant |
 | Motion (binary sensor) | On while the door station's camera sees motion; only when the door station notifies it |
 | Open door (button) | One per door whose output drives a lock, numbered when the door station has several doors; a door whose output rings a doorbell, or drives nothing, has none |

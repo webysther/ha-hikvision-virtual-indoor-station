@@ -71,6 +71,10 @@ parli, riagganci o rifiuti la chiamata, e apri la porta.
   pagina iniziale e suono dei tasti; le immagini che mostra quando nessuno lo usa
   (aggiungine una da un file, scegli quella mostrata e vedila in Home Assistant);
   e il testo sopra di esse.
+- **Segreteria**, se la vuoi (spenta in modo predefinito): una chiamata a cui
+  nessuno risponde riceve risposta dopo un ritardo, un saluto è detto da
+  un'entità TTS, e il messaggio del visitatore è registrato nei media di Home
+  Assistant.
 - **I tuoi telefoni suonano con la porta**: una notifica con la foto della
   porta, anche con le modalità full immersion, con **Rispondi**, **Apri porta** e
   **Rifiuta**.
@@ -82,9 +86,10 @@ parli, riagganci o rifiuti la chiamata, e apri la porta.
 - **Mostra quanto è carico**: la sua CPU e quanti client trasmettono il suo
   video, e a cosa è collegato ogni ingresso e ogni uscita; e quanto il suo orologio
   dista da quello di Home Assistant, con una riparazione quando sbaglia di minuti.
-- **Vedi quando arrivano le visite**: ogni visita è contata (risposta, persa,
-  rifiutata), e due grafici mostrano le ore in cui suona la porta nelle ultime 8
-  settimane e le visite di ciascuno degli ultimi 28 giorni.
+- **Vedi quando arrivano le visite**: ogni visita è contata (risposta, un
+  messaggio lasciato, persa, rifiutata), e due grafici mostrano le ore in cui
+  suona la porta nelle ultime 8 settimane e le visite di ciascuno degli ultimi 28
+  giorni.
 
 ## Casi d'uso
 
@@ -162,7 +167,8 @@ cambiare in seguito con **Riconfigura**.
 
 ### Opzioni
 
-**Configura** sulla voce del citofono sceglie come si leggono le sue chiamate.
+**Configura** sulla voce del citofono sceglie come si leggono le sue chiamate,
+e la sua [segreteria](#segreteria) (spenta in modo predefinito).
 Le scelte predefinite usano ciò che Home Assistant include; una modifica vale
 dalla prossima chiamata, e una chiamata in corso continua.
 
@@ -349,6 +355,43 @@ actions:
       file: /config/www/christmas.jpg
 ```
 
+## Segreteria
+
+Quando nessuno risponde, può farlo Home Assistant: dopo un ritardo risponde alla
+chiamata, dice un saluto con un'entità di sintesi vocale (TTS), suona un tono e
+registra ciò che dice il visitatore, poi riaggancia. È spenta in modo
+predefinito; si accende nelle opzioni del citofono (**Configura**):
+
+| Opzione | Cosa fa |
+| --- | --- |
+| Segreteria | Accesa o spenta (spenta in modo predefinito) |
+| Rispondi dopo | Secondi in cui il citofono squilla prima che Home Assistant risponda, da 5 a 118 (30 in modo predefinito). Deve restare sotto la **durata dello squillo SIP** del citofono (da 30 a 120 s su un DS-KD8003), dopo la quale la porta rinuncia: le opzioni rifiutano un ritardo più lungo, e se la durata dello squillo viene accorciata dopo, la segreteria risponde 2 s prima della fine (il registro lo dice) |
+| Voce del saluto | L'entità TTS che dice il saluto (Home Assistant Cloud, Piper, Google Translate...) |
+| Saluto | Ciò che il visitatore sente prima del tono. Vuoto: solo il tono |
+
+Il messaggio, al massimo 30 secondi, è un WAV nei media di Home Assistant
+(**Media** > **I miei media** > `hikvision_virtual_indoor_station` > `voicemail`,
+con il nome di quando è stato registrato), conservato 8 settimane come le visite
+e poi cancellato. Il campanello lo dice con l'evento `voicemail`, il cui
+`recording` è l'id della sorgente multimediale del messaggio
+(`media-source://media_source/local/...`, riproducibile su un lettore
+multimediale); i telefoni ricevono una notifica che apre i media. Mentre la
+segreteria tiene la chiamata il sensore Call è `voicemail`, e la visita è contata
+come un messaggio lasciato (un visitatore che se ne va prima del tono è una
+chiamata persa).
+
+Rispondere da una scheda nel frattempo (Rispondi, o Premi per parlare dopo
+essersi uniti) prende la chiamata: il saluto o la registrazione si ferma, e non
+si conserva nulla. Una chiamata a cui si risponde, rifiutata o finita prima del
+ritardo non viene toccata.
+
+> [!IMPORTANT]
+> Registrare i visitatori può richiedere il loro consenso, o almeno un avviso
+> alla porta, dove vivi (leggi sulla privacy e sulla protezione dei dati, come il
+> GDPR nell'Unione europea). Sei tu responsabile di usarla nel rispetto della
+> legge: di' nel saluto che il messaggio viene registrato, e verifica le regole
+> locali prima di accenderla. Per questo è spenta in modo predefinito.
+
 ## Tono di richiamata
 
 Mentre il citofono squilla, il visitatore sente il suo tono di richiamata. Due
@@ -531,8 +574,8 @@ con il modello e il firmware, che abbia funzionato o no, ed entra nella tabella.
 | --- | --- |
 | Flusso principale (telecamera) | L'immagine e il suono della porta (RTSP), e le foto |
 | Flusso secondario (telecamera, disattivata di default) | Lo stesso, più leggero da riprodurre (720p su un DS-KD8003); una telecamera per ogni altro flusso del citofono |
-| Doorbell (evento) | `ring`, `answered`, `rejected`, `missed`, `ended`, con l'id della chiamata |
-| Call (sensore) | `idle`, `ringing`, `answered` |
+| Doorbell (evento) | `ring`, `answered`, `rejected`, `missed`, `ended`, con l'id della chiamata; `voicemail`, con il messaggio (`recording`) |
+| Call (sensore) | `idle`, `ringing`, `answered`, `voicemail` |
 | SIP registration (diagnostica) | Acceso finché il citofono può chiamare Home Assistant |
 | Motion (sensore binario) | Acceso finché la telecamera del citofono vede movimento; solo quando il citofono segnala il movimento |
 | Open door (pulsante) | Uno per porta la cui uscita comanda una serratura, numerati quando il citofono ha più porte; una porta la cui uscita suona un campanello, o non comanda nulla, non ne ha |

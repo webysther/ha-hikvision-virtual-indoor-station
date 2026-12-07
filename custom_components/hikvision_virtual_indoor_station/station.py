@@ -278,7 +278,7 @@ class IndoorStation:
         The door gives up a call it rang for that long (its VoIP line's ring duration).
         """
         settings = self.settings
-        if settings is None:
+        if settings is None:  # pragma: no cover (read before the door can ring)
             return None
         for setting in settings.settings:
             if setting.key == RING_TIME_SETTING:
@@ -830,7 +830,7 @@ class IndoorStation:
         await self.screen.async_refresh()
 
     async def async_ringback_limits(self) -> RingbackLimits:
-        """What the door station takes as a ringback tone; one without any is refused."""
+        """Return what the door takes as a ringback tone; refuse one taking none."""
         try:
             limits = await self.door.read_ringback_limits()
         except HikvisionError as err:

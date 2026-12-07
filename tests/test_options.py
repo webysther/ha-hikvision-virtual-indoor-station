@@ -28,6 +28,8 @@ from .conftest import DOOR_IP, ENTRY_DATA, UNIQUE_ID, FakeCallServer
 
 AIORTC = {CONF_RTP_PARSER: "aiortc", CONF_VIDEO_SOURCE: "aiortc"}
 DEFAULTS = {CONF_RTP_PARSER: "stdlib", CONF_VIDEO_SOURCE: "pyav"}
+# The voicemail, off, as the form suggests it
+VOICEMAIL_OFF = {"voicemail": False, "voicemail_delay": 30}
 
 FIND_SPEC = importlib.util.find_spec
 
@@ -99,8 +101,12 @@ def pip(hass: HomeAssistant) -> Generator[Pip]:
 
 
 def schema_values(schema: dict[Any, Any]) -> dict[str, str]:
-    """Return the values a form suggests."""
-    return {str(key): key.description["suggested_value"] for key in schema}
+    """Return the values a form suggests (the fields left empty are left out)."""
+    return {
+        str(key): key.description["suggested_value"]
+        for key in schema
+        if key.description is not None
+    }
 
 
 def _issue(hass: HomeAssistant, entry: MockConfigEntry) -> ir.IssueEntry | None:
@@ -134,7 +140,7 @@ async def test_choosing_how_the_calls_are_read(
     result = await hass.config_entries.options.async_init(loaded.entry_id)
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "init"
-    assert schema_values(result["data_schema"].schema) == DEFAULTS
+    assert schema_values(result["data_schema"].schema) == {**DEFAULTS, **VOICEMAIL_OFF}
 
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], user_input=AIORTC
@@ -142,7 +148,7 @@ async def test_choosing_how_the_calls_are_read(
     await hass.async_block_till_done()
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert loaded.options == AIORTC
+    assert loaded.options == {**AIORTC, **VOICEMAIL_OFF}
     profile = server.profiles[DOOR_IP]
     assert (profile.rtp_parser, profile.video_source) == (
         RtpParser.AIORTC,
@@ -152,7 +158,7 @@ async def test_choosing_how_the_calls_are_read(
     assert door.read_info.call_count == 1
     # The form shows what is chosen
     result = await hass.config_entries.options.async_init(loaded.entry_id)
-    assert schema_values(result["data_schema"].schema) == AIORTC
+    assert schema_values(result["data_schema"].schema) == {**AIORTC, **VOICEMAIL_OFF}
 
 
 @pytest.mark.usefixtures("without_aiortc")

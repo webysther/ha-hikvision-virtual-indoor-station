@@ -376,7 +376,7 @@ async def test_diagnostics(
     # How many visits, never when
     assert data["visits"] == {
         "kept": 0,
-        "total": {"answered": 0, "rejected": 0, "missed": 0},
+        "total": {"answered": 0, "rejected": 0, "missed": 0, "voicemail": 0},
     }
     assert data["motion"] == {"quarters_kept": 0, "total": 0}
     # The device's report (aiohikvision's, anonymized), and the streams
