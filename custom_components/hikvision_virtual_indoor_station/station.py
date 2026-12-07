@@ -614,16 +614,6 @@ class IndoorStation:
             data={"entry_id": self.entry.entry_id},
         )
 
-    @property
-    def hears_webhook(self) -> bool:
-        """Whether what the door station posts to the webhook reaches its event monitor.
-
-        Its monitor takes posts from aiohikvision 0.2.5 (EventMonitor.push); the range
-        the manifest requires still lets an older 0.2 be installed (by another
-        integration), whose monitor would fail on every post.
-        """
-        return self.events is not None and hasattr(self.events, "push")
-
     @callback
     def async_check_webhook(self) -> None:
         """Say when the door station does not post its events to the entry's webhook.
@@ -634,12 +624,7 @@ class IndoorStation:
         reads them).
         """
         settings = self.settings.data if self.settings is not None else None
-        # Without a library that takes posts, pointing the door here brings nothing
-        servers = (
-            settings.alarm_servers
-            if settings is not None and self.hears_webhook
-            else ()
-        )
+        servers = settings.alarm_servers if settings is not None else ()
         url = self.webhook_url()
         slot = next((s for s in servers if self.posts_to_webhook(s, url)), None)
         if slot != self.webhook_slot:

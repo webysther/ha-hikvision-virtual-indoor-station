@@ -66,12 +66,6 @@ def events(door: MagicMock) -> FakeEvents:
 
 
 @pytest.fixture
-def without_push(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Give the door station's events the monitor of aiohikvision before 0.2.5."""
-    monkeypatch.delattr(FakeEvents, "push")
-
-
-@pytest.fixture
 async def internal_url(hass: HomeAssistant) -> None:
     """Give Home Assistant its address on the local network."""
     await async_process_ha_core_config(hass, {"internal_url": HA_URL})
@@ -159,26 +153,6 @@ async def test_a_body_too_large_is_refused(
         )
         assert response.status == 200
     assert events.pushed == [(b"x" * 16, "application/xml")]
-
-
-@pytest.mark.usefixtures("internal_url")
-@pytest.mark.usefixtures("without_push")
-async def test_a_library_that_takes_no_posts(
-    hass: HomeAssistant,
-    entry: MockConfigEntry,
-    events: FakeEvents,
-    hass_client_no_auth: ClientSessionGenerator,
-    issue_registry: ir.IssueRegistry,
-) -> None:
-    """Before aiohikvision 0.2.5 a monitor has no push: posts left, nothing asked."""
-    await set_up(hass, entry)
-    client = await hass_client_no_auth()
-    response = await client.post(PATH, data=b"<EventNotificationAlert/>")
-    assert response.status == 200
-    assert events.pushed == []
-    station = entry.runtime_data
-    assert not station.hears_webhook
-    assert issue_registry.async_get_issue(DOMAIN, station.webhook_issue_id) is None
 
 
 @pytest.mark.usefixtures("internal_url")

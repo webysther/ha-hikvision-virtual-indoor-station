@@ -309,16 +309,11 @@ def _receive_events(
             body += chunk
             if len(body) > WEBHOOK_MAX_BODY:
                 return web.Response(status=HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
-        if station.events is not None and station.hears_webhook:
+        if station.events is not None:
             taken = station.events.push(
                 body, request.headers.get(hdrs.CONTENT_TYPE, "")
             )
             _LOGGER.debug("%s posted %d event(s)", entry.title, taken)
-        elif station.events is not None:
-            _LOGGER.debug(
-                "%s posted events, left: aiohikvision before 0.2.5 takes no posts",
-                entry.title,
-            )
         return web.Response(status=HTTPStatus.OK)
 
     webhook.async_register(
