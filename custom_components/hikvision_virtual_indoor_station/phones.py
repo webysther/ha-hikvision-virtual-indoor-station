@@ -3,7 +3,8 @@
 Each phone is an extension of the door station (a subentry). Its notification shows
 the door, and its buttons answer (in the indoor station panel, where the call's sound
 plays), open the door or refuse the call. When the call is answered elsewhere, missed
-or over, the notification is taken back.
+or over, the notification is taken back. When a visitor leaves a message on voicemail,
+another notification says so, and opens Home Assistant's media, where it is kept.
 
 The notification goes through the notify service of the Home Assistant app on the
 phone. mobile_app has no public way to that service: it names it after the phone's
@@ -67,6 +68,8 @@ ACTION_REJECT: Final = "REJECT"
 ACTION_URI: Final = "URI"
 # The repair issue of a phone that left Home Assistant (one per phone).
 ISSUE_PHONE_GONE: Final = "phone_gone"
+# Where a message left on voicemail is played: the media panel of Home Assistant.
+MEDIA_PANEL: Final = "/media-browser"
 # The Android channel of the rings: their own, so that their sound and importance can be
 # set apart from the other notifications of Home Assistant.
 ANDROID_CHANNEL: Final = "Door station"
@@ -147,6 +150,7 @@ class Phones:
         )
         stops = [
             self.station.async_add_call_listener(self._call_changed),
+            self.station.voicemail.async_add_listener(self._message_left),
             self.hass.bus.async_listen(ACTION_EVENT, self._action),
             # A phone removed from Home Assistant
             self.hass.bus.async_listen(
@@ -226,6 +230,14 @@ class Phones:
     def _ring(self, call: Call) -> None:
         token = call_token(call.id)
         services: list[str] = []
+        for extension, service in self._phones():
+            services.append(service)
+            self._send(service, self._ring_message(token, extension))
+        self._rung[call.id] = services
+
+    def _phones(self) -> list[tuple[Extension, str]]:
+        """Return the phones to notify (not in do not disturb), with their services."""
+        phones = []
         for extension in extensions_of(self.station.entry):
             if extension.do_not_disturb:
                 continue
@@ -233,9 +245,29 @@ class Phones:
             if service is None:
                 _LOGGER.debug("Phone %s has no notify service", extension.device_id)
                 continue
-            services.append(service)
-            self._send(service, self._ring_message(token, extension))
-        self._rung[call.id] = services
+            phones.append((extension, service))
+        return phones
+
+    @callback
+    def _message_left(self, call: Call, recording: str | None) -> None:
+        """Tell the phones that a visitor left a message; a tap opens the media."""
+        if recording is None:
+            return
+        message = {
+            "title": self.station.entry.title,
+            "message": self._text(
+                "event.doorbell.state_attributes.event_type.state.voicemail",
+                "Message left",
+            ),
+            "data": {
+                "tag": self._tag(call_token(call.id)),
+                "url": MEDIA_PANEL,  # iOS
+                "clickAction": MEDIA_PANEL,  # Android
+                "channel": ANDROID_CHANNEL,
+            },
+        }
+        for _extension, service in self._phones():
+            self._send(service, message)
 
     def _tag(self, token: str) -> str:
         """Return the tag of a call's notifications: one per call, taken back by it."""

@@ -30,3 +30,26 @@ remove_screen_picture:
       example: welcome
       selector:
         text:
+set_ringback_tone:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: hikvision_virtual_indoor_station
+    file:
+      required: true
+      example: /config/www/chime.mp3
+      selector:
+        text:
+    name:
+      example: chime
+      selector:
+        text:
+remove_ringback_tone:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: hikvision_virtual_indoor_station

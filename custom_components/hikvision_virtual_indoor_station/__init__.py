@@ -183,6 +183,8 @@ async def async_setup_entry(
     entry.async_on_unload(entry.add_update_listener(_async_entry_updated))
     # The phones ring with the door station
     entry.async_on_unload(await Phones(hass, station).async_start())
+    # The voicemail's messages older than the visits are deleted, now and every day
+    entry.async_on_unload(station.voicemail.async_start())
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _LOGGER.debug("%s", "\n  ".join(station.summary()))
     return True

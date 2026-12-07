@@ -102,7 +102,11 @@ custom_components/hikvision_virtual_indoor_station/
                    select and image of the picture shown, text.py (its text)
                    and a switch (whether it shows)
   services.py      the actions: add_screen_picture (a file Home Assistant may
-                   read) and remove_screen_picture (services.yaml)
+                   read) and remove_screen_picture; set_ringback_tone (a sound
+                   made a WAV, ringback.py) and remove_ringback_tone
+                   (services.yaml)
+  audio.py         sound files decoded with PyAV: mono 16-bit PCM at a rate,
+                   and WAVs (pure, for the executor)
   visits.py        VisitLog: each ring once its call is over (when, and how it
                    ended), kept 8 weeks in the storage of Home Assistant, with
                    the totals the counters read (sensor.py); charts.py draws

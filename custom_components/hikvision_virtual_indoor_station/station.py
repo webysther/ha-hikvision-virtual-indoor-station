@@ -3,7 +3,8 @@
 The call itself lives in the SIP server (aiohikvision's ``CallServer``); the station
 keeps the latest call of its door, tells the entities and the cards when it changes, and
 carries out the commands: answer, hang up, reject (each naming the call, so a late click
-never touches the next call), and open a door.
+never touches the next call), and open a door. Its voicemail answers the rings nobody
+answers, when its options want it (voicemail.py).
 """
 
 from __future__ import annotations
@@ -45,6 +46,7 @@ from .const import (
     CALL_ANSWERED,
     CALL_IDLE,
     CALL_RINGING,
+    CALL_VOICEMAIL,
     CLOCK_TOLERANCE,
     DOMAIN,
     SIP_KEEPALIVE_TIMEOUT,
@@ -53,6 +55,7 @@ from .const import (
 from .motion import MotionLog
 from .screen import ScreenCopies
 from .visits import VisitLog
+from .voicemail import Voicemail
 
 if TYPE_CHECKING:
     from aiohikvision import (
@@ -60,6 +63,7 @@ if TYPE_CHECKING:
         EventMonitor,
         EventSource,
         Registration,
+        RingbackLimits,
         Stream,
         Streaming,
     )
@@ -77,6 +81,8 @@ TOKEN_LENGTH: Final = 16
 # The page of a door station's web interface (DS-KD8003, V3.7.3) where its sub modules,
 # the touch screen among them, are set
 SUB_MODULES_PAGE: Final = "/doc/index.html#/config/door/subModuleConfig"
+# aiohikvision's setting of how long the door station rings its VoIP line (seconds)
+RING_TIME_SETTING: Final = "voip_ring_time"
 
 
 def call_token(call_id: str) -> str:
@@ -152,6 +158,8 @@ class IndoorStation:
         self.visits = VisitLog(hass, entry.entry_id)
         # How often its camera saw motion (followed while it notifies motion)
         self.motion_log = MotionLog(hass, entry.entry_id)
+        # Answers the rings nobody answers, when its options want it
+        self.voicemail = Voicemail(hass, self)
         # When the door's last keepalive arrived, and since when it is unheard
         self.last_heard: float | None = None
         self._unheard_since = time.monotonic()
@@ -256,10 +264,28 @@ class IndoorStation:
 
     @property
     def call_state(self) -> str:
-        """idle, ringing or answered."""
+        """idle, ringing, answered, or voicemail (answered by it)."""
         if self.call is None or self.call.state is CallState.ENDED:
             return CALL_IDLE
-        return CALL_ANSWERED if self.call.state is CallState.ANSWERED else CALL_RINGING
+        if self.call.state is CallState.RINGING:
+            return CALL_RINGING
+        return CALL_VOICEMAIL if self.voicemail.holds(self.call) else CALL_ANSWERED
+
+    @property
+    def ring_time(self) -> int | None:
+        """How long the door station rings Home Assistant (seconds); None unread.
+
+        The door gives up a call it rang for that long (its VoIP line's ring duration).
+        """
+        settings = self.settings
+        if settings is None:
+            return None
+        for setting in settings.settings:
+            if setting.key == RING_TIME_SETTING:
+                value = settings.data.values.get(setting.ref)
+                read = setting.read(value) if value is not None else None
+                return read if isinstance(read, int) else None
+        return None
 
     @property
     def registered(self) -> bool:
@@ -355,6 +381,8 @@ class IndoorStation:
                 "end_reason": call.end_reason.value if call.end_reason else None,
                 # The door's video comes with the call (asked for on answering)
                 "video": call.receives_video,
+                # Voicemail answered it: answering it from a card takes it over
+                "voicemail": self.voicemail.holds(call),
                 "started_at": _iso(wall_clock(call.started_at)),
                 "answered_at": _iso(wall_clock(call.answered_at)),
                 "ended_at": _iso(wall_clock(call.ended_at)),
@@ -426,7 +454,26 @@ class IndoorStation:
     def call_changed(self, call: Call) -> None:
         """Take a change of a call of this door: it rang, was answered or ended."""
         self.call = call
-        self.visits.record(call, wall_clock(call.started_at))
+        self.voicemail.call_changed(call)
+        self.visits.record(
+            call, wall_clock(call.started_at), self.voicemail.outcome(call)
+        )
+        self._tell(call)
+
+    @callback
+    def take_over(self, call: Call) -> bool:
+        """Take a call from voicemail: a person answers it; False if it holds none.
+
+        The greeting or the recording stops, and the entities and the cards are told
+        that the call is answered.
+        """
+        if not self.voicemail.take_over(call):
+            return False
+        self._tell(call)
+        return True
+
+    @callback
+    def _tell(self, call: Call) -> None:
         for listener in list(self._call_listeners):
             listener(call)
         self._notify()
@@ -582,13 +629,27 @@ class IndoorStation:
         return self.sip
 
     async def async_answer(
-        self, call_id: str | None = None, *, video: bool = False
+        self,
+        call_id: str | None = None,
+        *,
+        video: bool = False,
+        voicemail: bool = False,
     ) -> Call:
         """Answer the ringing call; the first who answers takes it.
 
         ``video`` asks for the door's video with the call (SIP), for a card that shows
-        it; the call is answered without it when it cannot come.
+        it; the call is answered without it when it cannot come. A person answering a
+        call voicemail holds takes it over (it is already answered); ``voicemail`` is
+        voicemail itself answering.
         """
+        held = self.call
+        if (
+            not voicemail
+            and held is not None
+            and call_id in (None, held.id)
+            and self.take_over(held)
+        ):
+            return held
         call = self._live_call(call_id, CallState.RINGING, "no_ringing_call")
         try:
             return await self._server().calls.answer(
@@ -768,6 +829,42 @@ class IndoorStation:
             raise self._screen_failed(err) from err
         await self.screen.async_refresh()
 
+    async def async_ringback_limits(self) -> RingbackLimits:
+        """What the door station takes as a ringback tone; one without any is refused."""
+        try:
+            limits = await self.door.read_ringback_limits()
+        except HikvisionError as err:
+            raise self._ringback_failed(err) from err
+        if limits is None:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="no_ringback",
+                translation_placeholders={"name": self.entry.title},
+            )
+        return limits
+
+    async def async_set_ringback(self, name: str, wav: bytes) -> None:
+        """Make a WAV the ringback tone of the door station (it is read back)."""
+        try:
+            await self.door.set_ringback(name, wav)
+        except HikvisionError as err:
+            raise self._ringback_failed(err) from err
+
+    async def async_remove_ringback(self) -> None:
+        """Leave the door station without a ringback tone (it is read back)."""
+        try:
+            await self.door.remove_ringback()
+        except HikvisionError as err:
+            raise self._ringback_failed(err) from err
+
+    @staticmethod
+    def _ringback_failed(err: HikvisionError) -> HomeAssistantError:
+        return HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="ringback_failed",
+            translation_placeholders={"error": str(err)},
+        )
+
     @staticmethod
     def _screen_failed(err: HikvisionError) -> HomeAssistantError:
         return HomeAssistantError(
@@ -778,6 +875,7 @@ class IndoorStation:
 
     async def async_close(self) -> None:
         """End the talk and the RTSP sessions, write the logs, drop the issues."""
+        self.voicemail.async_stop()
         ir.async_delete_issue(self.hass, DOMAIN, self.issue_id)
         ir.async_delete_issue(self.hass, DOMAIN, self.clock_issue_id)
         ir.async_delete_issue(self.hass, DOMAIN, self.priority_issue_id)

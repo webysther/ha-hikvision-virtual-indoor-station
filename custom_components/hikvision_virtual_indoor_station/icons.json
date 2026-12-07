@@ -55,7 +55,8 @@
                             "answered": "mdi:phone-in-talk",
                             "rejected": "mdi:phone-cancel",
                             "missed": "mdi:phone-missed",
-                            "ended": "mdi:phone-hangup"
+                            "ended": "mdi:phone-hangup",
+                            "voicemail": "mdi:voicemail"
                         }
                     }
                 }
@@ -270,7 +271,8 @@
                 "state": {
                     "idle": "mdi:phone-outline",
                     "ringing": "mdi:phone-ring",
-                    "answered": "mdi:phone-in-talk"
+                    "answered": "mdi:phone-in-talk",
+                    "voicemail": "mdi:voicemail"
                 }
             },
             "visits": {
@@ -381,6 +383,12 @@
         },
         "remove_screen_picture": {
             "service": "mdi:image-remove"
+        },
+        "set_ringback_tone": {
+            "service": "mdi:music-note-plus"
+        },
+        "remove_ringback_tone": {
+            "service": "mdi:music-note-off"
         }
     }
 }

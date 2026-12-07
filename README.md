@@ -333,6 +333,22 @@ actions:
       file: /config/www/christmas.jpg
 ```
 
+## Ringback tone
+
+While the door station rings, the visitor hears its ringback tone. Two actions
+change it:
+
+| Action | Field | What it does |
+| --- | --- | --- |
+| `hikvision_virtual_indoor_station.set_ringback_tone` | `config_entry_id` | The door station |
+| | `file` | The sound (MP3, WAV, OGG...): a file in a folder Home Assistant may read (`allowlist_external_dirs`, which holds `/config/www`) |
+| | `name` (optional) | Its name, in letters, digits, `-` and `_`; the file's name by default |
+| `hikvision_virtual_indoor_station.remove_ringback_tone` | `config_entry_id` | The door station, which rings with its own tone again |
+
+The sound is made the WAV the door station takes first: mono, 8 kHz, cut to its
+size (800 KiB on a DS-KD8003, some 50 seconds). A door station that takes no
+ringback tone refuses the action.
+
 ## Removal
 
 **Settings → Devices & services → Hikvision Virtual Indoor Station**: **Delete**

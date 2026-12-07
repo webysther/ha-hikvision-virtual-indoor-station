@@ -1,7 +1,8 @@
 """The commands of the cards: the state of the door, the call, the doors, and talking.
 
 Talking goes where the door station plays it: during an answered call, with the call
-(SIP, in 40 ms packets); otherwise through its speaker (ISAPI two-way audio). The
+(SIP, in 40 ms packets; in a call voicemail answered, it takes the call over); otherwise
+through its speaker (ISAPI two-way audio). The
 browser sends 20 ms G.711 frames either way, in the variant the "started" event names.
 
 Listening to an answered call gets the door's sound as it sends it over SIP: 40 ms of
@@ -323,7 +324,12 @@ class _Talk:
 def _talk_with_call(
     talk: _Talk, station: IndoorStation, call: Call, codec: str
 ) -> None:
-    """Send the microphone with the answered call (SIP)."""
+    """Send the microphone with the answered call (SIP).
+
+    Talking in a call voicemail answered takes it over: its greeting or its recording
+    stops.
+    """
+    station.take_over(call)
 
     @callback
     def call_changed(changed: Call) -> None:

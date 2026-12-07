@@ -349,6 +349,22 @@ actions:
       file: /config/www/christmas.jpg
 ```
 
+## Tono di richiamata
+
+Mentre il citofono squilla, il visitatore sente il suo tono di richiamata. Due
+azioni lo cambiano:
+
+| Azione | Campo | Cosa fa |
+| --- | --- | --- |
+| `hikvision_virtual_indoor_station.set_ringback_tone` | `config_entry_id` | Il citofono |
+| | `file` | Il suono (MP3, WAV, OGG...): un file in una cartella che Home Assistant può leggere (`allowlist_external_dirs`, che contiene `/config/www`) |
+| | `name` (opzionale) | Il suo nome, in lettere, cifre, `-` e `_`; di default il nome del file |
+| `hikvision_virtual_indoor_station.remove_ringback_tone` | `config_entry_id` | Il citofono, che torna a squillare con il suo tono |
+
+Prima il suono diventa il WAV che il citofono accetta: mono, 8 kHz, tagliato alla
+sua dimensione (800 KiB su un DS-KD8003, circa 50 secondi). Un citofono che non
+accetta un tono di richiamata rifiuta l'azione.
+
 ## Rimozione
 
 **Impostazioni → Dispositivi e servizi → Hikvision Virtual Indoor Station**:

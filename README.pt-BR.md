@@ -341,6 +341,22 @@ actions:
       file: /config/www/christmas.jpg
 ```
 
+## Tom de chamada
+
+Enquanto o porteiro chama, o visitante ouve o tom de chamada dele. Duas ações o
+mudam:
+
+| Ação | Campo | O que faz |
+| --- | --- | --- |
+| `hikvision_virtual_indoor_station.set_ringback_tone` | `config_entry_id` | O porteiro |
+| | `file` | O som (MP3, WAV, OGG...): um arquivo numa pasta que o Home Assistant pode ler (`allowlist_external_dirs`, que inclui `/config/www`) |
+| | `name` (opcional) | O nome dele, em letras, números, `-` e `_`; por padrão, o nome do arquivo |
+| `hikvision_virtual_indoor_station.remove_ringback_tone` | `config_entry_id` | O porteiro, que volta a chamar com o tom dele |
+
+Antes, o som vira o WAV que o porteiro aceita: mono, 8 kHz, cortado no tamanho
+dele (800 KiB num DS-KD8003, uns 50 segundos). Um porteiro que não aceita tom de
+chamada recusa a ação.
+
 ## Remoção
 
 **Configurações → Dispositivos e serviços → Hikvision Virtual Indoor Station**:

@@ -25,12 +25,13 @@ FONT_SIZE: Final = 11
 
 COLORS: Final = {
     Outcome.ANSWERED: "#43a047",
+    Outcome.VOICEMAIL: "#039be5",
     Outcome.MISSED: "#ffa600",
     Outcome.REJECTED: "#db4437",
 }
-"""The colours of the outcomes: the defaults of Home Assistant's success, warning and
-error colours, which the card uses for its keys."""
-ORDER: Final = (Outcome.ANSWERED, Outcome.MISSED, Outcome.REJECTED)
+"""The colours of the outcomes: the defaults of Home Assistant's success, info, warning
+and error colours, which the card uses for its keys and its chips."""
+ORDER: Final = (Outcome.ANSWERED, Outcome.VOICEMAIL, Outcome.MISSED, Outcome.REJECTED)
 """How the outcomes stack: from the centre of the clock, from the bottom of a bar."""
 LAYERS: Final = tuple(COLORS[outcome] for outcome in ORDER)
 """The layers of the charts of the visits: the colours of the outcomes, in order."""

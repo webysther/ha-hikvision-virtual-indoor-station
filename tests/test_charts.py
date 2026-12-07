@@ -84,7 +84,8 @@ def test_the_clock_of_the_visits() -> None:
     labels = texts(svg)
     assert labels[:8] == ["0", "3", "6", "9", "12", "15", "18", "21"]
     assert "4" in labels  # the number of visits
-    assert labels[-6:] == ["2", "50%", "1", "25%", "1", "25%"]
+    # Answered, voicemail, missed, refused
+    assert labels[-8:] == ["2", "50%", "0", "0%", "1", "25%", "1", "25%"]
 
 
 def test_the_days_of_the_visits() -> None:

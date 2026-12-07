@@ -1,9 +1,9 @@
 """The visits of a door station: each ring, once its call is over, kept for the charts.
 
-A visit is when the door rang and how its call ended (answered, rejected, missed): no
-caller, no Call-ID. The visits of the last HISTORY_DAYS are kept in the storage of Home
-Assistant, with a count of every visit ever, which the counters read: the recorder may
-keep less, or leave the doorbell out.
+A visit is when the door rang and how its call ended (answered, rejected, missed, or a
+message left on voicemail): no caller, no Call-ID. The visits of the last HISTORY_DAYS
+are kept in the storage of Home Assistant, with a count of every visit ever, which the
+counters read: the recorder may keep less, or leave the doorbell out.
 """
 
 from __future__ import annotations
@@ -36,6 +36,8 @@ class Outcome(StrEnum):
     ANSWERED = "answered"
     REJECTED = "rejected"
     MISSED = "missed"
+    VOICEMAIL = "voicemail"
+    """Voicemail answered it, and the visitor left a message."""
 
     @classmethod
     def of(cls, call: Call) -> Outcome:
@@ -139,12 +141,17 @@ class VisitLog:
         return lambda: self._listeners.remove(listener)
 
     @callback
-    def record(self, call: Call, rang_at: datetime) -> None:
-        """Add the visit of a call once it is over (once, however often it is told)."""
+    def record(
+        self, call: Call, rang_at: datetime, outcome: Outcome | None = None
+    ) -> None:
+        """Add the visit of a call once it is over (once, however often it is told).
+
+        ``outcome`` is how voicemail ended a call it answered; others tell by the call.
+        """
         if call.state is not CallState.ENDED or call is self._last_call:
             return
         self._last_call = call
-        self.add(Visit(rang_at, Outcome.of(call)))
+        self.add(Visit(rang_at, outcome or Outcome.of(call)))
 
     @callback
     def add(self, visit: Visit) -> None:

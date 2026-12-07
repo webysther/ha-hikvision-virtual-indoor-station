@@ -20,6 +20,10 @@ are `YEAR.MONTH.PATCH`.
   video codec, resolution, frame rate, bitrate control (variable or constant), video
   quality, maximum bitrate (kbit/s) and audio codec, for the main and the sub
   stream, among the choices the door station offers. Requires aiohikvision 0.2.4.
+- Your own ringback tone, what a visitor hears while the door station rings: the
+  **Set the ringback tone** action takes a sound file (MP3, WAV, OGG...) and makes it
+  the WAV the door station takes; **Remove the ringback tone** brings its own back.
+  Requires aiohikvision 0.2.4.
 
 ### Changed
 

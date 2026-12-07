@@ -4,6 +4,9 @@ mypy==2.4.1
 ruff==0.14.4
 # Requirement of Home Assistant's camera, not installed by the test harness
 PyTurboJPEG==1.8.3
+# Requirement of Home Assistant's TTS (the voicemail's greeting), not installed by the
+# test harness
+mutagen==1.48.1
 # Requirement of the integration (manifest.json), not installed by the test harness.
 aiohikvision[isapi,rtp,rtsp,sip]>=0.2.3,<0.3
 aiosipua==0.7.1

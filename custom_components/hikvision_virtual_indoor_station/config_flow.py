@@ -22,6 +22,7 @@ from aiohikvision.isapi.wire.faults import (
 )
 from homeassistant.config_entries import (
     ConfigEntry,
+    ConfigEntryState,
     ConfigFlow,
     ConfigFlowResult,
     ConfigSubentryFlow,
@@ -39,11 +40,19 @@ from homeassistant.core import callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     DeviceSelector,
     DeviceSelectorConfig,
+    EntitySelector,
+    EntitySelectorConfig,
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
+    TextSelector,
+    TextSelectorConfig,
 )
 import probatio
 
@@ -52,6 +61,10 @@ from .const import (
     CONF_OPEN_DOOR,
     CONF_RTP_PARSER,
     CONF_VIDEO_SOURCE,
+    CONF_VOICEMAIL,
+    CONF_VOICEMAIL_DELAY,
+    CONF_VOICEMAIL_GREETING,
+    CONF_VOICEMAIL_TTS,
     DEFAULT_PORT,
     DEFAULT_USERNAME,
     DOMAIN,
@@ -63,6 +76,13 @@ from .sip import (
     DEFAULT_VIDEO_SOURCE,
     async_install_choices,
     call_choices,
+)
+from .voicemail import (
+    DEFAULT_DELAY,
+    MAX_DELAY,
+    MIN_DELAY,
+    RING_MARGIN,
+    VoicemailOptions,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -122,6 +142,23 @@ OPTIONS_SCHEMA = probatio.Schema(
                 translation_key=CONF_VIDEO_SOURCE,
                 mode=SelectSelectorMode.LIST,
             )
+        ),
+        # Voicemail: off by default; after the delay, the greeting, then the message
+        probatio.Required(CONF_VOICEMAIL, default=False): BooleanSelector(),
+        probatio.Required(CONF_VOICEMAIL_DELAY, default=DEFAULT_DELAY): NumberSelector(
+            NumberSelectorConfig(
+                min=MIN_DELAY,
+                max=MAX_DELAY,
+                step=1,
+                unit_of_measurement="s",
+                mode=NumberSelectorMode.BOX,
+            )
+        ),
+        probatio.Optional(CONF_VOICEMAIL_TTS): EntitySelector(
+            EntitySelectorConfig(domain="tts")
+        ),
+        probatio.Optional(CONF_VOICEMAIL_GREETING): TextSelector(
+            TextSelectorConfig(multiline=True)
         ),
     }
 )
@@ -287,27 +324,74 @@ class ExtensionSubentryFlow(ConfigSubentryFlow):
 
 
 class IndoorStationOptionsFlow(OptionsFlow):
-    """How a door station's calls are read: what reads their sound and their video.
+    """How a door station's calls are read, and its voicemail.
 
-    Saved options apply from the next call, without a reload: a call goes on.
+    What reads their sound and their video; whether Home Assistant answers the rings
+    nobody answers. Saved options apply from the next call, without a reload: a call
+    goes on.
     """
+
+    def _ring_time(self) -> int | None:
+        """Return how long the door station rings Home Assistant, once loaded."""
+        entry = self.config_entry
+        if entry.state is not ConfigEntryState.LOADED:
+            return None
+        ring_time: int | None = entry.runtime_data.ring_time
+        return ring_time
+
+    def _voicemail_errors(
+        self, voicemail: VoicemailOptions, ring_time: int | None
+    ) -> dict[str, str]:
+        """Return what keeps the voicemail of the options from working."""
+        errors: dict[str, str] = {}
+        if not voicemail.enabled:
+            return errors
+        if voicemail.greeting and voicemail.tts is None:
+            errors[CONF_VOICEMAIL_TTS] = "voicemail_needs_tts"
+        if ring_time is not None and voicemail.delay + RING_MARGIN > ring_time:
+            errors[CONF_VOICEMAIL_DELAY] = "voicemail_delay_too_long"
+        return errors
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Choose the implementations; one not installed is installed, or refused."""
+        """Choose the implementations and the voicemail.
+
+        An implementation not installed is installed, or refused; a voicemail that
+        would answer after the door gives up ringing is refused.
+        """
         errors: dict[str, str] = {}
+        ring_time = self._ring_time()
         if user_input is not None:
-            if await async_install_choices(self.hass, call_choices(user_input)):
-                return self.async_create_entry(data=user_input)
-            errors["base"] = "aiortc_not_installed"
+            errors = self._voicemail_errors(VoicemailOptions.of(user_input), ring_time)
+            if not errors:
+                if await async_install_choices(self.hass, call_choices(user_input)):
+                    return self.async_create_entry(data=user_input)
+                errors["base"] = "aiortc_not_installed"
         rtp_parser, video_source = call_choices(self.config_entry.options)
+        voicemail = VoicemailOptions.of(self.config_entry.options)
         return self.async_show_form(
             step_id="init",
             data_schema=self.add_suggested_values_to_schema(
                 OPTIONS_SCHEMA,
                 user_input
-                or {CONF_RTP_PARSER: rtp_parser, CONF_VIDEO_SOURCE: video_source},
+                or {
+                    CONF_RTP_PARSER: rtp_parser,
+                    CONF_VIDEO_SOURCE: video_source,
+                    CONF_VOICEMAIL: voicemail.enabled,
+                    CONF_VOICEMAIL_DELAY: voicemail.delay,
+                    # Unset, the fields stay empty
+                    **({CONF_VOICEMAIL_TTS: voicemail.tts} if voicemail.tts else {}),
+                    **(
+                        {CONF_VOICEMAIL_GREETING: voicemail.greeting}
+                        if voicemail.greeting
+                        else {}
+                    ),
+                },
             ),
             errors=errors,
+            description_placeholders={
+                "ring_time": str(ring_time) if ring_time is not None else "?",
+                "margin": str(RING_MARGIN),
+            },
         )

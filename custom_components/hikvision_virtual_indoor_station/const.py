@@ -69,18 +69,20 @@ DEFAULT_USERNAME: Final = "admin"
 DEFAULT_PORT: Final = 80
 
 # What the doorbell event entity tells: a call rang, was answered, refused, missed,
-# ended.
+# ended, or voicemail kept the visitor's message.
 EVENT_RING: Final = "ring"
 EVENT_ANSWERED: Final = "answered"
 EVENT_REJECTED: Final = "rejected"
 EVENT_MISSED: Final = "missed"
 EVENT_ENDED: Final = "ended"
+EVENT_VOICEMAIL: Final = "voicemail"
 EVENT_TYPES: Final = [
     EVENT_RING,
     EVENT_ANSWERED,
     EVENT_REJECTED,
     EVENT_MISSED,
     EVENT_ENDED,
+    EVENT_VOICEMAIL,
 ]
 
 # What the access event entity tells (aiohikvision's AccessKind): how a door opened,
@@ -98,11 +100,13 @@ ACCESS_EVENT_TYPES: Final = [
     "tamper",
 ]
 
-# The states of the call sensor (an ended call is idle again).
+# The states of the call sensor (an ended call is idle again; a call voicemail answered
+# is voicemail until someone takes it over).
 CALL_IDLE: Final = "idle"
 CALL_RINGING: Final = "ringing"
 CALL_ANSWERED: Final = "answered"
-CALL_STATES: Final = [CALL_IDLE, CALL_RINGING, CALL_ANSWERED]
+CALL_VOICEMAIL: Final = "voicemail"
+CALL_STATES: Final = [CALL_IDLE, CALL_RINGING, CALL_ANSWERED, CALL_VOICEMAIL]
 
 # A phone of the household as an extension of a door station (a subentry): it is
 # notified when the door rings, and answers, refuses or opens the door from there.
@@ -115,6 +119,13 @@ CONF_OPEN_DOOR: Final = "open_door"
 # reads their sound (RtpParser) and what receives their video (VideoSource).
 CONF_RTP_PARSER: Final = "rtp_parser"
 CONF_VIDEO_SOURCE: Final = "video_source"
+# Its voicemail (its options, off by default): Home Assistant answers a ring nobody
+# answered after a delay (seconds), says a greeting (text) through a TTS entity, and
+# records the visitor's message.
+CONF_VOICEMAIL: Final = "voicemail"
+CONF_VOICEMAIL_DELAY: Final = "voicemail_delay"
+CONF_VOICEMAIL_TTS: Final = "voicemail_tts"
+CONF_VOICEMAIL_GREETING: Final = "voicemail_greeting"
 # The integration of the Home Assistant app on phones, whose devices are extensions.
 MOBILE_APP: Final = "mobile_app"
 # The path of the indoor station panel: a door station's card on a page of its own,

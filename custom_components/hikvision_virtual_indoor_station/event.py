@@ -1,6 +1,7 @@
 """The doorbell, and the access log.
 
-The doorbell: an event at each step of a call (rang, answered, refused, ended...). The
+The doorbell: an event at each step of a call (rang, answered, refused, ended...), and
+the message a visitor left on voicemail, with its recording (a media source id). The
 access: what the door station's access log tells, read every few seconds (how a door
 opened, an alarm), with the door it names.
 """
@@ -21,10 +22,12 @@ from .const import (
     EVENT_REJECTED,
     EVENT_RING,
     EVENT_TYPES,
+    EVENT_VOICEMAIL,
 )
 from .coordinator import AccessCoordinator
 from .entity import IndoorStationEntity
 from .station import IndoorStation
+from .visits import Outcome
 
 PARALLEL_UPDATES = 0
 
@@ -68,22 +71,51 @@ class DoorbellEvent(IndoorStationEntity, EventEntity):
         self._last_event: tuple[str, str] | None = None
 
     async def async_added_to_hass(self) -> None:
-        """Hear the calls; the state is written only when an event is triggered."""
+        """Hear the calls and the messages; the state is written at each event."""
         self.async_on_remove(self.station.async_add_call_listener(self._call_changed))
+        self.async_on_remove(
+            self.station.voicemail.async_add_listener(self._message_left)
+        )
+
+    def _event_type(self, call: Call) -> str | None:
+        """Return what a change of a call tells; None for a call voicemail holds.
+
+        Voicemail answering is no one answering; its call tells "voicemail" once the
+        message is kept, or "missed" when the visitor left none.
+        """
+        voicemail = self.station.voicemail
+        if not voicemail.holds(call):
+            return event_type(call)
+        return EVENT_MISSED if voicemail.outcome(call) is Outcome.MISSED else None
 
     @callback
     def _call_changed(self, call: Call) -> None:
-        event = (call.id, event_type(call))
+        kind = self._event_type(call)
+        if kind is not None:
+            self._tell(call, kind)
+
+    @callback
+    def _message_left(self, call: Call, recording: str | None) -> None:
+        """Tell the message a visitor left; missed, when it could not be kept."""
+        if recording is None:
+            self._tell(call, EVENT_MISSED)
+        else:
+            self._tell(call, EVENT_VOICEMAIL, recording=recording)
+
+    @callback
+    def _tell(self, call: Call, kind: str, **more: str) -> None:
+        event = (call.id, kind)
         if event == self._last_event:
             return
         self._last_event = event
         self._trigger_event(
-            event[1],
+            kind,
             {
                 "call_id": call.id,
                 "caller": call.caller,
                 "callee": call.callee,
                 "end_reason": call.end_reason.value if call.end_reason else None,
+                **more,
             },
         )
         self.async_write_ha_state()

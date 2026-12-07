@@ -148,7 +148,8 @@
                             "answered": "Atendida",
                             "rejected": "Recusada",
                             "missed": "Perdida",
-                            "ended": "Encerrada"
+                            "ended": "Encerrada",
+                            "voicemail": "Recado deixado"
                         }
                     }
                 }
@@ -404,7 +405,8 @@
                 "state": {
                     "idle": "Livre",
                     "ringing": "Tocando",
-                    "answered": "Atendida"
+                    "answered": "Atendida",
+                    "voicemail": "Caixa postal"
                 }
             },
             "visits": {
@@ -540,6 +542,15 @@
         "picture_unreadable": {
             "message": "{path} não é uma foto que a tela touch consiga mostrar: {error}"
         },
+        "no_ringback": {
+            "message": "{name} não aceita um tom de chamada"
+        },
+        "ringback_failed": {
+            "message": "O porteiro não aceitou o tom de chamada: {error}"
+        },
+        "sound_unreadable": {
+            "message": "{path} não é um som que o porteiro consiga tocar: {error}"
+        },
         "unknown_picture": {
             "message": "A tela touch não guarda nenhuma foto chamada {picture}"
         },
@@ -652,25 +663,63 @@
                     "description": "O nome da foto, como a Foto exibida da tela touch a lista."
                 }
             }
+        },
+        "set_ringback_tone": {
+            "name": "Definir o tom de chamada",
+            "description": "Faz de um arquivo de som o que os visitantes ouvem enquanto um porteiro chama, no lugar do tom dele. Vira um WAV que o porteiro aceita, cortado no tamanho dele (uns 50 segundos).",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Porteiro",
+                    "description": "O porteiro cujo tom de chamada muda."
+                },
+                "file": {
+                    "name": "Arquivo",
+                    "description": "O caminho do som (MP3, WAV, OGG...), numa pasta que o Home Assistant pode ler (allowlist_external_dirs, que inclui /config/www)."
+                },
+                "name": {
+                    "name": "Nome",
+                    "description": "O nome com que o tom é guardado, em letras, números, - e _. O nome do arquivo quando omitido."
+                }
+            }
+        },
+        "remove_ringback_tone": {
+            "name": "Remover o tom de chamada",
+            "description": "Remove o tom de chamada definido num porteiro: ele volta a chamar com o tom dele.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Porteiro",
+                    "description": "O porteiro cujo tom de chamada é removido."
+                }
+            }
         }
     },
     "options": {
         "step": {
             "init": {
-                "title": "Como as chamadas são lidas",
-                "description": "O que lê o som e o vídeo das chamadas deste porteiro. O padrão usa o que vem com o Home Assistant; escolher o aiortc o instala. Uma mudança vale a partir da próxima chamada: uma chamada em andamento continua.",
+                "title": "Chamadas e caixa postal",
+                "description": "O que lê o som e o vídeo das chamadas deste porteiro, e a sua caixa postal. O padrão usa o que vem com o Home Assistant; escolher o aiortc o instala. Uma mudança vale a partir da próxima chamada: uma chamada em andamento continua.",
                 "data": {
                     "rtp_parser": "Som da chamada",
-                    "video_source": "Vídeo da chamada"
+                    "video_source": "Vídeo da chamada",
+                    "voicemail": "Caixa postal",
+                    "voicemail_delay": "Atender depois de",
+                    "voicemail_tts": "Voz da saudação",
+                    "voicemail_greeting": "Saudação"
                 },
                 "data_description": {
                     "rtp_parser": "O que lê os pacotes do som da porta durante uma chamada.",
-                    "video_source": "O que recebe o vídeo da porta numa chamada, quando um card o pede ao atender (`video: sip`)."
+                    "video_source": "O que recebe o vídeo da porta numa chamada, quando um card o pede ao atender (`video: sip`).",
+                    "voicemail": "O Home Assistant atende um toque que ninguém atendeu, diz a saudação, toca um bipe e grava o recado do visitante (30 s no máximo) em Mídia, guardado por 8 semanas. Gravar visitantes pode exigir o consentimento deles onde você mora: veja o README.",
+                    "voicemail_delay": "Segundos que o porteiro toca antes de o Home Assistant atender: menos que a duração do toque SIP do porteiro, depois da qual ele desiste.",
+                    "voicemail_tts": "A entidade de texto para fala que diz a saudação.",
+                    "voicemail_greeting": "O que o visitante ouve antes do bipe. Vazio: só o bipe."
                 }
             }
         },
         "error": {
-            "aiortc_not_installed": "O Home Assistant não conseguiu instalar o aiortc (o log dele diz o porquê): mantenha o padrão."
+            "aiortc_not_installed": "O Home Assistant não conseguiu instalar o aiortc (o log dele diz o porquê): mantenha o padrão.",
+            "voicemail_needs_tts": "Escolha a voz que diz a saudação.",
+            "voicemail_delay_too_long": "A caixa postal deve atender pelo menos {margin} s antes de o porteiro parar de chamar o Home Assistant, depois de {ring_time} s (a sua duração do toque SIP): diminua o atraso ou aumente a duração do toque SIP."
         }
     },
     "selector": {
