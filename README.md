@@ -237,6 +237,10 @@ install.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/visits.png" alt="The visits of a door station: when the door rings, the visits of each day and those of each week" width="360">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/motion.png" alt="The motion of a door station: when it is seen, the motion of each day and its total over time" width="360">
+</p>
+
+<p align="center">
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card-editor.png" alt="The visual editor of the card" width="440">
 </p>
 

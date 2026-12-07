@@ -250,6 +250,10 @@ installare.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/visits.png" alt="Le visite di un citofono: quando suona la porta, le visite di ogni giorno e quelle di ogni settimana" width="360">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/motion.png" alt="Il movimento di un citofono: quando viene visto, il movimento di ogni giorno e il suo totale nel tempo" width="360">
+</p>
+
+<p align="center">
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card-editor.png" alt="L'editor visuale della scheda" width="440">
 </p>
 

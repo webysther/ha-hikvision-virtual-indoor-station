@@ -243,6 +243,10 @@ instalar.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/visits.png" alt="As visitas de um porteiro: quando a porta toca, as visitas de cada dia e as de cada semana" width="360">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/motion.png" alt="O movimento de um porteiro: quando é visto, o movimento de cada dia e o seu total ao longo do tempo" width="360">
+</p>
+
+<p align="center">
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card-editor.png" alt="O editor visual do card" width="440">
 </p>
 
