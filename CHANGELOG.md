@@ -6,6 +6,8 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+## [2026.12.5] - 2026-12-07
+
 ### Added
 
 - How often the camera sees motion, as the visits: **Motion events**, a counter
@@ -356,7 +358,8 @@ station.
 - **Visit** on the device page opens the web page of the door station over
   HTTPS.
 
-[Unreleased]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.4...HEAD
+[Unreleased]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.5...HEAD
+[2026.12.5]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.4...v2026.12.5
 [2026.12.4]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.3...v2026.12.4
 [2026.12.3]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.2...v2026.12.3
 [2026.12.2]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.1...v2026.12.2
