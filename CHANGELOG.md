@@ -6,6 +6,8 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+## [2026.12.6] - 2026-12-07
+
 ### Added
 
 - A repair issue when the door station rings Home Assistant late: its button calls its
@@ -421,7 +423,8 @@ station.
 - **Visit** on the device page opens the web page of the door station over
   HTTPS.
 
-[Unreleased]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.5...HEAD
+[Unreleased]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.6...HEAD
+[2026.12.6]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.5...v2026.12.6
 [2026.12.5]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.4...v2026.12.5
 [2026.12.4]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.3...v2026.12.4
 [2026.12.3]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.2...v2026.12.3
