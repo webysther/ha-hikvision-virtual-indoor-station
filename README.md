@@ -176,8 +176,12 @@ back. Whatever that host posted to before no longer gets the door station's
 events. The **Motion** sensor is then available while either way brings them.
 
 To undo it, point that notification host back where it was in the web page of the
-door station (in its network settings: HTTP Listening, or Alarm Server), and
-**Ignore** the repair issue when it comes back.
+door station: **Configuration → Network → Advanced Settings → HTTP(S)**, its
+**HTTP Listening** part (IP address or host name, URL, port, protocol; **Reset**
+empties it), then **Ignore** the repair issue when it comes back. The web page
+shows that part only to a door station that describes its notification hosts: a
+DS-KD8003 does not (its HTTP(S) page has only the ports), so there it can only be
+pointed elsewhere over ISAPI.
 
 ### Options
 
@@ -474,6 +478,14 @@ of the pictures added to its touch screen.
 
 ## Troubleshooting
 
+- **Adding it says "Config flow could not be loaded: Invalid handler specified".**
+  Home Assistant has not loaded the integration yet: restart it after downloading
+  the integration from the Marketplace (and after each update), then add it. If it
+  still says so, Home Assistant could not install its libraries or load it: in
+  **Settings → System → Logs**, search for `hikvision_virtual_indoor_station` and
+  `aiohikvision`, and attach those lines to an issue with your Home Assistant
+  version and installation type. The [diagnostics](#diagnostics) need the door
+  station set up, so they do not exist yet.
 - **The button does not ring.** Check the **SIP registration** sensor. Off: the
   VoIP line does not point at Home Assistant (see Configuration), or port 5060 is
   blocked between them. A repair issue points the line at Home Assistant, or

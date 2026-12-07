@@ -185,8 +185,12 @@ eventi del citofono. Il sensore **Motion** è poi disponibile finché l'una o
 l'altra via li porta.
 
 Per annullare, ripunta quell'host di notifica dov'era nella pagina web del
-citofono (nelle sue impostazioni di rete: HTTP Listening, o Alarm Server), e
-**Ignora** la riparazione quando torna.
+citofono: **Configuration → Network → Advanced Settings → HTTP(S)**, la sua parte
+**HTTP Listening** (indirizzo IP o nome host, URL, porta, protocollo; **Reset** la
+svuota), poi **Ignora** la riparazione quando torna. La pagina web mostra quella
+parte solo a un citofono che descrive i suoi host di notifica: un DS-KD8003 non lo
+fa (la sua pagina HTTP(S) ha solo le porte), quindi lì si può ripuntarlo altrove
+solo via ISAPI.
 
 ### Opzioni
 
@@ -500,6 +504,14 @@ aggiunte al suo schermo touch.
 
 ## Risoluzione dei problemi
 
+- **Aggiungendola dice "Config flow could not be loaded: Invalid handler specified".**
+  Home Assistant non ha ancora caricato l'integrazione: riavvialo dopo averla
+  scaricata dal Marketplace (e dopo ogni aggiornamento), poi aggiungila. Se lo dice
+  ancora, Home Assistant non è riuscito a installare le sue librerie o a caricarla:
+  in **Impostazioni → Sistema → Log**, cerca `hikvision_virtual_indoor_station` e
+  `aiohikvision`, e allega quelle righe a una segnalazione con la versione e il tipo
+  di installazione di Home Assistant. La [diagnostica](#diagnostica) richiede il
+  citofono configurato, quindi non esiste ancora.
 - **Il pulsante non suona.** Controlla il sensore **SIP registration**. Spento:
   la linea VoIP non punta su Home Assistant (vedi Configurazione), oppure la
   porta 5060 è bloccata tra i due. Una riparazione punta la linea su Home

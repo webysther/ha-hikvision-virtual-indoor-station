@@ -178,8 +178,12 @@ host antes deixa de receber os eventos do porteiro. O sensor **Motion** fica
 então disponível enquanto um dos dois caminhos os trouxer.
 
 Para desfazer, aponte esse host de notificação de volta para onde estava na
-página web do porteiro (nas configurações de rede dele: HTTP Listening, ou Alarm
-Server), e **Ignore** o reparo quando ele voltar.
+página web do porteiro: **Configuration → Network → Advanced Settings →
+HTTP(S)**, na parte **HTTP Listening** (endereço IP ou nome do host, URL, porta,
+protocolo; **Reset** a esvazia), e **Ignore** o reparo quando ele voltar. A página
+web só mostra essa parte a um porteiro que descreve os hosts de notificação dele:
+um DS-KD8003 não descreve (a página HTTP(S) dele tem só as portas), então nele só
+dá para apontá-lo para outro lugar por ISAPI.
 
 ### Opções
 
@@ -486,6 +490,14 @@ e as cópias das fotos adicionadas à tela touch dele.
 
 ## Solução de problemas
 
+- **Ao adicionar, diz "Config flow could not be loaded: Invalid handler specified".**
+  O Home Assistant ainda não carregou a integração: reinicie-o depois de baixá-la
+  do Marketplace (e depois de cada atualização), e então adicione. Se ainda disser
+  isso, o Home Assistant não conseguiu instalar as bibliotecas dela ou carregá-la:
+  em **Configurações → Sistema → Logs**, procure `hikvision_virtual_indoor_station`
+  e `aiohikvision`, e anexe essas linhas a uma issue com a versão e o tipo de
+  instalação do Home Assistant. O [diagnóstico](#diagnóstico) precisa do porteiro
+  configurado, então ainda não existe.
 - **O botão não toca.** Veja o sensor **SIP registration**. Desligado: a linha
   VoIP não aponta para o Home Assistant (veja Configuração), ou a porta 5060 está
   bloqueada entre eles. Um reparo aponta a linha para o Home Assistant, ou diz
