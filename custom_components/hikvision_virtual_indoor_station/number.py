@@ -1,16 +1,21 @@
-"""Settings of the door station that are a level: image, volumes, times."""
+"""Settings of the door station that are a level: image, volumes, times, streams."""
 
 from __future__ import annotations
 
+from typing import Final
+
 from aiohikvision import Setting, SettingKind
 from homeassistant.components.number import NumberDeviceClass, NumberEntity, NumberMode
-from homeassistant.const import UnitOfTime
+from homeassistant.const import UnitOfDataRate, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import IndoorStationConfigEntry
 from .setting import STREAM_SOURCE, SettingEntity, settings_of
 from .station import IndoorStation
+
+# The level of a stream that is a bitrate: aiohikvision's in kbit/s, as ISAPI writes it
+BITRATE_KEY: Final = "max_bitrate"
 
 # The station writes one setting at a time; each write is read back
 PARALLEL_UPDATES = 1
@@ -45,6 +50,11 @@ class SettingNumber(SettingEntity, NumberEntity):
             # A time is typed: its range is wide (a door may stay open up to minutes)
             self._attr_device_class = NumberDeviceClass.DURATION
             self._attr_native_unit_of_measurement = UnitOfTime.SECONDS
+            self._attr_mode = NumberMode.BOX
+        elif setting.key == BITRATE_KEY:
+            # Thousands of kbit/s: typed
+            self._attr_device_class = NumberDeviceClass.DATA_RATE
+            self._attr_native_unit_of_measurement = UnitOfDataRate.KILOBITS_PER_SECOND
             self._attr_mode = NumberMode.BOX
         elif setting.spec.source == STREAM_SOURCE:
             # Frames, up to hundreds: typed (its unit is in the texts)

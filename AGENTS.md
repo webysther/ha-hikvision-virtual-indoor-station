@@ -91,7 +91,7 @@ custom_components/hikvision_virtual_indoor_station/
                    read, every 10 seconds (the access event)
   setting.py       SettingEntity: a setting the door station offers (the image
                    of its camera and what it writes over it, volumes, door
-                   open time, voice prompt, each stream's I-frame interval, its
+                   open time, voice prompt, each stream's video and sound, its
                    touch screen's), as number.py, select.py or switch.py
   screen.py        the touch screen (a DS-KD-TDM sub module), a device of its
                    own through the door station's: ScreenCoordinator (its

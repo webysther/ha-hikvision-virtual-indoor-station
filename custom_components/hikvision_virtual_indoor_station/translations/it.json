@@ -258,6 +258,12 @@
             "sub_stream_keyframe_interval": {
                 "name": "Intervallo I-frame del flusso secondario",
                 "unit_of_measurement": "fotogrammi"
+            },
+            "main_stream_max_bitrate": {
+                "name": "Bitrate massimo del flusso principale"
+            },
+            "sub_stream_max_bitrate": {
+                "name": "Bitrate massimo del flusso secondario"
             }
         },
         "select": {
@@ -318,6 +324,66 @@
                     "dark": "Scuro",
                     "light": "Chiaro"
                 }
+            },
+            "main_stream_video_codec": {
+                "name": "Codec video del flusso principale"
+            },
+            "main_stream_resolution": {
+                "name": "Risoluzione del flusso principale"
+            },
+            "main_stream_frame_rate": {
+                "name": "Frequenza fotogrammi del flusso principale"
+            },
+            "main_stream_bitrate_control": {
+                "name": "Controllo bitrate del flusso principale",
+                "state": {
+                    "vbr": "Variabile",
+                    "cbr": "Costante"
+                }
+            },
+            "main_stream_video_quality": {
+                "name": "Qualità video del flusso principale",
+                "state": {
+                    "1": "Minima",
+                    "20": "Più bassa",
+                    "40": "Bassa",
+                    "60": "Media",
+                    "80": "Più alta",
+                    "100": "Massima"
+                }
+            },
+            "main_stream_audio_codec": {
+                "name": "Codec audio del flusso principale"
+            },
+            "sub_stream_video_codec": {
+                "name": "Codec video del flusso secondario"
+            },
+            "sub_stream_resolution": {
+                "name": "Risoluzione del flusso secondario"
+            },
+            "sub_stream_frame_rate": {
+                "name": "Frequenza fotogrammi del flusso secondario"
+            },
+            "sub_stream_bitrate_control": {
+                "name": "Controllo bitrate del flusso secondario",
+                "state": {
+                    "vbr": "Variabile",
+                    "cbr": "Costante"
+                }
+            },
+            "sub_stream_video_quality": {
+                "name": "Qualità video del flusso secondario",
+                "state": {
+                    "1": "Minima",
+                    "20": "Più bassa",
+                    "40": "Bassa",
+                    "60": "Media",
+                    "80": "Più alta",
+                    "100": "Massima"
+                }
+            },
+            "sub_stream_audio_codec": {
+                "name": "Codec audio del flusso secondario"
             },
             "screen_picture": {
                 "name": "Immagine mostrata"

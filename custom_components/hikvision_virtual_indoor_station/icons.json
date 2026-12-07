@@ -160,6 +160,12 @@
             },
             "sub_stream_keyframe_interval": {
                 "default": "mdi:filmstrip"
+            },
+            "main_stream_max_bitrate": {
+                "default": "mdi:speedometer"
+            },
+            "sub_stream_max_bitrate": {
+                "default": "mdi:speedometer"
             }
         },
         "select": {
@@ -200,6 +206,50 @@
                     "dark": "mdi:weather-night",
                     "light": "mdi:white-balance-sunny"
                 }
+            },
+            "main_stream_video_codec": {
+                "default": "mdi:file-video"
+            },
+            "main_stream_resolution": {
+                "default": "mdi:aspect-ratio"
+            },
+            "main_stream_frame_rate": {
+                "default": "mdi:animation-play"
+            },
+            "main_stream_bitrate_control": {
+                "default": "mdi:chart-bell-curve",
+                "state": {
+                    "vbr": "mdi:chart-bell-curve",
+                    "cbr": "mdi:chart-line-variant"
+                }
+            },
+            "main_stream_video_quality": {
+                "default": "mdi:high-definition-box"
+            },
+            "main_stream_audio_codec": {
+                "default": "mdi:file-music"
+            },
+            "sub_stream_video_codec": {
+                "default": "mdi:file-video"
+            },
+            "sub_stream_resolution": {
+                "default": "mdi:aspect-ratio"
+            },
+            "sub_stream_frame_rate": {
+                "default": "mdi:animation-play"
+            },
+            "sub_stream_bitrate_control": {
+                "default": "mdi:chart-bell-curve",
+                "state": {
+                    "vbr": "mdi:chart-bell-curve",
+                    "cbr": "mdi:chart-line-variant"
+                }
+            },
+            "sub_stream_video_quality": {
+                "default": "mdi:high-definition-box"
+            },
+            "sub_stream_audio_codec": {
+                "default": "mdi:file-music"
             },
             "screen_picture": {
                 "default": "mdi:image-multiple-outline"

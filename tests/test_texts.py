@@ -108,9 +108,21 @@ def test_every_setting_has_a_name() -> None:
     # Besides the settings, the picture the touch screen shows and whether its text
     # does, the doors held open, and each phone's "do not disturb"
     # A stream's setting is named after its stream, as its camera is
-    streams = {f"{stream}_keyframe_interval" for stream in STREAM_NAMES.values()}
+    stream_keys = {
+        "video_codec",
+        "resolution",
+        "frame_rate",
+        "bitrate_control",
+        "video_quality",
+        "max_bitrate",
+        "keyframe_interval",
+        "audio_codec",
+    }
+    streams = {
+        f"{stream}_{key}" for stream in STREAM_NAMES.values() for key in stream_keys
+    }
     assert set(named) == {
-        *(key for key in SETTING_KEYS.values() if key != "keyframe_interval"),
+        *(key for key in SETTING_KEYS.values() if key not in stream_keys),
         *streams,
         "open_time_numbered",
         "call_button_number_numbered",

@@ -16,6 +16,10 @@ are `YEAR.MONTH.PATCH`.
 - Each mobile app that rings with a door station is a device of its own, with a
   **Do not disturb** switch: keep it quiet from a dashboard or an automation (at
   night, say) instead of reconfiguring it. The mobile app's form still changes it.
+- The video and sound of each stream, as configuration of the door station: its
+  video codec, resolution, frame rate, bitrate control (variable or constant), video
+  quality, maximum bitrate (kbit/s) and audio codec, for the main and the sub
+  stream, among the choices the door station offers. Requires aiohikvision 0.2.4.
 
 ### Changed
 

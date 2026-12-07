@@ -438,10 +438,10 @@ of the pictures added to its touch screen.
   Stream it from fewer places, or play its **Sub stream** camera (turn it on
   first): a smaller picture, lighter for the door station and the phone.
 - **The Motion sensor is unavailable.** The door station gives its alert stream to
-  one client at a time, and another system holds it: a recorder that takes the
-  camera's own motion detection (Synology Surveillance Station does, set to detect
-  motion by the camera), or another integration. Have that system detect motion
-  by itself, or stop it taking the door station's events.
+  one client at a time, and another system holds it: a recorder, or another
+  integration. Synology Surveillance Station may hold it while the door station's
+  camera is enabled there, even with its motion detection off; if so, disable the
+  camera there, or stop the other system taking the door station's events.
 - **To see what the card does.** Open the browser's console (on a computer, F12;
   on a phone, through remote debugging) and filter it by
   `hikvision-indoor-station`. The card tells there, one line per change: how it
@@ -513,6 +513,7 @@ with its model and firmware, whether it worked or not, and it joins the table.
 | Picture shown (touch screen, select and image) | The picture the screen shows while idle: choose it, and see it when Home Assistant added it |
 | Text, Show text (touch screen, configuration) | The text over the pictures, and whether it shows |
 | Date on video, Name on video (configuration, disabled by default) | Whether the door station's camera writes the date and its name over its video and snapshots |
+| Main stream video codec, resolution, frame rate, bitrate control, video quality, maximum bitrate, audio codec; the same of the Sub stream (configuration) | The video and sound of each stream, among the choices the door station offers for it: H.264, MJPEG or H.265; its picture size; its pictures a second; a variable bitrate (at a quality, up to its maximum) or a constant one; in kbit/s; G.711 µ-law or A-law. The card decodes H.264 (and H.265 where the browser does) |
 | Main stream I-frame interval, Sub stream I-frame interval (configuration, disabled by default) | How often a stream sends a whole picture, in frames (1 to 400 on a DS-KD8003): a viewer waits for the next one |
 | Clock offset (diagnostic, disabled by default) | How many seconds the door station's clock is ahead of Home Assistant's (negative: behind) |
 

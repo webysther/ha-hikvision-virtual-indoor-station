@@ -6,8 +6,8 @@ entity exists for each offered setting this integration names (SETTING_KEYS): th
 of its camera, its volumes, how long each door stays open, how long its calls last,
 what it says when a door opens, its call buttons (the room each one calls, when they
 light up), its touch screen (on the screen's device), what its camera writes over its
-picture and how often each stream sends a whole picture. They are configuration: they
-change the door station itself.
+picture and the video and sound of each stream. They are configuration: they change
+the door station itself.
 """
 
 from __future__ import annotations
@@ -68,8 +68,17 @@ SETTING_KEYS: Final = {
     # What its camera writes over its picture (and its snapshots, which phones show)
     "date_overlay": "date_overlay",
     "name_overlay": "name_overlay",
-    # How often a stream sends a whole picture: a viewer waits for the next one
+    # The video and sound of each stream: its codec, picture size, pictures a second,
+    # bitrate (variable or constant, its quality and its maximum), how often it sends a
+    # whole picture (a viewer waits for the next one), and the codec of its sound
+    "video_codec": "video_codec",
+    "resolution": "resolution",
+    "frame_rate": "frame_rate",
+    "bitrate_control": "bitrate_control",
+    "video_quality": "video_quality",
+    "max_bitrate": "max_bitrate",
     "keyframe_interval": "keyframe_interval",
+    "audio_codec": "audio_codec",
 }
 # The source of the settings that belong to a door: their channel is the door's number.
 DOOR_SOURCE: Final = "door"
@@ -78,7 +87,7 @@ BUTTON_SOURCE: Final = "button"
 # The source of the settings of the touch screen: their channel is its sub module.
 SCREEN_SOURCE: Final = "screen"
 # The source of the settings of a stream: their channel is the stream's id, and the
-# entity is named after the stream, as its camera is (Main stream I-frame interval).
+# entity is named after the stream, as its camera is (Main stream resolution).
 STREAM_SOURCE: Final = "stream"
 STREAM_NAMES: Final = {"101": "main_stream", "102": "sub_stream"}
 

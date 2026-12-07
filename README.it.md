@@ -467,11 +467,11 @@ aggiunte al suo schermo touch.
   (attivala prima): un'immagine più piccola, più leggera per il citofono e per il
   telefono.
 - **Il sensore Motion non è disponibile.** Il citofono dà il suo flusso di allarmi
-  a un client alla volta, e un altro sistema lo tiene: un registratore che prende
-  il rilevamento del movimento della telecamera stessa (Synology Surveillance
-  Station lo fa, quando rileva il movimento tramite la telecamera), o un'altra
-  integrazione. Fai rilevare il movimento a quel sistema da sé, o non fargli più
-  prendere gli eventi del citofono.
+  a un client alla volta, e un altro sistema lo tiene: un registratore, o un'altra
+  integrazione. Synology Surveillance Station può tenerlo finché la telecamera del
+  citofono è attiva lì, anche con il suo rilevamento del movimento spento; in tal
+  caso disattiva lì la telecamera, o non far più prendere all'altro sistema gli
+  eventi del citofono.
 - **Per vedere cosa fa la scheda.** Apri la console del browser (su un computer,
   F12; su un telefono, con il debug remoto) e filtrala per
   `hikvision-indoor-station`. La scheda vi dice, una riga per cambiamento: come
@@ -544,6 +544,7 @@ con il modello e il firmware, che abbia funzionato o no, ed entra nella tabella.
 | Picture shown (schermo touch, select e immagine) | L'immagine che lo schermo mostra a riposo: sceglila, e vedila quando l'ha aggiunta Home Assistant |
 | Text, Show text (schermo touch, configurazione) | Il testo sopra le immagini, e se si vede |
 | Date on video, Name on video (configurazione, disattivati di default) | Se la telecamera del citofono scrive la data e il suo nome sopra il video e le istantanee |
+| Codec video, Risoluzione, Frequenza fotogrammi, Controllo bitrate, Qualità video, Bitrate massimo, Codec audio del flusso principale e del flusso secondario (configurazione) | Il video e il suono di ogni flusso, tra le scelte che il citofono offre: H.264, MJPEG o H.265; la dimensione dell'immagine; le immagini al secondo; un bitrate variabile (a una qualità, fino al suo massimo) o costante; in kbit/s; G.711 µ-law o A-law. La scheda decodifica H.264 (e H.265 dove il browser lo fa) |
 | Main stream I-frame interval, Sub stream I-frame interval (configurazione, disattivati di default) | Ogni quanto un flusso manda un'immagine intera, in fotogrammi (da 1 a 400 su un DS-KD8003): chi guarda aspetta la prossima |
 | Clock offset (diagnostica, disattivato di default) | Di quanti secondi l'orologio del citofono è avanti rispetto a quello di Home Assistant (negativo: indietro) |
 

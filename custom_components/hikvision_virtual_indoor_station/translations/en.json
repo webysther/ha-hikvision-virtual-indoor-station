@@ -258,6 +258,12 @@
             "sub_stream_keyframe_interval": {
                 "name": "Sub stream I-frame interval",
                 "unit_of_measurement": "frames"
+            },
+            "main_stream_max_bitrate": {
+                "name": "Main stream maximum bitrate"
+            },
+            "sub_stream_max_bitrate": {
+                "name": "Sub stream maximum bitrate"
             }
         },
         "select": {
@@ -318,6 +324,66 @@
                     "dark": "Dark",
                     "light": "Light"
                 }
+            },
+            "main_stream_video_codec": {
+                "name": "Main stream video codec"
+            },
+            "main_stream_resolution": {
+                "name": "Main stream resolution"
+            },
+            "main_stream_frame_rate": {
+                "name": "Main stream frame rate"
+            },
+            "main_stream_bitrate_control": {
+                "name": "Main stream bitrate control",
+                "state": {
+                    "vbr": "Variable",
+                    "cbr": "Constant"
+                }
+            },
+            "main_stream_video_quality": {
+                "name": "Main stream video quality",
+                "state": {
+                    "1": "Lowest",
+                    "20": "Lower",
+                    "40": "Low",
+                    "60": "Medium",
+                    "80": "Higher",
+                    "100": "Highest"
+                }
+            },
+            "main_stream_audio_codec": {
+                "name": "Main stream audio codec"
+            },
+            "sub_stream_video_codec": {
+                "name": "Sub stream video codec"
+            },
+            "sub_stream_resolution": {
+                "name": "Sub stream resolution"
+            },
+            "sub_stream_frame_rate": {
+                "name": "Sub stream frame rate"
+            },
+            "sub_stream_bitrate_control": {
+                "name": "Sub stream bitrate control",
+                "state": {
+                    "vbr": "Variable",
+                    "cbr": "Constant"
+                }
+            },
+            "sub_stream_video_quality": {
+                "name": "Sub stream video quality",
+                "state": {
+                    "1": "Lowest",
+                    "20": "Lower",
+                    "40": "Low",
+                    "60": "Medium",
+                    "80": "Higher",
+                    "100": "Highest"
+                }
+            },
+            "sub_stream_audio_codec": {
+                "name": "Sub stream audio codec"
             },
             "screen_picture": {
                 "name": "Picture shown"

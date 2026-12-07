@@ -451,10 +451,10 @@ e as cópias das fotos adicionadas à tela touch dele.
   de menos lugares, ou toque a câmera **Fluxo secundário** (ative-a antes): uma
   imagem menor, mais leve para o porteiro e para o celular.
 - **O sensor Motion fica indisponível.** O porteiro dá o seu fluxo de alarmes a um
-  cliente por vez, e outro sistema o segura: um gravador que usa a detecção de
-  movimento da própria câmera (o Synology Surveillance Station faz isso, quando
-  detecta o movimento pela câmera), ou outra integração. Deixe esse sistema
-  detectar o movimento sozinho, ou pare de pegar os eventos do porteiro nele.
+  cliente por vez, e outro sistema o segura: um gravador, ou outra integração. O
+  Synology Surveillance Station pode segurá-lo enquanto a câmera do porteiro
+  estiver ativada nele, mesmo com a detecção de movimento desligada; nesse caso,
+  desative a câmera lá, ou pare de pegar os eventos do porteiro no outro sistema.
 - **Para ver o que o card faz.** Abra o console do navegador (no computador, F12;
   no celular, pela depuração remota) e filtre por `hikvision-indoor-station`. O
   card conta ali, uma linha por mudança: como toca o vídeo e por quê (WebCodecs
@@ -526,6 +526,7 @@ com o modelo e o firmware, tendo funcionado ou não, e ele entra na tabela.
 | Picture shown (tela touch, select e imagem) | A foto que a tela mostra em repouso: escolha-a, e veja-a quando o Home Assistant a adicionou |
 | Text, Show text (tela touch, configuração) | O texto sobre as fotos, e se ele aparece |
 | Date on video, Name on video (configuração, desativados por padrão) | Se a câmera do porteiro escreve a data e o nome dele sobre o vídeo e as fotos |
+| Codec de vídeo, Resolução, Taxa de quadros, Controle de bitrate, Qualidade de vídeo, Bitrate máximo, Codec de áudio do fluxo principal e do fluxo secundário (configuração) | O vídeo e o som de cada fluxo, entre as opções que o porteiro oferece: H.264, MJPEG ou H.265; o tamanho da imagem; as imagens por segundo; um bitrate variável (numa qualidade, até o seu máximo) ou constante; em kbit/s; G.711 µ-law ou A-law. O card decodifica H.264 (e H.265 onde o navegador decodifica) |
 | Main stream I-frame interval, Sub stream I-frame interval (configuração, desativados por padrão) | De quanto em quanto tempo um fluxo manda uma imagem inteira, em quadros (de 1 a 400 num DS-KD8003): quem assiste espera a próxima |
 | Clock offset (diagnóstico, desativado por padrão) | Quantos segundos o relógio do porteiro está adiantado em relação ao do Home Assistant (negativo: atrasado) |
 

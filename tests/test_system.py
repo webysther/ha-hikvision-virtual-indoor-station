@@ -1,4 +1,4 @@
-"""The camera's overlays, the I-frame interval of its streams, and its clock."""
+"""The camera's overlays, the video and sound of its streams, and its clock."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from unittest.mock import MagicMock
 from aiohikvision import Clock, Setting, SettingCapability, SettingValue
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.number import ATTR_VALUE, SERVICE_SET_VALUE
+from homeassistant.components.select import ATTR_OPTION, SERVICE_SELECT_OPTION
 from homeassistant.const import (
     ATTR_ENTITY_ID,
     SERVICE_TURN_OFF,
@@ -49,6 +50,30 @@ NAME = "switch.door_station_name_on_video"
 MAIN = "number.door_station_main_stream_i_frame_interval"
 SUB = "number.door_station_sub_stream_i_frame_interval"
 CLOCK = "sensor.door_station_clock_offset"
+# A DS-KD8003 (V3.7.3): its main stream in H.264, 1920x1080 at 30 pictures a second,
+# a variable bitrate at the highest quality up to 4096 kbit/s, its sound in G.711 µ-law
+STREAM_SETTINGS = (
+    Setting("video_codec", "101", SettingCapability("x", ("H.264", "MJPEG", "H.265"))),
+    Setting("resolution", "101", SettingCapability("x", ("1920x1080", "1280x720"))),
+    Setting("frame_rate", "101", SettingCapability("x", ("15", "30"))),
+    Setting("bitrate_control", "101", SettingCapability("x", ("VBR", "CBR"))),
+    Setting(
+        "video_quality",
+        "101",
+        SettingCapability("x", ("1", "20", "40", "60", "80", "100")),
+    ),
+    Setting("max_bitrate", "101", SettingCapability("x", minimum=2048, maximum=8192)),
+    Setting("audio_codec", "101", SettingCapability("x", ("G.711ulaw", "G.711alaw"))),
+)
+STREAM_VALUES = {
+    ("video_codec", "101"): SettingValue("Video/videoCodecType", "H.264"),
+    ("resolution", "101"): SettingValue("Video/videoResolutionWidth", "1920x1080"),
+    ("frame_rate", "101"): SettingValue("Video/maxFrameRate", "30"),
+    ("bitrate_control", "101"): SettingValue("Video/videoQualityControlType", "VBR"),
+    ("video_quality", "101"): SettingValue("Video/fixedQuality", "100"),
+    ("max_bitrate", "101"): SettingValue("Video/vbrUpperCap", "4096"),
+    ("audio_codec", "101"): SettingValue("Audio/audioCompressionType", "G.711ulaw"),
+}
 NOW = datetime(2026, 12, 6, 12, 0, tzinfo=UTC)
 
 
@@ -120,6 +145,73 @@ async def test_what_the_camera_writes_and_how_often_it_sends_a_picture(
     )
     written, value = door.write_setting.await_args.args
     assert (written.ref, value) == (("keyframe_interval", "101"), 30)
+
+
+async def test_the_video_and_sound_of_its_streams(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    entry: MockConfigEntry,
+    door: MagicMock,
+) -> None:
+    """Shown by default, named after their stream; the bitrate in kbit/s."""
+    door.read_settings.return_value = STREAM_SETTINGS
+    door.read_setting_values.return_value = dict(STREAM_VALUES)
+    await _set_up(hass, entry)
+    states = {
+        entity_id: hass.states.get(f"select.door_station_main_stream_{entity_id}")
+        for entity_id in (
+            "video_codec",
+            "resolution",
+            "frame_rate",
+            "bitrate_control",
+            "video_quality",
+            "audio_codec",
+        )
+    }
+    assert {key: state.state for key, state in states.items()} == {
+        "video_codec": "H.264",
+        "resolution": "1920x1080",
+        "frame_rate": "30",
+        "bitrate_control": "vbr",
+        "video_quality": "100",
+        "audio_codec": "G.711ulaw",
+    }
+    assert states["bitrate_control"].attributes["options"] == ["vbr", "cbr"]
+    registered = entity_registry.async_get("select.door_station_main_stream_resolution")
+    assert registered is not None
+    assert registered.unique_id.endswith("_resolution_101")
+    bitrate = hass.states.get("number.door_station_main_stream_maximum_bitrate")
+    assert bitrate.state == "4096.0"
+    assert bitrate.attributes["unit_of_measurement"] == "kbit/s"
+    assert bitrate.attributes["device_class"] == "data_rate"
+    assert bitrate.attributes["mode"] == "box"
+    assert (bitrate.attributes["min"], bitrate.attributes["max"]) == (2048, 8192)
+
+    await hass.services.async_call(
+        "select",
+        SERVICE_SELECT_OPTION,
+        {
+            ATTR_ENTITY_ID: "select.door_station_main_stream_bitrate_control",
+            ATTR_OPTION: "cbr",
+        },
+        blocking=True,
+    )
+    written, value = door.write_setting.await_args.args
+    assert (written.ref, value) == (("bitrate_control", "101"), "CBR")
+    await hass.services.async_call(
+        "select",
+        SERVICE_SELECT_OPTION,
+        {
+            ATTR_ENTITY_ID: "select.door_station_main_stream_resolution",
+            ATTR_OPTION: "1280x720",
+        },
+        blocking=True,
+    )
+    written, value = door.write_setting.await_args.args
+    assert (written.ref, value) == (("resolution", "101"), "1280x720")
+    assert hass.states.get("select.door_station_main_stream_resolution").state == (
+        "1280x720"
+    )
 
 
 async def test_its_clock(
