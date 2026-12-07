@@ -32,7 +32,7 @@ diagnostics of the door station, and the device of its touch screen.
 <p align="center">
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-controls.png" alt="The controls of a door station: answer, hang up, open door 1, reject and hold door 1 open" width="260">
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-sensors.png" alt="The sensors and events of a door station: the call, its streams, the visits and the motion, with their charts, the access and the doorbell" width="260">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-diagnostic.png" alt="The diagnostics of a door station: its clock offset, inputs, outputs, SIP registration and video sessions, and its connected devices" width="260">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-diagnostic.png" alt="The diagnostics of a door station: its clock offset, inputs, outputs, video sessions and VoIP, and its connected devices" width="260">
 </p>
 
 <p align="center">
@@ -92,7 +92,7 @@ diagnostics of the door station, and the device of its touch screen.
   visitor's message is recorded in Home Assistant's media.
 - **Your phones ring with the door**: a notification with the door's picture,
   through focus modes, with **Answer**, **Open door** and **Reject** on it.
-- **Knows when the door cannot call**: a sensor of the SIP registration, and a
+- **Knows when the door cannot call**: a VoIP sensor (its SIP registration), and a
   repair issue whose fix points the door station's VoIP line at Home Assistant.
 - **Tells how its doors open**: by card, password, exit button or from afar, and
   its alarms (forced open, not closed, tampered with), as an event; a door can be
@@ -100,6 +100,10 @@ diagnostics of the door station, and the device of its touch screen.
 - **Shows how loaded it is**: its CPU and how many clients stream its video, and
   what each input and output is wired for; and how far its clock is from Home
   Assistant's, with a repair issue when it is minutes off.
+- **Shows what its home page shows**: how many persons, cards, fingerprints and
+  access log entries it holds and can hold, its wired network and Hik-Connect,
+  the devices linked to it; and its model, serial number and firmware, as
+  entities.
 - **See when visitors come**: every visit is counted (answered, a message left,
   missed, refused), and two charts show the hours the door rings over the last
   8 weeks and the visits of each of the last 28 days.
@@ -169,7 +173,7 @@ Then point the door station at Home Assistant, in its web page:
 
 4. Set the SIP audio to G.711 only.
 
-The **SIP registration** sensor turns on once the door station registers. If it
+The **VoIP** sensor turns on once the door station registers. If it
 stays off, a repair issue comes after ten minutes: its fix shows where the VoIP
 line registers now, and on **Submit** points it at Home Assistant (step 1, but
 for its number, name and password, which stay as they are; it is read back).
@@ -448,7 +452,7 @@ How each part of the door station reaches Home Assistant:
 │ Polls (ISAPI GET):                                            │  │
 │   HealthCoordinator    1 min  outputs, CPU, sessions ◄────────┼──┤
 │   SettingsCoordinator  5 min  settings, inputs, doors, ◄──────┼──┤
-│                               clock                           │  │
+│                               clock, home page                │  │
 │   AccessCoordinator   10 s    access log ─► Access event ◄────┼──┘
 └───────────────────────────────────────────────────────────────┘
 ```
@@ -465,7 +469,7 @@ How each part of the door station reaches Home Assistant:
   search): the door station does not push it, and the access event shows it within
   that delay.
 - **Every 5 minutes** its settings and inputs are read, whether each door is held
-  open, its clock, and the pictures and text of its touch screen: a door station streaming its video runs its CPU high, so
+  open, its clock, what its home page shows, and the pictures and text of its touch screen: a door station streaming its video runs its CPU high, so
   what rarely changes is read less often. A setting changed from Home Assistant
   is read back at once.
 - **The registration**: the door station registers every 10 minutes at most, and
@@ -509,7 +513,7 @@ How each part of the door station reaches Home Assistant:
   `aiohikvision`, and attach those lines to an issue with your Home Assistant
   version and installation type. The [diagnostics](#diagnostics) need the door
   station set up, so they do not exist yet.
-- **The button does not ring.** Check the **SIP registration** sensor. Off: the
+- **The button does not ring.** Check the **VoIP** sensor. Off: the
   VoIP line does not point at Home Assistant (see Configuration), or port 5060 is
   blocked between them. A repair issue points the line at Home Assistant, or
   says the line already does.
@@ -649,7 +653,7 @@ with its model and firmware, whether it worked or not, and it joins the table.
 | Sub stream (camera, disabled by default) | The same, lighter to play (720p on a DS-KD8003); one camera per other stream of the door station |
 | Doorbell (event) | `ring`, `answered`, `rejected`, `missed`, `ended`, with the call's id; `voicemail`, with the message (`recording`) |
 | Call (sensor) | `idle`, `ringing`, `answered`, `voicemail` |
-| SIP registration (diagnostic) | On while the door station can call Home Assistant |
+| VoIP (diagnostic) | On while the door station can call Home Assistant |
 | Motion (binary sensor) | On while the door station's camera sees motion; only when the door station notifies it |
 | Open door (button) | One per door whose output drives a lock, numbered when the door station has several doors; a door whose output rings a doorbell, or drives nothing, has none |
 | Hold door open (switch, disabled by default; one per door with a lock, numbered when there are several) | Holds the door open: its lock stays open until the switch is turned off; only when the door station's remote control does it |
@@ -679,6 +683,11 @@ with its model and firmware, whether it worked or not, and it joins the table.
 | Main stream video codec, resolution, frame rate, bitrate control, video quality, maximum bitrate, audio codec; the same of the Sub stream (configuration) | The video and sound of each stream, among the choices the door station offers for it: H.264, MJPEG or H.265; its picture size; its pictures a second; a variable bitrate (at a quality, up to its maximum) or a constant one; in kbit/s; G.711 µ-law or A-law. The card decodes H.264 (and H.265 where the browser does) |
 | Main stream I-frame interval, Sub stream I-frame interval (configuration, disabled by default) | How often a stream sends a whole picture, in frames (1 to 400 on a DS-KD8003): a viewer waits for the next one |
 | Clock offset (diagnostic, disabled by default) | How many seconds the door station's clock is ahead of Home Assistant's (negative: behind) |
+| Persons, Cards, Fingerprints, Access log entries (diagnostic) | What the door station holds, as the home page of its web page shows it (Device Capacity): counters whose statistics give their history |
+| Person capacity, Card capacity, Fingerprint capacity, Access log capacity (diagnostic) | How many it can hold (2000 persons, 6000 cards, 1000 fingerprints and 1000 log entries on a DS-KD8003): a full access log overwrites its oldest entries |
+| Wired network, Hik-Connect (diagnostic) | Its Network Status: whether its wired network is connected, and whether it is online on Hik-Connect (off when not enabled) |
+| Linked door stations online / offline, Linked indoor stations online / offline (diagnostic) | How many devices are linked to it, as its web page's Device list shows them |
+| Model, Serial number, Firmware (diagnostic) | What the door station is, as entities a card can show; read when it is set up |
 
 The settings appear when the door station offers them, with its ranges and
 choices. Day/night sensitivity, WDR level, Backlight compensation, its area and

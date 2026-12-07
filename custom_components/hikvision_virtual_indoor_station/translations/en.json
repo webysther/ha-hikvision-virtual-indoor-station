@@ -101,10 +101,16 @@
     "entity": {
         "binary_sensor": {
             "sip_registered": {
-                "name": "SIP registration"
+                "name": "VoIP"
             },
             "motion": {
                 "name": "Motion"
+            },
+            "wired_network": {
+                "name": "Wired network"
+            },
+            "hik_connect": {
+                "name": "Hik-Connect"
             }
         },
         "button": {
@@ -444,6 +450,51 @@
             },
             "clock_offset": {
                 "name": "Clock offset"
+            },
+            "persons": {
+                "name": "Persons"
+            },
+            "persons_capacity": {
+                "name": "Person capacity"
+            },
+            "cards": {
+                "name": "Cards"
+            },
+            "cards_capacity": {
+                "name": "Card capacity"
+            },
+            "fingerprints": {
+                "name": "Fingerprints"
+            },
+            "fingerprints_capacity": {
+                "name": "Fingerprint capacity"
+            },
+            "access_log_entries": {
+                "name": "Access log entries"
+            },
+            "access_log_capacity": {
+                "name": "Access log capacity"
+            },
+            "linked_door_stations_online": {
+                "name": "Linked door stations online"
+            },
+            "linked_door_stations_offline": {
+                "name": "Linked door stations offline"
+            },
+            "linked_indoor_stations_online": {
+                "name": "Linked indoor stations online"
+            },
+            "linked_indoor_stations_offline": {
+                "name": "Linked indoor stations offline"
+            },
+            "model": {
+                "name": "Model"
+            },
+            "serial_number": {
+                "name": "Serial number"
+            },
+            "firmware": {
+                "name": "Firmware"
             }
         },
         "switch": {

@@ -19,7 +19,9 @@
 #
 # The version is in the tag only: manifest.json and version.py stay as they
 # are in the repository. The Tests and Validate workflows must have passed on
-# the commit being released: while they run, the release waits for them.
+# the commit being released: while they run, the release waits for them. The
+# aiohikvision range of Hikvision Bridge, on its main branch on GitHub, must
+# accept the release pinned in manifest.json: both share one installed library.
 set -euo pipefail
 
 readonly REPO=webysther/ha-hikvision-virtual-indoor-station
@@ -32,6 +34,11 @@ readonly REQUIRED_WORKFLOWS=(Tests Validate)
 readonly WORKFLOW_POLL=10
 readonly WORKFLOW_WAIT=1800
 readonly WORKFLOW_START=120
+# Hikvision Bridge, installable next to this integration, shares its one installed
+# aiohikvision: its range must accept the release pinned here, or Home Assistant
+# reinstalls the library over the other integration's at each start
+readonly MANIFEST=custom_components/hikvision_virtual_indoor_station/manifest.json
+readonly BRIDGE_MANIFEST_URL=https://raw.githubusercontent.com/webysther/hikvision_bridge/main/custom_components/hikvision_bridge/manifest.json
 
 usage() {
   awk 'NR == 1 { next } /^#/ { sub(/^# ?/, ""); print; next } { exit }' "$0"
@@ -88,6 +95,8 @@ readonly beta
 
 cd "$(dirname "$0")"
 command -v gh >/dev/null || die "the GitHub CLI (gh) is required"
+command -v curl >/dev/null || die "curl is required"
+command -v python3 >/dev/null || die "python3 is required"
 gh auth status >/dev/null 2>&1 || die "gh is not logged in: run 'gh auth login'"
 remote=$(git remote -v | awk -v repo="$REPO" 'index($2, repo) && / \(push\)$/ { print $1; exit }')
 [[ -n $remote ]] || die "no git remote points to $REPO: add it with 'git remote add origin https://github.com/$REPO'"
@@ -196,6 +205,68 @@ elif [[ $(git rev-parse HEAD) != $(git rev-parse "$remote/$BRANCH") ]]; then
 fi
 git ls-remote --exit-code --tags "$remote" "refs/tags/$tag" >/dev/null &&
   check "the tag $tag already exists on GitHub"
+
+# Whether the aiohikvision range of Hikvision Bridge's manifest ($2) accepts the
+# release this one ($1) pins, and why. Python's standard library only: releases
+# (N.N.N) and the operators ==, !=, <, <=, >, >= are enough for both.
+library_shared() {
+  python3 - "$1" "$2" <<'PY'
+import json
+import re
+import sys
+
+LIBRARY = "aiohikvision"
+SPEC = re.compile(r"(==|!=|<=|>=|<|>)\s*(\d+(?:\.\d+)*)")
+
+
+def specifiers(path):
+    """The (operator, release) of the aiohikvision requirement of a manifest."""
+    with open(path, encoding="utf-8") as manifest:
+        lines = json.load(manifest)["requirements"]
+    for line in lines:
+        found = re.fullmatch(rf"\s*{LIBRARY}\s*(?:\[[^]]*\])?\s*(.*)", line)
+        if found:
+            parts = [part.strip() for part in found[1].split(",")]
+            matches = [SPEC.fullmatch(part) for part in parts]
+            if not all(matches):
+                sys.exit(f"cannot read the {LIBRARY} requirement '{line}' of {path}")
+            return line, [(match[1], release(match[2])) for match in matches]
+    sys.exit(f"{path} requires no {LIBRARY}")
+
+
+def release(text):
+    """A release as a tuple to compare, 0.3 equal to 0.3.0."""
+    parts = [int(part) for part in text.split(".")]
+    while len(parts) > 1 and parts[-1] == 0:
+        parts.pop()
+    return tuple(parts)
+
+
+ACCEPTS = {
+    "==": lambda have, want: have == want,
+    "!=": lambda have, want: have != want,
+    "<": lambda have, want: have < want,
+    "<=": lambda have, want: have <= want,
+    ">": lambda have, want: have > want,
+    ">=": lambda have, want: have >= want,
+}
+own_line, own = specifiers(sys.argv[1])
+if len(own) != 1 or own[0][0] != "==":
+    sys.exit(f"{own_line} of {sys.argv[1]} is not pinned (==)")
+pinned = own[0][1]
+bridge_line, bridge = specifiers(sys.argv[2])
+if not all(ACCEPTS[operator](pinned, want) for operator, want in bridge):
+    sys.exit(f"Hikvision Bridge requires {bridge_line}, which refuses the {own_line} pinned here")
+print(f"Hikvision Bridge requires {bridge_line}, which accepts the {own_line} pinned here")
+PY
+}
+
+step "Checking aiohikvision against Hikvision Bridge"
+if ! curl -fsSL --max-time 30 -o "$work/bridge-manifest.json" "$BRIDGE_MANIFEST_URL"; then
+  check "could not read Hikvision Bridge's manifest.json at $BRIDGE_MANIFEST_URL"
+elif ! library_shared "$MANIFEST" "$work/bridge-manifest.json"; then
+  check "aiohikvision: change the pin in $MANIFEST or Hikvision Bridge's range first"
+fi
 
 step "Checking the workflows of $(git rev-parse --short HEAD)"
 # The state of each required workflow on HEAD: passed, failed (conclusion),

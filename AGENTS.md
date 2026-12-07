@@ -94,7 +94,8 @@ custom_components/hikvision_virtual_indoor_station/
                    whether the door still calls (the repair issue
                    door_unheard). SettingsCoordinator: its settings, inputs,
                    whether each door is held open, how far its clock is
-                   (the repair issue clock_off), every 5 minutes.
+                   (the repair issue clock_off), what the home page of its
+                   web page shows (aiohikvision's Overview), every 5 minutes.
                    AccessCoordinator: what its access log tells since the last
                    read, every 10 seconds (the access event)
   setting.py       SettingEntity: a setting the door station offers (the image
@@ -135,7 +136,11 @@ custom_components/hikvision_virtual_indoor_station/
                    (PhoneEntity, on its subentry); event.py (the doorbell:
                    ring, answered, rejected, missed, ended, voicemail; the
                    access: how a door opened, the alarms), sensor.py (the
-                   call; outputs, inputs, CPU, video sessions), binary_sensor.py (SIP registration; motion, from the alert stream),
+                   call; outputs, inputs, CPU, video sessions; the home
+                   page's counts and capacities, OverviewEntity; model,
+                   serial number, firmware), binary_sensor.py (VoIP, the SIP
+                   registration; motion, from the alert stream; wired network
+                   and Hik-Connect),
                    button.py (open
                    each door; answer, hang up, reject), switch.py (the settings;
                    hold each door open; each phone's do not disturb),
@@ -217,7 +222,12 @@ Users' automations and dashboards depend on what the integration exposes.
   `reject`, `open_door_<number>`, `hold_open_<number>`, `access`,
   `output_<number>`, `input_<number>`,
   `cpu_usage`, `video_sessions`, `clock_offset`, `visits`, `missed_visits`, `visits_by_hour`,
-  `visits_by_day`, `motion_events`, `motion_by_hour`, `motion_by_day`, `screen_picture` (select and image), `screen_text`,
+  `visits_by_day`, `motion_events`, `motion_by_hour`, `motion_by_day`, `persons`,
+  `persons_capacity`, `cards`, `cards_capacity`, `fingerprints`,
+  `fingerprints_capacity`, `access_log_entries`, `access_log_capacity`,
+  `linked_door_stations_online`, `linked_door_stations_offline`,
+  `linked_indoor_stations_online`, `linked_indoor_stations_offline`, `model`,
+  `serial_number`, `firmware`, `wired_network`, `hik_connect`, `screen_picture` (select and image), `screen_text`,
   `screen_text_shown`, and the settings (`SETTING_KEYS` of
   `setting.py`; a door's setting ends with `_<door number>`, a call button's with
   `_<button id>`, a stream's with `_<stream id>`: `keyframe_interval_101`). The touch screen's
@@ -275,7 +285,7 @@ Users' automations and dashboards depend on what the integration exposes.
 
 ## The library
 
-aiohikvision is pinned (`==0.2.5`) in `manifest.json` (`requirements`) and in
+aiohikvision is pinned (`==0.2.6`) in `manifest.json` (`requirements`) and in
 `requirements_test.txt`, the same line in both. Home Assistant installs a requirement
 only when the installed version does not match it: a range keeps an older release in
 place, and an integration calling something newer fails to set up (2026.12.6b1, which

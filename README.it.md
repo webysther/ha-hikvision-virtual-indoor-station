@@ -33,7 +33,7 @@ schermo touch.
 <p align="center">
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-controls.png" alt="I controlli di un citofono: rispondi, riaggancia, apri la porta 1, rifiuta e tieni aperta la porta 1" width="260">
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-sensors.png" alt="I sensori e gli eventi di un citofono: la chiamata, i suoi flussi, le visite e il movimento, con i loro grafici, gli accessi e il campanello" width="260">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-diagnostic.png" alt="La diagnostica di un citofono: lo scarto del suo orologio, ingressi, uscite, registrazione SIP e sessioni video, e i suoi dispositivi collegati" width="260">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-diagnostic.png" alt="La diagnostica di un citofono: lo scarto del suo orologio, ingressi, uscite, sessioni video e VoIP, e i suoi dispositivi collegati" width="260">
 </p>
 
 <p align="center">
@@ -98,7 +98,7 @@ schermo touch.
 - **I tuoi telefoni suonano con la porta**: una notifica con la foto della
   porta, anche con le modalità full immersion, con **Rispondi**, **Apri porta** e
   **Rifiuta**.
-- **Sa quando la porta non può chiamare**: un sensore della registrazione SIP, e
+- **Sa quando la porta non può chiamare**: un sensore VoIP (la sua registrazione SIP), e
   una riparazione che punta la linea VoIP del citofono su Home Assistant.
 - **Dice come si aprono le sue porte**: con la tessera, la password, il pulsante
   di uscita o da remoto, e i suoi allarmi (forzata, non chiusa, manomesso), come
@@ -106,6 +106,10 @@ schermo touch.
 - **Mostra quanto è carico**: la sua CPU e quanti client trasmettono il suo
   video, e a cosa è collegato ogni ingresso e ogni uscita; e quanto il suo orologio
   dista da quello di Home Assistant, con una riparazione quando sbaglia di minuti.
+- **Mostra ciò che mostra la sua pagina iniziale**: quante persone, tessere,
+  impronte digitali e voci del registro accessi contiene e può contenere, la sua
+  rete cablata e Hik-Connect, i dispositivi collegati; e il suo modello, numero di
+  serie e firmware, come entità.
 - **Vedi quando arrivano le visite**: ogni visita è contata (risposta, un
   messaggio lasciato, persa, rifiutata), e due grafici mostrano le ore in cui
   suona la porta nelle ultime 8 settimane e le visite di ciascuno degli ultimi 28
@@ -178,7 +182,7 @@ Poi punta il citofono su Home Assistant, dalla sua pagina web:
 
 4. Imposta l'audio SIP solo su G.711.
 
-Il sensore **SIP registration** si accende quando il citofono si registra. Se
+Il sensore **VoIP** si accende quando il citofono si registra. Se
 resta spento, dopo dieci minuti arriva una riparazione: mostra presso chi si
 registra ora la linea VoIP e, con **Invia**, la punta su Home Assistant (il passo
 1, tranne il numero, il nome e la password, che restano come sono; viene riletta).
@@ -469,7 +473,7 @@ Come ogni parte del citofono arriva a Home Assistant:
 │ Letture (ISAPI GET):                                          │  │
 │   HealthCoordinator    1 min  uscite, CPU, sessioni ◄─────────┼──┤
 │   SettingsCoordinator  5 min  impostazioni, ingressi, ◄───────┼──┤
-│                               porte, orologio                 │  │
+│                               porte, orologio, pagina iniz.   │  │
 │   AccessCoordinator   10 s    accessi ─► evento Access ◄──────┼──┘
 └───────────────────────────────────────────────────────────────┘
 ```
@@ -489,7 +493,7 @@ Come ogni parte del citofono arriva a Home Assistant:
   successo alle sue porte (una ricerca): il citofono non lo invia, e l'evento
   degli accessi lo mostra entro quel tempo.
 - **Ogni 5 minuti** vengono letti le sue impostazioni e i suoi ingressi, se ogni
-  porta è tenuta aperta, il suo orologio, e le immagini e il testo del suo schermo touch: un citofono che trasmette il suo
+  porta è tenuta aperta, il suo orologio, ciò che mostra la sua pagina iniziale, e le immagini e il testo del suo schermo touch: un citofono che trasmette il suo
   video ha la CPU alta, quindi ciò che cambia di rado viene letto meno spesso.
   Un'impostazione cambiata da Home Assistant viene riletta subito.
 - **La registrazione**: il citofono si registra al massimo ogni 10 minuti, e
@@ -536,7 +540,7 @@ Come ogni parte del citofono arriva a Home Assistant:
   `aiohikvision`, e allega quelle righe a una segnalazione con la versione e il tipo
   di installazione di Home Assistant. La [diagnostica](#diagnostica) richiede il
   citofono configurato, quindi non esiste ancora.
-- **Il pulsante non suona.** Controlla il sensore **SIP registration**. Spento:
+- **Il pulsante non suona.** Controlla il sensore **VoIP**. Spento:
   la linea VoIP non punta su Home Assistant (vedi Configurazione), oppure la
   porta 5060 è bloccata tra i due. Una riparazione punta la linea su Home
   Assistant, o dice che lo fa già.
@@ -687,7 +691,7 @@ con il modello e il firmware, che abbia funzionato o no, ed entra nella tabella.
 | Flusso secondario (telecamera, disattivata di default) | Lo stesso, più leggero da riprodurre (720p su un DS-KD8003); una telecamera per ogni altro flusso del citofono |
 | Doorbell (evento) | `ring`, `answered`, `rejected`, `missed`, `ended`, con l'id della chiamata; `voicemail`, con il messaggio (`recording`) |
 | Call (sensore) | `idle`, `ringing`, `answered`, `voicemail` |
-| SIP registration (diagnostica) | Acceso finché il citofono può chiamare Home Assistant |
+| VoIP (diagnostica) | Acceso finché il citofono può chiamare Home Assistant |
 | Motion (sensore binario) | Acceso finché la telecamera del citofono vede movimento; solo quando il citofono segnala il movimento |
 | Open door (pulsante) | Uno per porta la cui uscita comanda una serratura, numerati quando il citofono ha più porte; una porta la cui uscita suona un campanello, o non comanda nulla, non ne ha |
 | Hold door open (interruttore, disattivato di default; uno per porta con serratura, numerati quando sono più d'una) | Tiene aperta la porta: la sua serratura resta aperta finché l'interruttore non viene spento; solo quando il controllo remoto del citofono lo fa |
@@ -717,6 +721,11 @@ con il modello e il firmware, che abbia funzionato o no, ed entra nella tabella.
 | Codec video, Risoluzione, Frequenza fotogrammi, Controllo bitrate, Qualità video, Bitrate massimo, Codec audio del flusso principale e del flusso secondario (configurazione) | Il video e il suono di ogni flusso, tra le scelte che il citofono offre: H.264, MJPEG o H.265; la dimensione dell'immagine; le immagini al secondo; un bitrate variabile (a una qualità, fino al suo massimo) o costante; in kbit/s; G.711 µ-law o A-law. La scheda decodifica H.264 (e H.265 dove il browser lo fa) |
 | Main stream I-frame interval, Sub stream I-frame interval (configurazione, disattivati di default) | Ogni quanto un flusso manda un'immagine intera, in fotogrammi (da 1 a 400 su un DS-KD8003): chi guarda aspetta la prossima |
 | Clock offset (diagnostica, disattivato di default) | Di quanti secondi l'orologio del citofono è avanti rispetto a quello di Home Assistant (negativo: indietro) |
+| Persons, Cards, Fingerprints, Access log entries (diagnostica) | Ciò che il citofono contiene, come lo mostra la pagina iniziale della sua pagina web (Device Capacity): contatori le cui statistiche ne danno la storia |
+| Person capacity, Card capacity, Fingerprint capacity, Access log capacity (diagnostica) | Quanti ne può contenere (2000 persone, 6000 tessere, 1000 impronte e 1000 voci del registro su un DS-KD8003): un registro degli accessi pieno sovrascrive le voci più vecchie |
+| Wired network, Hik-Connect (diagnostica) | Il suo Network Status: se la sua rete cablata è connessa, e se è online su Hik-Connect (spento quando non è attivato) |
+| Linked door stations online / offline, Linked indoor stations online / offline (diagnostica) | Quanti dispositivi gli sono collegati, come li mostra l'elenco Device della sua pagina web |
+| Model, Serial number, Firmware (diagnostica) | Cos'è il citofono, come entità che una scheda può mostrare; letti quando viene configurato |
 
 Le impostazioni compaiono quando il citofono le offre, con i suoi intervalli e
 le sue scelte. Ci sono anche Day/night sensitivity, WDR level, Backlight

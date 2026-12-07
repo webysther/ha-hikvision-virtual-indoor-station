@@ -27,6 +27,7 @@ from aiohikvision import (
     InputUse,
     Output,
     OutputUse,
+    Overview,
     ReceiverStats,
     Screen,
     Stream,
@@ -308,6 +309,8 @@ def door(streaming: MagicMock) -> Generator[MagicMock]:
         station.read_clock.return_value = None
         # Its VoIP line rings first, as on the DS-KD8003 of the capture
         station.read_voip_first.return_value = True
+        # Its home page says nothing (tests/test_overview.py gives it one)
+        station.read_overview.return_value = Overview()
         # No touch screen (an attribute of the instance, which autospec leaves out)
         station.screen = create_autospec(Screen, instance=True)
         station.screen.limits.return_value = None

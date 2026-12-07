@@ -1,8 +1,15 @@
-"""Whether the door station's VoIP line is registered here; whether it sees motion."""
+"""Whether the door station's VoIP line is registered here; whether it sees motion.
+
+And its network status, as the home page of its web page shows it: its wired network
+and Hik-Connect.
+"""
 
 from __future__ import annotations
 
-from aiohikvision import EventMonitor, EventSource
+from collections.abc import Callable
+from typing import Final
+
+from aiohikvision import EventMonitor, EventSource, Overview
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
     BinarySensorEntity,
@@ -12,10 +19,16 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import IndoorStationConfigEntry
-from .entity import IndoorStationEntity
+from .entity import IndoorStationEntity, OverviewEntity
 from .station import IndoorStation
 
 PARALLEL_UPDATES = 0
+
+# The network status of the home page of the door station's web page, by key.
+NETWORK: Final[dict[str, Callable[[Overview], bool | None]]] = {
+    "wired_network": lambda o: o.wired_network,
+    "hik_connect": lambda o: o.hik_connect,
+}
 
 
 async def async_setup_entry(
@@ -23,11 +36,21 @@ async def async_setup_entry(
     entry: IndoorStationConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add the registration sensor, and the motion sensor when it notifies motion."""
+    """Add the registration sensor, and the motion sensor when it notifies motion.
+
+    And a sensor of each network status its home page gives.
+    """
     station = entry.runtime_data
     sensors: list[BinarySensorEntity] = [RegisteredSensor(station)]
     if station.events is not None and station.motion is not None:
         sensors.append(MotionSensor(station, station.events, station.motion))
+    assert station.settings is not None  # created before the platforms
+    overview = station.settings.data.overview
+    sensors.extend(
+        NetworkSensor(station, key, value)
+        for key, value in NETWORK.items()
+        if value(overview) is not None
+    )
     async_add_entities(sensors)
 
 
@@ -81,3 +104,27 @@ class MotionSensor(IndoorStationEntity, BinarySensorEntity):
     def is_on(self) -> bool:
         """Whether the camera sees motion now."""
         return self._events.state(self._source).active
+
+
+class NetworkSensor(OverviewEntity, BinarySensorEntity):
+    """Whether the door station is connected: its wired network, or Hik-Connect.
+
+    As the home page of its web page says it; Hik-Connect is off while not enabled.
+    """
+
+    _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
+
+    def __init__(
+        self,
+        station: IndoorStation,
+        key: str,
+        value: Callable[[Overview], bool | None],
+    ) -> None:
+        """Create the sensor of one network status."""
+        super().__init__(station, key)
+        self._value = value
+
+    @property
+    def is_on(self) -> bool | None:
+        """Whether it is connected, as last read."""
+        return self._value(self.overview)

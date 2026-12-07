@@ -12,6 +12,18 @@
                 "state": {
                     "on": "mdi:motion-sensor"
                 }
+            },
+            "wired_network": {
+                "default": "mdi:ethernet",
+                "state": {
+                    "off": "mdi:ethernet-off"
+                }
+            },
+            "hik_connect": {
+                "default": "mdi:cloud-check",
+                "state": {
+                    "off": "mdi:cloud-off"
+                }
             }
         },
         "button": {
@@ -310,6 +322,51 @@
             },
             "clock_offset": {
                 "default": "mdi:clock-alert-outline"
+            },
+            "persons": {
+                "default": "mdi:account-multiple"
+            },
+            "persons_capacity": {
+                "default": "mdi:account-multiple-outline"
+            },
+            "cards": {
+                "default": "mdi:card-account-details"
+            },
+            "cards_capacity": {
+                "default": "mdi:card-account-details-outline"
+            },
+            "fingerprints": {
+                "default": "mdi:fingerprint"
+            },
+            "fingerprints_capacity": {
+                "default": "mdi:fingerprint-off"
+            },
+            "access_log_entries": {
+                "default": "mdi:format-list-bulleted"
+            },
+            "access_log_capacity": {
+                "default": "mdi:format-list-checks"
+            },
+            "linked_door_stations_online": {
+                "default": "mdi:doorbell-video"
+            },
+            "linked_door_stations_offline": {
+                "default": "mdi:doorbell"
+            },
+            "linked_indoor_stations_online": {
+                "default": "mdi:tablet"
+            },
+            "linked_indoor_stations_offline": {
+                "default": "mdi:tablet-off"
+            },
+            "model": {
+                "default": "mdi:information-outline"
+            },
+            "serial_number": {
+                "default": "mdi:barcode"
+            },
+            "firmware": {
+                "default": "mdi:chip"
             }
         },
         "switch": {

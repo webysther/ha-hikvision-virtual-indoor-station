@@ -1,10 +1,15 @@
-"""The call of the door station, its visits and motion, outputs, inputs, load, clock."""
+"""The call of the door station, its visits and motion, outputs, inputs, load, clock.
+
+And what the home page of its web page shows (its capacity and linked devices), and its
+model, serial number and firmware.
+"""
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Final
 
-from aiohikvision import DoorStationInfo, Input, InputUse, Output, OutputUse
+from aiohikvision import DoorStationInfo, Input, InputUse, Output, OutputUse, Overview
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
@@ -16,7 +21,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import IndoorStationConfigEntry
 from .const import CALL_STATES
-from .entity import IndoorStationEntity
+from .entity import IndoorStationEntity, OverviewEntity
 from .station import IndoorStation
 from .visits import Outcome
 
@@ -27,6 +32,34 @@ OUTPUT_USES: Final = [use.value for use in OutputUse]
 # The states of an input sensor: what an input can read.
 INPUT_USES: Final = [use.value for use in InputUse]
 
+# What the home page of the door station's web page shows, by key: how many persons,
+# cards, fingerprints and access log entries it holds, which change, and how many it
+# can hold (its model's); the door stations and indoor stations linked to it.
+COUNTS: Final[dict[str, Callable[[Overview], int | None]]] = {
+    "persons": lambda o: o.persons.used if o.persons else None,
+    "cards": lambda o: o.cards.used if o.cards else None,
+    "fingerprints": lambda o: o.fingerprints.used if o.fingerprints else None,
+    "access_log_entries": lambda o: o.events.used if o.events else None,
+    "linked_door_stations_online": (
+        lambda o: o.door_stations.online if o.door_stations else None
+    ),
+    "linked_door_stations_offline": (
+        lambda o: o.door_stations.offline if o.door_stations else None
+    ),
+    "linked_indoor_stations_online": (
+        lambda o: o.indoor_stations.online if o.indoor_stations else None
+    ),
+    "linked_indoor_stations_offline": (
+        lambda o: o.indoor_stations.offline if o.indoor_stations else None
+    ),
+}
+CAPACITIES: Final[dict[str, Callable[[Overview], int | None]]] = {
+    "persons_capacity": lambda o: o.persons.total if o.persons else None,
+    "cards_capacity": lambda o: o.cards.total if o.cards else None,
+    "fingerprints_capacity": lambda o: o.fingerprints.total if o.fingerprints else None,
+    "access_log_capacity": lambda o: o.events.total if o.events else None,
+}
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -36,7 +69,8 @@ async def async_setup_entry(
     """Add the call sensor, the counters, and the sensors of its parts and state.
 
     An output or input has a sensor when its use can change; the load and the clock,
-    where the door station says them; the motion counter, where it notifies motion.
+    where the door station says them; the motion counter, where it notifies motion;
+    each value of its home page it gives; and its model, serial number and firmware.
     """
     station = entry.runtime_data
     assert station.health is not None  # created before the platforms
@@ -63,6 +97,27 @@ async def async_setup_entry(
     assert station.settings is not None  # created before the platforms
     if station.settings.data.clock_ahead is not None:
         entities.append(ClockOffsetSensor(station))
+    overview = station.settings.data.overview
+    entities.extend(
+        OverviewSensor(station, key, value, counts=True)
+        for key, value in COUNTS.items()
+        if value(overview) is not None
+    )
+    entities.extend(
+        OverviewSensor(station, key, value, counts=False)
+        for key, value in CAPACITIES.items()
+        if value(overview) is not None
+    )
+    identity = station.info.identity
+    entities.extend(
+        InfoSensor(station, key, value)
+        for key, value in (
+            ("model", identity.model),
+            ("serial_number", identity.serial),
+            ("firmware", identity.firmware.raw),
+        )
+        if value
+    )
     async_add_entities(entities)
 
 
@@ -306,3 +361,46 @@ class ClockOffsetSensor(IndoorStationEntity, SensorEntity):
         self.async_on_remove(
             self.station.settings.async_add_listener(self.async_write_ha_state)
         )
+
+
+class OverviewSensor(OverviewEntity, SensorEntity):
+    """A count the home page of the door station's web page shows, or a capacity.
+
+    A count changes (persons, cards, fingerprints, access log entries, linked devices);
+    a capacity is how many its model holds, the same every read.
+    """
+
+    def __init__(
+        self,
+        station: IndoorStation,
+        key: str,
+        value: Callable[[Overview], int | None],
+        *,
+        counts: bool,
+    ) -> None:
+        """Create the sensor of one value of the home page."""
+        super().__init__(station, key)
+        self._value = value
+        if counts:
+            self._attr_state_class = SensorStateClass.MEASUREMENT
+
+    @property
+    def native_value(self) -> int | None:
+        """The value, as last read."""
+        return self._value(self.overview)
+
+
+class InfoSensor(IndoorStationEntity, SensorEntity):
+    """What the door station is: its model, serial number or firmware.
+
+    The device page shows them too; as entities, a dashboard card shows them. Read
+    when the door station is set up.
+    """
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, station: IndoorStation, key: str, value: str) -> None:
+        """Create the sensor of one part of what the door station is."""
+        super().__init__(station, key)
+        self._attr_translation_key = key
+        self._attr_native_value = value

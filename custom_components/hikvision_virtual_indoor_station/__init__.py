@@ -52,8 +52,7 @@ from .coordinator import (
     HealthCoordinator,
     Settings,
     SettingsCoordinator,
-    read_clock_ahead,
-    read_door_modes,
+    read_settings,
 )
 from .dashboard import async_offer_the_frontend
 from .motion import MotionLog
@@ -114,10 +113,7 @@ async def async_setup_entry(
         load = await door.read_health()
         # What it offers is read once (its capabilities); their values are followed
         settings = await door.read_settings()
-        values = await door.read_setting_values(settings)
-        door_modes = await read_door_modes(door)
-        clock_ahead = await read_clock_ahead(door)
-        voip_first = await door.read_voip_first()
+        values = await read_settings(door, settings, info.inputs)
         access = await _access_log(door)
         # The pictures of its touch screen, when it shows any
         screen_limits = await door.screen.limits()
@@ -156,7 +152,7 @@ async def async_setup_entry(
         station,
         Health(info.outputs, load),
         settings,
-        Settings(values, info.inputs, door_modes, clock_ahead, voip_first),
+        values,
         access=access,
     )
     if screen_limits is not None and screen is not None:

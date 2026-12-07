@@ -32,7 +32,7 @@ configurações e o diagnóstico do porteiro, e o dispositivo da tela touch dele
 <p align="center">
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-controls.png" alt="Os controles de um porteiro: atender, desligar, abrir a porta 1, recusar e manter a porta 1 aberta" width="260">
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-sensors.png" alt="Os sensores e eventos de um porteiro: a chamada, os streams, as visitas e o movimento, com os gráficos, os acessos e a campainha" width="260">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-diagnostic.png" alt="O diagnóstico de um porteiro: a diferença do relógio, entradas, saídas, registro SIP e sessões de vídeo, e os dispositivos conectados" width="260">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-diagnostic.png" alt="O diagnóstico de um porteiro: a diferença do relógio, entradas, saídas, sessões de vídeo e VoIP, e os dispositivos conectados" width="260">
 </p>
 
 <p align="center">
@@ -95,7 +95,7 @@ configurações e o diagnóstico do porteiro, e o dispositivo da tela touch dele
   entidade TTS, e o recado do visitante é gravado na mídia do Home Assistant.
 - **Os seus celulares tocam junto com a porta**: uma notificação com a foto da
   porta, mesmo em modo foco, com **Atender**, **Abrir porta** e **Recusar**.
-- **Sabe quando a porta não consegue chamar**: um sensor do registro SIP e um
+- **Sabe quando a porta não consegue chamar**: um sensor VoIP (o registro SIP) e um
   reparo que aponta a linha VoIP do porteiro para o Home Assistant.
 - **Diz como as portas dele abrem**: por cartão, senha, botão de saída ou
   remotamente, e os alarmes dele (arrombada, não fechada, violado), como um
@@ -103,6 +103,10 @@ configurações e o diagnóstico do porteiro, e o dispositivo da tela touch dele
 - **Mostra o quanto ele está carregado**: a CPU e quantos clientes transmitem o
   vídeo dele, e para que serve cada entrada e cada saída; e a diferença entre o
   relógio dele e o do Home Assistant, com um reparo quando ela passa de minutos.
+- **Mostra o que a página inicial dele mostra**: quantas pessoas, cartões,
+  digitais e registros de acesso ele guarda e consegue guardar, a rede cabeada e
+  o Hik-Connect, os dispositivos vinculados; e o modelo, o número de série e o
+  firmware, como entidades.
 - **Veja quando as visitas chegam**: cada visita é contada (atendida, um
   recado deixado, perdida, recusada), e dois gráficos mostram as horas em que a
   porta toca nas últimas 8 semanas e as visitas de cada um dos últimos 28 dias.
@@ -171,7 +175,7 @@ Depois aponte o porteiro para o Home Assistant, na página web dele:
 
 4. Deixe o áudio SIP só em G.711.
 
-O sensor **SIP registration** liga quando o porteiro se registra. Se ele ficar
+O sensor **VoIP** liga quando o porteiro se registra. Se ele ficar
 desligado, um reparo aparece depois de dez minutos: mostra onde a linha VoIP se
 registra hoje e, em **Enviar**, aponta-a para o Home Assistant (o passo 1, menos o
 número, o nome e a senha, que ficam como estão; ela é relida). Os passos 2 a 4
@@ -456,7 +460,7 @@ Como cada parte do porteiro chega ao Home Assistant:
 │ Leituras (ISAPI GET):                                         │  │
 │   HealthCoordinator    1 min  saídas, CPU, sessões ◄──────────┼──┤
 │   SettingsCoordinator  5 min  configurações, entradas, ◄──────┼──┤
-│                               portas, relógio                 │  │
+│                               portas, relógio, pág. inicial   │  │
 │   AccessCoordinator   10 s    acessos ─► evento Access ◄──────┼──┘
 └───────────────────────────────────────────────────────────────┘
 ```
@@ -476,7 +480,7 @@ Como cada parte do porteiro chega ao Home Assistant:
   portas (uma busca): o porteiro não o envia, e o evento de acessos mostra isso
   dentro desse tempo.
 - **A cada 5 minutos** as configurações e as entradas dele são lidas, se cada
-  porta está mantida aberta, o relógio dele, e as fotos e o texto da tela touch: um porteiro transmitindo o vídeo fica com a CPU alta,
+  porta está mantida aberta, o relógio dele, o que a página inicial dele mostra, e as fotos e o texto da tela touch: um porteiro transmitindo o vídeo fica com a CPU alta,
   então o que muda pouco é lido com menos frequência. Uma configuração alterada
   pelo Home Assistant é relida na hora.
 - **O registro**: o porteiro se registra a cada 10 minutos no máximo, e manda um
@@ -522,7 +526,7 @@ Como cada parte do porteiro chega ao Home Assistant:
   e `aiohikvision`, e anexe essas linhas a uma issue com a versão e o tipo de
   instalação do Home Assistant. O [diagnóstico](#diagnóstico) precisa do porteiro
   configurado, então ainda não existe.
-- **O botão não toca.** Veja o sensor **SIP registration**. Desligado: a linha
+- **O botão não toca.** Veja o sensor **VoIP**. Desligado: a linha
   VoIP não aponta para o Home Assistant (veja Configuração), ou a porta 5060 está
   bloqueada entre eles. Um reparo aponta a linha para o Home Assistant, ou diz
   que ela já aponta.
@@ -665,7 +669,7 @@ com o modelo e o firmware, tendo funcionado ou não, e ele entra na tabela.
 | Fluxo secundário (câmera, desativada por padrão) | O mesmo, mais leve de tocar (720p num DS-KD8003); uma câmera para cada outro fluxo do porteiro |
 | Doorbell (evento) | `ring`, `answered`, `rejected`, `missed`, `ended`, com o id da chamada; `voicemail`, com o recado (`recording`) |
 | Call (sensor) | `idle`, `ringing`, `answered`, `voicemail` |
-| SIP registration (diagnóstico) | Ligado enquanto o porteiro consegue chamar o Home Assistant |
+| VoIP (diagnóstico) | Ligado enquanto o porteiro consegue chamar o Home Assistant |
 | Motion (sensor binário) | Ligado enquanto a câmera do porteiro vê movimento; só quando o porteiro avisa o movimento |
 | Open door (botão) | Um por porta cuja saída aciona uma fechadura, numerado quando o porteiro tem mais de uma porta; uma porta cuja saída toca uma campainha, ou não aciona nada, não tem |
 | Hold door open (interruptor, desativado por padrão; um por porta com fechadura, numerado quando há mais de uma) | Mantém a porta aberta: a fechadura dela fica aberta até o interruptor ser desligado; só quando o controle remoto do porteiro faz isso |
@@ -695,6 +699,11 @@ com o modelo e o firmware, tendo funcionado ou não, e ele entra na tabela.
 | Codec de vídeo, Resolução, Taxa de quadros, Controle de bitrate, Qualidade de vídeo, Bitrate máximo, Codec de áudio do fluxo principal e do fluxo secundário (configuração) | O vídeo e o som de cada fluxo, entre as opções que o porteiro oferece: H.264, MJPEG ou H.265; o tamanho da imagem; as imagens por segundo; um bitrate variável (numa qualidade, até o seu máximo) ou constante; em kbit/s; G.711 µ-law ou A-law. O card decodifica H.264 (e H.265 onde o navegador decodifica) |
 | Main stream I-frame interval, Sub stream I-frame interval (configuração, desativados por padrão) | De quanto em quanto tempo um fluxo manda uma imagem inteira, em quadros (de 1 a 400 num DS-KD8003): quem assiste espera a próxima |
 | Clock offset (diagnóstico, desativado por padrão) | Quantos segundos o relógio do porteiro está adiantado em relação ao do Home Assistant (negativo: atrasado) |
+| Persons, Cards, Fingerprints, Access log entries (diagnóstico) | O que o porteiro guarda, como a página inicial da página web dele mostra (Device Capacity): contadores cujas estatísticas dão o histórico |
+| Person capacity, Card capacity, Fingerprint capacity, Access log capacity (diagnóstico) | Quantos ele consegue guardar (2000 pessoas, 6000 cartões, 1000 digitais e 1000 registros de acesso num DS-KD8003): um registro de acesso cheio sobrescreve os mais antigos |
+| Wired network, Hik-Connect (diagnóstico) | O Network Status dele: se a rede cabeada está conectada, e se ele está online no Hik-Connect (desligado quando não está ativado) |
+| Linked door stations online / offline, Linked indoor stations online / offline (diagnóstico) | Quantos dispositivos estão vinculados a ele, como a lista Device da página web dele mostra |
+| Model, Serial number, Firmware (diagnóstico) | O que o porteiro é, como entidades que um card pode mostrar; lidos quando ele é configurado |
 
 As configurações aparecem quando o porteiro as oferece, com as faixas e as
 opções dele. Também há Day/night sensitivity, WDR level, Backlight compensation,

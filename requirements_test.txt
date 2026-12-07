@@ -11,5 +11,5 @@ mutagen==1.48.1
 # test harness
 ha-ffmpeg==3.2.2
 # Requirement of the integration (manifest.json), not installed by the test harness.
-aiohikvision[isapi,rtp,rtsp,sip]==0.2.5
+aiohikvision[isapi,rtp,rtsp,sip]==0.2.6
 aiosipua==0.7.1

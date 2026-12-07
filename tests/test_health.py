@@ -24,7 +24,7 @@ from custom_components.hikvision_virtual_indoor_station.const import DOMAIN
 from .conftest import DOOR_IP, IDENTITY, INFO, FakeCallServer
 
 CALL = "sensor.door_station_call"
-REGISTRATION = "binary_sensor.door_station_sip_registration"
+REGISTRATION = "binary_sensor.door_station_voip"
 
 
 async def tick(

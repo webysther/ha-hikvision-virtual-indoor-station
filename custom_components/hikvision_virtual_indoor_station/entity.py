@@ -1,10 +1,14 @@
-"""The base of the entities of a door station, of its touch screen and of its phones."""
+"""The base of the entities of a door station, of its touch screen and of its phones.
+
+And of what the home page of the door station's web page shows (OverviewEntity).
+"""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -13,6 +17,8 @@ from .coordinator import HealthCoordinator
 from .station import IndoorStation
 
 if TYPE_CHECKING:
+    from aiohikvision import Overview
+
     from .screen import ScreenCoordinator
 
 
@@ -37,6 +43,44 @@ class IndoorStationEntity(CoordinatorEntity[HealthCoordinator]):
         """Follow the station."""
         await super().async_added_to_hass()
         self.async_on_remove(self.station.async_add_listener(self.async_write_ha_state))
+
+
+class OverviewEntity(IndoorStationEntity):
+    """What the home page of the door station's web page shows: one of its values.
+
+    Its capacity, network status and linked devices, read with its settings every 5
+    minutes (SettingsCoordinator); unavailable while they cannot be read. Only created
+    for a value the door station gave at setup.
+    """
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, station: IndoorStation, key: str) -> None:
+        """Name the entity by its key, on the door station's device."""
+        super().__init__(station, key)
+        self._attr_translation_key = key
+
+    @property
+    def overview(self) -> Overview:
+        """What the home page shows, as last read."""
+        assert self.station.settings is not None  # created before the platforms
+        return self.station.settings.data.overview
+
+    @property
+    def available(self) -> bool:
+        """Available while the door station answers and its settings are read."""
+        settings = self.station.settings
+        return (
+            super().available and settings is not None and settings.last_update_success
+        )
+
+    async def async_added_to_hass(self) -> None:
+        """Follow the settings too, which the home page is read with."""
+        await super().async_added_to_hass()
+        assert self.station.settings is not None
+        self.async_on_remove(
+            self.station.settings.async_add_listener(self.async_write_ha_state)
+        )
 
 
 class ScreenEntity(IndoorStationEntity):

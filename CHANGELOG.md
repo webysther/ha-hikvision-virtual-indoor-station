@@ -11,6 +11,20 @@ are `YEAR.MONTH.PATCH`.
 - How the data is updated, in the README, starts with a drawing of how each part of
   the door station reaches Home Assistant: SIP, RTSP, its alert stream and what is
   read over ISAPI.
+- What the home page of the door station's web page shows, as diagnostic
+  entities: how many persons, cards, fingerprints and access log entries it holds
+  (**Persons**, **Cards**, **Fingerprints**, **Access log entries**, with their
+  history) and can hold (**… capacity**); its network status (**Wired network**,
+  **Hik-Connect**); and how many door stations and indoor stations are linked to
+  it, online and offline. Read every 5 minutes with its settings; reading them adds
+  nothing to its access log. Requires aiohikvision 0.2.6.
+- **Model**, **Serial number** and **Firmware** of the door station as entities,
+  for a card to show them.
+
+### Changed
+
+- The **SIP registration** sensor is named **VoIP**, as the door station's web page
+  names its line. A sensor already added keeps its entity ID.
 
 ### Removed
 

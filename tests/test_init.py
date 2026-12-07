@@ -54,7 +54,7 @@ async def test_the_door_station_and_its_entities(
     assert device.sw_version == "V3.7.3 build 260915"
     assert device.configuration_url == f"https://{DOOR_IP}"
     assert hass.states.get("sensor.door_station_call").state == "idle"
-    assert hass.states.get("binary_sensor.door_station_sip_registration").state == "off"
+    assert hass.states.get("binary_sensor.door_station_voip").state == "off"
     assert hass.states.get("event.door_station_doorbell").state == "unknown"
     for button in ("open_door_1", "open_door_2", "answer", "hang_up", "reject"):
         assert hass.states.get(f"button.door_station_{button}") is not None
@@ -338,10 +338,10 @@ async def test_registration_and_pruning(
     registration = Registration("100", DOOR_IP, 5060, "sip:100@door", 0, "HKVS/2.0")
     sip_server._registered(registration, True)
     await hass.async_block_till_done()
-    assert hass.states.get("binary_sensor.door_station_sip_registration").state == "on"
+    assert hass.states.get("binary_sensor.door_station_voip").state == "on"
     sip_server._registered(registration, False)
     await hass.async_block_till_done()
-    assert hass.states.get("binary_sensor.door_station_sip_registration").state == "off"
+    assert hass.states.get("binary_sensor.door_station_voip").state == "off"
     # Another door's registration is not this one's
     sip_server._registered(Registration("1", "192.0.2.99", 1, "x", 0, None), True)
     with patch.object(sip_server.registrar, "prune") as prune:

@@ -30,6 +30,7 @@ from aiohikvision import (
     HikvisionError,
     Input,
     Output,
+    Overview,
     Setting,
     SettingValue,
 )
@@ -66,7 +67,9 @@ class Settings:
 
     And whether each door follows its lock or is held, when it holds doors open; how
     many seconds its clock is ahead of Home Assistant's (behind when negative), when it
-    tells its time; and whether its VoIP line rings first, when a priority calls it.
+    tells its time; whether its VoIP line rings first, when a priority calls it; and
+    what the home page of its web page shows (its capacity, network and linked devices),
+    none of which goes into its access log.
     """
 
     values: dict[tuple[str, str], SettingValue]
@@ -74,6 +77,7 @@ class Settings:
     door_modes: dict[int, DoorMode] = field(default_factory=dict)
     clock_ahead: int | None = None
     voip_first: bool | None = None
+    overview: Overview = field(default_factory=Overview)
 
 
 @contextmanager
@@ -148,13 +152,23 @@ class SettingsCoordinator(DataUpdateCoordinator[Settings]):
     async def _async_update_data(self) -> Settings:
         """Read the settings and the inputs again."""
         with reading():
-            return Settings(
-                await self.door.read_setting_values(self.settings),
-                await self.door.read_inputs(),
-                await read_door_modes(self.door),
-                await read_clock_ahead(self.door),
-                await self.door.read_voip_first(),
+            return await read_settings(
+                self.door, self.settings, await self.door.read_inputs()
             )
+
+
+async def read_settings(
+    door: DoorStation, settings: tuple[Setting, ...], inputs: tuple[Input, ...]
+) -> Settings:
+    """Read the values of its settings, what else they follow, and its home page."""
+    return Settings(
+        await door.read_setting_values(settings),
+        inputs,
+        await read_door_modes(door),
+        await read_clock_ahead(door),
+        await door.read_voip_first(),
+        await door.read_overview(),
+    )
 
 
 async def read_door_modes(door: DoorStation) -> dict[int, DoorMode]:

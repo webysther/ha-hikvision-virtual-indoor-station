@@ -101,10 +101,16 @@
     "entity": {
         "binary_sensor": {
             "sip_registered": {
-                "name": "Registrazione SIP"
+                "name": "VoIP"
             },
             "motion": {
                 "name": "Movimento"
+            },
+            "wired_network": {
+                "name": "Rete cablata"
+            },
+            "hik_connect": {
+                "name": "Hik-Connect"
             }
         },
         "button": {
@@ -444,6 +450,51 @@
             },
             "clock_offset": {
                 "name": "Scarto dell'orologio"
+            },
+            "persons": {
+                "name": "Persone"
+            },
+            "persons_capacity": {
+                "name": "Capacità di persone"
+            },
+            "cards": {
+                "name": "Tessere"
+            },
+            "cards_capacity": {
+                "name": "Capacità di tessere"
+            },
+            "fingerprints": {
+                "name": "Impronte digitali"
+            },
+            "fingerprints_capacity": {
+                "name": "Capacità di impronte digitali"
+            },
+            "access_log_entries": {
+                "name": "Voci del registro accessi"
+            },
+            "access_log_capacity": {
+                "name": "Capacità del registro accessi"
+            },
+            "linked_door_stations_online": {
+                "name": "Citofoni collegati online"
+            },
+            "linked_door_stations_offline": {
+                "name": "Citofoni collegati offline"
+            },
+            "linked_indoor_stations_online": {
+                "name": "Posti interni collegati online"
+            },
+            "linked_indoor_stations_offline": {
+                "name": "Posti interni collegati offline"
+            },
+            "model": {
+                "name": "Modello"
+            },
+            "serial_number": {
+                "name": "Numero di serie"
+            },
+            "firmware": {
+                "name": "Firmware"
             }
         },
         "switch": {
