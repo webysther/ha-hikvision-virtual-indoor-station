@@ -454,6 +454,12 @@ aggiunte al suo schermo touch.
   Trasmettilo da meno posti, o riproduci la sua telecamera **Flusso secondario**
   (attivala prima): un'immagine più piccola, più leggera per il citofono e per il
   telefono.
+- **Il sensore Motion non è disponibile.** Il citofono dà il suo flusso di allarmi
+  a un client alla volta, e un altro sistema lo tiene: un registratore che prende
+  il rilevamento del movimento della telecamera stessa (Synology Surveillance
+  Station lo fa, quando rileva il movimento tramite la telecamera), o un'altra
+  integrazione. Fai rilevare il movimento a quel sistema da sé, o non fargli più
+  prendere gli eventi del citofono.
 - **Per vedere cosa fa la scheda.** Apri la console del browser (su un computer,
   F12; su un telefono, con il debug remoto) e filtrala per
   `hikvision-indoor-station`. La scheda vi dice, una riga per cambiamento: come

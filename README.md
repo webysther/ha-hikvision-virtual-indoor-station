@@ -427,6 +427,11 @@ of the pictures added to its touch screen.
   Hik-Connect app) loads it, and with its CPU near 90% the video slows down.
   Stream it from fewer places, or play its **Sub stream** camera (turn it on
   first): a smaller picture, lighter for the door station and the phone.
+- **The Motion sensor is unavailable.** The door station gives its alert stream to
+  one client at a time, and another system holds it: a recorder that takes the
+  camera's own motion detection (Synology Surveillance Station does, set to detect
+  motion by the camera), or another integration. Have that system detect motion
+  by itself, or stop it taking the door station's events.
 - **To see what the card does.** Open the browser's console (on a computer, F12;
   on a phone, through remote debugging) and filter it by
   `hikvision-indoor-station`. The card tells there, one line per change: how it

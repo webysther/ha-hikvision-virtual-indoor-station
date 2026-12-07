@@ -84,6 +84,10 @@ are `YEAR.MONTH.PATCH`.
 
 ### Fixed
 
+- The **Motion** sensor turns on when the camera sees motion: a DS-KD8003 sends
+  its motion in a form of its own, now understood. Troubleshooting tells why it can
+  be unavailable: a recorder such as Synology Surveillance Station holding the door
+  station's alerts. Requires aiohikvision 0.2.3.
 - Home Assistant 2026.12 no longer warns that the integration unpacks its
   device's info or reads the config entries of a phone's device, which would stop
   working in 2027.

@@ -440,6 +440,11 @@ e as cópias das fotos adicionadas à tela touch dele.
   Hik-Connect) pesa nele, e com a CPU perto de 90% o vídeo fica lento. Transmita
   de menos lugares, ou toque a câmera **Fluxo secundário** (ative-a antes): uma
   imagem menor, mais leve para o porteiro e para o celular.
+- **O sensor Motion fica indisponível.** O porteiro dá o seu fluxo de alarmes a um
+  cliente por vez, e outro sistema o segura: um gravador que usa a detecção de
+  movimento da própria câmera (o Synology Surveillance Station faz isso, quando
+  detecta o movimento pela câmera), ou outra integração. Deixe esse sistema
+  detectar o movimento sozinho, ou pare de pegar os eventos do porteiro nele.
 - **Para ver o que o card faz.** Abra o console do navegador (no computador, F12;
   no celular, pela depuração remota) e filtre por `hikvision-indoor-station`. O
   card conta ali, uma linha por mudança: como toca o vídeo e por quê (WebCodecs
