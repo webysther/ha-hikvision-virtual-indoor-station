@@ -171,9 +171,15 @@ dalla prossima chiamata, e una chiamata in corso continua.
 | Audio della chiamata | Cosa legge l'audio della porta durante una chiamata: la libreria standard di Python (predefinita) o aiortc |
 | Video della chiamata | Cosa riceve il video della porta in una chiamata, quando una scheda lo chiede rispondendo (`video: sip`): PyAV (predefinito) o aiortc |
 
-aiortc non è installato con Home Assistant: le opzioni lo rifiutano finché non
-lo è. Se poi sparisce, un problema da riparare lo dice, e nel frattempo le
-chiamate sono lette con le scelte predefinite.
+aiortc non è installato con Home Assistant: sceglierlo lo installa, come Home
+Assistant installa i requisiti di un'integrazione, e le opzioni lo rifiutano
+quando non può esserlo (il registro dice perché). Non è un requisito
+dell'integrazione, perché trattiene PyAV a una versione vecchia: un Home
+Assistant più recente non potrebbe installarlo, e allora non caricherebbe affatto
+l'integrazione. Se poi sparisce (con un aggiornamento di Home Assistant), viene
+installato di nuovo quando il citofono si carica, e un problema da riparare lo
+dice quando non può esserlo; nel frattempo le chiamate sono lette con le scelte
+predefinite.
 
 Passo dopo passo, dal citofono alla plancia e ai telefoni:
 [il tutorial](https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/docs/tutorial.md) (in inglese).
@@ -184,17 +190,14 @@ L'integrazione porta la sua scheda e la sua plancia: non c'è nient'altro da
 installare.
 
 - **La plancia**: **Impostazioni → Plance → Aggiungi plancia → Hikvision Virtual
-  Indoor Station**. Ha una vista per ogni citofono, con la sua scheda, la sua
-  attività (squilli, chiamate, registrazione) e le sue visite: quando suona la
-  porta (un orologio di 24 ore delle ultime 8 settimane), le visite di ciascuno
-  degli ultimi 28 giorni (con i fine settimana in ombra) e quelle di ogni
-  settimana dell'ultimo trimestre. Verde è risposta, ambra persa e rosso
-  rifiutata, come i tasti della scheda. Un citofono che segnala il movimento ha
-  il suo movimento subito dopo, in blu: quando la sua telecamera lo vede, le tre
-  ore di maggior movimento, e quanti in ogni giorno e settimana. Un citofono con
-  lo schermo touch lo
-  mostra anche nella sua vista: l'immagine che mostra, quando l'ha aggiunta Home
-  Assistant, e la selezione che la sceglie.
+  Indoor Station**. Ha una vista per ogni citofono: la sua scheda e, accanto, il
+  suo movimento e le sue visite. Il movimento, in blu, c'è per un citofono che lo
+  segnala: quando la sua telecamera lo vede, le tre ore di maggior movimento, e
+  quanti in ogni giorno e settimana. Le visite: quando suona la porta (un orologio
+  di 24 ore delle ultime 8 settimane), le visite di ciascuno degli ultimi 28 giorni
+  (con i fine settimana in ombra) e quelle di ogni settimana dell'ultimo
+  trimestre. Verde è risposta, ambra persa e rosso rifiutata, come i tasti della
+  scheda.
 - **La scheda**: **Hikvision Virtual Indoor Station** nella scelta delle schede
   di qualsiasi plancia, con un editor visuale. È disegnata come lo schermo di un
   posto interno:

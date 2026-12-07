@@ -3,15 +3,17 @@
 from __future__ import annotations
 
 from collections.abc import Generator
+from dataclasses import dataclass, field
 from importlib.machinery import ModuleSpec
 import importlib.util
 from typing import Any
-from unittest.mock import MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from aiohikvision import RtpParser, VideoSource
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.requirements import RequirementsNotFound
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -20,6 +22,7 @@ from custom_components.hikvision_virtual_indoor_station.const import (
     CONF_VIDEO_SOURCE,
     DOMAIN,
 )
+from custom_components.hikvision_virtual_indoor_station.sip import extra_requirements
 
 from .conftest import DOOR_IP, ENTRY_DATA, UNIQUE_ID, FakeCallServer
 
@@ -49,6 +52,50 @@ def with_aiortc() -> Generator[None]:
         ),
     ):
         yield
+
+
+@dataclass
+class Pip:
+    """Home Assistant's installer, in place: what it was asked, and what it does."""
+
+    installs: bool = True
+    """Whether installing puts aiortc in place; else it is still missing afterwards."""
+    fails: bool = False
+    """Whether Home Assistant says it could not install it."""
+    installed: bool = False
+    asked: list[list[str]] = field(default_factory=list)
+
+    async def process(
+        self, hass: HomeAssistant, name: str, requirements: list[str], is_built_in: bool
+    ) -> None:
+        """Install, or fail to, as Home Assistant's async_process_requirements."""
+        assert (name, is_built_in) == (DOMAIN, False)
+        self.asked.append(requirements)
+        if self.fails:
+            raise RequirementsNotFound(name, requirements)
+        self.installed = self.installs
+
+
+@pytest.fixture
+def pip(hass: HomeAssistant) -> Generator[Pip]:
+    """Home Assistant that installs requirements, aiortc missing until it does."""
+    hass.config.skip_pip = False
+    installer = Pip()
+    with (
+        patch(
+            "importlib.util.find_spec",
+            side_effect=lambda name, *args: (
+                (ModuleSpec(name, None) if installer.installed else None)
+                if name == "aiortc"
+                else FIND_SPEC(name)
+            ),
+        ),
+        patch(
+            "custom_components.hikvision_virtual_indoor_station.sip.async_process_requirements",
+            AsyncMock(side_effect=installer.process),
+        ),
+    ):
+        yield installer
 
 
 def schema_values(schema: dict[Any, Any]) -> dict[str, str]:
@@ -122,6 +169,71 @@ async def test_a_choice_that_is_not_installed_is_refused(
     assert result["errors"] == {"base": "aiortc_not_installed"}
     assert schema_values(result["data_schema"].schema)[CONF_VIDEO_SOURCE] == "aiortc"
     assert loaded.options == {}
+
+
+async def test_choosing_aiortc_installs_it(
+    hass: HomeAssistant, loaded: MockConfigEntry, server: FakeCallServer, pip: Pip
+) -> None:
+    """Choosing aiortc where it is missing installs it, at the library's version."""
+    result = await hass.config_entries.options.async_init(loaded.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], user_input=AIORTC
+    )
+    await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert pip.asked == [sorted(extra_requirements("video"))]
+    assert server.profiles[DOOR_IP].video_source is VideoSource.AIORTC
+    assert _issue(hass, loaded) is None
+
+
+@pytest.mark.parametrize(
+    ("fails", "installs"),
+    [(True, False), (False, False)],
+    ids=["refused", "still_missing"],
+)
+async def test_aiortc_that_cannot_be_installed_is_refused(
+    hass: HomeAssistant, loaded: MockConfigEntry, pip: Pip, fails: bool, installs: bool
+) -> None:
+    """When aiortc cannot be installed, or is still missing, the form says so."""
+    pip.fails, pip.installs = fails, installs
+    result = await hass.config_entries.options.async_init(loaded.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], user_input=AIORTC
+    )
+
+    assert result["errors"] == {"base": "aiortc_not_installed"}
+    assert loaded.options == {}
+
+
+def test_the_requirements_of_an_extra_come_from_the_library() -> None:
+    """The video's are aiortc at the library's pin; never the library itself."""
+    video = extra_requirements("video")
+    assert any(requirement.startswith("aiortc==") for requirement in video)
+    assert not any(requirement.startswith("aiohikvision") for requirement in video)
+    assert extra_requirements("nothing") == []
+
+
+@pytest.mark.parametrize(("installs", "issue"), [(True, False), (False, True)])
+@pytest.mark.usefixtures("door")
+async def test_options_with_aiortc_install_it_when_loaded(
+    hass: HomeAssistant, pip: Pip, installs: bool, issue: bool
+) -> None:
+    """A door station loaded with aiortc missing installs it in the background.
+
+    As after an update of Home Assistant that left it out; the issue says only when it
+    cannot be installed.
+    """
+    pip.installs = installs
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id=UNIQUE_ID, data=ENTRY_DATA, options=AIORTC
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert len(pip.asked) == 1
+    assert (_issue(hass, entry) is not None) is issue
 
 
 @pytest.mark.usefixtures("door")

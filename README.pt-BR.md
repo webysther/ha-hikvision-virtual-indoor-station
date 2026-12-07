@@ -167,9 +167,14 @@ chamada, e uma chamada em andamento continua.
 | Som da chamada | O que lê o som da porta durante uma chamada: a biblioteca padrão do Python (padrão) ou o aiortc |
 | Vídeo da chamada | O que recebe o vídeo da porta numa chamada, quando um card o pede ao atender (`video: sip`): PyAV (padrão) ou aiortc |
 
-O aiortc não vem instalado com o Home Assistant: as opções o recusam até que
-ele esteja instalado. Se ele sumir depois, um aviso de reparo diz isso, e as
-chamadas são lidas com o padrão enquanto isso.
+O aiortc não vem instalado com o Home Assistant: escolhê-lo o instala, como o
+Home Assistant instala os requisitos de uma integração, e as opções o recusam
+quando ele não pode ser instalado (o log diz o porquê). Ele não é um requisito
+da integração, porque segura o PyAV numa versão antiga: um Home Assistant mais
+novo não conseguiria instalá-lo, e aí nem carregaria a integração. Se ele sumir
+depois (numa atualização do Home Assistant), é instalado de novo quando o
+porteiro carrega, e um aviso de reparo diz quando não pode ser; as chamadas são
+lidas com o padrão enquanto isso.
 
 Passo a passo, do porteiro ao dashboard e aos celulares:
 [o tutorial](https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/docs/tutorial.md) (em inglês).
@@ -180,16 +185,13 @@ A integração traz o próprio card e o próprio dashboard: não há mais nada p
 instalar.
 
 - **O dashboard**: **Configurações → Painéis → Adicionar painel → Hikvision
-  Virtual Indoor Station**. Ele tem uma aba para cada porteiro, com o card, a
-  atividade dele (toques, chamadas, registro) e as visitas: quando a porta toca
-  (um relógio de 24 horas das últimas 8 semanas), as visitas de cada um dos
-  últimos 28 dias (com os fins de semana sombreados) e as de cada semana do
-  último trimestre. Verde é atendida, âmbar perdida e vermelho recusada, como as
-  teclas do card. Um porteiro que avisa movimento tem o movimento em seguida, em
-  azul: quando a câmera o vê, as três horas de mais movimento, e quantos em cada
-  dia e semana. Um porteiro com tela touch também a mostra na sua aba: a foto
-  que ela exibe, quando foi o Home Assistant que a enviou, e a seleção que a
-  escolhe.
+  Virtual Indoor Station**. Ele tem uma aba para cada porteiro: o card e, ao
+  lado, o movimento e as visitas. O movimento, em azul, aparece num porteiro que
+  o avisa: quando a câmera o vê, as três horas de mais movimento, e quantos em
+  cada dia e semana. As visitas: quando a porta toca (um relógio de 24 horas das
+  últimas 8 semanas), as visitas de cada um dos últimos 28 dias (com os fins de
+  semana sombreados) e as de cada semana do último trimestre. Verde é atendida,
+  âmbar perdida e vermelho recusada, como as teclas do card.
 - **O card**: **Hikvision Virtual Indoor Station** no seletor de cards de
   qualquer dashboard, com editor visual. Ele tem a cara da tela de um monitor
   interno:

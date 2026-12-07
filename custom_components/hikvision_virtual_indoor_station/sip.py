@@ -11,6 +11,7 @@ import asyncio
 from collections.abc import Callable, Mapping
 from dataclasses import replace
 from datetime import datetime, timedelta
+from importlib import invalidate_caches, metadata
 import logging
 from typing import TYPE_CHECKING, Any, Final
 
@@ -31,7 +32,9 @@ from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.requirements import RequirementsNotFound, async_process_requirements
 from homeassistant.util.hass_dict import HassKey
+from packaging.requirements import Requirement
 
 from .const import (
     CONF_RTP_PARSER,
@@ -233,17 +236,91 @@ def missing_issue_id(entry: ConfigEntry) -> str:
     return f"aiortc_not_installed_{entry.entry_id}"
 
 
-async def async_check_choices(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Tell, as a repair issue, when a door station's options choose what is missing.
+Choice = RtpParser | VideoSource
 
-    Only aiortc can be: Home Assistant ships the rest. Its calls are read meanwhile as
-    by default (aiohikvision falls back), so the issue warns and fixes nothing.
+
+def extra_requirements(extra: str) -> list[str]:
+    """Return what aiohikvision requires for one of its extras, as pip installs it.
+
+    Read from its metadata, so the version is the one the installed library pins
+    (aiortc, for ``video``); its other extras it names are left out, being its own.
+    """
+    found = []
+    for line in metadata.requires("aiohikvision") or ():
+        requirement = Requirement(line)
+        if (
+            requirement.marker is not None
+            and requirement.name != "aiohikvision"
+            and requirement.marker.evaluate({"extra": extra})
+        ):
+            found.append(f"{requirement.name}{requirement.specifier}")
+    return found
+
+
+async def _async_missing(
+    hass: HomeAssistant, chosen: tuple[Choice, ...]
+) -> list[Choice]:
+    """Return the chosen implementations whose modules are not installed."""
+    return await hass.async_add_executor_job(
+        lambda: [choice for choice in chosen if not choice.installed]
+    )
+
+
+async def async_install_choices(
+    hass: HomeAssistant, chosen: tuple[Choice, ...]
+) -> bool:
+    """Install what the chosen implementations need and is missing; whether all is now.
+
+    Only aiortc can be missing: Home Assistant ships the rest. It is not a requirement
+    of the integration, as it pins PyAV below a version Home Assistant may move to: as a
+    requirement, a conflict would keep the whole integration from loading, where here it
+    only keeps the defaults. Home Assistant installs it as it installs requirements,
+    unless told not to (``skip_pip``), and tries a failed one again after a restart.
+    """
+    if not (missing := await _async_missing(hass, chosen)):
+        return True
+    if hass.config.skip_pip:
+        return False
+    requirements = sorted(
+        {
+            requirement
+            for extra in {choice.extra for choice in missing}
+            for requirement in await hass.async_add_executor_job(
+                extra_requirements, extra
+            )
+        }
+    )
+    try:
+        await async_process_requirements(hass, DOMAIN, requirements, is_built_in=False)
+    except RequirementsNotFound as err:
+        _LOGGER.warning("Could not install what the options need: %s", err)
+        return False
+    # The finders cached the folders as they were before the installation
+    invalidate_caches()
+    return not await _async_missing(hass, chosen)
+
+
+async def async_check_choices(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Install what a door station's options need, and tell when it cannot be.
+
+    Installing takes a while, so it goes on in the background: the calls are read as
+    by default meanwhile (aiohikvision falls back). When what they need cannot be
+    installed, a repair issue says so; it warns and fixes nothing.
     """
     chosen = call_choices(entry.options)
-    installed = await hass.async_add_executor_job(
-        lambda: all(choice.installed for choice in chosen)
+    if not await _async_missing(hass, chosen):
+        ir.async_delete_issue(hass, DOMAIN, missing_issue_id(entry))
+        return
+    entry.async_create_background_task(
+        hass, _async_install_or_tell(hass, entry, chosen), "install the call options"
     )
-    if installed:
+
+
+async def _async_install_or_tell(
+    hass: HomeAssistant, entry: ConfigEntry, chosen: tuple[Choice, ...]
+) -> None:
+    """Install what the options need, or raise the issue that says it is missing."""
+    if await async_install_choices(hass, chosen):
         ir.async_delete_issue(hass, DOMAIN, missing_issue_id(entry))
         return
     ir.async_create_issue(

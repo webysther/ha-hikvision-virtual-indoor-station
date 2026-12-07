@@ -58,7 +58,12 @@ from .const import (
     MOBILE_APP,
     SUBENTRY_EXTENSION,
 )
-from .sip import DEFAULT_RTP_PARSER, DEFAULT_VIDEO_SOURCE, call_choices
+from .sip import (
+    DEFAULT_RTP_PARSER,
+    DEFAULT_VIDEO_SOURCE,
+    async_install_choices,
+    call_choices,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -290,14 +295,10 @@ class IndoorStationOptionsFlow(OptionsFlow):
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Choose the implementations; one that is not installed is refused."""
+        """Choose the implementations; one not installed is installed, or refused."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            chosen = call_choices(user_input)
-            installed = await self.hass.async_add_executor_job(
-                lambda: all(choice.installed for choice in chosen)
-            )
-            if installed:
+            if await async_install_choices(self.hass, call_choices(user_input)):
                 return self.async_create_entry(data=user_input)
             errors["base"] = "aiortc_not_installed"
         rtp_parser, video_source = call_choices(self.config_entry.options)

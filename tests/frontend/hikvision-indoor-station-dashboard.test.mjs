@@ -41,26 +41,13 @@ describe("findStations", () => {
     assert.equal(findStations(homeAssistant([])).length, 0);
   });
 
-  it("keeps the touch screen with its door station, not as one of its own", () => {
+  it("keeps the touch screen out: it is a part of its door station, not one", () => {
     const stations = findStations(withScreen(homeAssistant(["front", "back"])));
     assert.deepEqual(
       stations.map((station) => station.name),
       ["Back gate", "Front door"],
     );
-    assert.deepEqual(stations[1].screen, {
-      name: SCREEN.name,
-      picture: SCREEN.picture,
-      image: SCREEN.image,
-    });
-    assert.equal(stations[0].screen, null);
-  });
-
-  it("ignores a touch screen without its picture shown", () => {
-    const hass = withScreen(homeAssistant(["front"]));
-    delete hass.entities[SCREEN.picture];
-    delete hass.entities[SCREEN.image];
-    const [front] = findStations(hass);
-    assert.equal(front.screen, null);
+    assert.equal(stations[1].entities[SCREEN.picture], undefined);
   });
 
   it("prefers the name the user gave the device", () => {
@@ -82,10 +69,10 @@ describe("stationOf", () => {
 
 describe("texts", () => {
   it("are in the language of the user, its base language, or English", () => {
-    assert.equal(textsIn("pt-BR").activity, "Atividade");
-    assert.equal(textsIn("it-IT").activity, "Attività");
-    assert.equal(textsIn("de").activity, "Activity");
-    assert.equal(textsIn(undefined).activity, "Activity");
+    assert.equal(textsIn("pt-BR").visits, "Visitas");
+    assert.equal(textsIn("it-IT").visits, "Visite");
+    assert.equal(textsIn("de").visits, "Visits");
+    assert.equal(textsIn(undefined).visits, "Visits");
   });
 
   it("exist in every language", () => {
@@ -130,7 +117,7 @@ describe("viewPath", () => {
 });
 
 describe("generateDashboard", () => {
-  it("has a view for each door station: the card and its activity", () => {
+  it("has a view for each door station: the card, its motion and its visits", () => {
     const { views } = generateDashboard(homeAssistant(["front", "back"]));
     assert.deepEqual(
       views.map((view) => view.title),
@@ -140,19 +127,16 @@ describe("generateDashboard", () => {
       views.map((view) => view.path),
       ["back-gate", "front-door"],
     );
-    const [card, activity] = views[1].sections;
+    const [card, motion, visits] = views[1].sections;
     assert.deepEqual(card.cards, [{ type: `custom:${CARD}`, device_id: STATIONS.front.device }]);
-    assert.deepEqual(activity.cards[1].target.entity_id, [
-      STATIONS.front.entities.doorbell,
-      STATIONS.front.entities.call,
-      STATIONS.front.entities.sip_registered,
-    ]);
+    assert.equal(motion.cards[0].heading, "Motion");
+    assert.equal(visits.cards[0].heading, "Visits");
+    assert.equal(views[1].sections.length, 3);
   });
 
   it("shows the visits of a door station: its charts and the weeks of its counters", () => {
     const { views } = generateDashboard(homeAssistant(["front", "back"]));
     const visits = views[1].sections[2];
-    assert.equal(visits.cards[0].heading, "Visits");
     assert.deepEqual(
       visits.cards.slice(1, 3).map((card) => [card.type, card.entity, card.show_name]),
       [
@@ -169,13 +153,13 @@ describe("generateDashboard", () => {
       days_to_show: 91,
       grid_options: { columns: 12 },
     });
-    // A door station whose visits the frontend does not have yet: no section for them
-    assert.equal(views[0].sections.length, 2);
+    // A door station whose visits and motion the frontend does not have yet: the card alone
+    assert.equal(views[0].sections.length, 1);
   });
 
-  it("shows the motion of a door station after its visits: its charts and the weeks of its counter", () => {
+  it("shows the motion of a door station next to its card: its charts and the weeks of its counter", () => {
     const { views } = generateDashboard(homeAssistant(["front", "back"]));
-    const motion = views[1].sections[3];
+    const motion = views[1].sections[1];
     assert.deepEqual(motion.cards, [
       { type: "heading", heading: "Motion" },
       {
@@ -204,7 +188,7 @@ describe("generateDashboard", () => {
     ]);
     // In the language of the user
     const italian = generateDashboard({ ...homeAssistant(["front"]), language: "it" });
-    assert.equal(italian.views[0].sections[3].cards[0].heading, "Movimento");
+    assert.equal(italian.views[0].sections[1].cards[0].heading, "Movimento");
   });
 
   it("shows the charts alone when the counters are not there", () => {
@@ -224,35 +208,11 @@ describe("generateDashboard", () => {
     assert.ok(views.every((view) => view.icon === undefined));
   });
 
-  it("shows the touch screen in its door station's view: the picture, while kept, and its select", () => {
+  it("leaves the touch screen out of the view", () => {
     const { views } = generateDashboard(withScreen(homeAssistant(["front", "back"])));
-    assert.equal(views.length, 2);
-    const screen = views[1].sections.at(-1);
-    assert.deepEqual(screen.cards, [
-      { type: "heading", heading: SCREEN.name },
-      {
-        type: "conditional",
-        conditions: [{ condition: "state", entity: SCREEN.image, state_not: "unavailable" }],
-        card: {
-          type: "picture-entity",
-          entity: SCREEN.image,
-          show_name: false,
-          show_state: false,
-          grid_options: { columns: 12 },
-        },
-      },
-      { type: "tile", entity: SCREEN.picture, grid_options: { columns: 12 } },
-    ]);
-    assert.equal(views[0].sections.length, 2);
-  });
-
-  it("shows the select alone when the touch screen has no image", () => {
-    const hass = withScreen(homeAssistant(["front"]));
-    delete hass.entities[SCREEN.image];
-    const screen = generateDashboard(hass).views[0].sections.at(-1);
     assert.deepEqual(
-      screen.cards.map((card) => card.type),
-      ["heading", "tile"],
+      views[1].sections.map((section) => section.cards[0].type),
+      [`custom:${CARD}`, "heading", "heading"],
     );
   });
 

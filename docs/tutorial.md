@@ -102,7 +102,7 @@ at Home Assistant.
 ## 5. Add the dashboard
 
 **Settings → Dashboards → Add dashboard → Hikvision Virtual Indoor Station**. It has
-a view for each door station, with its card and its activity. The card can also go
+a view for each door station, with its card, its motion and its visits. The card can also go
 on any dashboard: look for **Hikvision Virtual Indoor Station** in the card picker.
 
 On the card:

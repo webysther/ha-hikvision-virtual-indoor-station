@@ -165,9 +165,13 @@ and a call in progress goes on.
 | Call sound | What reads the door's sound during a call: Python's standard library (default) or aiortc |
 | Call video | What receives the door's video of a call, when a card asks for it on answering (`video: sip`): PyAV (default) or aiortc |
 
-aiortc is not installed with Home Assistant: the options refuse it until it is.
-If it goes away later, a repair issue says so, and the calls are read with the
-defaults meanwhile.
+aiortc is not installed with Home Assistant: choosing it installs it, as Home
+Assistant installs an integration's requirements, and the options refuse it when
+it cannot be (the log says why). It is not a requirement of the integration, as
+it holds PyAV back: a newer Home Assistant could not install it, and would then
+not load the integration at all. If it goes away later (an update of Home
+Assistant), it is installed again when the door station loads, and a repair issue
+says so when it cannot be; the calls are read with the defaults meanwhile.
 
 Step by step, from the door station to the dashboard and the phones:
 [the tutorial](https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/docs/tutorial.md).
@@ -178,15 +182,13 @@ The integration brings its own card and dashboard: there is nothing else to
 install.
 
 - **The dashboard**: **Settings → Dashboards → Add dashboard → Hikvision Virtual
-  Indoor Station**. It has a view for each door station, with its card, its
-  activity (rings, calls, registration) and its visits: when the door rings (a
-  24-hour clock of the last 8 weeks), the visits of each of the last 28 days
-  (weekends shaded) and those of each week of the last quarter. Green is
-  answered, amber missed and red refused, as the keys of the card. A door
-  station that notifies motion has its motion next, in blue: when its camera
-  sees it, its three busiest hours, and how often on each day and week. A door
-  station with a touch screen has it in its view too: the picture it shows,
-  when Home Assistant added it, and the select that chooses it.
+  Indoor Station**. It has a view for each door station: its card, then its
+  motion and its visits, side by side. The motion, in blue, is for a door station
+  that notifies it: when its camera sees it, its three busiest hours, and how
+  often on each day and week. The visits: when the door rings (a 24-hour clock of
+  the last 8 weeks), the visits of each of the last 28 days (weekends shaded) and
+  those of each week of the last quarter. Green is answered, amber missed and red
+  refused, as the keys of the card.
 - **The card**: **Hikvision Virtual Indoor Station** in the card picker of any
   dashboard, with a visual editor. It is laid out like the screen of an indoor
   station:

@@ -512,7 +512,7 @@
         },
         "aiortc_not_installed": {
             "title": "{name} lê as chamadas sem o aiortc",
-            "description": "As opções de {name} escolhem o aiortc, que não está instalado no Home Assistant, então enquanto isso as chamadas dele são lidas com o padrão.\n\nInstale o aiortc e reinicie o Home Assistant, ou escolha o padrão nas opções de {name} (**Configurar** na página da integração); então este aviso some."
+            "description": "As opções de {name} escolhem o aiortc, que o Home Assistant não conseguiu instalar, então enquanto isso as chamadas dele são lidas com o padrão. O log dele diz o porquê.\n\nReinicie o Home Assistant para tentar de novo, ou escolha o padrão nas opções de {name} (**Configurar** na página da integração); então este aviso some."
         },
         "clock_off": {
             "title": "O relógio de {name} está errado",
@@ -566,7 +566,7 @@
         "step": {
             "init": {
                 "title": "Como as chamadas são lidas",
-                "description": "O que lê o som e o vídeo das chamadas deste porteiro. O padrão usa o que vem com o Home Assistant; o aiortc precisa ser instalado antes. Uma mudança vale a partir da próxima chamada: uma chamada em andamento continua.",
+                "description": "O que lê o som e o vídeo das chamadas deste porteiro. O padrão usa o que vem com o Home Assistant; escolher o aiortc o instala. Uma mudança vale a partir da próxima chamada: uma chamada em andamento continua.",
                 "data": {
                     "rtp_parser": "Som da chamada",
                     "video_source": "Vídeo da chamada"
@@ -578,7 +578,7 @@
             }
         },
         "error": {
-            "aiortc_not_installed": "O aiortc não está instalado no Home Assistant: mantenha o padrão, ou instale o aiortc antes."
+            "aiortc_not_installed": "O Home Assistant não conseguiu instalar o aiortc (o log dele diz o porquê): mantenha o padrão."
         }
     },
     "selector": {

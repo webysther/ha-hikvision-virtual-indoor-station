@@ -8,6 +8,14 @@ are `YEAR.MONTH.PATCH`.
 
 ### Changed
 
+- Choosing aiortc in a door station's options installs it, as Home Assistant
+  installs an integration's requirements, instead of asking you to install it
+  first (which Home Assistant OS does not let you do). When it goes away, as after
+  an update of Home Assistant, it is installed again when the door station loads;
+  the repair issue now says only when it cannot be installed.
+- The dashboard is shorter: each door station's view has its card, then its
+  motion and its visits side by side. The activity and the touch screen's picture
+  left it; they are still on the door station's device page.
 - Accepts any aiohikvision 0.2 from 0.2.3, as Hikvision Bridge does, so the two
   integrations share one installed library instead of asking for different
   versions of it.

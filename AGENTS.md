@@ -259,6 +259,11 @@ library pins (check it again when a release in the range changes that pin). Home
 not its extras: an aiohikvision installed without `[sip]` (by another
 integration) would leave aiosipua out.
 
+Never require `[video]` (aiortc): it holds PyAV back, and a Home Assistant that moves
+PyAV past it could not install it, so the integration would not load at all. Options
+that choose it install it on demand (`sip.async_install_choices`, through Home
+Assistant's `async_process_requirements`, at the version the library's metadata pins).
+
 ## Code style
 
 - Readable, descriptive code over clever code: descriptive names, small focused

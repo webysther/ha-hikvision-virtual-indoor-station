@@ -512,7 +512,7 @@
         },
         "aiortc_not_installed": {
             "title": "{name} reads its calls without aiortc",
-            "description": "The options of {name} choose aiortc, which is not installed in Home Assistant, so its calls are read with the defaults meanwhile.\n\nInstall aiortc and restart Home Assistant, or choose the defaults in the options of {name} (**Configure** on the integration's page); this issue then goes away."
+            "description": "The options of {name} choose aiortc, which Home Assistant could not install, so its calls are read with the defaults meanwhile. Its log says why.\n\nRestart Home Assistant to try again, or choose the defaults in the options of {name} (**Configure** on the integration's page); this issue then goes away."
         },
         "clock_off": {
             "title": "The clock of {name} is wrong",
@@ -566,7 +566,7 @@
         "step": {
             "init": {
                 "title": "How calls are read",
-                "description": "What reads the sound and the video of this door station's calls. The defaults use what Home Assistant ships; aiortc must be installed first. A change applies from the next call: a call in progress goes on.",
+                "description": "What reads the sound and the video of this door station's calls. The defaults use what Home Assistant ships; choosing aiortc installs it. A change applies from the next call: a call in progress goes on.",
                 "data": {
                     "rtp_parser": "Call sound",
                     "video_source": "Call video"
@@ -578,7 +578,7 @@
             }
         },
         "error": {
-            "aiortc_not_installed": "aiortc is not installed in Home Assistant: keep the defaults, or install aiortc first."
+            "aiortc_not_installed": "Home Assistant could not install aiortc (its log says why): keep the defaults."
         }
     },
     "selector": {

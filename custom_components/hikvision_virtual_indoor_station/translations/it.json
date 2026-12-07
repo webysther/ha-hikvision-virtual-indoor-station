@@ -512,7 +512,7 @@
         },
         "aiortc_not_installed": {
             "title": "{name} legge le sue chiamate senza aiortc",
-            "description": "Le opzioni di {name} scelgono aiortc, che non è installato in Home Assistant, quindi nel frattempo le sue chiamate sono lette con le scelte predefinite.\n\nInstalla aiortc e riavvia Home Assistant, o scegli le scelte predefinite nelle opzioni di {name} (**Configura** nella pagina dell'integrazione); allora questo problema scompare."
+            "description": "Le opzioni di {name} scelgono aiortc, che Home Assistant non è riuscito a installare, quindi nel frattempo le sue chiamate sono lette con le scelte predefinite. Il suo registro dice perché.\n\nRiavvia Home Assistant per riprovare, o scegli le scelte predefinite nelle opzioni di {name} (**Configura** nella pagina dell'integrazione); allora questo problema scompare."
         },
         "clock_off": {
             "title": "L'orologio di {name} è sbagliato",
@@ -566,7 +566,7 @@
         "step": {
             "init": {
                 "title": "Come si leggono le chiamate",
-                "description": "Cosa legge l'audio e il video delle chiamate di questo citofono. Le scelte predefinite usano ciò che Home Assistant include; aiortc va prima installato. Una modifica vale dalla prossima chiamata: una chiamata in corso continua.",
+                "description": "Cosa legge l'audio e il video delle chiamate di questo citofono. Le scelte predefinite usano ciò che Home Assistant include; scegliere aiortc lo installa. Una modifica vale dalla prossima chiamata: una chiamata in corso continua.",
                 "data": {
                     "rtp_parser": "Audio della chiamata",
                     "video_source": "Video della chiamata"
@@ -578,7 +578,7 @@
             }
         },
         "error": {
-            "aiortc_not_installed": "aiortc non è installato in Home Assistant: mantieni le scelte predefinite, o installa prima aiortc."
+            "aiortc_not_installed": "Home Assistant non è riuscito a installare aiortc (il suo registro dice perché): mantieni le scelte predefinite."
         }
     },
     "selector": {

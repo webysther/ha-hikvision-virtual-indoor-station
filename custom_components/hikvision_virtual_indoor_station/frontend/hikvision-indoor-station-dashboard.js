@@ -93,19 +93,9 @@ export const STATISTICS_DAYS = 13 * 7;
  *   name: string,
  *   camera: string | null,
  *   entities: Record<string, string>,
- *   screen: Screen | null,
- * }} Station A door station: its device, its config entry, its camera, its
- *   entities by translation key, and its touch screen.
- * @typedef {{
- *   name: string,
- *   picture: string | null,
- *   image: string | null,
- * }} Screen The touch screen of a door station, a device through the door station's:
- *   the select of the picture it shows, and that picture.
+ * }} Station A door station: its device, its config entry, its camera, and its
+ *   entities by translation key.
  */
-
-/** The translation key of the touch screen's picture shown: a select, and an image. */
-export const SCREEN_PICTURE = "screen_picture";
 
 /**
  * Return the door stations of the integration, sorted by name.
@@ -116,29 +106,12 @@ export const SCREEN_PICTURE = "screen_picture";
 export function findStations(hass) {
   /** @type {Map<string, Station>} */
   const stations = new Map();
-  /** @type {Map<string, Screen>} The touch screens, by the device they are through. */
-  const screens = new Map();
   for (const entry of Object.values(hass.entities ?? {})) {
     if (entry.platform !== PLATFORM || !entry.device_id) continue;
     const device = hass.devices?.[entry.device_id];
     if (!device) continue;
-    // A device through another (the touch screen) is a part of its door station
-    if (device.via_device_id) {
-      let screen = screens.get(device.via_device_id);
-      if (!screen) {
-        screen = {
-          name: device.name_by_user || device.name || device.id,
-          picture: null,
-          image: null,
-        };
-        screens.set(device.via_device_id, screen);
-      }
-      if (entry.translation_key === SCREEN_PICTURE) {
-        if (entry.entity_id.startsWith("select.")) screen.picture = entry.entity_id;
-        if (entry.entity_id.startsWith("image.")) screen.image = entry.entity_id;
-      }
-      continue;
-    }
+    // A device through another (the touch screen) is a part of a door station, not one
+    if (device.via_device_id) continue;
     let station = stations.get(device.id);
     if (!station) {
       station = {
@@ -147,7 +120,6 @@ export function findStations(hass) {
         name: device.name_by_user || device.name || device.id,
         camera: null,
         entities: {},
-        screen: null,
       };
       stations.set(device.id, station);
     }
@@ -158,10 +130,6 @@ export function findStations(hass) {
     } else if (entry.translation_key && KEYS.includes(entry.translation_key)) {
       station.entities[entry.translation_key] = entry.entity_id;
     }
-  }
-  for (const [device, screen] of screens) {
-    const station = stations.get(device);
-    if (station && (screen.picture || screen.image)) station.screen = screen;
   }
   return [...stations.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -224,7 +192,6 @@ export const TEXTS = {
   en: {
     description: "The indoor station of a Hikvision door station: answer, talk, open the door.",
     no_station: "No door station yet: add one in Settings → Devices & services.",
-    activity: "Activity",
     visits: "Visits",
     motion: "Motion",
     monitor: "Monitor",
@@ -268,7 +235,6 @@ export const TEXTS = {
   it: {
     description: "Il posto interno di un citofono Hikvision: rispondi, parla, apri la porta.",
     no_station: "Ancora nessun citofono: aggiungine uno in Impostazioni → Dispositivi e servizi.",
-    activity: "Attività",
     visits: "Visite",
     motion: "Movimento",
     monitor: "Monitora",
@@ -313,7 +279,6 @@ export const TEXTS = {
   "pt-BR": {
     description: "O monitor interno de um porteiro Hikvision: atender, falar, abrir a porta.",
     no_station: "Nenhum porteiro ainda: adicione um em Configurações → Dispositivos e serviços.",
-    activity: "Atividade",
     visits: "Visitas",
     motion: "Movimento",
     monitor: "Monitorar",
@@ -449,35 +414,8 @@ export function historySections(station, heading, chartKeys, counterKeys) {
 }
 
 /**
- * Return the section of a touch screen: the picture it shows, while Home Assistant has
- * it (it keeps only the pictures it added), and the select that chooses it.
- *
- * @param {Screen} screen
- */
-export function screenSection(screen) {
-  return {
-    type: "grid",
-    cards: [
-      { type: "heading", heading: screen.name },
-      ...(screen.image
-        ? [
-            {
-              type: "conditional",
-              conditions: [{ condition: "state", entity: screen.image, state_not: "unavailable" }],
-              card: { ...chartPicture(screen.image) },
-            },
-          ]
-        : []),
-      ...(screen.picture
-        ? [{ type: "tile", entity: screen.picture, grid_options: { columns: 12 } }]
-        : []),
-    ],
-  };
-}
-
-/**
- * Return the view of a door station: the card, its activity, its visits, its motion
- * and its touch screen. Its tab shows its name: a tab with an icon shows the icon alone.
+ * Return the view of a door station: the card, its motion and its visits, side by side.
+ * Its tab shows its name: a tab with an icon shows the icon alone.
  *
  * @param {Station} station
  * @param {Hass} hass
@@ -485,9 +423,6 @@ export function screenSection(screen) {
  */
 export function stationView(station, hass, path = viewPath(station.name, new Set())) {
   const texts = textsIn(hass.language);
-  const activity = ["doorbell", "call", "sip_registered"]
-    .map((key) => station.entities[key])
-    .filter(Boolean);
   return {
     title: station.name,
     path,
@@ -495,16 +430,8 @@ export function stationView(station, hass, path = viewPath(station.name, new Set
     max_columns: 3,
     sections: [
       { type: "grid", cards: [{ type: `custom:${CARD}`, device_id: station.device_id }] },
-      {
-        type: "grid",
-        cards: [
-          { type: "heading", heading: texts.activity },
-          { type: "logbook", target: { entity_id: activity }, hours_to_show: 48 },
-        ],
-      },
-      ...historySections(station, texts.visits, CHARTS, COUNTERS),
       ...historySections(station, texts.motion, MOTION_CHARTS, MOTION_COUNTERS),
-      ...(station.screen ? [screenSection(station.screen)] : []),
+      ...historySections(station, texts.visits, CHARTS, COUNTERS),
     ],
   };
 }
