@@ -159,6 +159,28 @@ número, o nome e a senha, que ficam como estão; ela é relida). Os passos 2 a 
 continuam com você. O endereço, a conta e a senha podem ser trocados depois em
 **Reconfigurar**.
 
+### Eventos por HTTP
+
+O porteiro traz o movimento dele ao Home Assistant pelo fluxo de alarmes, que ele
+entrega a um cliente por vez: enquanto outro o segura (um gravador, outra
+integração), o sensor **Motion** fica indisponível. Ele também pode enviar os
+eventos por HTTP a um host de notificação, e o Home Assistant mantém um webhook
+para cada porteiro: `/api/webhook/<id>`, um id que só aquele porteiro conhece,
+ouvido só da rede local.
+
+A cada 5 minutos o Home Assistant lê para onde o porteiro envia. Quando nenhum dos
+hosts de notificação dele aponta para o webhook, um reparo avisa. A correção
+mostra qual host ela usa (um que já envia ao Home Assistant, senão um livre,
+senão o primeiro: um DS-KD8003 tem só um) e para onde esse host envia hoje; em
+**Enviar**, e só então, ela aponta esse host para o endereço do Home Assistant na
+rede local (**Configurações → Sistema → Rede**), e o relê. O que recebia desse
+host antes deixa de receber os eventos do porteiro. O sensor **Motion** fica
+então disponível enquanto um dos dois caminhos os trouxer.
+
+Para desfazer, aponte esse host de notificação de volta para onde estava na
+página web do porteiro (nas configurações de rede dele: HTTP Listening, ou Alarm
+Server), e **Ignore** o reparo quando ele voltar.
+
 ### Opções
 
 **Configurar** na entrada do porteiro escolhe como as chamadas dele são lidas,
@@ -401,7 +423,9 @@ chamada recusa a ação.
 **Configurações → Dispositivos e serviços → Hikvision Virtual Indoor Station**:
 **Excluir**, nos três pontinhos do porteiro, remove o porteiro com o dispositivo
 e as entidades dele. Depois aponte a linha VoIP do porteiro para outro lugar (ou
-desligue-a) e desinstale a integração pelo Marketplace. Um aplicativo móvel
+desligue-a) e desinstale a integração pelo Marketplace; se o porteiro envia os
+eventos ao Home Assistant (veja [Eventos por HTTP](#eventos-por-http)), aponte o
+host de notificação dele para outro lugar também. Um aplicativo móvel
 sozinho é removido com **Excluir** nos três pontinhos da linha dele, debaixo do
 porteiro. As visitas e o movimento de um porteiro são esquecidos junto com ele,
 e as cópias das fotos adicionadas à tela touch dele.
@@ -412,8 +436,9 @@ e as cópias das fotos adicionadas à tela touch dele.
   e o sensor de chamada, o evento da campainha e os cards mudam no mesmo
   instante.
 - **O movimento também chega na hora**: o Home Assistant mantém aberto o fluxo
-  de alertas do porteiro, e o sensor de movimento fica indisponível enquanto ele
-  está fechado.
+  de alertas do porteiro, e ouve o webhook dele quando o porteiro envia os
+  eventos para lá (veja [Eventos por HTTP](#eventos-por-http)); o sensor de
+  movimento fica indisponível enquanto nenhum dos dois os traz.
 - **Uma vez por minuto** o porteiro é perguntado o que as saídas dele acionam e
   o quanto ele está carregado (três requisições pequenas): as entidades dele
   ficam indisponíveis enquanto ele não responde. Uma porta cuja saída deixou de
@@ -423,7 +448,7 @@ e as cópias das fotos adicionadas à tela touch dele.
   portas (uma busca): o porteiro não o envia, e o evento de acessos mostra isso
   dentro desse tempo.
 - **A cada 5 minutos** as configurações e as entradas dele são lidas, se cada
-  porta está mantida aberta, o relógio dele, e as fotos e o texto da tela touch: um porteiro transmitindo o vídeo fica com a CPU alta,
+  porta está mantida aberta, o relógio dele, para onde ele envia os eventos, e as fotos e o texto da tela touch: um porteiro transmitindo o vídeo fica com a CPU alta,
   então o que muda pouco é lido com menos frequência. Uma configuração alterada
   pelo Home Assistant é relida na hora.
 - **O registro**: o porteiro se registra a cada 10 minutos no máximo, e manda um
@@ -510,6 +535,9 @@ e as cópias das fotos adicionadas à tela touch dele.
   Synology Surveillance Station pode segurá-lo enquanto a câmera do porteiro
   estiver ativada nele, mesmo com a detecção de movimento desligada; nesse caso,
   desative a câmera lá, ou pare de pegar os eventos do porteiro no outro sistema.
+  Ou faça o porteiro enviar os eventos ao Home Assistant: um reparo oferece isso
+  (veja [Eventos por HTTP](#eventos-por-http)), e eles chegam então seja quem for
+  que segure o fluxo.
 - **Para ver o que o card faz.** Abra o console do navegador (no computador, F12;
   no celular, pela depuração remota) e filtre por `hikvision-indoor-station`. O
   card conta ali, uma linha por mudança: como toca o vídeo e por quê (WebCodecs
@@ -526,9 +554,61 @@ depuração**), recarregue a integração, repita o que falha e desative-os: o H
 Assistant baixa o log. Ele é curto e diz uma vez o que uma correção precisa: como o
 porteiro foi reconhecido (modelo, firmware, o que ele sabe fazer, os comportamentos
 definidos para o modelo dele), o que foi montado (portas, entradas, saídas,
-alto-falante, câmeras, SIP), os streams e cada requisição que falha. Anexe-o com os
-diagnósticos (**Baixar diagnóstico** na página do dispositivo): eles trazem o
-relatório do porteiro, lido sem mudar nada e sem endereços, nomes nem a conta.
+alto-falante, câmeras, SIP), os streams e cada requisição que falha. Anexe-o com o
+[diagnóstico](#diagnóstico): ele traz o relatório do porteiro, lido sem mudar nada
+e sem endereços, nomes nem a conta.
+
+## Diagnóstico
+
+O diagnóstico é um arquivo que diz o que um porteiro é, como foi configurado e o
+que ele responde: a primeira coisa de que uma issue sobre ele precisa. Para
+baixá-lo:
+
+1. **Configurações → Dispositivos e serviços → Hikvision Virtual Indoor Station**.
+2. Nos três pontinhos (⋮) da linha do porteiro, **Baixar diagnóstico**. A página
+   do dispositivo dele tem o mesmo, nos três pontinhos das informações do
+   dispositivo.
+
+O Home Assistant salva um arquivo JSON. Quando algo falha, ligue antes os logs de
+depuração: **Habilitar registro de depuração** no mesmo menu, recarregue a
+integração, repita o que falha, baixe o diagnóstico, e então **Desabilitar
+registro de depuração**: o Home Assistant baixa o log. Anexe os dois.
+
+O que ele traz:
+
+- A versão da integração, e a entrada: a porta, mas não o endereço, a conta, a
+  senha nem o id do webhook, que são mascarados. As opções, sem a saudação da
+  caixa postal (ela pode citar a família).
+- O porteiro: modelo, firmware, hardware e tipo de dispositivo; as portas, o
+  alto-falante, a porta RTSP e os streams (codec, tamanho, taxa de quadros,
+  bitrate, som); o registro SIP (se está registrado, o user agent, quando
+  expira); a última chamada (o estado, como terminou, os horários e o token, sem
+  o Call-ID SIP, quem chamou nem quem foi chamado) e os pacotes do som dela; a
+  carga (CPU, sessões de vídeo), as entradas e os valores das configurações.
+- Os celulares: se cada um está em não perturbe, pode abrir a porta e tem uma
+  ação de notificação; não quem eles são.
+- Quantas visitas e detecções de movimento estão guardadas, nunca quando.
+- Se o porteiro envia os eventos ao webhook, e por qual host de notificação, nunca
+  para onde.
+- O relatório do porteiro, feito pela aiohikvision: os documentos que ele
+  responde por ISAPI, lidos só com GET (o que ele é, as capacidades, streams,
+  entradas e saídas, eventos, interfone e controle de acesso), inteiros, com o
+  que a biblioteca entende deles (os comportamentos definidos para o modelo e o
+  firmware dele, o que ela não reconheceu, as requisições que falharam). Eles são
+  anonimizados: os endereços IPv4 dele são trocados por endereços das faixas de
+  documentação (192.0.2.x, o mesmo em todo lugar onde aparece); a conta, os
+  números de série, os endereços MAC, os IDs do dispositivo, UUIDs, endereços
+  IPv6, tokens, chaves e senhas são mascarados, e também os nomes que as pessoas
+  dão (o dispositivo, os canais, portas, entradas e saídas, o nome do host, a
+  rede Wi-Fi, o local e o contato). O relatório nunca lê os usuários, cartões,
+  rostos, fotos, log de acesso, certificados, Wi-Fi, interfaces de rede nem os
+  hosts de notificação dele.
+
+Os valores mascarados aparecem como `**REDACTED**`. O arquivo é feito para ser
+anexado a uma issue do jeito que está, mas dê uma olhada antes: um valor que você
+prefira guardar pode ainda estar em algum lugar. Anexe-o a uma issue no
+[rastreador de issues](https://github.com/webysther/ha-hikvision-virtual-indoor-station/issues),
+com o que você fez, o que esperava e o que aconteceu.
 
 ## Dispositivos suportados
 

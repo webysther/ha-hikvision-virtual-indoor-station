@@ -65,6 +65,12 @@ ACCESS_INTERVAL: Final = timedelta(seconds=10)
 # clock set by hand drifts a few seconds a week: five minutes is a clock that is wrong.
 CLOCK_TOLERANCE: Final = timedelta(minutes=5)
 
+# The largest notification Home Assistant reads from a door station's webhook. An event
+# is an XML or JSON document of a few kilobytes; Hikvision devices attach at most a few
+# pictures to one (a 1080p JPEG is some hundred kilobytes), and Hikvision Bridge reads
+# its own webhook with the same cap: a larger body is no notification.
+WEBHOOK_MAX_BODY: Final = 4 * 1024 * 1024
+
 DEFAULT_USERNAME: Final = "admin"
 DEFAULT_PORT: Final = 80
 

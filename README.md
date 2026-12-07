@@ -157,6 +157,28 @@ for its number, name and password, which stay as they are; it is read back).
 Steps 2 to 4 stay yours. The address, account and password can be changed later
 with **Reconfigure**.
 
+### Events over HTTP
+
+The door station brings its motion to Home Assistant over its alert stream, which
+it gives to one client at a time: while another one holds it (a recorder, another
+integration), the **Motion** sensor is unavailable. It can also post its events
+over HTTP to a notification host, and Home Assistant keeps a webhook for each
+door station: `/api/webhook/<id>`, an id only that door station knows, heard from
+the local network only.
+
+Every 5 minutes Home Assistant reads where the door station posts. When none of
+its notification hosts points at the webhook, a repair issue says so. Its fix
+shows which host it takes (one that already posts to Home Assistant, else a free
+one, else the first: a DS-KD8003 has a single one) and where that host posts
+now; on **Submit**, and only then, it points that host at Home Assistant's
+address on the local network (**Settings → System → Network**), and reads it
+back. Whatever that host posted to before no longer gets the door station's
+events. The **Motion** sensor is then available while either way brings them.
+
+To undo it, point that notification host back where it was in the web page of the
+door station (in its network settings: HTTP Listening, or Alarm Server), and
+**Ignore** the repair issue when it comes back.
+
 ### Options
 
 **Configure** on the door station's entry chooses how its calls are read, and
@@ -393,7 +415,9 @@ ringback tone refuses the action.
 **Settings → Devices & services → Hikvision Virtual Indoor Station**: **Delete**
 in the three dots of the door station removes it, with its device and entities.
 Then point the VoIP line of the door station elsewhere (or disable it), and
-uninstall the integration from the Marketplace. A mobile app alone is removed
+uninstall the integration from the Marketplace; if the door station posts its
+events to Home Assistant (see [Events over HTTP](#events-over-http)), point its
+notification host elsewhere too. A mobile app alone is removed
 with **Delete** in the three dots of its line, under its door station. The
 visits and the motion of a door station are forgotten with it, and the copies
 of the pictures added to its touch screen.
@@ -403,7 +427,9 @@ of the pictures added to its touch screen.
 - **Calls are pushed**, as they happen: the door station calls Home Assistant over
   SIP, and the call sensor, the doorbell event and the cards change at once.
 - **Motion is pushed** too: Home Assistant keeps the door station's alert stream
-  open, and the motion sensor is unavailable while it is closed.
+  open, and hears its webhook once the door station posts its events there (see
+  [Events over HTTP](#events-over-http)); the motion sensor is unavailable while
+  neither brings them.
 - **Once a minute** the door station is asked what its outputs drive and how
   loaded it is (three small requests): its entities are unavailable while it does
   not answer. A door whose output no longer drives a lock loses its button, and
@@ -412,7 +438,7 @@ of the pictures added to its touch screen.
   search): the door station does not push it, and the access event shows it within
   that delay.
 - **Every 5 minutes** its settings and inputs are read, whether each door is held
-  open, its clock, and the pictures and text of its touch screen: a door station streaming its video runs its CPU high, so
+  open, its clock, where it posts its events, and the pictures and text of its touch screen: a door station streaming its video runs its CPU high, so
   what rarely changes is read less often. A setting changed from Home Assistant
   is read back at once.
 - **The registration**: the door station registers every 10 minutes at most, and
@@ -496,7 +522,10 @@ of the pictures added to its touch screen.
   one client at a time, and another system holds it: a recorder, or another
   integration. Synology Surveillance Station may hold it while the door station's
   camera is enabled there, even with its motion detection off; if so, disable the
-  camera there, or stop the other system taking the door station's events.
+  camera there, or stop the other system taking the door station's events. Or
+  have the door station post its events to Home Assistant: a repair issue offers
+  it (see [Events over HTTP](#events-over-http)), and they then arrive whoever
+  holds the stream.
 - **To see what the card does.** Open the browser's console (on a computer, F12;
   on a phone, through remote debugging) and filter it by
   `hikvision-indoor-station`. The card tells there, one line per change: how it
@@ -513,9 +542,58 @@ integration, do what fails, then turn them off: Home Assistant downloads the log
 It is short and says what a fix needs, once: how the door station was recognised
 (model, firmware, what it can do, the behaviours set for its model), what was set up
 (doors, inputs, outputs, speaker, cameras, SIP), its streams, and each request that
-fails. Attach it with the diagnostics (**Download diagnostics** on the device page):
-they hold the door station's report, read without changing anything and without
-addresses, names or the account.
+fails. Attach it with the [diagnostics](#diagnostics): they hold the door station's
+report, read without changing anything and without addresses, names or the
+account.
+
+## Diagnostics
+
+The diagnostics are a file that says what a door station is, how it was set up and
+what it answers: the first thing an issue about it needs. To download them:
+
+1. **Settings → Devices & services → Hikvision Virtual Indoor Station**.
+2. In the three dots (⋮) of the door station's line, **Download diagnostics**.
+   Its device page has the same, in the three dots of its device info.
+
+Home Assistant saves a JSON file. When something fails, turn on the debug logs
+first: **Enable debug logging** in the same menu, reload the integration, do what
+fails, download the diagnostics, then **Disable debug logging**: Home Assistant
+downloads the log. Attach both.
+
+What they hold:
+
+- The version of the integration, and the entry: its port, but not the address,
+  the account, the password nor the id of the webhook, which are masked. Its
+  options, without the voicemail's greeting (it may name the household).
+- The door station: model, firmware, hardware and device type; its doors,
+  speaker, RTSP port and streams (codec, size, frame rate, bitrate, sound); its
+  SIP registration (whether it is registered, its user agent, when it runs out);
+  its latest call (its state, how it ended, its times and token, without the SIP
+  Call-ID, the caller or the callee) and the packets of its sound; its load (CPU, video
+  sessions), inputs and the values of its settings.
+- The phones: whether each is in do not disturb, may open the door and has a
+  notify action; not who they are.
+- How many visits and motion detections are kept, never when.
+- Whether the door station posts its events to the webhook, and by which
+  notification host, never where to.
+- The door station's report, made by aiohikvision: the documents it answers over
+  ISAPI, read with GET only (what it is, its capabilities, streams, inputs and
+  outputs, events, intercom and access control), whole, with what the library
+  makes of them (the behaviours set for its model and firmware, what it did not
+  recognise, the requests that failed). They are anonymized: its IPv4 addresses
+  are replaced by addresses of the documentation ranges (192.0.2.x, the same one
+  wherever it appears); the account, the serial numbers, the MAC addresses, the
+  device IDs, UUIDs, IPv6 addresses, tokens, keys and passwords are masked, and so
+  are the names people give (the device, its channels, doors and ports, its host
+  name, Wi-Fi network, location and contact). The report never reads its users,
+  cards, faces, pictures, access log, certificates, Wi-Fi, network interfaces nor
+  notification hosts.
+
+Masked values read `**REDACTED**`. The file is meant to be attached to an issue as
+it is, but have a look at it first: a value you would rather keep may still be
+somewhere in it. Attach it to an issue in
+[the issue tracker](https://github.com/webysther/ha-hikvision-virtual-indoor-station/issues),
+with what you did, what you expected and what happened.
 
 ## Supported devices
 

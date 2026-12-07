@@ -165,6 +165,29 @@ registra ora la linea VoIP e, con **Invia**, la punta su Home Assistant (il pass
 I passi da 2 a 4 restano a te. L'indirizzo, l'account e la password si possono
 cambiare in seguito con **Riconfigura**.
 
+### Eventi via HTTP
+
+Il citofono porta il suo movimento a Home Assistant con il suo flusso di allarmi,
+che dà a un client alla volta: mentre un altro lo tiene (un registratore, un'altra
+integrazione), il sensore **Motion** non è disponibile. Può anche inviare i suoi
+eventi via HTTP a un host di notifica, e Home Assistant tiene un webhook per ogni
+citofono: `/api/webhook/<id>`, un id che conosce solo quel citofono, ascoltato
+solo dalla rete locale.
+
+Ogni 5 minuti Home Assistant legge dove invia il citofono. Quando nessuno dei
+suoi host di notifica punta sul webhook, una riparazione lo dice. La sua
+correzione mostra quale host prende (uno che invia già a Home Assistant,
+altrimenti uno libero, altrimenti il primo: un DS-KD8003 ne ha uno solo) e dove
+invia ora quell'host; con **Invia**, e solo allora, punta quell'host
+sull'indirizzo di Home Assistant nella rete locale (**Impostazioni → Sistema →
+Rete**), e lo rilegge. Ciò a cui quell'host inviava prima non riceve più gli
+eventi del citofono. Il sensore **Motion** è poi disponibile finché l'una o
+l'altra via li porta.
+
+Per annullare, ripunta quell'host di notifica dov'era nella pagina web del
+citofono (nelle sue impostazioni di rete: HTTP Listening, o Alarm Server), e
+**Ignora** la riparazione quando torna.
+
 ### Opzioni
 
 **Configura** sulla voce del citofono sceglie come si leggono le sue chiamate,
@@ -413,7 +436,9 @@ accetta un tono di richiamata rifiuta l'azione.
 **Impostazioni → Dispositivi e servizi → Hikvision Virtual Indoor Station**:
 **Elimina**, nei tre puntini del citofono, lo rimuove con il suo dispositivo e le
 sue entità. Poi punta la linea VoIP del citofono altrove (o disattivala), e
-disinstalla l'integrazione dal Marketplace. Una sola app si rimuove con
+disinstalla l'integrazione dal Marketplace; se il citofono invia i suoi eventi a
+Home Assistant (vedi [Eventi via HTTP](#eventi-via-http)), punta altrove anche il
+suo host di notifica. Una sola app si rimuove con
 **Elimina** nei tre puntini della sua riga, sotto il suo citofono. Le visite e il
 movimento di un citofono vengono dimenticati con lui, e le copie delle immagini
 aggiunte al suo schermo touch.
@@ -424,8 +449,9 @@ aggiunte al suo schermo touch.
   il sensore della chiamata, l'evento del campanello e le schede cambiano
   all'istante.
 - **Anche il movimento arriva subito**: Home Assistant tiene aperto il flusso di
-  allarmi del citofono, e il sensore di movimento è non disponibile mentre è
-  chiuso.
+  allarmi del citofono, e ascolta il suo webhook quando il citofono vi invia i
+  suoi eventi (vedi [Eventi via HTTP](#eventi-via-http)); il sensore di movimento
+  è non disponibile mentre nessuno dei due li porta.
 - **Una volta al minuto** al citofono viene chiesto cosa comandano le sue
   uscite e quanto è carico (tre piccole richieste): le sue entità non sono
   disponibili finché non risponde. Una porta la cui uscita non comanda più una
@@ -435,7 +461,7 @@ aggiunte al suo schermo touch.
   successo alle sue porte (una ricerca): il citofono non lo invia, e l'evento
   degli accessi lo mostra entro quel tempo.
 - **Ogni 5 minuti** vengono letti le sue impostazioni e i suoi ingressi, se ogni
-  porta è tenuta aperta, il suo orologio, e le immagini e il testo del suo schermo touch: un citofono che trasmette il suo
+  porta è tenuta aperta, il suo orologio, dove invia i suoi eventi, e le immagini e il testo del suo schermo touch: un citofono che trasmette il suo
   video ha la CPU alta, quindi ciò che cambia di rado viene letto meno spesso.
   Un'impostazione cambiata da Home Assistant viene riletta subito.
 - **La registrazione**: il citofono si registra al massimo ogni 10 minuti, e
@@ -530,7 +556,9 @@ aggiunte al suo schermo touch.
   integrazione. Synology Surveillance Station può tenerlo finché la telecamera del
   citofono è attiva lì, anche con il suo rilevamento del movimento spento; in tal
   caso disattiva lì la telecamera, o non far più prendere all'altro sistema gli
-  eventi del citofono.
+  eventi del citofono. Oppure fai inviare al citofono i suoi eventi a Home
+  Assistant: una riparazione lo propone (vedi [Eventi via HTTP](#eventi-via-http)),
+  e arrivano allora chiunque tenga il flusso.
 - **Per vedere cosa fa la scheda.** Apri la console del browser (su un computer,
   F12; su un telefono, con il debug remoto) e filtrala per
   `hikvision-indoor-station`. La scheda vi dice, una riga per cambiamento: come
@@ -549,8 +577,59 @@ il log. È breve e dice una volta ciò che serve a una correzione: come è stato
 riconosciuto il citofono (modello, firmware, cosa sa fare, i comportamenti impostati
 per il suo modello), cosa è stato configurato (porte, ingressi, uscite,
 altoparlante, telecamere, SIP), i suoi flussi e ogni richiesta che fallisce. Allegalo
-con la diagnostica (**Scarica diagnostica** nella pagina del dispositivo): contiene il
-rapporto del citofono, letto senza cambiare nulla e senza indirizzi, nomi né account.
+con la [diagnostica](#diagnostica): contiene il rapporto del citofono, letto senza
+cambiare nulla e senza indirizzi, nomi né account.
+
+## Diagnostica
+
+La diagnostica è un file che dice cos'è un citofono, come è stato configurato e cosa
+risponde: la prima cosa che serve a una issue che lo riguarda. Per scaricarla:
+
+1. **Impostazioni → Dispositivi e servizi → Hikvision Virtual Indoor Station**.
+2. Nei tre puntini (⋮) della riga del citofono, **Scarica diagnostica**. La pagina
+   del suo dispositivo ha la stessa voce, nei tre puntini delle informazioni del
+   dispositivo.
+
+Home Assistant salva un file JSON. Quando qualcosa non va, attiva prima i log di
+debug: **Abilita la registrazione di debug** nello stesso menu, ricarica
+l'integrazione, ripeti ciò che non va, scarica la diagnostica, poi **Disabilita la
+registrazione di debug**: Home Assistant scarica il log. Allegali entrambi.
+
+Cosa contiene:
+
+- La versione dell'integrazione, e la voce: la sua porta, ma non l'indirizzo,
+  l'account, la password né l'id del webhook, che sono mascherati. Le sue opzioni,
+  senza il saluto della segreteria (può nominare la famiglia).
+- Il citofono: modello, firmware, hardware e tipo di dispositivo; le sue porte,
+  l'altoparlante, la porta RTSP e i flussi (codec, dimensione, frequenza dei
+  fotogrammi, bitrate, suono); la sua registrazione SIP (se è registrato, il suo
+  user agent, quando scade); la sua ultima chiamata (lo stato, come è finita, i
+  suoi orari e il token, senza il Call-ID SIP, il chiamante né il chiamato) e i
+  pacchetti del suo suono; il suo carico (CPU, sessioni video), gli ingressi e i
+  valori delle sue impostazioni.
+- I telefoni: se ognuno è in non disturbare, può aprire la porta e ha un'azione
+  di notifica; non chi sono.
+- Quante visite e quanti rilevamenti di movimento sono conservati, mai quando.
+- Se il citofono invia i suoi eventi al webhook, e con quale host di notifica, mai
+  verso dove.
+- Il rapporto del citofono, fatto da aiohikvision: i documenti che risponde via
+  ISAPI, letti solo con GET (cos'è, le sue capacità, flussi, ingressi e uscite,
+  eventi, citofonia e controllo accessi), interi, con ciò che la libreria ne
+  ricava (i comportamenti impostati per il suo modello e firmware, ciò che non ha
+  riconosciuto, le richieste fallite). Sono anonimizzati: i suoi indirizzi IPv4
+  sono sostituiti da indirizzi degli intervalli di documentazione (192.0.2.x, lo
+  stesso ovunque compaia); l'account, i numeri di serie, gli indirizzi MAC, gli ID
+  del dispositivo, gli UUID, gli indirizzi IPv6, i token, le chiavi e le password
+  sono mascherati, e così i nomi dati dalle persone (il dispositivo, i suoi
+  canali, porte, ingressi e uscite, il nome host, la rete Wi-Fi, il luogo e il
+  contatto). Il rapporto non legge mai i suoi utenti, tessere, volti, immagini, registro
+  degli accessi, certificati, Wi-Fi, interfacce di rete né host di notifica.
+
+I valori mascherati si leggono `**REDACTED**`. Il file è fatto per essere allegato
+così com'è a una issue, ma dagli prima un'occhiata: un valore che preferisci tenere
+per te può comunque esserci. Allegalo a una issue nel
+[tracker delle issue](https://github.com/webysther/ha-hikvision-virtual-indoor-station/issues),
+con cosa hai fatto, cosa ti aspettavi e cosa è successo.
 
 ## Dispositivi supportati
 

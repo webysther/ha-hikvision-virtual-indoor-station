@@ -1,10 +1,10 @@
 """Diagnostics of a door station: what it is, its registration, its call and its phones.
 
 Masked: no addresses, names, account, nor the SIP Call-ID (it can carry the door's
-address; the call's token stands for it). The phones say what they may do, not who
-they are. The report of the device (aiohikvision's, read with GET only and anonymized)
-holds what it answers and what the library is missing: attached to an issue, it is what
-a fix needs.
+address; the call's token stands for it), nor the id of its webhook (a secret). The
+phones say what they may do, not who they are. The report of the device (aiohikvision's,
+read with GET only and anonymized) holds what it answers and what the library is
+missing: attached to an issue, it is what a fix needs.
 """
 
 from __future__ import annotations
@@ -15,7 +15,12 @@ from typing import Any
 
 from aiohikvision import HikvisionError
 from homeassistant.components.diagnostics import async_redact_data
-from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME
+from homeassistant.const import (
+    CONF_HOST,
+    CONF_PASSWORD,
+    CONF_USERNAME,
+    CONF_WEBHOOK_ID,
+)
 from homeassistant.core import HomeAssistant
 
 from . import IndoorStationConfigEntry
@@ -24,7 +29,15 @@ from .phones import extensions_of, notify_service_of
 from .version import __version__
 from .visits import Outcome
 
-TO_REDACT = {CONF_HOST, CONF_PASSWORD, CONF_USERNAME, "caller", "callee", "id"}
+TO_REDACT = {
+    CONF_HOST,
+    CONF_PASSWORD,
+    CONF_USERNAME,
+    CONF_WEBHOOK_ID,
+    "caller",
+    "callee",
+    "id",
+}
 
 
 async def async_get_config_entry_diagnostics(
@@ -92,6 +105,13 @@ async def async_get_config_entry_diagnostics(
         }
         if sound is not None
         else None,
+        # Whether its events are posted to the webhook, and by which notification host;
+        # never the webhook's id nor where the hosts post
+        "webhook": {
+            "notification_hosts": len(station.settings.data.alarm_servers),
+            "posts_here": station.webhook_slot is not None,
+            "slot": station.webhook_slot.id if station.webhook_slot else None,
+        },
         "phones": [
             {
                 "do_not_disturb": extension.do_not_disturb,

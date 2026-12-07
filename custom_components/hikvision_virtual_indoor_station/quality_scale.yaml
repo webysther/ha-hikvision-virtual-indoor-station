@@ -8,10 +8,11 @@ rules:
   appropriate-polling:
     status: done
     comment: >-
-      The calls are pushed over SIP. Once a minute the door station is asked what its
+      The calls are pushed over SIP, and the motion over the alert stream and the
+      entry's webhook. Once a minute the door station is asked what its
       outputs drive and how loaded it is (three small ISAPI requests), to know whether
       it answers and whether a door gained or lost its lock. Its settings and inputs,
-      which rarely change, and its clock, are read every 5 minutes: a door station streaming its
+      which rarely change, its clock and its notification hosts, are read every 5 minutes: a door station streaming its
       video runs its CPU high. Its access log, which it does not push, is searched
       every 10 seconds for what happened at its doors, as its own web page does.
   brands:
@@ -81,7 +82,12 @@ rules:
 
   # Gold
   devices: done
-  diagnostics: done
+  diagnostics:
+    status: done
+    comment: >-
+      Masked: no addresses, names, account, SIP Call-ID, webhook id nor voicemail
+      greeting; the door station's report is aiohikvision's, anonymized. The README's
+      Diagnostics section says how to download them and what they hold.
   discovery-update-info:
     status: exempt
     comment: >-
@@ -134,7 +140,10 @@ rules:
       are read with the defaults meanwhile); a door station whose clock is more than 5 minutes off
       has a warning (it stamps its access log and snapshots with it); a door station
       whose VoIP line is not in its first call priority has an issue whose fix puts it
-      there, once confirmed, and reads it back.
+      there, once confirmed, and reads it back; a door station none of whose
+      notification hosts posts its events to the entry's webhook has an issue whose
+      fix shows which host it takes and where that host posts now, and points it at
+      Home Assistant once confirmed (read back).
   stale-devices:
     status: exempt
     comment: >-

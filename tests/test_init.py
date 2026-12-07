@@ -353,6 +353,13 @@ async def test_diagnostics(
     assert data["version"] == "develop"  # the release workflow writes the tag
     assert data["entry"]["host"] == "**REDACTED**"
     assert data["entry"]["password"] == "**REDACTED**"
+    # The webhook's id is a secret: the path the door station posts its events to
+    assert data["entry"]["webhook_id"] == "**REDACTED**"
+    assert data["webhook"] == {
+        "notification_hosts": 0,
+        "posts_here": False,
+        "slot": None,
+    }
     assert data["options"] == {}
     assert data["device"]["model"] == "DS-KD8003-IME1(B)"
     assert data["doors"] == [1, 2]

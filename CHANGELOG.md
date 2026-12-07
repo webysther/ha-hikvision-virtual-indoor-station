@@ -33,6 +33,15 @@ are `YEAR.MONTH.PATCH`.
   meanwhile, the visits count it, and the phones get a notification. Answering or
   talking from a card takes the call over. Recording visitors may need their consent
   where you live: see the README.
+- The door station's events over HTTP, kept by the integration: each door station
+  has a webhook of its own in Home Assistant, and a repair issue when none of its
+  notification hosts points at it. Its fix shows which host it takes and where that
+  host posts now, and points it at Home Assistant once you confirm (what it posted
+  to before no longer gets the events; the README says how to undo it). The
+  **Motion** sensor then stays available while a recorder or another integration
+  holds the door station's alert stream, which serves one client at a time. The
+  diagnostics say whether the door station posts there, never the webhook's id.
+  Requires aiohikvision 0.2.5.
 
 ### Changed
 

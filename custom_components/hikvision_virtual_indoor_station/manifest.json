@@ -5,7 +5,7 @@
 	"categories": ["security_safety.doorbells_intercoms"],
 	"codeowners": ["@webysther"],
 	"config_flow": true,
-	"dependencies": ["network"],
+	"dependencies": ["network", "webhook"],
 	"documentation": "https://github.com/webysther/ha-hikvision-virtual-indoor-station",
 	"integration_type": "device",
 	"iot_class": "local_push",

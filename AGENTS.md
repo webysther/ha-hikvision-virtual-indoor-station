@@ -68,7 +68,11 @@ The design is hybrid (aiohikvision's `docs/ADR-0001-hybrid-call.md` and
 
 ```text
 custom_components/hikvision_virtual_indoor_station/
-  __init__.py      setup and unload of a door station
+  __init__.py      setup and unload of a door station; its migration (1.2: the
+                   webhook's id, a secret in the entry data); its webhook
+                   (/api/webhook/<id>, local only, POST, body capped at
+                   WEBHOOK_MAX_BODY), whose bodies go to the event monitor's
+                   push, as the alert stream's frames do
   sip.py           the SIP server shared by all entries (one UDP port, 5060):
                    starts with the first entry, stops with the last, hears
                    only the doors of the entries
@@ -87,8 +91,10 @@ custom_components/hikvision_virtual_indoor_station/
                    unavailable while it does not answer, and the station checks
                    whether the door still calls (the repair issue
                    door_unheard). SettingsCoordinator: its settings, inputs,
-                   whether each door is held open and how far its clock is
-                   (the repair issue clock_off), every 5 minutes.
+                   whether each door is held open, how far its clock is
+                   (the repair issue clock_off) and its notification hosts
+                   (alarm_servers: the repair issue webhook_not_pointed), every
+                   5 minutes.
                    AccessCoordinator: what its access log tells since the last
                    read, every 10 seconds (the access event)
   setting.py       SettingEntity: a setting the door station offers (the image
@@ -129,7 +135,8 @@ custom_components/hikvision_virtual_indoor_station/
                    (PhoneEntity, on its subentry); event.py (the doorbell:
                    ring, answered, rejected, missed, ended, voicemail; the
                    access: how a door opened, the alarms), sensor.py (the
-                   call; outputs, inputs, CPU, video sessions), binary_sensor.py (SIP registration; motion, from the alert stream), button.py (open
+                   call; outputs, inputs, CPU, video sessions), binary_sensor.py (SIP registration; motion, from the alert stream or the
+                   webhook), button.py (open
                    each door; answer, hang up, reject), switch.py (the settings;
                    hold each door open; each phone's do not disturb),
                    camera.py (RTSP)
@@ -151,8 +158,12 @@ custom_components/hikvision_virtual_indoor_station/
                    door_unheard points the door's VoIP line at Home Assistant
                    (aiohikvision's point_voip_line), once confirmed;
                    voip_not_first puts the VoIP line in the first call priority
-                   (ring_voip_first), once confirmed
-  diagnostics.py   masked: no addresses, names, account or SIP Call-ID
+                   (ring_voip_first), once confirmed; webhook_not_pointed
+                   points a notification host at the webhook (set_alarm_server:
+                   the host already posting to Home Assistant, else a free one,
+                   else the first), once confirmed
+  diagnostics.py   masked: no addresses, names, account, SIP Call-ID or webhook
+                   id
   dashboard.py     serves frontend/ and has the frontend load it; registers the
                    indoor station panel (/hikvision-indoor-station, out of the
                    sidebar), which the notifications open

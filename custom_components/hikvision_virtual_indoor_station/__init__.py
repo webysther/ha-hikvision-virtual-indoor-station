@@ -3,30 +3,36 @@
 Each entry is a door station. Its calls come over SIP, to a server shared by all entries
 (sip.py); everything else (identity, doors, picture, speaker, settings, load) is ISAPI,
 through aiohikvision's DoorStation. The entities and the cards read and command an
-IndoorStation (station.py).
+IndoorStation (station.py). Its events come over its alert stream and over the entry's
+webhook, where its notification hosts post them once a repair points one there.
 """
 
 from __future__ import annotations
 
 import asyncio
+from http import HTTPStatus
 import logging
 import socket
 
 from aiohikvision import (
     DoorStation,
     EventMonitor,
+    EventSource,
     HikvisionError,
     NotADoorStation,
     Setting,
     connect,
 )
 from aiohikvision.isapi.wire.faults import BadCredentials, LockedOut, Unsupported
+from aiohttp import hdrs, web
+from homeassistant.components import webhook
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     CONF_HOST,
     CONF_PASSWORD,
     CONF_PORT,
     CONF_USERNAME,
+    CONF_WEBHOOK_ID,
     Platform,
 )
 from homeassistant.core import HomeAssistant
@@ -44,15 +50,14 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
 from . import live, services, sip, websocket
-from .const import DEFAULT_PORT, DOMAIN
+from .const import DEFAULT_PORT, DOMAIN, WEBHOOK_MAX_BODY
 from .coordinator import (
     AccessCoordinator,
     Health,
     HealthCoordinator,
     Settings,
     SettingsCoordinator,
-    read_clock_ahead,
-    read_door_modes,
+    read_settings,
 )
 from .dashboard import async_offer_the_frontend
 from .motion import MotionLog
@@ -84,8 +89,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the commands of the cards, and offer the card and the dashboard."""
     websocket.async_register_commands(hass)
     services.async_register(hass)
-    if "http" in hass.config.components:
-        live.async_register(hass)
+    # HTTP runs: the webhook, a dependency, needs it
+    live.async_register(hass)
     await async_offer_the_frontend(hass)
     return True
 
@@ -110,13 +115,13 @@ async def async_setup_entry(
             raise NotADoorStation(f"{hik.model} is no video intercom")
         info, device = door.info, hik.device
         streams = hik.camera.streams if hik.camera else ()
+        motion = _motion_of(hik.events)
         load = await door.read_health()
         # What it offers is read once (its capabilities); their values are followed
         settings = await door.read_settings()
-        values = await door.read_setting_values(settings)
-        door_modes = await read_door_modes(door)
-        clock_ahead = await read_clock_ahead(door)
-        voip_first = await door.read_voip_first()
+        values = await read_settings(
+            door, settings, info.inputs, motion[0].events if motion else None
+        )
         access = await _access_log(door)
         # The pictures of its touch screen, when it shows any
         screen_limits = await door.screen.limits()
@@ -149,13 +154,14 @@ async def async_setup_entry(
     station = IndoorStation(hass, entry, door, info, await _address(host))
     station.device, station.streaming = device, device.streaming
     station.streams = streams
+    station.events, station.motion = motion or (None, None)
     await station.visits.async_load()
     await station.motion_log.async_load()
     _poll(
         station,
         Health(info.outputs, load),
         settings,
-        Settings(values, info.inputs, door_modes, clock_ahead, voip_first),
+        values,
         access=access,
     )
     if screen_limits is not None and screen is not None:
@@ -172,7 +178,8 @@ async def async_setup_entry(
             translation_key="sip_port_in_use",
             translation_placeholders={"port": str(sip.PORT), "error": str(err)},
         ) from err
-    _follow_motion(hass, entry, station, hik.events)
+    _follow_motion(hass, entry, station)
+    _receive_events(hass, entry, station)
     entry.runtime_data = station
     # Its device first: the touch screen's names it as the device it goes through
     dr.async_get(hass).async_get_or_create(
@@ -209,7 +216,13 @@ def _poll(
         station.health.async_add_listener(station.async_check_presence)
     )
     entry.async_on_unload(station.health.async_add_listener(station.outputs_changed))
-    station.settings = SettingsCoordinator(hass, entry, door, settings)
+    station.settings = SettingsCoordinator(
+        hass,
+        entry,
+        door,
+        settings,
+        station.events.events if station.events is not None else None,
+    )
     station.settings.async_set_updated_data(values)
     entry.async_on_unload(station.settings.async_add_listener(station.inputs_changed))
     entry.async_on_unload(
@@ -220,6 +233,10 @@ def _poll(
         station.settings.async_add_listener(station.async_check_priority)
     )
     station.async_check_priority()
+    entry.async_on_unload(
+        station.settings.async_add_listener(station.async_check_webhook)
+    )
+    station.async_check_webhook()
     if access:
         station.access = AccessCoordinator(hass, entry, door)
         station.access.async_set_updated_data(())
@@ -234,29 +251,96 @@ async def _access_log(door: DoorStation) -> bool:
     return True
 
 
-def _follow_motion(
-    hass: HomeAssistant,
-    entry: IndoorStationConfigEntry,
-    station: IndoorStation,
+def _motion_of(
     events: EventMonitor | None,
-) -> None:
-    """Keep its alert stream open while it notifies the motion of its camera.
-
-    The stream ends with the entry; a door station that refuses it (or has none) leaves
-    the motion sensor unavailable. Each detection goes to its motion log.
-    """
+) -> tuple[EventMonitor, EventSource] | None:
+    """Return its events and, of them, the motion of its camera; None without it."""
     motion = (
         next((source for source in events.sources if source.kind == "motion"), None)
         if events is not None
         else None
     )
     if events is None or motion is None:
+        return None
+    return events, motion
+
+
+def _follow_motion(
+    hass: HomeAssistant, entry: IndoorStationConfigEntry, station: IndoorStation
+) -> None:
+    """Keep its alert stream open while it notifies the motion of its camera.
+
+    The stream ends with the entry; a door station that refuses it (or has none) leaves
+    the motion sensor unavailable, unless it posts to the webhook. Each detection goes
+    to its motion log.
+    """
+    events, motion = station.events, station.motion
+    if events is None or motion is None:
         return
-    station.events, station.motion = events, motion
     entry.async_on_unload(station.motion_log.async_follow(events, motion))
     entry.async_create_background_task(
         hass, events.run(), f"{DOMAIN} alert stream {entry.entry_id}"
     )
+
+
+def _receive_events(
+    hass: HomeAssistant, entry: IndoorStationConfigEntry, station: IndoorStation
+) -> None:
+    """Hear the events the door station posts to the entry's webhook, until unloaded.
+
+    Only from the local network, by POST, as its notification hosts post. Each body
+    goes to its event monitor, as the frames of its alert stream do: its states, the
+    motion sensor and the motion log. It is always answered 200 (the door station posts
+    again otherwise), unless it is too large to be a notification.
+    """
+    webhook_id: str = entry.data[CONF_WEBHOOK_ID]
+
+    async def async_receive(
+        hass: HomeAssistant, webhook_id: str, request: web.Request
+    ) -> web.Response:
+        body = b""
+        while chunk := await request.content.read(WEBHOOK_MAX_BODY + 1 - len(body)):
+            body += chunk
+            if len(body) > WEBHOOK_MAX_BODY:
+                return web.Response(status=HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
+        if station.events is not None and station.hears_webhook:
+            taken = station.events.push(
+                body, request.headers.get(hdrs.CONTENT_TYPE, "")
+            )
+            _LOGGER.debug("%s posted %d event(s)", entry.title, taken)
+        elif station.events is not None:
+            _LOGGER.debug(
+                "%s posted events, left: aiohikvision before 0.2.5 takes no posts",
+                entry.title,
+            )
+        return web.Response(status=HTTPStatus.OK)
+
+    webhook.async_register(
+        hass,
+        DOMAIN,
+        f"{entry.title} events",
+        webhook_id,
+        async_receive,
+        local_only=True,
+        allowed_methods=(hdrs.METH_POST,),
+    )
+    entry.async_on_unload(lambda: webhook.async_unregister(hass, webhook_id))
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Bring an entry of an older version up to date.
+
+    1.2 holds the id of its webhook (a secret: the path the door station posts to).
+    """
+    # Home Assistant refuses an entry of a later major version before asking here; one
+    # of a later minor version reads as this one
+    if entry.minor_version < 2:
+        hass.config_entries.async_update_entry(
+            entry,
+            data={**entry.data, CONF_WEBHOOK_ID: webhook.async_generate_id()},
+            minor_version=2,
+        )
+    return True
 
 
 async def _async_entry_updated(
