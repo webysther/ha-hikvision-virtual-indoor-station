@@ -26,6 +26,26 @@ parli, riagganci o rifiuti la chiamata, e apri la porta.
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="La scheda di un citofono, a riposo: la sua telecamera, e i suoi tasti sotto" width="600">
 </p>
 
+La sua pagina del dispositivo in Home Assistant: i controlli, i sensori, gli
+eventi, le impostazioni e la diagnostica del citofono, e il dispositivo del suo
+schermo touch.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-controls.png" alt="I controlli di un citofono: rispondi, riaggancia, apri la porta 1, rifiuta e tieni aperta la porta 1" width="260">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-sensors.png" alt="I sensori e gli eventi di un citofono: la chiamata, i suoi flussi, le visite e il movimento, con i loro grafici, gli accessi e il campanello" width="260">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-diagnostic.png" alt="La diagnostica di un citofono: lo scarto del suo orologio, ingressi, uscite, registrazione SIP e sessioni video, e i suoi dispositivi collegati" width="260">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-configuration-1.png" alt="Le impostazioni di un citofono, prima parte: la sua immagine, i pulsanti, i volumi, le porte e il flusso principale" width="260">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-configuration-2.png" alt="Le impostazioni di un citofono, seconda parte: il flusso principale, la durata delle chiamate e degli squilli, il rilevamento del movimento e l'altoparlante" width="260">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-configuration-3.png" alt="Le impostazioni di un citofono, terza parte: il flusso secondario, il messaggio vocale e il WDR" width="260">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-screen.png" alt="Il dispositivo di uno schermo touch: l'immagine che mostra, la luminosità, la pagina iniziale, il suono dei tasti, il testo e il tema" width="260">
+</p>
+
 ## Perché questa integrazione
 
 - **Tutto in uno.** Il server SIP che il citofono chiama, la scheda e una plancia

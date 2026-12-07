@@ -26,6 +26,25 @@ atende, fala, desliga ou recusa a chamada, e abre a porta.
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="O card de um porteiro, em repouso: a câmera e as teclas embaixo dela" width="600">
 </p>
 
+A página do dispositivo dele no Home Assistant: os controles, sensores, eventos,
+configurações e o diagnóstico do porteiro, e o dispositivo da tela touch dele.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-controls.png" alt="Os controles de um porteiro: atender, desligar, abrir a porta 1, recusar e manter a porta 1 aberta" width="260">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-sensors.png" alt="Os sensores e eventos de um porteiro: a chamada, os streams, as visitas e o movimento, com os gráficos, os acessos e a campainha" width="260">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-diagnostic.png" alt="O diagnóstico de um porteiro: a diferença do relógio, entradas, saídas, registro SIP e sessões de vídeo, e os dispositivos conectados" width="260">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-configuration-1.png" alt="As configurações de um porteiro, primeira parte: a imagem, os botões, os volumes, as portas e o stream principal" width="260">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-configuration-2.png" alt="As configurações de um porteiro, segunda parte: o stream principal, a duração das chamadas e dos toques, a detecção de movimento e o alto-falante" width="260">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-configuration-3.png" alt="As configurações de um porteiro, terceira parte: o stream secundário, o aviso de voz e o WDR" width="260">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-screen.png" alt="O dispositivo de uma tela touch: a foto que ela mostra, o brilho, a página inicial, o som das teclas, o texto e o tema" width="260">
+</p>
+
 ## Por que esta integração
 
 - **Tudo em um.** O servidor SIP para onde o porteiro liga, o card e um dashboard
