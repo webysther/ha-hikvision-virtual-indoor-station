@@ -22,6 +22,8 @@
 # the commit being released: while they run, the release waits for them. The
 # aiohikvision range of Hikvision Bridge, on its main branch on GitHub, must
 # accept the release pinned in manifest.json: both share one installed library.
+# A range that already refused the pin of the latest stable release only warns:
+# the release adds no conflict, and only Hikvision Bridge can end it.
 set -euo pipefail
 
 readonly REPO=webysther/ha-hikvision-virtual-indoor-station
@@ -38,7 +40,8 @@ readonly WORKFLOW_START=120
 # aiohikvision: its range must accept the release pinned here, or Home Assistant
 # reinstalls the library over the other integration's at each start
 readonly MANIFEST=custom_components/hikvision_virtual_indoor_station/manifest.json
-readonly BRIDGE_MANIFEST_URL=https://raw.githubusercontent.com/webysther/hikvision_bridge/main/custom_components/hikvision_bridge/manifest.json
+# The repository the Marketplace installs Hikvision Bridge from
+readonly BRIDGE_MANIFEST_URL=https://raw.githubusercontent.com/yannik2480/hikvision_bridge/main/custom_components/hikvision_bridge/manifest.json
 
 usage() {
   awk 'NR == 1 { next } /^#/ { sub(/^# ?/, ""); print; next } { exit }' "$0"
@@ -265,7 +268,16 @@ step "Checking aiohikvision against Hikvision Bridge"
 if ! curl -fsSL --max-time 30 -o "$work/bridge-manifest.json" "$BRIDGE_MANIFEST_URL"; then
   check "could not read Hikvision Bridge's manifest.json at $BRIDGE_MANIFEST_URL"
 elif ! library_shared "$MANIFEST" "$work/bridge-manifest.json"; then
-  check "aiohikvision: change the pin in $MANIFEST or Hikvision Bridge's range first"
+  # Refused: a conflict this release brings, or one the latest stable release
+  # already had (then only Hikvision Bridge can end it, and blocking helps no one)
+  previous=$(git tag --list 'v*' --sort=-v:refname | grep -v 'b[0-9]*$' | grep -vx "$tag" | head -n 1 || true)
+  if [[ -n $previous ]] &&
+    git show "$previous:$MANIFEST" >"$work/previous-manifest.json" 2>/dev/null &&
+    ! library_shared "$work/previous-manifest.json" "$work/bridge-manifest.json" >/dev/null 2>&1; then
+    echo "warning: $previous already pinned a release Hikvision Bridge refuses: $tag adds no conflict" >&2
+  else
+    check "aiohikvision: change the pin in $MANIFEST or Hikvision Bridge's range first"
+  fi
 fi
 
 step "Checking the workflows of $(git rev-parse --short HEAD)"
