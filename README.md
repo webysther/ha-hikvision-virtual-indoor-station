@@ -26,24 +26,14 @@ hang up or refuse the call, and open the door.
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="The card of a door station, idle: its camera, and its keys below it" width="600">
 </p>
 
-Its device page in Home Assistant: the controls, sensors, events, settings and
-diagnostics of the door station, and the device of its touch screen.
+Its device page in Home Assistant: the controls, sensors and events, the settings
+and the diagnostics of the door station.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-controls.png" alt="The controls of a door station: answer, hang up, open door 1, reject and hold door 1 open" width="260">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-sensors.png" alt="The sensors and events of a door station: the call, its streams, the visits and the motion, with their charts, the access and the doorbell" width="260">
-</p>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-configuration-1.png" alt="The settings of a door station, first part: its image, buttons, volumes, doors and main stream" width="260">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-configuration-2.png" alt="The settings of a door station, second part: its main stream, call and ring durations, motion detection and speaker" width="260">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-configuration-3.png" alt="The settings of a door station, third part: its sub stream, voice prompt and WDR" width="260">
-</p>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-diagnostic-1.png" alt="The diagnostics of a door station, first part: its access log, cards, clock offset, fingerprints, firmware, Hik-Connect, inputs and linked door stations" width="260">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-diagnostic-2.png" alt="The diagnostics of a door station, second part: its linked indoor stations, model, output, persons, serial number, video sessions, VoIP and wired network, and its connected devices" width="260">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-screen.png" alt="The device of a touch screen: the picture it shows, its brightness, home page, key tone, text and theme" width="260">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-sensors.png" alt="The controls, sensors and events of a door station: answer, hang up, open door 1 and reject; the call, its streams, the visits and the motion, with their charts; the access and the doorbell" width="200" align="top">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-configuration-1.png" alt="The settings of a door station, first part: its image, buttons, volumes, doors and main stream" width="200" align="top">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-configuration-2.png" alt="The settings of a door station, second part: its call, message and ring durations, microphone, motion detection, speaker, sub stream, voice prompt and WDR" width="200" align="top">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-diagnostic.png" alt="The diagnostics of a door station: its access log, cards, clock offset, fingerprints, firmware, Hik-Connect, inputs, linked door and indoor stations, model, output, persons, serial number, video sessions, VoIP and wired network, and its connected devices" width="200" align="top">
 </p>
 
 ## Why this integration

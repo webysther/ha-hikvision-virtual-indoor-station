@@ -26,25 +26,14 @@ parli, riagganci o rifiuti la chiamata, e apri la porta.
   <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="La scheda di un citofono, a riposo: la sua telecamera, e i suoi tasti sotto" width="600">
 </p>
 
-La sua pagina del dispositivo in Home Assistant: i controlli, i sensori, gli
-eventi, le impostazioni e la diagnostica del citofono, e il dispositivo del suo
-schermo touch.
+La sua pagina del dispositivo in Home Assistant: i controlli, i sensori e gli
+eventi, le impostazioni e la diagnostica del citofono.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-controls.png" alt="I controlli di un citofono: rispondi, riaggancia, apri la porta 1, rifiuta e tieni aperta la porta 1" width="260">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-sensors.png" alt="I sensori e gli eventi di un citofono: la chiamata, i suoi flussi, le visite e il movimento, con i loro grafici, gli accessi e il campanello" width="260">
-</p>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-configuration-1.png" alt="Le impostazioni di un citofono, prima parte: la sua immagine, i pulsanti, i volumi, le porte e il flusso principale" width="260">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-configuration-2.png" alt="Le impostazioni di un citofono, seconda parte: il flusso principale, la durata delle chiamate e degli squilli, il rilevamento del movimento e l'altoparlante" width="260">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-configuration-3.png" alt="Le impostazioni di un citofono, terza parte: il flusso secondario, il messaggio vocale e il WDR" width="260">
-</p>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-diagnostic-1.png" alt="La diagnostica di un citofono, prima parte: il registro accessi, le tessere, lo scarto dell'orologio, le impronte digitali, il firmware, Hik-Connect, gli ingressi e i citofoni collegati" width="260">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-diagnostic-2.png" alt="La diagnostica di un citofono, seconda parte: i posti interni collegati, il modello, l'uscita, le persone, il numero di serie, le sessioni video, il VoIP e la rete cablata, e i suoi dispositivi collegati" width="260">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-screen.png" alt="Il dispositivo di uno schermo touch: l'immagine che mostra, la luminosità, la pagina iniziale, il suono dei tasti, il testo e il tema" width="260">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-sensors.png" alt="I controlli, i sensori e gli eventi di un citofono: rispondi, riaggancia, apri la porta 1 e rifiuta; la chiamata, i suoi flussi, le visite e il movimento, con i loro grafici; gli accessi e il campanello" width="200" align="top">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-configuration-1.png" alt="Le impostazioni di un citofono, prima parte: la sua immagine, i pulsanti, i volumi, le porte e il flusso principale" width="200" align="top">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-configuration-2.png" alt="Le impostazioni di un citofono, seconda parte: la durata delle chiamate, dei messaggi e degli squilli, il microfono, il rilevamento del movimento, l'altoparlante, il flusso secondario, il messaggio vocale e il WDR" width="200" align="top">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/device-diagnostic.png" alt="La diagnostica di un citofono: il registro accessi, le tessere, lo scarto dell'orologio, le impronte digitali, il firmware, Hik-Connect, gli ingressi, i citofoni e i posti interni collegati, il modello, l'uscita, le persone, il numero di serie, le sessioni video, il VoIP e la rete cablata, e i suoi dispositivi collegati" width="200" align="top">
 </p>
 
 ## Perché questa integrazione

@@ -339,7 +339,7 @@
                 "default": "mdi:fingerprint"
             },
             "fingerprints_capacity": {
-                "default": "mdi:fingerprint-off"
+                "default": "mdi:hand-back-right-outline"
             },
             "access_log_entries": {
                 "default": "mdi:format-list-bulleted"
