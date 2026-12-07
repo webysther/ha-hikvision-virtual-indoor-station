@@ -306,6 +306,8 @@ def door(streaming: MagicMock) -> Generator[MagicMock]:
         station.read_door_modes.return_value = {}
         # A door station that does not tell its time (test_system.py tells it)
         station.read_clock.return_value = None
+        # Its VoIP line rings first, as on the DS-KD8003 of the capture
+        station.read_voip_first.return_value = True
         # No touch screen (an attribute of the instance, which autospec leaves out)
         station.screen = create_autospec(Screen, instance=True)
         station.screen.limits.return_value = None

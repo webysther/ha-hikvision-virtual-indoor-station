@@ -116,7 +116,9 @@ rules:
       disabled by default, and so are the date and name written over the video and
       the I-frame interval of each stream; and so is holding a door open: a door
       left open by mistake stays unlocked. The clock offset is disabled too: a
-      repair issue says when the clock is wrong.
+      repair issue says when the clock is wrong. And so is the CPU usage: each read
+      of the CPU is an entry in the door station's access log, which keeps only its
+      latest entries, so it is read only while the sensor is enabled.
   entity-translations: done
   exception-translations: done
   icon-translations: done
@@ -130,7 +132,9 @@ rules:
       Home Assistant has one whose fix removes it from its door station; options that
       choose aiortc when Home Assistant cannot install it have a warning (the calls
       are read with the defaults meanwhile); a door station whose clock is more than 5 minutes off
-      has a warning (it stamps its access log and snapshots with it).
+      has a warning (it stamps its access log and snapshots with it); a door station
+      whose VoIP line is not in its first call priority has an issue whose fix puts it
+      there, once confirmed, and reads it back.
   stale-devices:
     status: exempt
     comment: >-

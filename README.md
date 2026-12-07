@@ -275,7 +275,9 @@ Hikvision Virtual Indoor Station**, then **Add mobile app** on the door station.
 | Can open the door | The notification has a button that opens the door |
 
 The last two can be changed later (**Reconfigure** on the mobile app); adding or
-changing one does not interrupt a call. When the door rings, each mobile app gets
+changing one does not interrupt a call. Each mobile app is also a device of its
+own, **<mobile app> at <door station>**, with a **Do not disturb** switch, for a
+dashboard or an automation (quiet at night). When the door rings, each mobile app gets
 a notification with the door's picture, delivered at once (time-sensitive on
 iOS, high priority on Android), with:
 
@@ -424,9 +426,15 @@ of the pictures added to its touch screen.
   access log, its snapshots and the date over its video with it: in its web page,
   have it set by NTP from a time server it reaches, in your time zone. The
   **Clock offset** sensor (turn it on first) follows it.
+- **A repair issue says the door station rings Home Assistant late.** Its button
+  calls its targets by priority (its **Call Priority**), and its VoIP line is not
+  in the first one: Home Assistant rings only after the targets before it went
+  unanswered (60 seconds by default). The issue's fix puts the VoIP line in the
+  first priority; the targets already there ring together with it.
 - **The video lags or freezes.** Look at **Video sessions** and **CPU usage**:
   every client that streams the door station (Home Assistant, a recorder, the
-  Hik-Connect app) loads it, and with its CPU near 90% the video slows down.
+  Hik-Connect app) loads it, and with its CPU near 90% the video slows down
+  (**CPU usage** is disabled by default: enable it to watch it, see the table below).
   Stream it from fewer places, or play its **Sub stream** camera (turn it on
   first): a smaller picture, lighter for the door station and the phone.
 - **The Motion sensor is unavailable.** The door station gives its alert stream to
@@ -485,7 +493,7 @@ with its model and firmware, whether it worked or not, and it joins the table.
 | Access (event) | What the door station's access log tells, with the door: `card`, `password`, `exit_button`, `remote`, `indoor_station` (how a door opened), `held_open`, `forced_open`, `not_closed`, `open_too_long`, `tamper`; who held the card stays out |
 | Output (diagnostic) | What a changeable output drives: `electric_lock`, `doorbell`, `disabled` |
 | Input (diagnostic) | What a changeable input is wired for: `door_contact`, `exit_button`, `disabled` |
-| CPU usage, Video sessions (diagnostic) | How loaded the door station is: its CPU, and how many clients stream its video |
+| CPU usage, Video sessions (diagnostic) | How loaded the door station is: its CPU, and how many clients stream its video. CPU usage is disabled by default: each read of the CPU (every minute while it is enabled) writes an entry to the door station's access log, which keeps only its latest entries and would lose the real ones |
 | Visits, Missed visits (sensors) | How many visits came, and were missed: counters whose statistics give the visits of each day, week or month |
 | Visits by hour, Visits by day (images) | Charts: when the door rings (24 hours, the last 8 weeks), and the visits of each of the last 28 days; green answered, amber missed, red refused |
 | Motion events (sensor) | How many times the camera saw motion start: a counter whose statistics give the motion of each day, week or month; only when the door station notifies motion |

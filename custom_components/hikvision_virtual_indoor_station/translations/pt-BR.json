@@ -405,6 +405,9 @@
             },
             "name_overlay": {
                 "name": "Nome no vídeo"
+            },
+            "do_not_disturb": {
+                "name": "Não perturbe"
             }
         },
         "text": {
@@ -517,11 +520,34 @@
         "clock_off": {
             "title": "O relógio de {name} está errado",
             "description": "O relógio de {name} está a {minutes} minutos do relógio do Home Assistant. O porteiro marca com ele o registro de acesso, as fotos e a data sobre o vídeo.\n\nNa página web dele, nas configurações de hora, faça-o acertar por NTP com um servidor de hora que ele alcance (o seu roteador, ou `pool.ntp.org`), no seu fuso horário. O aviso some em até 5 minutos depois que o relógio estiver certo."
+        },
+        "voip_not_first": {
+            "title": "{name} chama o Home Assistant com atraso",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Chamar primeiro o Home Assistant em {name}",
+                        "description": "O botão de {name} chama os destinos por prioridade, e a linha VoIP dele, que chama o Home Assistant, não está na primeira: ela só toca depois que os destinos antes dela ficaram sem resposta pelo tempo deles (60 segundos por padrão), enquanto o visitante espera.\n\nSelecione **Enviar** para pôr a linha VoIP na primeira prioridade da Call Priority dele. Os destinos que já estão lá continuam, e tocam junto com o Home Assistant; os tempos continuam como estão."
+                    }
+                },
+                "error": {
+                    "not_changed": "O porteiro não aceitou a mudança. Tente de novo, ou mude a Call Priority dele na página web."
+                },
+                "abort": {
+                    "already_first": "{name} já chama a linha VoIP primeiro.",
+                    "no_voip_priority": "Nenhuma prioridade de {name} chama a linha VoIP: acrescente-a na Call Priority dele, na página web.",
+                    "cannot_connect": "{name} não respondeu. Tente de novo quando ele voltar.",
+                    "not_loaded": "O porteiro não está configurado. Tente de novo quando estiver."
+                }
+            }
         }
     },
     "device": {
         "touch_screen": {
             "name": "Tela touch de {name}"
+        },
+        "phone": {
+            "name": "{phone} em {name}"
         }
     },
     "services": {

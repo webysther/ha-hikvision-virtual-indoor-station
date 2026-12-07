@@ -1,10 +1,12 @@
-"""The base of the entities of a door station, and of its touch screen."""
+"""The base of the entities of a door station, of its touch screen and of its phones."""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from homeassistant.core import callback
+from homeassistant.config_entries import ConfigEntry, ConfigSubentry
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .coordinator import HealthCoordinator
@@ -71,3 +73,40 @@ class ScreenEntity(IndoorStationEntity):
     def _screen_changed(self) -> None:
         """Write the state again; an entity with more to do overrides this."""
         self.async_write_ha_state()
+
+
+class PhoneEntity(Entity):
+    """An entity of a phone of the door station, on the phone's device.
+
+    What it shows is in the phone's subentry, kept by Home Assistant: it is always
+    available, and written again when the subentry changes.
+    """
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+
+    def __init__(self, station: IndoorStation, subentry_id: str, key: str) -> None:
+        """Name the entity by its key, on the device of one phone."""
+        self.station = station
+        self.subentry_id = subentry_id
+        self._attr_unique_id = f"{station.unique_id}_{subentry_id}_{key}"
+        self._attr_device_info = station.phone_device_info(
+            subentry_id, station.entry.subentries[subentry_id].title
+        )
+
+    @property
+    def subentry(self) -> ConfigSubentry:
+        """The phone's subentry, as it is now."""
+        return self.station.entry.subentries[self.subentry_id]
+
+    async def async_added_to_hass(self) -> None:
+        """Follow the phone's subentry."""
+        await super().async_added_to_hass()
+        self.async_on_remove(
+            self.station.entry.add_update_listener(self._entry_changed)
+        )
+
+    async def _entry_changed(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+        """Write the state again, while the phone is still there."""
+        if self.subentry_id in entry.subentries:
+            self.async_write_ha_state()

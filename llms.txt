@@ -27,7 +27,8 @@ This file is an overview for language models. The README is the user guide; AGEN
 - Buttons: one Open door per door whose output drives a lock (none for a door whose output rings a doorbell; the entry reloads when a door gains or loses its lock), Answer, Hang up, Reject.
 - Output (diagnostic sensor): what a changeable output drives (`electric_lock`, `doorbell`, `disabled`).
 - Input (diagnostic sensor): what a changeable input is wired for (`door_contact`, `exit_button`, `disabled`).
-- CPU usage and Video sessions (diagnostic sensors): how loaded the door station is.
+- CPU usage and Video sessions (diagnostic sensors): how loaded the door station is. CPU usage
+  is disabled by default: each read of the CPU is an entry in the door station's access log.
 - Clock offset (diagnostic sensor, seconds, disabled by default): how far the door station's clock is ahead of Home Assistant's (negative: behind), read every 5 minutes; minutes off (more than 5), the repair issue `clock_off` says so (it stamps its access log, snapshots and video with it).
 - Visits and Missed visits (sensors, `total_increasing`): counters of the rings, once each call is over; their long-term statistics give the visits of each day, week or month. The last 8 weeks of visits (time and outcome only) are kept in Home Assistant's storage and forgotten when the entry is removed.
 - Visits by hour and Visits by day (images, SVG without words): a 24-hour clock of when the door rings over the last 8 weeks, and the visits of each of the last 28 days; green answered, amber missed, red refused.
@@ -49,6 +50,7 @@ This file is an overview for language models. The README is the user guide; AGEN
 ## Mobile apps
 
 - Each phone or tablet with the Home Assistant app (Mobile App) is a subentry `extension` of a door station: `device_id`, `do_not_disturb`, `open_door`. Adding or changing one does not reload the entry.
+- Each phone is a device of its own (`<phone> at <door station>`) with a **Do not disturb** switch, kept in its subentry.
 - When the door rings, each phone not in do not disturb gets a notification through `notify.mobile_app_<phone>`: the door's picture, time-sensitive on iOS, high priority on Android, buttons Answer (opens the panel, which answers), Open door (first door with a lock) and Reject. The buttons act only while their call lasts; the notification is cleared when the call moves on.
 - Outside Home Assistant a call is named by a token (a SHA-256 digest of its SIP Call-ID, 16 hex digits), never by the Call-ID.
 - A phone that leaves Home Assistant gets the repair issue `phone_gone`, whose fix removes it.

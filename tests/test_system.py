@@ -180,5 +180,5 @@ async def test_a_door_station_that_does_not_tell_its_time(
     """No clock, no clock sensor."""
     await _set_up(hass, entry)
     assert hass.states.get(CLOCK) is None
-    assert hass.states.get("sensor.door_station_cpu_usage") is not None
+    assert hass.states.get("sensor.door_station_video_sessions") is not None
     assert hass.states.get(DATE) is None

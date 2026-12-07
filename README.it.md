@@ -289,7 +289,9 @@ dispositivi mobili** sul citofono.
 | Può aprire la porta | La notifica ha un pulsante che apre la porta |
 
 Gli ultimi due si possono cambiare dopo (**Riconfigura** sull'app); aggiungere o
-cambiare un'app non interrompe una chiamata. Quando la porta suona, ogni app
+cambiare un'app non interrompe una chiamata. Ogni app è anche un dispositivo,
+**<app> su <citofono>**, con un interruttore **Non disturbare**, per una plancia o
+un'automazione (silenzio di notte). Quando la porta suona, ogni app
 riceve una notifica con la foto della porta, consegnata
 subito (time-sensitive su iOS, priorità alta su Android), con:
 
@@ -451,9 +453,16 @@ aggiunte al suo schermo touch.
   video: nella sua pagina web, fallo regolare via NTP da un server dell'ora che
   raggiunge, nel tuo fuso orario. Il sensore **Clock offset** (attivalo prima) lo
   segue.
+- **Una riparazione dice che il citofono chiama Home Assistant in ritardo.** Il suo
+  pulsante chiama i destinatari per priorità (la sua **Call Priority**), e la sua
+  linea VoIP non è nella prima: Home Assistant suona solo dopo che i destinatari
+  prima di lei sono rimasti senza risposta (60 secondi di predefinito). La
+  correzione mette la linea VoIP nella prima priorità; i destinatari già lì
+  suonano insieme a lei.
 - **Il video rallenta o si blocca.** Guarda **Video sessions** e **CPU usage**:
   ogni client che trasmette il citofono (Home Assistant, un registratore, l'app
-  Hik-Connect) lo carica, e con la CPU vicina al 90% il video rallenta.
+  Hik-Connect) lo carica, e con la CPU vicina al 90% il video rallenta
+  (**CPU usage** è disattivato di default: attivalo per seguirlo, vedi la tabella sotto).
   Trasmettilo da meno posti, o riproduci la sua telecamera **Flusso secondario**
   (attivala prima): un'immagine più piccola, più leggera per il citofono e per il
   telefono.
@@ -515,7 +524,7 @@ con il modello e il firmware, che abbia funzionato o no, ed entra nella tabella.
 | Access (evento) | Ciò che dice il registro degli accessi del citofono, con la porta: `card`, `password`, `exit_button`, `remote`, `indoor_station` (come si è aperta una porta), `held_open`, `forced_open`, `not_closed`, `open_too_long`, `tamper`; chi aveva la tessera resta fuori |
 | Output (diagnostica) | Cosa comanda un'uscita configurabile: `electric_lock`, `doorbell`, `disabled` |
 | Input (diagnostica) | A cosa è collegato un ingresso configurabile: `door_contact`, `exit_button`, `disabled` |
-| CPU usage, Video sessions (diagnostica) | Quanto è carico il citofono: la sua CPU, e quanti client trasmettono il suo video |
+| CPU usage, Video sessions (diagnostica) | Quanto è carico il citofono: la sua CPU, e quanti client trasmettono il suo video. CPU usage è disattivato di default: ogni lettura della CPU (ogni minuto finché è attivo) scrive una voce nel registro degli accessi del citofono, che tiene solo le ultime e perderebbe quelle vere |
 | Visits, Missed visits (sensori) | Quante visite sono arrivate, e quante perse: contatori le cui statistiche danno le visite di ogni giorno, settimana o mese |
 | Visits by hour, Visits by day (immagini) | Grafici: quando suona la porta (24 ore, le ultime 8 settimane), e le visite di ciascuno degli ultimi 28 giorni; verde risposta, ambra persa, rosso rifiutata |
 | Motion events (sensore) | Quante volte la telecamera ha visto iniziare un movimento: un contatore le cui statistiche danno il movimento di ogni giorno, settimana o mese; solo quando il citofono segnala il movimento |

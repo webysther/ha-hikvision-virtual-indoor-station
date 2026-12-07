@@ -282,7 +282,9 @@ aplicativo móvel** no porteiro.
 | Pode abrir a porta | A notificação tem um botão que abre a porta |
 
 Os dois últimos podem ser mudados depois (**Reconfigurar** no aplicativo móvel);
-adicionar ou mudar um não interrompe uma chamada. Quando a porta toca, cada
+adicionar ou mudar um não interrompe uma chamada. Cada aplicativo móvel também é
+um dispositivo, **<aplicativo móvel> em <porteiro>**, com um switch **Não
+perturbe**, para um dashboard ou uma automação (silêncio à noite). Quando a porta toca, cada
 aplicativo móvel recebe uma notificação com a foto da porta, entregue na hora
 (time-sensitive no iOS, prioridade alta no Android), com:
 
@@ -437,9 +439,15 @@ e as cópias das fotos adicionadas à tela touch dele.
   ele o registro de acesso, as fotos e a data sobre o vídeo: na página web dele,
   faça-o acertar por NTP com um servidor de hora que ele alcance, no seu fuso
   horário. O sensor **Clock offset** (ative-o antes) acompanha a diferença.
+- **Um reparo diz que o porteiro chama o Home Assistant com atraso.** O botão dele
+  chama os destinos por prioridade (a **Call Priority** dele), e a linha VoIP não
+  está na primeira: o Home Assistant só toca depois que os destinos antes dela
+  ficaram sem resposta (60 segundos por padrão). A correção do reparo põe a linha
+  VoIP na primeira prioridade; os destinos que já estão lá tocam junto com ela.
 - **O vídeo atrasa ou trava.** Veja **Video sessions** e **CPU usage**: cada
   cliente que transmite o porteiro (o Home Assistant, um gravador, o app
-  Hik-Connect) pesa nele, e com a CPU perto de 90% o vídeo fica lento. Transmita
+  Hik-Connect) pesa nele, e com a CPU perto de 90% o vídeo fica lento (o **CPU
+  usage** vem desativado: ative-o para acompanhar, veja a tabela abaixo). Transmita
   de menos lugares, ou toque a câmera **Fluxo secundário** (ative-a antes): uma
   imagem menor, mais leve para o porteiro e para o celular.
 - **O sensor Motion fica indisponível.** O porteiro dá o seu fluxo de alarmes a um
@@ -498,7 +506,7 @@ com o modelo e o firmware, tendo funcionado ou não, e ele entra na tabela.
 | Access (evento) | O que o log de acesso do porteiro diz, com a porta: `card`, `password`, `exit_button`, `remote`, `indoor_station` (como uma porta abriu), `held_open`, `forced_open`, `not_closed`, `open_too_long`, `tamper`; quem estava com o cartão fica de fora |
 | Output (diagnóstico) | O que uma saída configurável aciona: `electric_lock`, `doorbell`, `disabled` |
 | Input (diagnóstico) | Para que serve uma entrada configurável: `door_contact`, `exit_button`, `disabled` |
-| CPU usage, Video sessions (diagnóstico) | O quanto o porteiro está carregado: a CPU, e quantos clientes transmitem o vídeo dele |
+| CPU usage, Video sessions (diagnóstico) | O quanto o porteiro está carregado: a CPU, e quantos clientes transmitem o vídeo dele. O CPU usage vem desativado: cada leitura da CPU (a cada minuto enquanto ele estiver ativo) grava uma entrada no registro de acessos do porteiro, que guarda só as últimas e perderia as de verdade |
 | Visits, Missed visits (sensores) | Quantas visitas chegaram, e quantas foram perdidas: contadores cujas estatísticas dão as visitas de cada dia, semana ou mês |
 | Visits by hour, Visits by day (imagens) | Gráficos: quando a porta toca (24 horas, as últimas 8 semanas) e as visitas de cada um dos últimos 28 dias; verde atendida, âmbar perdida, vermelho recusada |
 | Motion events (sensor) | Quantas vezes a câmera viu um movimento começar: um contador cujas estatísticas dão o movimento de cada dia, semana ou mês; só quando o porteiro avisa o movimento |

@@ -3,6 +3,9 @@
 Its voice prompt, its BLC, its keypad tone, and whether its touch screen shows its text.
 A door with a lock can be held open (its lock stays open until it is brought back),
 when the door station's remote control does it; disabled by default.
+
+And each phone's "do not disturb", on the phone's device: the phone's subentry keeps it,
+as its form does.
 """
 
 from __future__ import annotations
@@ -11,12 +14,14 @@ from typing import Any
 
 from aiohikvision import DoorMode, SettingKind
 from homeassistant.components.switch import SwitchEntity
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import IndoorStationConfigEntry
-from .entity import IndoorStationEntity, ScreenEntity
+from .const import CONF_DO_NOT_DISTURB, SUBENTRY_EXTENSION
+from .entity import IndoorStationEntity, PhoneEntity, ScreenEntity
 from .setting import SettingEntity, settings_of
 from .station import IndoorStation
 
@@ -44,6 +49,28 @@ async def async_setup_entry(
             HoldOpenSwitch(station, door, numbered=len(doors) > 1)
             for door in station.info.locks
         )
+
+    # The phones added later are not set up again with the entry: add theirs then
+    phones: set[str] = set()
+
+    def add_phones() -> None:
+        for subentry in entry.subentries.values():
+            if (
+                subentry.subentry_type == SUBENTRY_EXTENSION
+                and subentry.subentry_id not in phones
+            ):
+                phones.add(subentry.subentry_id)
+                async_add_entities(
+                    [DoNotDisturbSwitch(station, subentry.subentry_id)],
+                    config_subentry_id=subentry.subentry_id,
+                )
+
+    async def phones_changed(hass: HomeAssistant, entry: ConfigEntry) -> None:
+        phones.intersection_update(entry.subentries)
+        add_phones()
+
+    add_phones()
+    entry.async_on_unload(entry.add_update_listener(phones_changed))
 
 
 class SettingSwitch(SettingEntity, SwitchEntity):
@@ -137,3 +164,35 @@ class ScreenTextSwitch(ScreenEntity, SwitchEntity):
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Hide the text."""
         await self.station.async_set_screen_text(enabled=False)
+
+
+class DoNotDisturbSwitch(PhoneEntity, SwitchEntity):
+    """Whether a phone keeps quiet when the door rings (do_not_disturb)."""
+
+    _attr_translation_key = "do_not_disturb"
+
+    def __init__(self, station: IndoorStation, subentry_id: str) -> None:
+        """Create the switch of one phone."""
+        super().__init__(station, subentry_id, "do_not_disturb")
+
+    @property
+    def is_on(self) -> bool:
+        """Whether the phone keeps quiet."""
+        return bool(self.subentry.data.get(CONF_DO_NOT_DISTURB, False))
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Keep the phone quiet when the door rings."""
+        self._change(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Have the phone ring with the door again."""
+        self._change(False)
+
+    def _change(self, quiet: bool) -> None:
+        """Keep it in the phone's subentry, as its form does: no reload."""
+        subentry = self.subentry
+        self.hass.config_entries.async_update_subentry(
+            self.station.entry,
+            subentry,
+            data={**subentry.data, CONF_DO_NOT_DISTURB: quiet},
+        )

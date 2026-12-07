@@ -39,6 +39,7 @@ from pytest_homeassistant_custom_component.common import (
 
 from custom_components.hikvision_virtual_indoor_station.const import (
     DOMAIN,
+    HEALTH_INTERVAL,
     SETTINGS_INTERVAL,
 )
 
@@ -350,26 +351,66 @@ async def test_two_call_buttons(
 async def test_the_inputs_and_the_load(
     hass: HomeAssistant,
     freezer: FrozenDateTimeFactory,
+    entity_registry: er.EntityRegistry,
     loaded: MockConfigEntry,
     door: MagicMock,
 ) -> None:
-    """The inputs that can change have a sensor; the CPU and the video sessions too."""
+    """The inputs that can change have a sensor; the sessions too; the CPU is off."""
     assert hass.states.get("sensor.door_station_input_2").state == "disabled"
     assert hass.states.get("sensor.door_station_input_4").state == "disabled"
     # Inputs 1 and 3 read what they always read
     assert not hass.states.async_entity_ids("sensor.door_station_input_1")
-    assert hass.states.get("sensor.door_station_cpu_usage").state == "88"
     assert hass.states.get("sensor.door_station_video_sessions").state == "5"
+    # Each read of the CPU is an entry in the door station's access log: not until asked
+    cpu = entity_registry.async_get("sensor.door_station_cpu_usage")
+    assert cpu.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    assert hass.states.get("sensor.door_station_cpu_usage") is None
 
-    door.read_health.return_value = DoorStationHealth(40, 1)
+    door.read_health.return_value = DoorStationHealth(None, 1)
     door.read_inputs.return_value = ()
     freezer.tick(SETTINGS_INTERVAL + timedelta(seconds=1))
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
-    assert hass.states.get("sensor.door_station_cpu_usage").state == "40"
+    door.read_health.assert_called_with(cpu=False)
     assert hass.states.get("sensor.door_station_video_sessions").state == "1"
     # An input it no longer lists has no state
     assert hass.states.get("sensor.door_station_input_2").state == STATE_UNKNOWN
+
+
+async def test_the_cpu_is_read_while_its_sensor_is_enabled(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    entity_registry: er.EntityRegistry,
+    entry: MockConfigEntry,
+    door: MagicMock,
+) -> None:
+    """Enabled, the CPU sensor has the door station's CPU read; disabled, no longer."""
+    entry.add_to_hass(hass)
+    entity_registry.async_get_or_create(
+        "sensor",
+        DOMAIN,
+        f"{entry.unique_id}_cpu_usage",
+        suggested_object_id="door_station_cpu_usage",
+        config_entry=entry,
+    )
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.door_station_cpu_usage").state == "88"
+    door.read_health.return_value = DoorStationHealth(40, 1)
+    freezer.tick(HEALTH_INTERVAL + timedelta(seconds=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    door.read_health.assert_called_with(cpu=True)
+    assert hass.states.get("sensor.door_station_cpu_usage").state == "40"
+
+    entity_registry.async_update_entity(
+        "sensor.door_station_cpu_usage", disabled_by=er.RegistryEntryDisabler.USER
+    )
+    await hass.async_block_till_done()
+    freezer.tick(HEALTH_INTERVAL + timedelta(seconds=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    door.read_health.assert_called_with(cpu=False)
 
 
 async def test_a_door_station_that_does_not_say_its_load(

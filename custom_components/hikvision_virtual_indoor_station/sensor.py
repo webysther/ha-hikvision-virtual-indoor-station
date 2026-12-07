@@ -155,9 +155,14 @@ class InputSensor(IndoorStationEntity, SensorEntity):
 
 
 class CpuSensor(IndoorStationEntity, SensorEntity):
-    """How busy the processor of the door station is."""
+    """How busy the processor of the door station is.
+
+    Disabled until a person enables it: each read of the CPU writes an entry to the door
+    station's access log, which keeps only its latest entries.
+    """
 
     _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_entity_registry_enabled_default = False
     _attr_native_unit_of_measurement = PERCENTAGE
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_translation_key = "cpu_usage"
@@ -165,6 +170,16 @@ class CpuSensor(IndoorStationEntity, SensorEntity):
     def __init__(self, station: IndoorStation) -> None:
         """Create the CPU sensor of a station."""
         super().__init__(station, "cpu_usage")
+
+    async def async_added_to_hass(self) -> None:
+        """Have the door station's CPU read while this sensor is enabled."""
+        await super().async_added_to_hass()
+        self.coordinator.read_cpu = True
+
+    async def async_will_remove_from_hass(self) -> None:
+        """Stop reading the CPU: nothing shows it any more."""
+        self.coordinator.read_cpu = False
+        await super().async_will_remove_from_hass()
 
     @property
     def native_value(self) -> int | None:

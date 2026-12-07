@@ -311,6 +311,12 @@
                 "state": {
                     "off": "mdi:format-strikethrough"
                 }
+            },
+            "do_not_disturb": {
+                "default": "mdi:bell-ring-outline",
+                "state": {
+                    "on": "mdi:bell-off-outline"
+                }
             }
         },
         "text": {

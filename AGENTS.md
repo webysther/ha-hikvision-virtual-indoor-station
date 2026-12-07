@@ -110,12 +110,14 @@ custom_components/hikvision_virtual_indoor_station/
   motion.py        MotionLog: each time the motion sensor turns on, counted by
                    quarter of an hour (UTC) and kept 8 weeks the same way, with
                    the total the counter reads; drawn as the visits
-  entity.py        the device of the door station; event.py (the doorbell:
+  entity.py        the device of the door station, and each phone's
+                   (PhoneEntity, on its subentry); event.py (the doorbell:
                    ring, answered, rejected, missed, ended; the access: how a
                    door opened, the alarms), sensor.py (the
                    call; outputs, inputs, CPU, video sessions), binary_sensor.py (SIP registration; motion, from the alert stream), button.py (open
                    each door; answer, hang up, reject), switch.py (the settings;
-                   hold each door open), camera.py (RTSP)
+                   hold each door open; each phone's do not disturb),
+                   camera.py (RTSP)
   websocket.py     the commands of the cards: subscribe, call, open_door, talk
                    (binary frames routed to the call or to the speaker), listen
                    (the door's sound of an answered call, base64 G.711), log
@@ -132,7 +134,9 @@ custom_components/hikvision_virtual_indoor_station/
                    when the call moves on; the repair issue phone_gone
   repairs.py       the fixes: phone_gone removes the phone from the door station;
                    door_unheard points the door's VoIP line at Home Assistant
-                   (aiohikvision's point_voip_line), once confirmed
+                   (aiohikvision's point_voip_line), once confirmed;
+                   voip_not_first puts the VoIP line in the first call priority
+                   (ring_voip_first), once confirmed
   diagnostics.py   masked: no addresses, names, account or SIP Call-ID
   dashboard.py     serves frontend/ and has the frontend load it; registers the
                    indoor station panel (/hikvision-indoor-station, out of the
@@ -195,7 +199,8 @@ Users' automations and dashboards depend on what the integration exposes.
   `screen_text_shown`, and the settings (`SETTING_KEYS` of
   `setting.py`; a door's setting ends with `_<door number>`, a call button's with
   `_<button id>`, a stream's with `_<stream id>`: `keyframe_interval_101`). The touch screen's
-  device is `<serial>_screen_<sub module id>`.
+  device is `<serial>_screen_<sub module id>`. A phone's device is
+  `<serial>_phone_<subentry id>`, and its switch `<serial>_<subentry id>_do_not_disturb`.
 - Never rename the custom elements (`custom:hikvision-indoor-station-card`, the strategy
   `custom:hikvision-indoor-station`) nor the keys of the card's configuration
   (`device_id`, `talk_mode`, `mute_while_talking`, `video`, `shortcuts`, `show_name`,

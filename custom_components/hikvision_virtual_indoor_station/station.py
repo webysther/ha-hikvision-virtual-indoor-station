@@ -241,6 +241,17 @@ class IndoorStation:
             ),
         )
 
+    def phone_device_info(self, subentry_id: str, phone: str) -> DeviceInfo:
+        """Return a phone as a device of its own, through the door station's."""
+        return DeviceInfo(
+            identifiers={(DOMAIN, f"{self.unique_id}_phone_{subentry_id}")},
+            translation_key="phone",
+            translation_placeholders={"phone": phone, "name": self.entry.title},
+            via_device_id=dr.async_get_device_id_by_identifier(
+                self.hass, (DOMAIN, self.unique_id), config_entry_id=self.entry.entry_id
+            ),
+        )
+
     # ------------------------------------------------------------ state
 
     @property
@@ -268,6 +279,11 @@ class IndoorStation:
     def issue_id(self) -> str:
         """The repair issue of a door that does not call Home Assistant."""
         return f"door_unheard_{self.entry.entry_id}"
+
+    @property
+    def priority_issue_id(self) -> str:
+        """The repair issue of a door station that rings its VoIP line late."""
+        return f"voip_not_first_{self.entry.entry_id}"
 
     @property
     def clock_issue_id(self) -> str:
@@ -464,6 +480,34 @@ class IndoorStation:
             },
             learn_more_url="https://github.com/webysther/ha-hikvision-virtual-indoor-station#troubleshooting",
         )
+
+    @callback
+    def async_check_priority(self) -> None:
+        """Say when the door station rings its VoIP line after another target.
+
+        Its button calls its targets by priority: Home Assistant rings only once the
+        ones before it went unanswered for their timeout, while the visitor waits.
+        """
+        settings = self.settings.data if self.settings is not None else None
+        if settings is None or settings.voip_first is not False:
+            ir.async_delete_issue(self.hass, DOMAIN, self.priority_issue_id)
+            return
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            self.priority_issue_id,
+            is_fixable=True,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="voip_not_first",
+            translation_placeholders={"name": self.entry.title},
+            data={"entry_id": self.entry.entry_id},
+        )
+
+    async def async_ring_voip_first(self) -> None:
+        """Have the door station ring its VoIP line first; read its settings again."""
+        await self.door.ring_voip_first()
+        if self.settings is not None:  # pragma: no branch  # set up with the station
+            await self.settings.async_request_refresh()
 
     @callback
     def registration_changed(self, registration: Registration | None) -> None:
@@ -736,6 +780,7 @@ class IndoorStation:
         """End the talk and the RTSP sessions, write the logs, drop the issues."""
         ir.async_delete_issue(self.hass, DOMAIN, self.issue_id)
         ir.async_delete_issue(self.hass, DOMAIN, self.clock_issue_id)
+        ir.async_delete_issue(self.hass, DOMAIN, self.priority_issue_id)
         await self.visits.async_flush()
         await self.motion_log.async_flush()
         if self.live is not None:

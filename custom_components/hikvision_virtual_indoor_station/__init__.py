@@ -116,6 +116,7 @@ async def async_setup_entry(
         values = await door.read_setting_values(settings)
         door_modes = await read_door_modes(door)
         clock_ahead = await read_clock_ahead(door)
+        voip_first = await door.read_voip_first()
         access = await _access_log(door)
         # The pictures of its touch screen, when it shows any
         screen_limits = await door.screen.limits()
@@ -154,7 +155,7 @@ async def async_setup_entry(
         station,
         Health(info.outputs, load),
         settings,
-        Settings(values, info.inputs, door_modes, clock_ahead),
+        Settings(values, info.inputs, door_modes, clock_ahead, voip_first),
         access=access,
     )
     if screen_limits is not None and screen is not None:
@@ -213,6 +214,10 @@ def _poll(
         station.settings.async_add_listener(station.async_check_clock)
     )
     station.async_check_clock()
+    entry.async_on_unload(
+        station.settings.async_add_listener(station.async_check_priority)
+    )
+    station.async_check_priority()
     if access:
         station.access = AccessCoordinator(hass, entry, door)
         station.access.async_set_updated_data(())

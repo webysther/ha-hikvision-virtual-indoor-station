@@ -6,6 +6,17 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+### Added
+
+- A repair issue when the door station rings Home Assistant late: its button calls its
+  targets by priority, and its VoIP line was not in the first one, so Home Assistant
+  rang only after the others went unanswered (60 seconds by default). Its fix puts the
+  VoIP line in the first priority, next to the targets already there, once confirmed.
+  Requires aiohikvision 0.2.4.
+- Each mobile app that rings with a door station is a device of its own, with a
+  **Do not disturb** switch: keep it quiet from a dashboard or an automation (at
+  night, say) instead of reconfiguring it. The mobile app's form still changes it.
+
 ### Changed
 
 - Choosing aiortc in a door station's options installs it, as Home Assistant
@@ -19,6 +30,14 @@ are `YEAR.MONTH.PATCH`.
 - Accepts any aiohikvision 0.2 from 0.2.3, as Hikvision Bridge does, so the two
   integrations share one installed library instead of asking for different
   versions of it.
+
+### Fixed
+
+- The door station's access log no longer fills with Home Assistant's reads: each
+  read of its CPU, once a minute, was an entry there (757 of the 913 a DS-KD8003
+  held), pushing out the real accesses. **CPU usage** is now disabled by default,
+  and the CPU is read only while it is enabled. If you had it, disable it unless
+  you watch it.
 
 ## [2026.12.5] - 2026-12-07
 

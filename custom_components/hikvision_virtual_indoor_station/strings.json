@@ -405,6 +405,9 @@
             },
             "name_overlay": {
                 "name": "Name on video"
+            },
+            "do_not_disturb": {
+                "name": "Do not disturb"
             }
         },
         "text": {
@@ -517,11 +520,34 @@
         "clock_off": {
             "title": "The clock of {name} is wrong",
             "description": "The clock of {name} is {minutes} minutes away from Home Assistant's. The door station stamps its access log, its snapshots and the date over its video with it.\n\nOn its web page, in its time settings, have it set by NTP from a time server it reaches (your router, or `pool.ntp.org`), in your time zone. The issue goes away within 5 minutes of the clock being right."
+        },
+        "voip_not_first": {
+            "title": "{name} rings Home Assistant late",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Ring Home Assistant first on {name}",
+                        "description": "The button of {name} calls its targets by priority, and its VoIP line, which rings Home Assistant, is not in the first one: it rings only after the targets before it went unanswered for their timeout (60 seconds by default), while the visitor waits.\n\nSelect **Submit** to put the VoIP line in the first priority of its Call Priority. The targets already there stay, and ring together with Home Assistant; the timeouts stay as they are."
+                    }
+                },
+                "error": {
+                    "not_changed": "The door station did not take the change. Try again, or change its Call Priority in its web page."
+                },
+                "abort": {
+                    "already_first": "{name} already rings its VoIP line first.",
+                    "no_voip_priority": "No priority of {name} calls its VoIP line: add it to its Call Priority in its web page.",
+                    "cannot_connect": "{name} did not answer. Try again once it is back.",
+                    "not_loaded": "The door station is not set up. Try again once it is."
+                }
+            }
         }
     },
     "device": {
         "touch_screen": {
             "name": "{name} touch screen"
+        },
+        "phone": {
+            "name": "{phone} at {name}"
         }
     },
     "services": {

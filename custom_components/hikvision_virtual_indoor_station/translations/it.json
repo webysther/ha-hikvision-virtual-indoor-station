@@ -405,6 +405,9 @@
             },
             "name_overlay": {
                 "name": "Nome sul video"
+            },
+            "do_not_disturb": {
+                "name": "Non disturbare"
             }
         },
         "text": {
@@ -517,11 +520,34 @@
         "clock_off": {
             "title": "L'orologio di {name} è sbagliato",
             "description": "L'orologio di {name} dista {minutes} minuti da quello di Home Assistant. Il posto esterno lo usa per la data del suo registro degli accessi, delle sue istantanee e della data sul suo video.\n\nNella sua pagina web, nelle impostazioni dell'ora, fallo regolare via NTP da un server dell'ora che raggiunge (il tuo router, o `pool.ntp.org`), nel tuo fuso orario. Il problema sparisce entro 5 minuti da quando l'orologio è giusto."
+        },
+        "voip_not_first": {
+            "title": "{name} chiama Home Assistant in ritardo",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Chiama prima Home Assistant su {name}",
+                        "description": "Il pulsante di {name} chiama i suoi destinatari per priorità, e la sua linea VoIP, che chiama Home Assistant, non è nella prima: suona solo dopo che i destinatari prima di lei sono rimasti senza risposta per il loro tempo (60 secondi di predefinito), mentre il visitatore aspetta.\n\nSeleziona **Invia** per mettere la linea VoIP nella prima priorità della sua Call Priority. I destinatari già lì restano, e suonano insieme a Home Assistant; i tempi restano come sono."
+                    }
+                },
+                "error": {
+                    "not_changed": "Il posto esterno non ha accettato la modifica. Riprova, o cambia la sua Call Priority nella sua pagina web."
+                },
+                "abort": {
+                    "already_first": "{name} chiama già per prima la sua linea VoIP.",
+                    "no_voip_priority": "Nessuna priorità di {name} chiama la sua linea VoIP: aggiungila alla sua Call Priority nella sua pagina web.",
+                    "cannot_connect": "{name} non ha risposto. Riprova quando torna.",
+                    "not_loaded": "Il posto esterno non è configurato. Riprova quando lo è."
+                }
+            }
         }
     },
     "device": {
         "touch_screen": {
             "name": "Schermo touch di {name}"
+        },
+        "phone": {
+            "name": "{phone} su {name}"
         }
     },
     "services": {

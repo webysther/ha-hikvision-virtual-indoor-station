@@ -106,7 +106,7 @@ def test_every_setting_has_a_name() -> None:
 
     assert len(named) == len(set(named))
     # Besides the settings, the picture the touch screen shows and whether its text
-    # does, and the doors held open
+    # does, the doors held open, and each phone's "do not disturb"
     # A stream's setting is named after its stream, as its camera is
     streams = {f"{stream}_keyframe_interval" for stream in STREAM_NAMES.values()}
     assert set(named) == {
@@ -118,6 +118,7 @@ def test_every_setting_has_a_name() -> None:
         "screen_text_shown",
         "hold_open",
         "hold_open_numbered",
+        "do_not_disturb",
     }
     assert "{door}" in entities["number"]["open_time_numbered"]["name"]
     # The options of the selects are the door station's, in lower case

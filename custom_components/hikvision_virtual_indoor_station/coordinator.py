@@ -64,15 +64,16 @@ class Health:
 class Settings:
     """The values of the door station's settings, by ``Setting.ref``, and its inputs.
 
-    And whether each door follows its lock or is held, when it holds doors open; and how
+    And whether each door follows its lock or is held, when it holds doors open; how
     many seconds its clock is ahead of Home Assistant's (behind when negative), when it
-    tells its time.
+    tells its time; and whether its VoIP line rings first, when a priority calls it.
     """
 
     values: dict[tuple[str, str], SettingValue]
     inputs: tuple[Input, ...] = ()
     door_modes: dict[int, DoorMode] = field(default_factory=dict)
     clock_ahead: int | None = None
+    voip_first: bool | None = None
 
 
 @contextmanager
@@ -109,11 +110,18 @@ class HealthCoordinator(DataUpdateCoordinator[Health]):
             update_interval=HEALTH_INTERVAL,
         )
         self.door = door
+        # Whether to read its CPU: only while the CPU sensor is enabled, since each
+        # read is an entry in the door station's access log, which keeps only its
+        # latest ones.
+        self.read_cpu = False
 
     async def _async_update_data(self) -> Health:
         """Ask the door station."""
         with reading():
-            return Health(await self.door.read_outputs(), await self.door.read_health())
+            return Health(
+                await self.door.read_outputs(),
+                await self.door.read_health(cpu=self.read_cpu),
+            )
 
 
 class SettingsCoordinator(DataUpdateCoordinator[Settings]):
@@ -145,6 +153,7 @@ class SettingsCoordinator(DataUpdateCoordinator[Settings]):
                 await self.door.read_inputs(),
                 await read_door_modes(self.door),
                 await read_clock_ahead(self.door),
+                await self.door.read_voip_first(),
             )
 
 
