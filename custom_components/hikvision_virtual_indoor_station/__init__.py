@@ -8,6 +8,12 @@ IndoorStation (station.py).
 
 from __future__ import annotations
 
+# isort: off
+# Before any name of aiohikvision: another integration may have loaded a release
+# without them, and the check says so (library.py).
+from . import library  # noqa: F401
+# isort: on
+
 import asyncio
 import logging
 import socket

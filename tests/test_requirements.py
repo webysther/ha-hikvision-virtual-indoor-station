@@ -18,6 +18,8 @@ import re
 from packaging.requirements import Requirement
 from packaging.version import Version
 
+from custom_components.hikvision_virtual_indoor_station.library import LIBRARY_VERSION
+
 ROOT = Path(__file__).parent.parent
 MANIFEST = (
     ROOT / "custom_components" / "hikvision_virtual_indoor_station" / "manifest.json"
@@ -81,3 +83,9 @@ def test_no_change_needs_a_library_newer_than_the_pin() -> None:
     needed = [Version(v) for v in REQUIRES_LIBRARY.findall(CHANGELOG.read_text())]
     assert needed
     assert max(needed) <= pinned, f"the changelog requires {max(needed)}"
+
+
+def test_the_check_needs_the_pinned_library() -> None:
+    """The release library.py tells and checks is the one the manifest pins."""
+    pinned = pinned_release(manifest_requirements()[LIBRARY])
+    assert Version(LIBRARY_VERSION) == pinned
