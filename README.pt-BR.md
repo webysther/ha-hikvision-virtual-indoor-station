@@ -388,16 +388,19 @@ mídia. Enquanto a caixa postal segura a chamada, o sensor Call fica em
 embora antes do bipe é uma chamada perdida).
 
 O Home Assistant precisa poder escrever na pasta de mídia dele. Num contêiner
-(Docker) essa pasta é `/media` por padrão, onde o Home Assistant pode não ter
-permissão de escrever e que um contêiner novo recomeça vazia: crie uma pasta
-`media` na pasta da configuração e aponte o Home Assistant para ela, depois
-reinicie:
+(Docker) essa pasta é `/media` por padrão: monte nela uma pasta do host em que o
+usuário com que o Home Assistant roda possa escrever (o `PUID` dele na imagem da
+LinuxServer); sem isso, os recados são recusados, ou se perdem com o contêiner:
 
 ```yaml
-homeassistant:
-  media_dirs:
-    local: /config/media
+services:
+  homeassistant:
+    volumes:
+      - ./media:/media
 ```
+
+Sem montar, o `media_dirs` do `configuration.yaml` pode apontar para uma pasta
+da configuração (`local: /config/media`).
 
 Quando o recado não pode ser gravado, o log diz por quê, e ele se perde.
 
@@ -531,6 +534,13 @@ Como cada parte do porteiro chega ao Home Assistant:
   e `aiohikvision`, e anexe essas linhas a uma issue com a versão e o tipo de
   instalação do Home Assistant. O [diagnóstico](#diagnóstico) precisa do porteiro
   configurado, então ainda não existe.
+- **O log diz "aiohikvision 0.1.6 is loaded, and this integration needs …".**
+  Outra integração instalou a própria versão da aiohikvision, a biblioteca em que
+  esta integração se baseia, e o Home Assistant roda todas as integrações num só
+  processo Python, com uma versão de cada biblioteca: a carregada primeiro fica
+  até ele reiniciar. O Hikvision Bridge 0.9.26 e anteriores exigem a aiohikvision
+  0.1.6; a partir do 0.9.27b1 ele usa a mesma desta integração. Atualize aquela
+  integração, ou desative as entradas dela, e então reinicie o Home Assistant.
 - **O botão não toca.** Veja o sensor **VoIP**. Desligado: a linha
   VoIP não aponta para o Home Assistant (veja Configuração), ou a porta 5060 está
   bloqueada entre eles. Um reparo aponta a linha para o Home Assistant, ou diz

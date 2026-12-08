@@ -410,16 +410,19 @@ comptée comme un message laissé (un visiteur qui part avant le bip est un appe
 manqué).
 
 Home Assistant doit pouvoir écrire dans son dossier de médias. Dans un conteneur
-(Docker), ce dossier est `/media` par défaut, où Home Assistant n'a pas forcément
-le droit d'écrire et qu'un nouveau conteneur démarre vide : créez un dossier
-`media` dans le dossier de configuration et indiquez-le à Home Assistant, puis
-redémarrez :
+(Docker), ce dossier est `/media` par défaut : montez-y un dossier de l'hôte où
+l'utilisateur qui exécute Home Assistant peut écrire (son `PUID` dans l'image de
+LinuxServer) ; sans lui, les messages sont refusés, ou perdus avec le conteneur :
 
 ```yaml
-homeassistant:
-  media_dirs:
-    local: /config/media
+services:
+  homeassistant:
+    volumes:
+      - ./media:/media
 ```
+
+Sans montage, `media_dirs` dans `configuration.yaml` peut désigner à la place un
+dossier de la configuration (`local: /config/media`).
 
 Quand le message ne peut pas être écrit, le journal dit pourquoi, et il est perdu.
 
@@ -563,6 +566,14 @@ Comment chaque partie de la platine de rue parvient à Home Assistant :
   lignes à une issue avec votre version et votre type d'installation de Home
   Assistant. Les [diagnostics](#diagnostics) exigent que la platine de rue soit
   configurée, ils n'existent donc pas encore.
+- **Le journal indique "aiohikvision 0.1.6 is loaded, and this integration needs …".**
+  Une autre intégration a installé sa propre version d'aiohikvision, la
+  bibliothèque sur laquelle repose cette intégration, et Home Assistant exécute
+  toutes les intégrations dans un seul processus Python, avec une version de
+  chaque bibliothèque : celle chargée en premier reste jusqu'au redémarrage.
+  Hikvision Bridge 0.9.26 et antérieures exigent aiohikvision 0.1.6 ; à partir de
+  0.9.27b1, elle partage celle de cette intégration. Mettez à jour cette
+  intégration, ou désactivez ses entrées, puis redémarrez Home Assistant.
 - **Le bouton ne sonne pas.** Vérifiez le capteur **VoIP**. Désactivé : la ligne
   VoIP ne pointe pas vers Home Assistant (voir Configuration), ou le port 5060
   est bloqué entre les deux. Une réparation dirige la ligne vers Home Assistant,

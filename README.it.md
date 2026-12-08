@@ -399,16 +399,20 @@ come un messaggio lasciato (un visitatore che se ne va prima del tono è una
 chiamata persa).
 
 Home Assistant deve poter scrivere nella sua cartella dei media. In un container
-(Docker) quella cartella è `/media` in modo predefinito, dove Home Assistant può
-non avere il permesso di scrivere e che un nuovo container ricomincia vuota: crea
-una cartella `media` nella cartella della configurazione e indicala a Home
-Assistant, poi riavvia:
+(Docker) quella cartella è `/media` in modo predefinito: montaci una cartella
+dell'host in cui l'utente con cui gira Home Assistant possa scrivere (il suo
+`PUID` nell'immagine di LinuxServer); senza, i messaggi sono rifiutati, o vanno
+persi con il container:
 
 ```yaml
-homeassistant:
-  media_dirs:
-    local: /config/media
+services:
+  homeassistant:
+    volumes:
+      - ./media:/media
 ```
+
+Senza un mount, `media_dirs` in `configuration.yaml` può indicare invece una
+cartella della configurazione (`local: /config/media`).
 
 Quando il messaggio non può essere scritto, il registro dice perché, e va perso.
 
@@ -544,6 +548,14 @@ Come ogni parte del citofono arriva a Home Assistant:
   `aiohikvision`, e allega quelle righe a una segnalazione con la versione e il tipo
   di installazione di Home Assistant. La [diagnostica](#diagnostica) richiede il
   citofono configurato, quindi non esiste ancora.
+- **Il log dice "aiohikvision 0.1.6 is loaded, and this integration needs …".**
+  Un'altra integrazione ha installato la propria versione di aiohikvision, la
+  libreria su cui si basa questa integrazione, e Home Assistant esegue tutte le
+  integrazioni in un solo processo Python, con una versione di ogni libreria:
+  quella caricata per prima resta fino al riavvio. Hikvision Bridge 0.9.26 e
+  precedenti richiedono aiohikvision 0.1.6; dalla 0.9.27b1 condivide quella di
+  questa integrazione. Aggiorna quell'integrazione, o disattivane le voci, poi
+  riavvia Home Assistant.
 - **Il pulsante non suona.** Controlla il sensore **VoIP**. Spento:
   la linea VoIP non punta su Home Assistant (vedi Configurazione), oppure la
   porta 5060 è bloccata tra i due. Una riparazione punta la linea su Home

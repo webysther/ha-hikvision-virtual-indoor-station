@@ -380,15 +380,19 @@ counted as a message left (a visitor who leaves before the tone is a missed
 call).
 
 Home Assistant must be able to write into its media folder. In a container
-(Docker) that folder is `/media` by default, which Home Assistant may not be
-allowed to write and which a new container starts empty: create a `media` folder
-in the configuration folder and point Home Assistant at it, then restart:
+(Docker) that folder is `/media` by default: mount a folder of the host there,
+one the user Home Assistant runs as may write (its `PUID` in LinuxServer's
+image); without it the messages are refused, or lost with the container:
 
 ```yaml
-homeassistant:
-  media_dirs:
-    local: /config/media
+services:
+  homeassistant:
+    volumes:
+      - ./media:/media
 ```
+
+Without a mount, `media_dirs` in `configuration.yaml` can point at a folder of
+the configuration instead (`local: /config/media`).
 
 When the message cannot be written, the log says why, and it is lost.
 
@@ -517,6 +521,13 @@ How each part of the door station reaches Home Assistant:
   `aiohikvision`, and attach those lines to an issue with your Home Assistant
   version and installation type. The [diagnostics](#diagnostics) need the door
   station set up, so they do not exist yet.
+- **The log says "aiohikvision 0.1.6 is loaded, and this integration needs …".**
+  Another integration installed its own release of aiohikvision, the library this
+  integration is built on, and Home Assistant runs every integration in one Python
+  process, with one release of each library: the one loaded first stays until it
+  restarts. Hikvision Bridge 0.9.26 and older require aiohikvision 0.1.6; from
+  0.9.27b1 it shares this integration's. Update that integration, or disable its
+  entries, then restart Home Assistant.
 - **The button does not ring.** Check the **VoIP** sensor. Off: the
   VoIP line does not point at Home Assistant (see Configuration), or port 5060 is
   blocked between them. A repair issue points the line at Home Assistant, or

@@ -42,6 +42,11 @@ are `YEAR.MONTH.PATCH`.
 
 ### Fixed
 
+- When another integration has loaded another release of aiohikvision first
+  (Hikvision Bridge 0.9.26 and older load 0.1.6), the log says which release is
+  loaded, which one this integration needs and what to do, instead of "cannot
+  import name 'AlarmServer' from 'aiohikvision'", and the README's Troubleshooting
+  tells why. Hikvision Bridge 0.9.27b1 and newer share this integration's.
 - The voicemail's greeting is spoken with a TTS that sends its sound in parts, such
   as ElevenLabs: the call stayed silent. The README tells where the messages go
   when Home Assistant runs in a container, whose media folder it may not be allowed

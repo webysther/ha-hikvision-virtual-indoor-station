@@ -75,6 +75,9 @@ The design is hybrid (aiohikvision's `docs/ADR-0001-hybrid-call.md` and
 custom_components/hikvision_virtual_indoor_station/
   __init__.py      setup and unload of a door station; its migration (1.3:
                    drops the webhook's id 1.2 kept, in 2026.12.6)
+  library.py       imported first: the aiohikvision release Python loaded is one
+                   the integration can use (another integration may have loaded
+                   its own first), else an ImportError that says what to do
   sip.py           the SIP server shared by all entries (one UDP port, 5060):
                    starts with the first entry, stops with the last, hears
                    only the doors of the entries
@@ -294,8 +297,9 @@ Users' automations and dashboards depend on what the integration exposes.
 ## The library
 
 aiohikvision is pinned (`==0.2.6`) in `manifest.json` (`requirements`) and in
-`requirements_test.txt`, the same line in both. Home Assistant installs a requirement
-only when the installed version does not match it: a range keeps an older release in
+`requirements_test.txt`, the same line in both, and as `LIBRARY_VERSION` in
+`library.py`. Home Assistant installs a requirement only when the installed version
+does not match it: a range keeps an older release in
 place, and an integration calling something newer fails to set up (2026.12.6b1, which
 accepted 0.2.3 and called 0.2.4's `read_voip_first`). With a pin, the tests and mypy
 run on the release users get. Move the pin only once the release is on PyPI, and to

@@ -342,14 +342,19 @@ media** > `hikvision_virtual_indoor_station` > `voicemail`，以录制时间命�
 通话传感器为 `voicemail`，该次来访计为已留言（在提示音之前离开的访客计为未接）。
 
 Home Assistant 必须能够写入它的媒体文件夹。在容器（Docker）中，
-该文件夹默认为 `/media`，Home Assistant 可能无权写入，而且新容器启动时它是空的：
-在配置文件夹中创建一个 `media` 文件夹，让 Home Assistant 指向它，然后重启：
+该文件夹默认为 `/media`：请在此挂载一个主机文件夹，并确保运行 Home Assistant
+的用户（LinuxServer 镜像中的 `PUID`）可以写入；否则留言会被拒绝写入，
+或随容器一起丢失：
 
 ```yaml
-homeassistant:
-  media_dirs:
-    local: /config/media
+services:
+  homeassistant:
+    volumes:
+      - ./media:/media
 ```
+
+如果不挂载，也可以改用 `configuration.yaml` 中的 `media_dirs` 指向配置文件夹中的
+一个文件夹（`local: /config/media`）。
 
 无法写入留言时，日志会说明原因，该留言会丢失。
 
@@ -463,6 +468,11 @@ homeassistant:
   中搜索 `hikvision_virtual_indoor_station` 和 `aiohikvision`，
   将这些日志行连同你的 Home Assistant 版本和安装类型附到 issue 中。
   [诊断信息](#诊断)需要门口机已设置完成，因此此时还不存在。
+- **日志提示 "aiohikvision 0.1.6 is loaded, and this integration needs …"。**
+  另一个集成安装了它自己的 aiohikvision 版本（本集成所基于的库），而 Home Assistant
+  在同一个 Python 进程中运行所有集成，每个库只有一个版本：最先加载的版本会一直保留到
+  重启。Hikvision Bridge 0.9.26 及更早版本要求 aiohikvision 0.1.6；从 0.9.27b1 起，
+  它与本集成使用同一版本。请更新那个集成或禁用它的条目，然后重启 Home Assistant。
 - **按键不响铃。** 检查 **VoIP** 传感器。关闭：VoIP 线路没有指向 Home
   Assistant（见“配置”），或两者之间的 5060 端口被阻断。修复问题会将线路指向 Home
   Assistant，或者告诉你线路已经指向它了。

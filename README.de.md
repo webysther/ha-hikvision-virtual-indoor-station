@@ -413,16 +413,20 @@ zählt als hinterlassene Nachricht (ein Besucher, der vor dem Ton geht, ist ein
 verpasster Anruf).
 
 Home Assistant muss in seinen Medienordner schreiben können. In einem Container
-(Docker) ist dieser Ordner standardmäßig `/media`, in den Home Assistant
-vielleicht nicht schreiben darf und der in einem neuen Container leer beginnt:
-Lege einen Ordner `media` im Konfigurationsordner an, richte Home Assistant
-darauf aus und starte dann neu:
+(Docker) ist dieser Ordner standardmäßig `/media`: Binde dort einen Ordner des
+Hosts ein, in den der Benutzer schreiben darf, unter dem Home Assistant läuft
+(seine `PUID` im Image von LinuxServer); ohne ihn werden die Nachrichten
+abgewiesen oder gehen mit dem Container verloren:
 
 ```yaml
-homeassistant:
-  media_dirs:
-    local: /config/media
+services:
+  homeassistant:
+    volumes:
+      - ./media:/media
 ```
+
+Ohne Einbindung kann `media_dirs` in der `configuration.yaml` stattdessen auf
+einen Ordner der Konfiguration zeigen (`local: /config/media`).
 
 Kann die Nachricht nicht geschrieben werden, sagt das Protokoll, warum, und sie
 geht verloren.
@@ -567,6 +571,14 @@ Wie jeder Teil der Türstation Home Assistant erreicht:
   und `aiohikvision` und hänge diese Zeilen an ein Issue an, mit deiner Home
   Assistant Version und Installationsart. Die [Diagnose](#diagnose) braucht die
   eingerichtete Türstation, es gibt sie also noch nicht.
+- **Das Protokoll meldet "aiohikvision 0.1.6 is loaded, and this integration needs …".**
+  Eine andere Integration hat ihre eigene Version von aiohikvision installiert, der
+  Bibliothek, auf der diese Integration aufbaut, und Home Assistant führt alle
+  Integrationen in einem Python-Prozess aus, mit einer Version je Bibliothek: Die
+  zuerst geladene bleibt bis zum Neustart. Hikvision Bridge 0.9.26 und älter
+  verlangen aiohikvision 0.1.6; ab 0.9.27b1 teilt sie die dieser Integration.
+  Aktualisiere jene Integration oder deaktiviere ihre Einträge und starte Home
+  Assistant dann neu.
 - **Die Taste klingelt nicht.** Prüfe den Sensor **VoIP**. Aus: Die VoIP-Leitung
   zeigt nicht auf Home Assistant (siehe Konfiguration), oder Port 5060 ist
   zwischen beiden blockiert. Eine Reparaturmeldung richtet die Leitung auf Home

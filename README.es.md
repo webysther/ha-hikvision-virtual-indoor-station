@@ -405,17 +405,21 @@ medios. Mientras el contestador tiene la llamada, el sensor Llamada está en
 `voicemail`, y la visita se cuenta como un mensaje dejado (un visitante que se va
 antes del pitido es una llamada perdida).
 
-Home Assistant tiene que poder escribir en su carpeta de medios. En un contenedor
-(Docker) esa carpeta es `/media` por defecto, donde Home Assistant puede no tener
-permiso para escribir y que un contenedor nuevo empieza vacía: crea una carpeta
-`media` en la carpeta de configuración e indícasela a Home Assistant, y después
-reinicia:
+Home Assistant tiene que poder escribir en su carpeta de medios. En un
+contenedor (Docker) esa carpeta es `/media` por defecto: monta en ella una
+carpeta del host en la que pueda escribir el usuario con el que se ejecuta Home
+Assistant (su `PUID` en la imagen de LinuxServer); sin ella, los mensajes se
+rechazan, o se pierden con el contenedor:
 
 ```yaml
-homeassistant:
-  media_dirs:
-    local: /config/media
+services:
+  homeassistant:
+    volumes:
+      - ./media:/media
 ```
+
+Sin montarla, `media_dirs` en `configuration.yaml` puede apuntar en su lugar a
+una carpeta de la configuración (`local: /config/media`).
 
 Cuando el mensaje no se puede escribir, el registro indica por qué, y se pierde.
 
@@ -555,6 +559,14 @@ Cómo llega cada parte de la estación de puerta a Home Assistant:
   adjunta esas líneas a una incidencia con tu versión de Home Assistant y tu tipo
   de instalación. Los [diagnósticos](#diagnósticos) necesitan la estación de
   puerta configurada, así que todavía no existen.
+- **El registro dice "aiohikvision 0.1.6 is loaded, and this integration needs …".**
+  Otra integración instaló su propia versión de aiohikvision, la biblioteca en la
+  que se basa esta integración, y Home Assistant ejecuta todas las integraciones
+  en un solo proceso de Python, con una versión de cada biblioteca: la que se
+  carga primero se queda hasta que se reinicia. Hikvision Bridge 0.9.26 y
+  anteriores requieren aiohikvision 0.1.6; desde 0.9.27b1 comparte la de esta
+  integración. Actualiza esa integración, o desactiva sus entradas, y luego
+  reinicia Home Assistant.
 - **El botón no suena.** Revisa el sensor **VoIP**. Desactivado: la línea VoIP no
   apunta a Home Assistant (consulta Configuración), o el puerto 5060 está
   bloqueado entre ambos. Una reparación dirige la línea a Home Assistant, o
