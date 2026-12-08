@@ -16,7 +16,7 @@
   <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/webysther/ha-hikvision-virtual-indoor-station?color=41BDF5"></a>
 </p>
 
-<p align="center"><b>English</b> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.it.md">Italiano</a> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.pt-BR.md">Português (Brasil)</a></p>
+<p align="center"><b>English</b> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.zh-CN.md">中文</a> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.es.md">Español</a> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.pt-BR.md">Português (Brasil)</a> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.fr.md">Français</a> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.ar.md">العربية</a> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.ru.md">Русский</a> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.de.md">Deutsch</a> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.it.md">Italiano</a></p>
 
 Make Home Assistant the indoor station of your Hikvision video door station. Its
 button rings in Home Assistant, on your dashboards and phones: you answer, talk,
@@ -379,6 +379,19 @@ voicemail holds the call the Call sensor is `voicemail`, and the visit is
 counted as a message left (a visitor who leaves before the tone is a missed
 call).
 
+Home Assistant must be able to write into its media folder. In a container
+(Docker) that folder is `/media` by default, which Home Assistant may not be
+allowed to write and which a new container starts empty: create a `media` folder
+in the configuration folder and point Home Assistant at it, then restart:
+
+```yaml
+homeassistant:
+  media_dirs:
+    local: /config/media
+```
+
+When the message cannot be written, the log says why, and it is lost.
+
 Answering from a card meanwhile (Answer, or Push to talk once joined) takes the
 call over: the greeting or the recording stops, and nothing is kept. A call
 answered, refused or over before the delay is left alone.
@@ -548,11 +561,6 @@ How each part of the door station reaches Home Assistant:
   (**CPU usage** is disabled by default: enable it to watch it, see the table below).
   Stream it from fewer places, or play its **Sub stream** camera (turn it on
   first): a smaller picture, lighter for the door station and the phone.
-- **The Motion sensor is unavailable.** The door station gives its alert stream to
-  one client at a time, and another system holds it: a recorder, or another
-  integration. Synology Surveillance Station may hold it while the door station's
-  camera is enabled there, even with its motion detection off; if so, disable the
-  camera there, or stop the other system taking the door station's events.
 - **To see what the card does.** Open the browser's console (on a computer, F12;
   on a phone, through remote debugging) and filter it by
   `hikvision-indoor-station`. The card tells there, one line per change: how it

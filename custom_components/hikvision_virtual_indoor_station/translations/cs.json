@@ -1,0 +1,790 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "Přidat dveřní stanici",
+                "description": "Adresa dveřní stanice a účet na ní (funguje i účet admin). Potom nasměrujte její linku VoIP na Home Assistant, jak popisuje README, aby její tlačítko volalo sem.",
+                "data": {
+                    "host": "Hostitel",
+                    "username": "Uživatelské jméno",
+                    "password": "Heslo"
+                },
+                "data_description": {
+                    "host": "IP adresa nebo název dveřní stanice ve vaší síti.",
+                    "username": "Účet webové stránky dveřní stanice.",
+                    "password": "Heslo k tomuto účtu."
+                }
+            },
+            "reauth_confirm": {
+                "title": "Znovu se přihlásit k dveřní stanici",
+                "description": "Dveřní stanice na {host} odmítla uložený účet.",
+                "data": {
+                    "username": "Uživatelské jméno",
+                    "password": "Heslo"
+                },
+                "data_description": {
+                    "username": "Účet webové stránky dveřní stanice.",
+                    "password": "Nové heslo k tomuto účtu."
+                }
+            },
+            "reconfigure": {
+                "title": "Změnit dveřní stanici",
+                "description": "Nová adresa nebo účet dveřní stanice. Musí jít o stejnou dveřní stanici.",
+                "data": {
+                    "host": "Hostitel",
+                    "username": "Uživatelské jméno",
+                    "password": "Heslo"
+                },
+                "data_description": {
+                    "host": "IP adresa nebo název dveřní stanice ve vaší síti.",
+                    "username": "Účet webové stránky dveřní stanice.",
+                    "password": "Heslo k tomuto účtu."
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "Dveřní stanice neodpověděla. Zkontrolujte její adresu a to, zda je z Home Assistant dosažitelná.",
+            "invalid_auth": "Dveřní stanice odmítla uživatelské jméno nebo heslo.",
+            "locked_out": "Dveřní stanice po neúspěšných přihlášeních zablokovala účet. Počkejte, až se odblokuje, a zkuste to znovu.",
+            "not_door_station": "Toto zařízení odpovídá, ale není to video dveřní stanice.",
+            "not_isapi": "Toto zařízení nepodporuje Hikvision ISAPI.",
+            "unknown": "Neočekávaná chyba."
+        },
+        "abort": {
+            "already_configured": "Tato dveřní stanice je již přidána.",
+            "reauth_successful": "Znovu přihlášeno.",
+            "wrong_device": "Toto je jiná dveřní stanice než ta z této položky.",
+            "reconfigure_successful": "Dveřní stanice byla změněna."
+        }
+    },
+    "config_subentries": {
+        "extension": {
+            "entry_type": "Mobilní aplikace",
+            "initiate_flow": {
+                "user": "Přidat mobilní aplikaci",
+                "reconfigure": "Změnit mobilní aplikaci"
+            },
+            "step": {
+                "user": {
+                    "title": "Přidat mobilní aplikaci",
+                    "description": "Zařízení s aplikací Home Assistant (Mobile App) zvoní, když zvoní dveřní stanice: jeho oznámení ukáže dveře a umožní přijmout, odmítnout nebo otevřít dveře.",
+                    "data": {
+                        "device_id": "Mobilní aplikace",
+                        "do_not_disturb": "Nerušit",
+                        "open_door": "Může otevřít dveře"
+                    },
+                    "data_description": {
+                        "device_id": "Zařízení s aplikací Home Assistant (Mobile App).",
+                        "do_not_disturb": "Mobilní aplikace nedostane oznámení, když tato dveřní stanice zvoní.",
+                        "open_door": "Oznámení má tlačítko, které otevře dveře."
+                    }
+                },
+                "reconfigure": {
+                    "title": "Změnit mobilní aplikaci",
+                    "description": "Co tato mobilní aplikace udělá, když dveřní stanice zvoní.",
+                    "data": {
+                        "do_not_disturb": "Nerušit",
+                        "open_door": "Může otevřít dveře"
+                    },
+                    "data_description": {
+                        "do_not_disturb": "Mobilní aplikace nedostane oznámení, když tato dveřní stanice zvoní.",
+                        "open_door": "Oznámení má tlačítko, které otevře dveře."
+                    }
+                }
+            },
+            "abort": {
+                "already_configured": "Tato mobilní aplikace už s touto dveřní stanicí zvoní.",
+                "reconfigure_successful": "Mobilní aplikace byla změněna."
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "sip_registered": {
+                "name": "VoIP"
+            },
+            "motion": {
+                "name": "Pohyb"
+            },
+            "wired_network": {
+                "name": "Kabelová síť"
+            },
+            "hik_connect": {
+                "name": "Hik-Connect"
+            }
+        },
+        "button": {
+            "open_door": {
+                "name": "Otevřít dveře"
+            },
+            "open_door_numbered": {
+                "name": "Otevřít dveře {door}"
+            },
+            "answer": {
+                "name": "Přijmout"
+            },
+            "hang_up": {
+                "name": "Zavěsit"
+            },
+            "reject": {
+                "name": "Odmítnout"
+            }
+        },
+        "camera": {
+            "main_stream": {
+                "name": "Hlavní stream"
+            },
+            "sub_stream": {
+                "name": "Vedlejší stream"
+            },
+            "third_stream": {
+                "name": "Třetí stream"
+            },
+            "stream": {
+                "name": "Stream {stream}"
+            }
+        },
+        "event": {
+            "doorbell": {
+                "name": "Zvonek",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "ring": "Zvoní",
+                            "answered": "Přijato",
+                            "rejected": "Odmítnuto",
+                            "missed": "Zmeškáno",
+                            "ended": "Ukončeno",
+                            "voicemail": "Zanechán vzkaz"
+                        }
+                    }
+                }
+            },
+            "access": {
+                "name": "Přístup",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "card": "Otevřeno kartou",
+                            "password": "Otevřeno heslem",
+                            "exit_button": "Odchodové tlačítko",
+                            "remote": "Otevřeno na dálku",
+                            "indoor_station": "Otevřeno z vnitřní jednotky",
+                            "held_open": "Drženo otevřené",
+                            "forced_open": "Násilně otevřeno",
+                            "not_closed": "Nezavřeno",
+                            "open_too_long": "Otevřeno příliš dlouho",
+                            "tamper": "Sabotáž"
+                        }
+                    },
+                    "door": {
+                        "name": "Dveře"
+                    }
+                }
+            }
+        },
+        "image": {
+            "visits_by_hour": {
+                "name": "Návštěvy podle hodin"
+            },
+            "visits_by_day": {
+                "name": "Návštěvy podle dnů"
+            },
+            "motion_by_hour": {
+                "name": "Pohyb podle hodin"
+            },
+            "motion_by_day": {
+                "name": "Pohyb podle dnů"
+            },
+            "screen_picture": {
+                "name": "Zobrazený obrázek"
+            }
+        },
+        "number": {
+            "microphone_volume": {
+                "name": "Hlasitost mikrofonu"
+            },
+            "speaker_volume": {
+                "name": "Hlasitost reproduktoru"
+            },
+            "talk_volume": {
+                "name": "Hlasitost hovoru"
+            },
+            "open_time": {
+                "name": "Doba otevření dveří"
+            },
+            "open_time_numbered": {
+                "name": "Doba otevření dveří {door}"
+            },
+            "talk_time": {
+                "name": "Maximální délka hovoru"
+            },
+            "max_ring_time": {
+                "name": "Maximální délka zvonění"
+            },
+            "message_time": {
+                "name": "Maximální délka vzkazu"
+            },
+            "voip_ring_time": {
+                "name": "Délka zvonění SIP"
+            },
+            "motion_sensitivity": {
+                "name": "Citlivost pohybu"
+            },
+            "day_night_sensitivity": {
+                "name": "Citlivost den/noc"
+            },
+            "brightness": {
+                "name": "Jas"
+            },
+            "contrast": {
+                "name": "Kontrast"
+            },
+            "saturation": {
+                "name": "Sytost"
+            },
+            "sharpness": {
+                "name": "Ostrost"
+            },
+            "wdr_level": {
+                "name": "Úroveň WDR"
+            },
+            "screen_brightness": {
+                "name": "Jas"
+            },
+            "call_button_number": {
+                "name": "Číslo tlačítka volání"
+            },
+            "call_button_number_numbered": {
+                "name": "Číslo tlačítka volání {button}"
+            },
+            "main_stream_keyframe_interval": {
+                "name": "Interval I-frame hlavního streamu",
+                "unit_of_measurement": "snímků"
+            },
+            "sub_stream_keyframe_interval": {
+                "name": "Interval I-frame vedlejšího streamu",
+                "unit_of_measurement": "snímků"
+            },
+            "main_stream_max_bitrate": {
+                "name": "Maximální datový tok hlavního streamu"
+            },
+            "sub_stream_max_bitrate": {
+                "name": "Maximální datový tok vedlejšího streamu"
+            }
+        },
+        "select": {
+            "day_night": {
+                "name": "Režim den/noc",
+                "state": {
+                    "day": "Den",
+                    "night": "Noc",
+                    "auto": "Automaticky",
+                    "schedule": "Plán"
+                }
+            },
+            "wdr": {
+                "name": "WDR",
+                "state": {
+                    "close": "Vypnuto",
+                    "open": "Zapnuto",
+                    "auto": "Automaticky"
+                }
+            },
+            "blc_area": {
+                "name": "Oblast kompenzace protisvětla",
+                "state": {
+                    "up": "Nahoře",
+                    "down": "Dole",
+                    "left": "Vlevo",
+                    "right": "Vpravo",
+                    "center": "Uprostřed"
+                }
+            },
+            "power_line_frequency": {
+                "name": "Frekvence elektrické sítě",
+                "state": {
+                    "50hz": "50 Hz",
+                    "60hz": "60 Hz"
+                }
+            },
+            "door_voice_prompt_type": {
+                "name": "Hlasové hlášení dveří",
+                "state": {
+                    "long": "Dlouhé",
+                    "short": "Krátké",
+                    "doorisopen": "Dveře jsou otevřené"
+                }
+            },
+            "home_screen": {
+                "name": "Domovská stránka",
+                "state": {
+                    "dial": "Vytáčení",
+                    "contacts": "Kontakty",
+                    "callbutton": "Tlačítko volání",
+                    "card": "Přiložte kartu"
+                }
+            },
+            "screen_theme": {
+                "name": "Motiv",
+                "state": {
+                    "dark": "Tmavý",
+                    "light": "Světlý"
+                }
+            },
+            "main_stream_video_codec": {
+                "name": "Video kodek hlavního streamu"
+            },
+            "main_stream_resolution": {
+                "name": "Rozlišení hlavního streamu"
+            },
+            "main_stream_frame_rate": {
+                "name": "Snímková frekvence hlavního streamu"
+            },
+            "main_stream_bitrate_control": {
+                "name": "Řízení datového toku hlavního streamu",
+                "state": {
+                    "vbr": "Proměnný",
+                    "cbr": "Konstantní"
+                }
+            },
+            "main_stream_video_quality": {
+                "name": "Kvalita videa hlavního streamu",
+                "state": {
+                    "1": "Nejnižší",
+                    "20": "Nižší",
+                    "40": "Nízká",
+                    "60": "Střední",
+                    "80": "Vyšší",
+                    "100": "Nejvyšší"
+                }
+            },
+            "main_stream_audio_codec": {
+                "name": "Audio kodek hlavního streamu"
+            },
+            "sub_stream_video_codec": {
+                "name": "Video kodek vedlejšího streamu"
+            },
+            "sub_stream_resolution": {
+                "name": "Rozlišení vedlejšího streamu"
+            },
+            "sub_stream_frame_rate": {
+                "name": "Snímková frekvence vedlejšího streamu"
+            },
+            "sub_stream_bitrate_control": {
+                "name": "Řízení datového toku vedlejšího streamu",
+                "state": {
+                    "vbr": "Proměnný",
+                    "cbr": "Konstantní"
+                }
+            },
+            "sub_stream_video_quality": {
+                "name": "Kvalita videa vedlejšího streamu",
+                "state": {
+                    "1": "Nejnižší",
+                    "20": "Nižší",
+                    "40": "Nízká",
+                    "60": "Střední",
+                    "80": "Vyšší",
+                    "100": "Nejvyšší"
+                }
+            },
+            "sub_stream_audio_codec": {
+                "name": "Audio kodek vedlejšího streamu"
+            },
+            "screen_picture": {
+                "name": "Zobrazený obrázek"
+            },
+            "button_backlight": {
+                "name": "Podsvícení tlačítek",
+                "state": {
+                    "on": "Zapnuto",
+                    "off": "Vypnuto",
+                    "auto": "Automaticky",
+                    "custom": "Vlastní hodiny"
+                }
+            }
+        },
+        "sensor": {
+            "call": {
+                "name": "Hovor",
+                "state": {
+                    "idle": "Nečinný",
+                    "ringing": "Zvoní",
+                    "answered": "Přijato",
+                    "voicemail": "Hlasová schránka"
+                }
+            },
+            "visits": {
+                "name": "Návštěvy"
+            },
+            "missed_visits": {
+                "name": "Zmeškané návštěvy"
+            },
+            "motion_events": {
+                "name": "Události pohybu"
+            },
+            "output": {
+                "name": "Výstup {output}",
+                "state": {
+                    "electric_lock": "Elektrický zámek",
+                    "doorbell": "Zvonek",
+                    "disabled": "Vypnuto",
+                    "other": "Jiné"
+                }
+            },
+            "input": {
+                "name": "Vstup {input}",
+                "state": {
+                    "door_contact": "Dveřní kontakt",
+                    "exit_button": "Odchodové tlačítko",
+                    "disabled": "Vypnuto",
+                    "other": "Jiné"
+                }
+            },
+            "cpu_usage": {
+                "name": "Využití CPU"
+            },
+            "video_sessions": {
+                "name": "Video relace"
+            },
+            "clock_offset": {
+                "name": "Odchylka hodin"
+            },
+            "persons": {
+                "name": "Osoby"
+            },
+            "persons_capacity": {
+                "name": "Kapacita osob"
+            },
+            "cards": {
+                "name": "Karty"
+            },
+            "cards_capacity": {
+                "name": "Kapacita karet"
+            },
+            "fingerprints": {
+                "name": "Otisky prstů"
+            },
+            "fingerprints_capacity": {
+                "name": "Kapacita otisků prstů"
+            },
+            "access_log_entries": {
+                "name": "Záznamy přístupového protokolu"
+            },
+            "access_log_capacity": {
+                "name": "Kapacita přístupového protokolu"
+            },
+            "linked_door_stations_online": {
+                "name": "Propojené dveřní stanice online"
+            },
+            "linked_door_stations_offline": {
+                "name": "Propojené dveřní stanice offline"
+            },
+            "linked_indoor_stations_online": {
+                "name": "Propojené vnitřní jednotky online"
+            },
+            "linked_indoor_stations_offline": {
+                "name": "Propojené vnitřní jednotky offline"
+            },
+            "model": {
+                "name": "Model"
+            },
+            "serial_number": {
+                "name": "Sériové číslo"
+            },
+            "firmware": {
+                "name": "Firmware"
+            }
+        },
+        "switch": {
+            "door_voice_prompt": {
+                "name": "Hlasové hlášení při otevření dveří"
+            },
+            "motion_detection": {
+                "name": "Detekce pohybu"
+            },
+            "blc": {
+                "name": "Kompenzace protisvětla"
+            },
+            "keypad_tone": {
+                "name": "Tón kláves"
+            },
+            "screen_text_shown": {
+                "name": "Zobrazit text"
+            },
+            "hold_open": {
+                "name": "Držet dveře otevřené"
+            },
+            "hold_open_numbered": {
+                "name": "Držet dveře {door} otevřené"
+            },
+            "date_overlay": {
+                "name": "Datum ve videu"
+            },
+            "name_overlay": {
+                "name": "Název ve videu"
+            },
+            "do_not_disturb": {
+                "name": "Nerušit"
+            }
+        },
+        "text": {
+            "screen_text": {
+                "name": "Text"
+            }
+        }
+    },
+    "exceptions": {
+        "answer_failed": {
+            "message": "Hovor nebylo možné přijmout: {error}"
+        },
+        "auth_failed": {
+            "message": "Dveřní stanice odmítla účet: {error}"
+        },
+        "call_gone": {
+            "message": "Hovor byl přijat jinde, nebo už skončil."
+        },
+        "cannot_connect": {
+            "message": "Dveřní stanice neodpověděla: {error}"
+        },
+        "no_answered_call": {
+            "message": "Neprobíhá žádný hovor."
+        },
+        "no_ringing_call": {
+            "message": "Nic nezvoní."
+        },
+        "no_sip": {
+            "message": "Server SIP neběží."
+        },
+        "not_door_station": {
+            "message": "Zařízení na této adrese už není video dveřní stanice."
+        },
+        "open_door_failed": {
+            "message": "Dveřní stanice neotevřela dveře {door}: {error}"
+        },
+        "sip_port_in_use": {
+            "message": "Port SIP {port} je obsazený ({error}). Naslouchá na něm jiný server SIP nebo integrace Voice over IP: zastavte ho, aby dveřní stanice mohly volat Home Assistant."
+        },
+        "wrong_device": {
+            "message": "Na {host} je nyní jiná dveřní stanice: překonfigurujte položku s adresou této stanice."
+        },
+        "not_a_lock": {
+            "message": "Dveře {door} se neotevřou: jejich výstup neovládá žádný zámek ({use}). Nastavte ho na Electric Lock na webové stránce dveřní stanice (Access Control → I/O Settings)."
+        },
+        "setting_failed": {
+            "message": "Dveřní stanice změnu nepřijala: {error}"
+        },
+        "screen_failed": {
+            "message": "Dotyková obrazovka změnu nepřijala: {error}"
+        },
+        "picture_refused": {
+            "message": "Dveřní stanice obrázek odmítla ({error})"
+        },
+        "no_screen": {
+            "message": "{name} nemá dotykovou obrazovku"
+        },
+        "screen_full": {
+            "message": "Dotyková obrazovka už má {max} obrázků, víc nepojme: nejdřív jeden odeberte"
+        },
+        "path_not_allowed": {
+            "message": "Home Assistant nesmí číst {path}: přidejte jeho složku do allowlist_external_dirs"
+        },
+        "picture_unreadable": {
+            "message": "{path} není obrázek, který dotyková obrazovka umí zobrazit: {error}"
+        },
+        "no_ringback": {
+            "message": "{name} nepodporuje vyzváněcí tón"
+        },
+        "ringback_failed": {
+            "message": "Dveřní stanice vyzváněcí tón nepřijala: {error}"
+        },
+        "sound_unreadable": {
+            "message": "{path} není zvuk, který dveřní stanice umí přehrát: {error}"
+        },
+        "unknown_picture": {
+            "message": "Dotyková obrazovka nemá žádný obrázek s názvem {picture}"
+        },
+        "hold_door_failed": {
+            "message": "Dveřní stanice nezměnila dveře {door}: {error}"
+        }
+    },
+    "issues": {
+        "door_unheard": {
+            "title": "{name} nevolá Home Assistant",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Nasměrovat linku VoIP stanice {name} na Home Assistant",
+                        "description": "Home Assistant linku VoIP stanice {name} neslyšel déle než 11 minut, takže její tlačítko tady nezvoní. Linka se nyní registruje u {now}.\n\nZvolte **Odeslat** a její první linka se bude registrovat u `{address}`, port `{port}`: linka se zapne a P2P vypne. Její číslo, název, heslo a platnost zůstanou beze změny (linka bez čísla dostane `100`). Senzor registrace SIP se zapne, jakmile se dveřní stanice zaregistruje.\n\nMístnosti dveřní stanice dál volají linku přes její Number Settings a její zvuk zůstává beze změny: jen G.711 (viz Configuration v README)."
+                    }
+                },
+                "error": {
+                    "not_pointed": "Dveřní stanice změnu nepřijala. Zkuste to znovu, nebo linku nastavte na její webové stránce."
+                },
+                "abort": {
+                    "already_pointed": "Linka VoIP stanice {name} se už registruje u `{address}`, port `{port}`, a nevolá přes P2P. Zkontrolujte, že je mezi nimi otevřený UDP port {port} a že je linka na webové stránce dveřní stanice registrovaná.",
+                    "no_voip_line": "Stanice {name} nemá standardní SIP: její firmware nemá linku VoIP, kterou by šlo nasměrovat na Home Assistant.",
+                    "cannot_connect": "Stanice {name} neodpověděla. Zkuste to znovu, až bude zpět.",
+                    "not_loaded": "Dveřní stanice není nastavená. Zkuste to znovu, až bude."
+                }
+            }
+        },
+        "phone_gone": {
+            "title": "Mobilní aplikace stanice {name} opustila Home Assistant",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Odebrat {phone} ze stanice {name}",
+                        "description": "Mobilní aplikace {phone}, pobočka stanice {name}, už není zařízením Home Assistant (aplikace byla odebrána nebo odhlášena), takže nemůže zvonit.\n\nZvolte **Odeslat** a odeberte ji ze stanice {name}. Až bude aplikace zpět, přidejte ji znovu přes **Přidat mobilní aplikaci**."
+                    }
+                }
+            }
+        },
+        "aiortc_not_installed": {
+            "title": "{name} čte své hovory bez aiortc",
+            "description": "Možnosti stanice {name} volí aiortc, které Home Assistant nedokázal nainstalovat, takže se její hovory zatím čtou s výchozím nastavením. Proč, uvádí jeho protokol.\n\nRestartujte Home Assistant a zkuste to znovu, nebo v možnostech stanice {name} zvolte výchozí nastavení (**Nastavit** na stránce integrace); tento problém pak zmizí."
+        },
+        "clock_off": {
+            "title": "Hodiny stanice {name} jdou špatně",
+            "description": "Hodiny stanice {name} se od hodin Home Assistant liší o {minutes} minut. Dveřní stanice jimi označuje svůj přístupový protokol, snímky a datum ve videu.\n\nNa její webové stránce v nastavení času nastavte synchronizaci přes NTP s časovým serverem, na který dosáhne (váš router nebo `pool.ntp.org`), ve vašem časovém pásmu. Problém zmizí do 5 minut poté, co budou hodiny správně."
+        },
+        "voip_not_first": {
+            "title": "{name} volá Home Assistant pozdě",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Volat Home Assistant jako první na stanici {name}",
+                        "description": "Tlačítko stanice {name} volá své cíle podle priority a její linka VoIP, která volá Home Assistant, není v první z nich: zazvoní až poté, co cíle před ní nikdo nezvedl po dobu jejich časového limitu (výchozí je 60 sekund), zatímco návštěvník čeká.\n\nZvolte **Odeslat** a linka VoIP se přesune do první priority její Call Priority. Cíle, které tam už jsou, zůstanou a budou zvonit zároveň s Home Assistant; časové limity zůstanou beze změny."
+                    }
+                },
+                "error": {
+                    "not_changed": "Dveřní stanice změnu nepřijala. Zkuste to znovu, nebo změňte její Call Priority na její webové stránce."
+                },
+                "abort": {
+                    "already_first": "{name} už volá svou linku VoIP jako první.",
+                    "no_voip_priority": "Žádná priorita stanice {name} nevolá její linku VoIP: přidejte ji do její Call Priority na její webové stránce.",
+                    "cannot_connect": "Stanice {name} neodpověděla. Zkuste to znovu, až bude zpět.",
+                    "not_loaded": "Dveřní stanice není nastavená. Zkuste to znovu, až bude."
+                }
+            }
+        }
+    },
+    "device": {
+        "touch_screen": {
+            "name": "Dotyková obrazovka {name}"
+        },
+        "phone": {
+            "name": "{phone} u {name}"
+        }
+    },
+    "services": {
+        "add_screen_picture": {
+            "name": "Přidat obrázek na dotykovou obrazovku",
+            "description": "Pošle obrázek na dotykovou obrazovku dveřní stanice, která ho zobrazuje, když obrazovku nikdo nepoužívá. Převede se na JPG, který se na obrazovku vejde.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Dveřní stanice",
+                    "description": "Dveřní stanice, jejíž dotyková obrazovka obrázek dostane."
+                },
+                "file": {
+                    "name": "Soubor",
+                    "description": "Cesta k obrázku ve složce, kterou Home Assistant smí číst (allowlist_external_dirs, kam patří /config/www)."
+                },
+                "name": {
+                    "name": "Název",
+                    "description": "Název, pod kterým se obrázek uloží, z písmen a číslic. Když chybí, použije se název souboru."
+                },
+                "show": {
+                    "name": "Zobrazit",
+                    "description": "Obrázek ihned zobrazit na obrazovce."
+                }
+            }
+        },
+        "remove_screen_picture": {
+            "name": "Odebrat obrázek z dotykové obrazovky",
+            "description": "Smaže obrázek uložený na dotykové obrazovce dveřní stanice.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Dveřní stanice",
+                    "description": "Dveřní stanice, jejíž dotyková obrazovka obrázek uchovává."
+                },
+                "picture": {
+                    "name": "Obrázek",
+                    "description": "Název obrázku, jak ho uvádí Zobrazený obrázek dotykové obrazovky."
+                }
+            }
+        },
+        "set_ringback_tone": {
+            "name": "Nastavit vyzváněcí tón",
+            "description": "Ze zvukového souboru udělá to, co návštěvníci slyší, když dveřní stanice zvoní, místo jejího vlastního tónu. Převede se na WAV, který dveřní stanice přijme, zkrácený na její limit (asi 50 sekund).",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Dveřní stanice",
+                    "description": "Dveřní stanice, jejíž vyzváněcí tón se mění."
+                },
+                "file": {
+                    "name": "Soubor",
+                    "description": "Cesta ke zvuku (MP3, WAV, OGG...) ve složce, kterou Home Assistant smí číst (allowlist_external_dirs, kam patří /config/www)."
+                },
+                "name": {
+                    "name": "Název",
+                    "description": "Název, pod kterým se tón uloží, z písmen, číslic, - a _. Když chybí, použije se název souboru."
+                }
+            }
+        },
+        "remove_ringback_tone": {
+            "name": "Odebrat vyzváněcí tón",
+            "description": "Odebere vyzváněcí tón nastavený na dveřní stanici: znovu zvoní svým vlastním tónem.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Dveřní stanice",
+                    "description": "Dveřní stanice, jejíž vyzváněcí tón se odebere."
+                }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Hovory a hlasová schránka",
+                "description": "Co čte zvuk a video hovorů této dveřní stanice a její hlasová schránka. Výchozí nastavení používá to, co Home Assistant obsahuje; volba aiortc ho nainstaluje. Změna platí od dalšího hovoru: probíhající hovor pokračuje.",
+                "data": {
+                    "rtp_parser": "Zvuk hovoru",
+                    "video_source": "Video hovoru",
+                    "voicemail": "Hlasová schránka",
+                    "voicemail_delay": "Přijmout po",
+                    "voicemail_tts": "Hlas pozdravu",
+                    "voicemail_greeting": "Pozdrav"
+                },
+                "data_description": {
+                    "rtp_parser": "Co čte pakety zvuku od dveří během hovoru.",
+                    "video_source": "Co přijímá video od dveří během hovoru, když si ho karta při přijetí vyžádá (`video: sip`).",
+                    "voicemail": "Home Assistant přijme zvonění, které nikdo nepřijal, řekne pozdrav, přehraje tón a nahraje vzkaz návštěvníka (nejvýše 30 s) do Média, kde zůstane 8 týdnů. Nahrávání návštěvníků může podle místních předpisů vyžadovat jejich souhlas: viz README.",
+                    "voicemail_delay": "Kolik sekund dveře zvoní, než Home Assistant přijme: méně než délka zvonění SIP dveřní stanice, po níž to vzdá.",
+                    "voicemail_tts": "Entita převodu textu na řeč, která řekne pozdrav.",
+                    "voicemail_greeting": "Co návštěvník uslyší před tónem. Prázdné: jen tón."
+                }
+            }
+        },
+        "error": {
+            "aiortc_not_installed": "Home Assistant nedokázal nainstalovat aiortc (proč, uvádí jeho protokol): ponechte výchozí nastavení.",
+            "voicemail_needs_tts": "Zvolte hlas, který řekne pozdrav.",
+            "voicemail_delay_too_long": "Hlasová schránka musí přijmout alespoň {margin} s předtím, než dveřní stanice přestane volat Home Assistant, tedy po {ring_time} s (její délka zvonění SIP): zkraťte prodlevu, nebo prodlužte délku zvonění SIP."
+        }
+    },
+    "selector": {
+        "rtp_parser": {
+            "options": {
+                "stdlib": "Standardní knihovna Pythonu (výchozí)",
+                "aiortc": "aiortc"
+            }
+        },
+        "video_source": {
+            "options": {
+                "pyav": "PyAV (výchozí)",
+                "aiortc": "aiortc"
+            }
+        }
+    }
+}

@@ -1,0 +1,790 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "افزودن ایستگاه درب",
+                "description": "نشانی ایستگاه درب و یک حساب کاربری آن (حساب admin هم کار می‌کند). سپس همان‌طور که README توضیح می‌دهد، خط VoIP آن را به Home Assistant هدایت کنید تا دکمه‌اش با اینجا تماس بگیرد.",
+                "data": {
+                    "host": "میزبان",
+                    "username": "نام کاربری",
+                    "password": "گذرواژه"
+                },
+                "data_description": {
+                    "host": "نشانی IP یا نام ایستگاه درب در شبکه شما.",
+                    "username": "یک حساب کاربری صفحه وب ایستگاه درب.",
+                    "password": "گذرواژه همان حساب."
+                }
+            },
+            "reauth_confirm": {
+                "title": "ورود دوباره به ایستگاه درب",
+                "description": "ایستگاه درب در {host} حساب ذخیره‌شده را نپذیرفت.",
+                "data": {
+                    "username": "نام کاربری",
+                    "password": "گذرواژه"
+                },
+                "data_description": {
+                    "username": "یک حساب کاربری صفحه وب ایستگاه درب.",
+                    "password": "گذرواژه جدید همان حساب."
+                }
+            },
+            "reconfigure": {
+                "title": "تغییر ایستگاه درب",
+                "description": "نشانی یا حساب جدید ایستگاه درب. باید همان ایستگاه درب باشد.",
+                "data": {
+                    "host": "میزبان",
+                    "username": "نام کاربری",
+                    "password": "گذرواژه"
+                },
+                "data_description": {
+                    "host": "نشانی IP یا نام ایستگاه درب در شبکه شما.",
+                    "username": "یک حساب کاربری صفحه وب ایستگاه درب.",
+                    "password": "گذرواژه همان حساب."
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "ایستگاه درب پاسخ نداد. نشانی آن را بررسی کنید و مطمئن شوید Home Assistant به آن دسترسی دارد.",
+            "invalid_auth": "ایستگاه درب نام کاربری یا گذرواژه را نپذیرفت.",
+            "locked_out": "ایستگاه درب پس از ورودهای ناموفق، حساب را قفل کرد. صبر کنید تا قفل باز شود و دوباره تلاش کنید.",
+            "not_door_station": "این دستگاه پاسخ می‌دهد، اما ایستگاه درب تصویری نیست.",
+            "not_isapi": "این دستگاه از Hikvision ISAPI پشتیبانی نمی‌کند.",
+            "unknown": "خطای غیرمنتظره."
+        },
+        "abort": {
+            "already_configured": "این ایستگاه درب قبلاً افزوده شده است.",
+            "reauth_successful": "ورود دوباره انجام شد.",
+            "wrong_device": "این ایستگاه درب دیگری است، نه ایستگاه درب این ورودی.",
+            "reconfigure_successful": "ایستگاه درب تغییر کرد."
+        }
+    },
+    "config_subentries": {
+        "extension": {
+            "entry_type": "برنامه موبایل",
+            "initiate_flow": {
+                "user": "افزودن برنامه موبایل",
+                "reconfigure": "تغییر برنامه موبایل"
+            },
+            "step": {
+                "user": {
+                    "title": "افزودن برنامه موبایل",
+                    "description": "دستگاهی که برنامه Home Assistant (Mobile App) روی آن است، هم‌زمان با ایستگاه درب زنگ می‌خورد: اعلانش درب را نشان می‌دهد و از آن می‌توان پاسخ داد، رد کرد یا درب را باز کرد.",
+                    "data": {
+                        "device_id": "برنامه موبایل",
+                        "do_not_disturb": "مزاحم نشوید",
+                        "open_door": "می‌تواند درب را باز کند"
+                    },
+                    "data_description": {
+                        "device_id": "دستگاهی با برنامه Home Assistant (Mobile App).",
+                        "do_not_disturb": "وقتی این ایستگاه درب زنگ می‌خورد، به برنامه موبایل اعلانی فرستاده نمی‌شود.",
+                        "open_door": "اعلان دکمه‌ای دارد که درب را باز می‌کند."
+                    }
+                },
+                "reconfigure": {
+                    "title": "تغییر برنامه موبایل",
+                    "description": "کاری که این برنامه موبایل هنگام زنگ خوردن ایستگاه درب انجام می‌دهد.",
+                    "data": {
+                        "do_not_disturb": "مزاحم نشوید",
+                        "open_door": "می‌تواند درب را باز کند"
+                    },
+                    "data_description": {
+                        "do_not_disturb": "وقتی این ایستگاه درب زنگ می‌خورد، به برنامه موبایل اعلانی فرستاده نمی‌شود.",
+                        "open_door": "اعلان دکمه‌ای دارد که درب را باز می‌کند."
+                    }
+                }
+            },
+            "abort": {
+                "already_configured": "این برنامه موبایل از قبل با این ایستگاه درب زنگ می‌خورد.",
+                "reconfigure_successful": "برنامه موبایل تغییر کرد."
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "sip_registered": {
+                "name": "VoIP"
+            },
+            "motion": {
+                "name": "حرکت"
+            },
+            "wired_network": {
+                "name": "شبکه سیمی"
+            },
+            "hik_connect": {
+                "name": "Hik-Connect"
+            }
+        },
+        "button": {
+            "open_door": {
+                "name": "باز کردن درب"
+            },
+            "open_door_numbered": {
+                "name": "باز کردن درب {door}"
+            },
+            "answer": {
+                "name": "پاسخ"
+            },
+            "hang_up": {
+                "name": "قطع تماس"
+            },
+            "reject": {
+                "name": "رد کردن"
+            }
+        },
+        "camera": {
+            "main_stream": {
+                "name": "جریان اصلی"
+            },
+            "sub_stream": {
+                "name": "جریان فرعی"
+            },
+            "third_stream": {
+                "name": "جریان سوم"
+            },
+            "stream": {
+                "name": "جریان {stream}"
+            }
+        },
+        "event": {
+            "doorbell": {
+                "name": "زنگ در",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "ring": "در حال زنگ خوردن",
+                            "answered": "پاسخ داده شد",
+                            "rejected": "رد شد",
+                            "missed": "بی‌پاسخ",
+                            "ended": "پایان یافت",
+                            "voicemail": "پیام گذاشته شد"
+                        }
+                    }
+                }
+            },
+            "access": {
+                "name": "دسترسی",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "card": "باز شده با کارت",
+                            "password": "باز شده با گذرواژه",
+                            "exit_button": "دکمه خروج",
+                            "remote": "باز شده از راه دور",
+                            "indoor_station": "باز شده از ایستگاه داخلی",
+                            "held_open": "باز نگه داشته شده",
+                            "forced_open": "باز شده با زور",
+                            "not_closed": "بسته نشده",
+                            "open_too_long": "بیش از حد باز مانده",
+                            "tamper": "دستکاری شده"
+                        }
+                    },
+                    "door": {
+                        "name": "درب"
+                    }
+                }
+            }
+        },
+        "image": {
+            "visits_by_hour": {
+                "name": "بازدیدها بر اساس ساعت"
+            },
+            "visits_by_day": {
+                "name": "بازدیدها بر اساس روز"
+            },
+            "motion_by_hour": {
+                "name": "حرکت بر اساس ساعت"
+            },
+            "motion_by_day": {
+                "name": "حرکت بر اساس روز"
+            },
+            "screen_picture": {
+                "name": "تصویر نمایش‌داده‌شده"
+            }
+        },
+        "number": {
+            "microphone_volume": {
+                "name": "بلندی میکروفون"
+            },
+            "speaker_volume": {
+                "name": "بلندی بلندگو"
+            },
+            "talk_volume": {
+                "name": "بلندی صدای تماس"
+            },
+            "open_time": {
+                "name": "مدت باز بودن درب"
+            },
+            "open_time_numbered": {
+                "name": "مدت باز بودن درب {door}"
+            },
+            "talk_time": {
+                "name": "حداکثر مدت تماس"
+            },
+            "max_ring_time": {
+                "name": "حداکثر مدت زنگ"
+            },
+            "message_time": {
+                "name": "حداکثر مدت پیام"
+            },
+            "voip_ring_time": {
+                "name": "مدت زنگ SIP"
+            },
+            "motion_sensitivity": {
+                "name": "حساسیت حرکت"
+            },
+            "day_night_sensitivity": {
+                "name": "حساسیت روز/شب"
+            },
+            "brightness": {
+                "name": "روشنایی"
+            },
+            "contrast": {
+                "name": "کنتراست"
+            },
+            "saturation": {
+                "name": "اشباع رنگ"
+            },
+            "sharpness": {
+                "name": "وضوح"
+            },
+            "wdr_level": {
+                "name": "سطح WDR"
+            },
+            "screen_brightness": {
+                "name": "روشنایی"
+            },
+            "call_button_number": {
+                "name": "شماره دکمه تماس"
+            },
+            "call_button_number_numbered": {
+                "name": "شماره دکمه تماس {button}"
+            },
+            "main_stream_keyframe_interval": {
+                "name": "فاصله I-frame جریان اصلی",
+                "unit_of_measurement": "فریم"
+            },
+            "sub_stream_keyframe_interval": {
+                "name": "فاصله I-frame جریان فرعی",
+                "unit_of_measurement": "فریم"
+            },
+            "main_stream_max_bitrate": {
+                "name": "حداکثر نرخ بیت جریان اصلی"
+            },
+            "sub_stream_max_bitrate": {
+                "name": "حداکثر نرخ بیت جریان فرعی"
+            }
+        },
+        "select": {
+            "day_night": {
+                "name": "حالت روز/شب",
+                "state": {
+                    "day": "روز",
+                    "night": "شب",
+                    "auto": "خودکار",
+                    "schedule": "زمان‌بندی"
+                }
+            },
+            "wdr": {
+                "name": "WDR",
+                "state": {
+                    "close": "خاموش",
+                    "open": "روشن",
+                    "auto": "خودکار"
+                }
+            },
+            "blc_area": {
+                "name": "ناحیه جبران نور پس‌زمینه",
+                "state": {
+                    "up": "بالا",
+                    "down": "پایین",
+                    "left": "چپ",
+                    "right": "راست",
+                    "center": "مرکز"
+                }
+            },
+            "power_line_frequency": {
+                "name": "فرکانس برق شهر",
+                "state": {
+                    "50hz": "۵۰ هرتز",
+                    "60hz": "۶۰ هرتز"
+                }
+            },
+            "door_voice_prompt_type": {
+                "name": "اعلان صوتی درب",
+                "state": {
+                    "long": "طولانی",
+                    "short": "کوتاه",
+                    "doorisopen": "درب باز است"
+                }
+            },
+            "home_screen": {
+                "name": "صفحه اصلی",
+                "state": {
+                    "dial": "شماره‌گیری",
+                    "contacts": "مخاطبین",
+                    "callbutton": "دکمه تماس",
+                    "card": "کشیدن کارت"
+                }
+            },
+            "screen_theme": {
+                "name": "پوسته",
+                "state": {
+                    "dark": "تیره",
+                    "light": "روشن"
+                }
+            },
+            "main_stream_video_codec": {
+                "name": "کدک ویدیوی جریان اصلی"
+            },
+            "main_stream_resolution": {
+                "name": "وضوح تصویر جریان اصلی"
+            },
+            "main_stream_frame_rate": {
+                "name": "نرخ فریم جریان اصلی"
+            },
+            "main_stream_bitrate_control": {
+                "name": "کنترل نرخ بیت جریان اصلی",
+                "state": {
+                    "vbr": "متغیر",
+                    "cbr": "ثابت"
+                }
+            },
+            "main_stream_video_quality": {
+                "name": "کیفیت ویدیوی جریان اصلی",
+                "state": {
+                    "1": "کمترین",
+                    "20": "کمتر",
+                    "40": "کم",
+                    "60": "متوسط",
+                    "80": "بیشتر",
+                    "100": "بیشترین"
+                }
+            },
+            "main_stream_audio_codec": {
+                "name": "کدک صدای جریان اصلی"
+            },
+            "sub_stream_video_codec": {
+                "name": "کدک ویدیوی جریان فرعی"
+            },
+            "sub_stream_resolution": {
+                "name": "وضوح تصویر جریان فرعی"
+            },
+            "sub_stream_frame_rate": {
+                "name": "نرخ فریم جریان فرعی"
+            },
+            "sub_stream_bitrate_control": {
+                "name": "کنترل نرخ بیت جریان فرعی",
+                "state": {
+                    "vbr": "متغیر",
+                    "cbr": "ثابت"
+                }
+            },
+            "sub_stream_video_quality": {
+                "name": "کیفیت ویدیوی جریان فرعی",
+                "state": {
+                    "1": "کمترین",
+                    "20": "کمتر",
+                    "40": "کم",
+                    "60": "متوسط",
+                    "80": "بیشتر",
+                    "100": "بیشترین"
+                }
+            },
+            "sub_stream_audio_codec": {
+                "name": "کدک صدای جریان فرعی"
+            },
+            "screen_picture": {
+                "name": "تصویر نمایش‌داده‌شده"
+            },
+            "button_backlight": {
+                "name": "نور پس‌زمینه دکمه‌ها",
+                "state": {
+                    "on": "روشن",
+                    "off": "خاموش",
+                    "auto": "خودکار",
+                    "custom": "ساعت‌های دلخواه"
+                }
+            }
+        },
+        "sensor": {
+            "call": {
+                "name": "تماس",
+                "state": {
+                    "idle": "بیکار",
+                    "ringing": "در حال زنگ خوردن",
+                    "answered": "پاسخ داده شده",
+                    "voicemail": "پیام‌گیر"
+                }
+            },
+            "visits": {
+                "name": "بازدیدها"
+            },
+            "missed_visits": {
+                "name": "بازدیدهای بی‌پاسخ"
+            },
+            "motion_events": {
+                "name": "رویدادهای حرکت"
+            },
+            "output": {
+                "name": "خروجی {output}",
+                "state": {
+                    "electric_lock": "قفل برقی",
+                    "doorbell": "زنگ در",
+                    "disabled": "غیرفعال",
+                    "other": "سایر"
+                }
+            },
+            "input": {
+                "name": "ورودی {input}",
+                "state": {
+                    "door_contact": "حسگر درب",
+                    "exit_button": "دکمه خروج",
+                    "disabled": "غیرفعال",
+                    "other": "سایر"
+                }
+            },
+            "cpu_usage": {
+                "name": "مصرف CPU"
+            },
+            "video_sessions": {
+                "name": "نشست‌های ویدیو"
+            },
+            "clock_offset": {
+                "name": "اختلاف ساعت"
+            },
+            "persons": {
+                "name": "افراد"
+            },
+            "persons_capacity": {
+                "name": "ظرفیت افراد"
+            },
+            "cards": {
+                "name": "کارت‌ها"
+            },
+            "cards_capacity": {
+                "name": "ظرفیت کارت"
+            },
+            "fingerprints": {
+                "name": "اثر انگشت‌ها"
+            },
+            "fingerprints_capacity": {
+                "name": "ظرفیت اثر انگشت"
+            },
+            "access_log_entries": {
+                "name": "رکوردهای گزارش دسترسی"
+            },
+            "access_log_capacity": {
+                "name": "ظرفیت گزارش دسترسی"
+            },
+            "linked_door_stations_online": {
+                "name": "ایستگاه‌های درب مرتبط آنلاین"
+            },
+            "linked_door_stations_offline": {
+                "name": "ایستگاه‌های درب مرتبط آفلاین"
+            },
+            "linked_indoor_stations_online": {
+                "name": "ایستگاه‌های داخلی مرتبط آنلاین"
+            },
+            "linked_indoor_stations_offline": {
+                "name": "ایستگاه‌های داخلی مرتبط آفلاین"
+            },
+            "model": {
+                "name": "مدل"
+            },
+            "serial_number": {
+                "name": "شماره سریال"
+            },
+            "firmware": {
+                "name": "میان‌افزار"
+            }
+        },
+        "switch": {
+            "door_voice_prompt": {
+                "name": "اعلان صوتی هنگام باز شدن درب"
+            },
+            "motion_detection": {
+                "name": "تشخیص حرکت"
+            },
+            "blc": {
+                "name": "جبران نور پس‌زمینه"
+            },
+            "keypad_tone": {
+                "name": "صدای کلیدها"
+            },
+            "screen_text_shown": {
+                "name": "نمایش متن"
+            },
+            "hold_open": {
+                "name": "باز نگه داشتن درب"
+            },
+            "hold_open_numbered": {
+                "name": "باز نگه داشتن درب {door}"
+            },
+            "date_overlay": {
+                "name": "تاریخ روی ویدیو"
+            },
+            "name_overlay": {
+                "name": "نام روی ویدیو"
+            },
+            "do_not_disturb": {
+                "name": "مزاحم نشوید"
+            }
+        },
+        "text": {
+            "screen_text": {
+                "name": "متن"
+            }
+        }
+    },
+    "exceptions": {
+        "answer_failed": {
+            "message": "پاسخ دادن به تماس ممکن نشد: {error}"
+        },
+        "auth_failed": {
+            "message": "ایستگاه درب حساب را نپذیرفت: {error}"
+        },
+        "call_gone": {
+            "message": "به تماس در جای دیگری پاسخ داده شد، یا تماس پایان یافته است."
+        },
+        "cannot_connect": {
+            "message": "ایستگاه درب پاسخ نداد: {error}"
+        },
+        "no_answered_call": {
+            "message": "هیچ تماسی در جریان نیست."
+        },
+        "no_ringing_call": {
+            "message": "هیچ تماسی در حال زنگ خوردن نیست."
+        },
+        "no_sip": {
+            "message": "سرور SIP در حال اجرا نیست."
+        },
+        "not_door_station": {
+            "message": "دستگاه این نشانی دیگر ایستگاه درب تصویری نیست."
+        },
+        "open_door_failed": {
+            "message": "ایستگاه درب، درب {door} را باز نکرد: {error}"
+        },
+        "sip_port_in_use": {
+            "message": "درگاه SIP {port} اشغال است ({error}). سرور SIP دیگری یا یکپارچه‌سازی Voice over IP روی آن گوش می‌دهد: آن را متوقف کنید تا ایستگاه‌های درب بتوانند با Home Assistant تماس بگیرند."
+        },
+        "wrong_device": {
+            "message": "{host} اکنون به ایستگاه درب دیگری می‌رسد: ورودی را با نشانی این ایستگاه دوباره پیکربندی کنید."
+        },
+        "not_a_lock": {
+            "message": "درب {door} باز نمی‌شود: خروجی آن هیچ قفلی را کنترل نمی‌کند ({use}). در صفحه وب ایستگاه درب آن را روی Electric Lock بگذارید (Access Control → I/O Settings)."
+        },
+        "setting_failed": {
+            "message": "ایستگاه درب تغییر را نپذیرفت: {error}"
+        },
+        "screen_failed": {
+            "message": "صفحه لمسی تغییر را نپذیرفت: {error}"
+        },
+        "picture_refused": {
+            "message": "ایستگاه درب تصویر را نپذیرفت ({error})"
+        },
+        "no_screen": {
+            "message": "{name} صفحه لمسی ندارد"
+        },
+        "screen_full": {
+            "message": "صفحه لمسی از قبل {max} تصویر نگه می‌دارد که حداکثر ظرفیت آن است: ابتدا یکی را حذف کنید"
+        },
+        "path_not_allowed": {
+            "message": "Home Assistant اجازه خواندن {path} را ندارد: پوشه آن را به allowlist_external_dirs اضافه کنید"
+        },
+        "picture_unreadable": {
+            "message": "{path} تصویری نیست که صفحه لمسی بتواند نمایش دهد: {error}"
+        },
+        "no_ringback": {
+            "message": "{name} آهنگ انتظار تماس نمی‌پذیرد"
+        },
+        "ringback_failed": {
+            "message": "ایستگاه درب آهنگ انتظار تماس را نپذیرفت: {error}"
+        },
+        "sound_unreadable": {
+            "message": "{path} صدایی نیست که ایستگاه درب بتواند پخش کند: {error}"
+        },
+        "unknown_picture": {
+            "message": "صفحه لمسی تصویری با نام {picture} ندارد"
+        },
+        "hold_door_failed": {
+            "message": "ایستگاه درب وضعیت درب {door} را تغییر نداد: {error}"
+        }
+    },
+    "issues": {
+        "door_unheard": {
+            "title": "{name} با Home Assistant تماس نمی‌گیرد",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "هدایت خط VoIP دستگاه {name} به Home Assistant",
+                        "description": "Home Assistant بیش از ۱۱ دقیقه است که چیزی از خط VoIP دستگاه {name} نشنیده، پس دکمه آن اینجا زنگ نمی‌زند. این خط اکنون در {now} ثبت می‌شود.\n\n**ارسال** را انتخاب کنید تا خط اول آن در `{address}`، درگاه `{port}` ثبت شود: خط روشن و P2P خاموش می‌شود. شماره، نام، گذرواژه و مدت اعتبار آن همان‌طور می‌مانند (خطی که شماره ندارد `100` می‌گیرد). حسگر ثبت SIP پس از ثبت شدن ایستگاه درب روشن می‌شود.\n\nواحدهای ایستگاه درب همچنان از طریق Number Settings آن با این خط تماس می‌گیرند و صدای آن همان‌طور می‌ماند: فقط G.711 (بخش پیکربندی را ببینید)."
+                    }
+                },
+                "error": {
+                    "not_pointed": "ایستگاه درب تغییر را نپذیرفت. دوباره تلاش کنید، یا خط را در صفحه وب آن تنظیم کنید."
+                },
+                "abort": {
+                    "already_pointed": "خط VoIP دستگاه {name} از قبل در `{address}`، درگاه `{port}` ثبت می‌شود و از طریق P2P تماس نمی‌گیرد. بررسی کنید درگاه UDP {port} بین آن‌ها باز باشد و خط در صفحه وب ایستگاه درب ثبت شده باشد.",
+                    "no_voip_line": "{name} از SIP استاندارد پشتیبانی نمی‌کند: میان‌افزار آن خط VoIP ندارد که بتوان به Home Assistant هدایتش کرد.",
+                    "cannot_connect": "{name} پاسخ نداد. وقتی دوباره در دسترس شد، تلاش کنید.",
+                    "not_loaded": "ایستگاه درب راه‌اندازی نشده است. پس از راه‌اندازی دوباره تلاش کنید."
+                }
+            }
+        },
+        "phone_gone": {
+            "title": "یکی از برنامه‌های موبایل {name} از Home Assistant خارج شده است",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "حذف {phone} از {name}",
+                        "description": "برنامه موبایل {phone}، یک داخلی از {name}، دیگر دستگاهی در Home Assistant نیست (برنامه حذف شده یا از آن خارج شده‌اند)، پس نمی‌تواند زنگ بخورد.\n\n**ارسال** را انتخاب کنید تا از {name} حذف شود. وقتی برنامه برگشت، آن را دوباره با **افزودن برنامه موبایل** اضافه کنید."
+                    }
+                }
+            }
+        },
+        "aiortc_not_installed": {
+            "title": "{name} تماس‌هایش را بدون aiortc می‌خواند",
+            "description": "گزینه‌های {name}، aiortc را انتخاب کرده‌اند که Home Assistant نتوانست آن را نصب کند، پس فعلاً تماس‌هایش با گزینه‌های پیش‌فرض خوانده می‌شوند. علت در گزارش آن آمده است.\n\nبرای تلاش دوباره Home Assistant را راه‌اندازی مجدد کنید، یا گزینه‌های پیش‌فرض را در گزینه‌های {name} انتخاب کنید (**پیکربندی** در صفحه یکپارچه‌سازی)؛ سپس این مشکل برطرف می‌شود."
+        },
+        "clock_off": {
+            "title": "ساعت {name} نادرست است",
+            "description": "ساعت {name} به اندازه {minutes} دقیقه با ساعت Home Assistant اختلاف دارد. ایستگاه درب با این ساعت، زمان گزارش دسترسی، عکس‌های لحظه‌ای و تاریخ روی ویدیوی خود را ثبت می‌کند.\n\nدر صفحه وب آن، در تنظیمات زمان، کاری کنید که ساعت از طریق NTP از سرور زمانی که به آن دسترسی دارد (روتر شما، یا `pool.ntp.org`) و در منطقه زمانی شما تنظیم شود. این مشکل ظرف ۵ دقیقه پس از درست شدن ساعت برطرف می‌شود."
+        },
+        "voip_not_first": {
+            "title": "{name} دیر به Home Assistant زنگ می‌زند",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "اول زنگ زدن به Home Assistant در {name}",
+                        "description": "دکمه {name} مقصدهایش را به ترتیب اولویت تماس می‌گیرد و خط VoIP آن، که به Home Assistant زنگ می‌زند، در اولویت اول نیست: فقط وقتی زنگ می‌زند که مقصدهای پیش از آن در مهلت خود (به‌طور پیش‌فرض ۶۰ ثانیه) بی‌پاسخ مانده باشند، در حالی که بازدیدکننده منتظر است.\n\n**ارسال** را انتخاب کنید تا خط VoIP در اولویت اول Call Priority قرار گیرد. مقصدهایی که آنجا هستند می‌مانند و هم‌زمان با Home Assistant زنگ می‌خورند؛ مهلت‌ها همان‌طور می‌مانند."
+                    }
+                },
+                "error": {
+                    "not_changed": "ایستگاه درب تغییر را نپذیرفت. دوباره تلاش کنید، یا Call Priority را در صفحه وب آن تغییر دهید."
+                },
+                "abort": {
+                    "already_first": "{name} از قبل اول به خط VoIP خود زنگ می‌زند.",
+                    "no_voip_priority": "هیچ اولویتی در {name} با خط VoIP آن تماس نمی‌گیرد: آن را در صفحه وب دستگاه به Call Priority اضافه کنید.",
+                    "cannot_connect": "{name} پاسخ نداد. وقتی دوباره در دسترس شد، تلاش کنید.",
+                    "not_loaded": "ایستگاه درب راه‌اندازی نشده است. پس از راه‌اندازی دوباره تلاش کنید."
+                }
+            }
+        }
+    },
+    "device": {
+        "touch_screen": {
+            "name": "صفحه لمسی {name}"
+        },
+        "phone": {
+            "name": "{phone} در {name}"
+        }
+    },
+    "services": {
+        "add_screen_picture": {
+            "name": "افزودن تصویر به صفحه لمسی",
+            "description": "تصویری به صفحه لمسی یک ایستگاه درب می‌فرستد تا وقتی کسی از صفحه استفاده نمی‌کند نمایش داده شود. تصویر به JPG متناسب با صفحه تبدیل می‌شود.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "ایستگاه درب",
+                    "description": "ایستگاه دربی که صفحه لمسی آن تصویر را دریافت می‌کند."
+                },
+                "file": {
+                    "name": "فایل",
+                    "description": "مسیر تصویر، در پوشه‌ای که Home Assistant اجازه خواندن آن را دارد (allowlist_external_dirs، که شامل /config/www است)."
+                },
+                "name": {
+                    "name": "نام",
+                    "description": "نامی که تصویر با آن نگه داشته می‌شود، با حروف و ارقام. اگر خالی بماند، نام فایل."
+                },
+                "show": {
+                    "name": "نمایش",
+                    "description": "تصویر را فوراً روی صفحه نمایش بده."
+                }
+            }
+        },
+        "remove_screen_picture": {
+            "name": "حذف تصویر از صفحه لمسی",
+            "description": "تصویری را که صفحه لمسی یک ایستگاه درب نگه می‌دارد حذف می‌کند.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "ایستگاه درب",
+                    "description": "ایستگاه دربی که صفحه لمسی آن تصویر را نگه می‌دارد."
+                },
+                "picture": {
+                    "name": "تصویر",
+                    "description": "نام تصویر، همان‌طور که «تصویر نمایش‌داده‌شده» صفحه لمسی آن را فهرست می‌کند."
+                }
+            }
+        },
+        "set_ringback_tone": {
+            "name": "تنظیم آهنگ انتظار تماس",
+            "description": "یک فایل صوتی را به آنچه بازدیدکنندگان هنگام زنگ خوردن ایستگاه درب می‌شنوند تبدیل می‌کند، به جای آهنگ خود دستگاه. فایل به WAV قابل‌قبول برای ایستگاه درب تبدیل و به اندازه ظرفیت آن (حدود ۵۰ ثانیه) کوتاه می‌شود.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "ایستگاه درب",
+                    "description": "ایستگاه دربی که آهنگ انتظار تماس آن تغییر می‌کند."
+                },
+                "file": {
+                    "name": "فایل",
+                    "description": "مسیر فایل صوتی (MP3، WAV، OGG...)، در پوشه‌ای که Home Assistant اجازه خواندن آن را دارد (allowlist_external_dirs، که شامل /config/www است)."
+                },
+                "name": {
+                    "name": "نام",
+                    "description": "نامی که آهنگ با آن نگه داشته می‌شود، با حروف، ارقام، - و _. اگر خالی بماند، نام فایل."
+                }
+            }
+        },
+        "remove_ringback_tone": {
+            "name": "حذف آهنگ انتظار تماس",
+            "description": "آهنگ انتظار تماسِ تنظیم‌شده روی یک ایستگاه درب را حذف می‌کند: دوباره با آهنگ خودش زنگ می‌زند.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "ایستگاه درب",
+                    "description": "ایستگاه دربی که آهنگ انتظار تماس آن حذف می‌شود."
+                }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "تماس‌ها و پیام‌گیر",
+                "description": "آنچه صدا و ویدیوی تماس‌های این ایستگاه درب و پیام‌گیر آن را می‌خواند. گزینه‌های پیش‌فرض از آنچه همراه Home Assistant است استفاده می‌کنند؛ انتخاب aiortc آن را نصب می‌کند. تغییر از تماس بعدی اعمال می‌شود: تماس در جریان ادامه می‌یابد.",
+                "data": {
+                    "rtp_parser": "صدای تماس",
+                    "video_source": "ویدیوی تماس",
+                    "voicemail": "پیام‌گیر",
+                    "voicemail_delay": "پاسخ پس از",
+                    "voicemail_tts": "صدای خوش‌آمدگویی",
+                    "voicemail_greeting": "خوش‌آمدگویی"
+                },
+                "data_description": {
+                    "rtp_parser": "آنچه بسته‌های صدای درب را در طول تماس می‌خواند.",
+                    "video_source": "آنچه ویدیوی درب را در تماس دریافت می‌کند، وقتی یک کارت هنگام پاسخ آن را درخواست کند (`video: sip`).",
+                    "voicemail": "Home Assistant به زنگی که کسی پاسخش نداده جواب می‌دهد، پیام خوش‌آمدگویی را می‌گوید، یک بوق پخش می‌کند و پیام بازدیدکننده را (حداکثر ۳۰ ثانیه) در رسانه ضبط می‌کند که ۸ هفته نگه داشته می‌شود. ضبط صدای بازدیدکنندگان ممکن است در محل زندگی شما به رضایت آن‌ها نیاز داشته باشد: README را ببینید.",
+                    "voicemail_delay": "چند ثانیه درب زنگ بخورد تا Home Assistant پاسخ دهد: کمتر از مدت زنگ SIP ایستگاه درب، که پس از آن تماس را رها می‌کند.",
+                    "voicemail_tts": "موجودیت تبدیل متن به گفتار که پیام خوش‌آمدگویی را می‌گوید.",
+                    "voicemail_greeting": "آنچه بازدیدکننده پیش از بوق می‌شنود. اگر خالی بماند: فقط بوق."
+                }
+            }
+        },
+        "error": {
+            "aiortc_not_installed": "Home Assistant نتوانست aiortc را نصب کند (علت در گزارش آن آمده است): گزینه‌های پیش‌فرض را نگه دارید.",
+            "voicemail_needs_tts": "صدایی را که پیام خوش‌آمدگویی را می‌گوید انتخاب کنید.",
+            "voicemail_delay_too_long": "پیام‌گیر باید دست‌کم {margin} ثانیه پیش از آنکه ایستگاه درب پس از {ring_time} ثانیه (مدت زنگ SIP آن) زنگ زدن به Home Assistant را متوقف کند پاسخ دهد: تأخیر را کم کنید، یا مدت زنگ SIP را افزایش دهید."
+        }
+    },
+    "selector": {
+        "rtp_parser": {
+            "options": {
+                "stdlib": "کتابخانه استاندارد Python (پیش‌فرض)",
+                "aiortc": "aiortc"
+            }
+        },
+        "video_source": {
+            "options": {
+                "pyav": "PyAV (پیش‌فرض)",
+                "aiortc": "aiortc"
+            }
+        }
+    }
+}

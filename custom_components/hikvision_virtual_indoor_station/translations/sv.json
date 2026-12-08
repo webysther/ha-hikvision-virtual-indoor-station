@@ -1,0 +1,790 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "Lägg till en dörrstation",
+                "description": "Dörrstationens adress och ett konto på den (administratörskontot fungerar). Peka sedan dess VoIP-linje mot Home Assistant, som README förklarar, så att dess knapp ringer hit.",
+                "data": {
+                    "host": "Värd",
+                    "username": "Användarnamn",
+                    "password": "Lösenord"
+                },
+                "data_description": {
+                    "host": "Dörrstationens IP-adress eller namn i ditt nätverk.",
+                    "username": "Ett konto på dörrstationens webbsida.",
+                    "password": "Lösenordet för det kontot."
+                }
+            },
+            "reauth_confirm": {
+                "title": "Logga in på dörrstationen igen",
+                "description": "Dörrstationen på {host} avvisade det sparade kontot.",
+                "data": {
+                    "username": "Användarnamn",
+                    "password": "Lösenord"
+                },
+                "data_description": {
+                    "username": "Ett konto på dörrstationens webbsida.",
+                    "password": "Det nya lösenordet för det kontot."
+                }
+            },
+            "reconfigure": {
+                "title": "Ändra dörrstationen",
+                "description": "En ny adress eller ett nytt konto för dörrstationen. Det måste vara samma dörrstation.",
+                "data": {
+                    "host": "Värd",
+                    "username": "Användarnamn",
+                    "password": "Lösenord"
+                },
+                "data_description": {
+                    "host": "Dörrstationens IP-adress eller namn i ditt nätverk.",
+                    "username": "Ett konto på dörrstationens webbsida.",
+                    "password": "Lösenordet för det kontot."
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "Dörrstationen svarade inte. Kontrollera adressen och att Home Assistant når den.",
+            "invalid_auth": "Dörrstationen avvisade användarnamnet eller lösenordet.",
+            "locked_out": "Dörrstationen spärrade kontot efter misslyckade inloggningar. Vänta tills spärren hävs och försök igen.",
+            "not_door_station": "Enheten svarar, men den är ingen videodörrstation.",
+            "not_isapi": "Enheten talar inte Hikvision ISAPI.",
+            "unknown": "Oväntat fel."
+        },
+        "abort": {
+            "already_configured": "Den här dörrstationen är redan tillagd.",
+            "reauth_successful": "Inloggad igen.",
+            "wrong_device": "Det här är en annan dörrstation än den i den här posten.",
+            "reconfigure_successful": "Dörrstationen ändrades."
+        }
+    },
+    "config_subentries": {
+        "extension": {
+            "entry_type": "Mobilapp",
+            "initiate_flow": {
+                "user": "Lägg till mobilapp",
+                "reconfigure": "Ändra mobilapp"
+            },
+            "step": {
+                "user": {
+                    "title": "Lägg till en mobilapp",
+                    "description": "En enhet med Home Assistant-appen (Mobile App) ringer när dörrstationen ringer: aviseringen visar dörren och kan svara, avvisa eller öppna dörren.",
+                    "data": {
+                        "device_id": "Mobilapp",
+                        "do_not_disturb": "Stör ej",
+                        "open_door": "Kan öppna dörren"
+                    },
+                    "data_description": {
+                        "device_id": "En enhet med Home Assistant-appen (Mobile App).",
+                        "do_not_disturb": "Mobilappen får ingen avisering när den här dörrstationen ringer.",
+                        "open_door": "Aviseringen har en knapp som öppnar dörren."
+                    }
+                },
+                "reconfigure": {
+                    "title": "Ändra mobilappen",
+                    "description": "Vad den här mobilappen gör när dörrstationen ringer.",
+                    "data": {
+                        "do_not_disturb": "Stör ej",
+                        "open_door": "Kan öppna dörren"
+                    },
+                    "data_description": {
+                        "do_not_disturb": "Mobilappen får ingen avisering när den här dörrstationen ringer.",
+                        "open_door": "Aviseringen har en knapp som öppnar dörren."
+                    }
+                }
+            },
+            "abort": {
+                "already_configured": "Den här mobilappen ringer redan med den här dörrstationen.",
+                "reconfigure_successful": "Mobilappen ändrades."
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "sip_registered": {
+                "name": "VoIP"
+            },
+            "motion": {
+                "name": "Rörelse"
+            },
+            "wired_network": {
+                "name": "Trådbundet nätverk"
+            },
+            "hik_connect": {
+                "name": "Hik-Connect"
+            }
+        },
+        "button": {
+            "open_door": {
+                "name": "Öppna dörren"
+            },
+            "open_door_numbered": {
+                "name": "Öppna dörr {door}"
+            },
+            "answer": {
+                "name": "Svara"
+            },
+            "hang_up": {
+                "name": "Lägg på"
+            },
+            "reject": {
+                "name": "Avvisa"
+            }
+        },
+        "camera": {
+            "main_stream": {
+                "name": "Huvudström"
+            },
+            "sub_stream": {
+                "name": "Underström"
+            },
+            "third_stream": {
+                "name": "Tredje ström"
+            },
+            "stream": {
+                "name": "Ström {stream}"
+            }
+        },
+        "event": {
+            "doorbell": {
+                "name": "Dörrklocka",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "ring": "Ringer",
+                            "answered": "Besvarat",
+                            "rejected": "Avvisat",
+                            "missed": "Missat",
+                            "ended": "Avslutat",
+                            "voicemail": "Meddelande lämnat"
+                        }
+                    }
+                }
+            },
+            "access": {
+                "name": "Passage",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "card": "Öppnad med kort",
+                            "password": "Öppnad med lösenord",
+                            "exit_button": "Utgångsknapp",
+                            "remote": "Öppnad på distans",
+                            "indoor_station": "Öppnad från en inomhusstation",
+                            "held_open": "Hålls öppen",
+                            "forced_open": "Uppbruten",
+                            "not_closed": "Inte stängd",
+                            "open_too_long": "Öppen för länge",
+                            "tamper": "Sabotage"
+                        }
+                    },
+                    "door": {
+                        "name": "Dörr"
+                    }
+                }
+            }
+        },
+        "image": {
+            "visits_by_hour": {
+                "name": "Besök per timme"
+            },
+            "visits_by_day": {
+                "name": "Besök per dag"
+            },
+            "motion_by_hour": {
+                "name": "Rörelse per timme"
+            },
+            "motion_by_day": {
+                "name": "Rörelse per dag"
+            },
+            "screen_picture": {
+                "name": "Visad bild"
+            }
+        },
+        "number": {
+            "microphone_volume": {
+                "name": "Mikrofonvolym"
+            },
+            "speaker_volume": {
+                "name": "Högtalarvolym"
+            },
+            "talk_volume": {
+                "name": "Samtalsvolym"
+            },
+            "open_time": {
+                "name": "Dörrens öppettid"
+            },
+            "open_time_numbered": {
+                "name": "Öppettid för dörr {door}"
+            },
+            "talk_time": {
+                "name": "Längsta samtalstid"
+            },
+            "max_ring_time": {
+                "name": "Längsta ringtid"
+            },
+            "message_time": {
+                "name": "Längsta meddelandetid"
+            },
+            "voip_ring_time": {
+                "name": "SIP-ringtid"
+            },
+            "motion_sensitivity": {
+                "name": "Rörelsekänslighet"
+            },
+            "day_night_sensitivity": {
+                "name": "Dag/natt-känslighet"
+            },
+            "brightness": {
+                "name": "Ljusstyrka"
+            },
+            "contrast": {
+                "name": "Kontrast"
+            },
+            "saturation": {
+                "name": "Mättnad"
+            },
+            "sharpness": {
+                "name": "Skärpa"
+            },
+            "wdr_level": {
+                "name": "WDR-nivå"
+            },
+            "screen_brightness": {
+                "name": "Ljusstyrka"
+            },
+            "call_button_number": {
+                "name": "Ringknappens nummer"
+            },
+            "call_button_number_numbered": {
+                "name": "Nummer för ringknapp {button}"
+            },
+            "main_stream_keyframe_interval": {
+                "name": "I-frame-intervall för huvudström",
+                "unit_of_measurement": "bilder"
+            },
+            "sub_stream_keyframe_interval": {
+                "name": "I-frame-intervall för underström",
+                "unit_of_measurement": "bilder"
+            },
+            "main_stream_max_bitrate": {
+                "name": "Högsta bithastighet för huvudström"
+            },
+            "sub_stream_max_bitrate": {
+                "name": "Högsta bithastighet för underström"
+            }
+        },
+        "select": {
+            "day_night": {
+                "name": "Dag/natt-läge",
+                "state": {
+                    "day": "Dag",
+                    "night": "Natt",
+                    "auto": "Auto",
+                    "schedule": "Schema"
+                }
+            },
+            "wdr": {
+                "name": "WDR",
+                "state": {
+                    "close": "Av",
+                    "open": "På",
+                    "auto": "Auto"
+                }
+            },
+            "blc_area": {
+                "name": "Område för motljuskompensation",
+                "state": {
+                    "up": "Upp",
+                    "down": "Ned",
+                    "left": "Vänster",
+                    "right": "Höger",
+                    "center": "Mitten"
+                }
+            },
+            "power_line_frequency": {
+                "name": "Nätfrekvens",
+                "state": {
+                    "50hz": "50 Hz",
+                    "60hz": "60 Hz"
+                }
+            },
+            "door_voice_prompt_type": {
+                "name": "Röstmeddelande vid dörr",
+                "state": {
+                    "long": "Långt",
+                    "short": "Kort",
+                    "doorisopen": "Dörren är öppen"
+                }
+            },
+            "home_screen": {
+                "name": "Startsida",
+                "state": {
+                    "dial": "Knappsats",
+                    "contacts": "Kontakter",
+                    "callbutton": "Ringknapp",
+                    "card": "Dra kort"
+                }
+            },
+            "screen_theme": {
+                "name": "Tema",
+                "state": {
+                    "dark": "Mörkt",
+                    "light": "Ljust"
+                }
+            },
+            "main_stream_video_codec": {
+                "name": "Videokodek för huvudström"
+            },
+            "main_stream_resolution": {
+                "name": "Upplösning för huvudström"
+            },
+            "main_stream_frame_rate": {
+                "name": "Bildfrekvens för huvudström"
+            },
+            "main_stream_bitrate_control": {
+                "name": "Bithastighetsstyrning för huvudström",
+                "state": {
+                    "vbr": "Variabel",
+                    "cbr": "Konstant"
+                }
+            },
+            "main_stream_video_quality": {
+                "name": "Videokvalitet för huvudström",
+                "state": {
+                    "1": "Lägst",
+                    "20": "Lägre",
+                    "40": "Låg",
+                    "60": "Medel",
+                    "80": "Högre",
+                    "100": "Högst"
+                }
+            },
+            "main_stream_audio_codec": {
+                "name": "Ljudkodek för huvudström"
+            },
+            "sub_stream_video_codec": {
+                "name": "Videokodek för underström"
+            },
+            "sub_stream_resolution": {
+                "name": "Upplösning för underström"
+            },
+            "sub_stream_frame_rate": {
+                "name": "Bildfrekvens för underström"
+            },
+            "sub_stream_bitrate_control": {
+                "name": "Bithastighetsstyrning för underström",
+                "state": {
+                    "vbr": "Variabel",
+                    "cbr": "Konstant"
+                }
+            },
+            "sub_stream_video_quality": {
+                "name": "Videokvalitet för underström",
+                "state": {
+                    "1": "Lägst",
+                    "20": "Lägre",
+                    "40": "Låg",
+                    "60": "Medel",
+                    "80": "Högre",
+                    "100": "Högst"
+                }
+            },
+            "sub_stream_audio_codec": {
+                "name": "Ljudkodek för underström"
+            },
+            "screen_picture": {
+                "name": "Visad bild"
+            },
+            "button_backlight": {
+                "name": "Knappbelysning",
+                "state": {
+                    "on": "På",
+                    "off": "Av",
+                    "auto": "Automatisk",
+                    "custom": "Egna tider"
+                }
+            }
+        },
+        "sensor": {
+            "call": {
+                "name": "Samtal",
+                "state": {
+                    "idle": "Ledig",
+                    "ringing": "Ringer",
+                    "answered": "Besvarat",
+                    "voicemail": "Röstbrevlåda"
+                }
+            },
+            "visits": {
+                "name": "Besök"
+            },
+            "missed_visits": {
+                "name": "Missade besök"
+            },
+            "motion_events": {
+                "name": "Rörelsehändelser"
+            },
+            "output": {
+                "name": "Utgång {output}",
+                "state": {
+                    "electric_lock": "Elektriskt lås",
+                    "doorbell": "Dörrklocka",
+                    "disabled": "Inaktiverad",
+                    "other": "Annat"
+                }
+            },
+            "input": {
+                "name": "Ingång {input}",
+                "state": {
+                    "door_contact": "Dörrkontakt",
+                    "exit_button": "Utgångsknapp",
+                    "disabled": "Inaktiverad",
+                    "other": "Annat"
+                }
+            },
+            "cpu_usage": {
+                "name": "CPU-användning"
+            },
+            "video_sessions": {
+                "name": "Videosessioner"
+            },
+            "clock_offset": {
+                "name": "Klockavvikelse"
+            },
+            "persons": {
+                "name": "Personer"
+            },
+            "persons_capacity": {
+                "name": "Kapacitet för personer"
+            },
+            "cards": {
+                "name": "Kort"
+            },
+            "cards_capacity": {
+                "name": "Kapacitet för kort"
+            },
+            "fingerprints": {
+                "name": "Fingeravtryck"
+            },
+            "fingerprints_capacity": {
+                "name": "Kapacitet för fingeravtryck"
+            },
+            "access_log_entries": {
+                "name": "Poster i passageloggen"
+            },
+            "access_log_capacity": {
+                "name": "Passageloggens kapacitet"
+            },
+            "linked_door_stations_online": {
+                "name": "Länkade dörrstationer online"
+            },
+            "linked_door_stations_offline": {
+                "name": "Länkade dörrstationer offline"
+            },
+            "linked_indoor_stations_online": {
+                "name": "Länkade inomhusstationer online"
+            },
+            "linked_indoor_stations_offline": {
+                "name": "Länkade inomhusstationer offline"
+            },
+            "model": {
+                "name": "Modell"
+            },
+            "serial_number": {
+                "name": "Serienummer"
+            },
+            "firmware": {
+                "name": "Firmware"
+            }
+        },
+        "switch": {
+            "door_voice_prompt": {
+                "name": "Röstmeddelande när en dörr öppnas"
+            },
+            "motion_detection": {
+                "name": "Rörelsedetektering"
+            },
+            "blc": {
+                "name": "Motljuskompensation"
+            },
+            "keypad_tone": {
+                "name": "Knappljud"
+            },
+            "screen_text_shown": {
+                "name": "Visa text"
+            },
+            "hold_open": {
+                "name": "Håll dörren öppen"
+            },
+            "hold_open_numbered": {
+                "name": "Håll dörr {door} öppen"
+            },
+            "date_overlay": {
+                "name": "Datum i videon"
+            },
+            "name_overlay": {
+                "name": "Namn i videon"
+            },
+            "do_not_disturb": {
+                "name": "Stör ej"
+            }
+        },
+        "text": {
+            "screen_text": {
+                "name": "Text"
+            }
+        }
+    },
+    "exceptions": {
+        "answer_failed": {
+            "message": "Samtalet kunde inte besvaras: {error}"
+        },
+        "auth_failed": {
+            "message": "Dörrstationen avvisade kontot: {error}"
+        },
+        "call_gone": {
+            "message": "Samtalet besvarades någon annanstans, eller så har det avslutats."
+        },
+        "cannot_connect": {
+            "message": "Dörrstationen svarade inte: {error}"
+        },
+        "no_answered_call": {
+            "message": "Inget samtal pågår."
+        },
+        "no_ringing_call": {
+            "message": "Inget samtal ringer."
+        },
+        "no_sip": {
+            "message": "SIP-servern körs inte."
+        },
+        "not_door_station": {
+            "message": "Enheten på den här adressen är inte längre en videodörrstation."
+        },
+        "open_door_failed": {
+            "message": "Dörrstationen öppnade inte dörr {door}: {error}"
+        },
+        "sip_port_in_use": {
+            "message": "SIP-porten {port} är upptagen ({error}). En annan SIP-server, eller integrationen Voice over IP, lyssnar där: stoppa den så att dörrstationer kan ringa Home Assistant."
+        },
+        "wrong_device": {
+            "message": "{host} leder nu till en annan dörrstation: konfigurera om posten med den här dörrstationens adress."
+        },
+        "not_a_lock": {
+            "message": "Dörr {door} öppnas inte: dess utgång styr inget lås ({use}). Ställ in den på Electric Lock på dörrstationens webbsida (Access Control → I/O Settings)."
+        },
+        "setting_failed": {
+            "message": "Dörrstationen accepterade inte ändringen: {error}"
+        },
+        "screen_failed": {
+            "message": "Pekskärmen accepterade inte ändringen: {error}"
+        },
+        "picture_refused": {
+            "message": "Dörrstationen avvisade bilden ({error})"
+        },
+        "no_screen": {
+            "message": "{name} har ingen pekskärm"
+        },
+        "screen_full": {
+            "message": "Pekskärmen har redan {max} bilder, så många som den rymmer: ta bort en först"
+        },
+        "path_not_allowed": {
+            "message": "Home Assistant får inte läsa {path}: lägg till dess mapp i allowlist_external_dirs"
+        },
+        "picture_unreadable": {
+            "message": "{path} är ingen bild som pekskärmen kan visa: {error}"
+        },
+        "no_ringback": {
+            "message": "{name} tar inte emot någon ringsignal"
+        },
+        "ringback_failed": {
+            "message": "Dörrstationen accepterade inte ringsignalen: {error}"
+        },
+        "sound_unreadable": {
+            "message": "{path} är inget ljud som dörrstationen kan spela upp: {error}"
+        },
+        "unknown_picture": {
+            "message": "Pekskärmen har ingen bild med namnet {picture}"
+        },
+        "hold_door_failed": {
+            "message": "Dörrstationen ändrade inte dörr {door}: {error}"
+        }
+    },
+    "issues": {
+        "door_unheard": {
+            "title": "{name} ringer inte Home Assistant",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Peka VoIP-linjen för {name} mot Home Assistant",
+                        "description": "Home Assistant har inte hört VoIP-linjen för {name} på mer än 11 minuter, så dess knapp ringer inte här. Linjen registrerar sig nu hos {now}.\n\nVälj **Skicka** så att dess första linje registrerar sig hos `{address}`, port `{port}`: linjen slås på och P2P stängs av. Dess nummer, namn, lösenord och giltighetstid förblir som de är (en linje utan nummer får `100`). Sensorn för SIP-registrering slås på när dörrstationen har registrerat sig.\n\nDörrstationens rum ringer fortfarande linjen via dess Number Settings, och dess ljud förblir som det är: endast G.711 (se Configuration i README)."
+                    }
+                },
+                "error": {
+                    "not_pointed": "Dörrstationen accepterade inte ändringen. Försök igen, eller ställ in linjen på dess webbsida."
+                },
+                "abort": {
+                    "already_pointed": "VoIP-linjen för {name} registrerar sig redan hos `{address}`, port `{port}`, och ringer inte via P2P. Kontrollera att UDP-port {port} är öppen mellan dem och att linjen visas som registrerad på dörrstationens webbsida.",
+                    "no_voip_line": "{name} har ingen standard-SIP: dess firmware har ingen VoIP-linje att peka mot Home Assistant.",
+                    "cannot_connect": "{name} svarade inte. Försök igen när den är tillbaka.",
+                    "not_loaded": "Dörrstationen är inte konfigurerad. Försök igen när den är det."
+                }
+            }
+        },
+        "phone_gone": {
+            "title": "En mobilapp för {name} har lämnat Home Assistant",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Ta bort {phone} från {name}",
+                        "description": "Mobilappen {phone}, en anknytning till {name}, är inte längre en enhet i Home Assistant (appen togs bort eller loggades ut), så den kan inte ringa.\n\nVälj **Skicka** för att ta bort den från {name}. När appen är tillbaka lägger du till den igen med **Lägg till mobilapp**."
+                    }
+                }
+            }
+        },
+        "aiortc_not_installed": {
+            "title": "{name} läser sina samtal utan aiortc",
+            "description": "Alternativen för {name} väljer aiortc, som Home Assistant inte kunde installera, så dess samtal läses med standardvalen så länge. Loggen visar varför.\n\nStarta om Home Assistant för att försöka igen, eller välj standardvalen i alternativen för {name} (**Konfigurera** på integrationens sida); då försvinner det här problemet."
+        },
+        "clock_off": {
+            "title": "Klockan i {name} går fel",
+            "description": "Klockan i {name} avviker {minutes} minuter från Home Assistants. Dörrstationen använder den för att tidsstämpla passageloggen, ögonblicksbilderna och datumet i videon.\n\nStäll in den på dess webbsida, i tidsinställningarna, så att den hämtar tiden via NTP från en tidsserver som den når (din router eller `pool.ntp.org`), i din tidszon. Problemet försvinner inom 5 minuter efter att klockan går rätt."
+        },
+        "voip_not_first": {
+            "title": "{name} ringer Home Assistant sent",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Ring Home Assistant först på {name}",
+                        "description": "Knappen på {name} ringer sina mål i prioritetsordning, och dess VoIP-linje, som ringer Home Assistant, ligger inte i den första: den ringer först efter att målen före den har varit obesvarade under sin tidsgräns (60 sekunder som standard), medan besökaren väntar.\n\nVälj **Skicka** för att lägga VoIP-linjen i den första prioriteten i dess Call Priority. Målen som redan finns där blir kvar och ringer samtidigt med Home Assistant; tidsgränserna förblir som de är."
+                    }
+                },
+                "error": {
+                    "not_changed": "Dörrstationen accepterade inte ändringen. Försök igen, eller ändra dess Call Priority på dess webbsida."
+                },
+                "abort": {
+                    "already_first": "{name} ringer redan sin VoIP-linje först.",
+                    "no_voip_priority": "Ingen prioritet i {name} ringer dess VoIP-linje: lägg till den i dess Call Priority på dess webbsida.",
+                    "cannot_connect": "{name} svarade inte. Försök igen när den är tillbaka.",
+                    "not_loaded": "Dörrstationen är inte konfigurerad. Försök igen när den är det."
+                }
+            }
+        }
+    },
+    "device": {
+        "touch_screen": {
+            "name": "Pekskärm för {name}"
+        },
+        "phone": {
+            "name": "{phone} på {name}"
+        }
+    },
+    "services": {
+        "add_screen_picture": {
+            "name": "Lägg till en bild på pekskärmen",
+            "description": "Skickar en bild till en dörrstations pekskärm, som visar den när ingen använder skärmen. Den görs om till en JPG som passar skärmen.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Dörrstation",
+                    "description": "Dörrstationen vars pekskärm får bilden."
+                },
+                "file": {
+                    "name": "Fil",
+                    "description": "Sökvägen till bilden, i en mapp som Home Assistant får läsa (allowlist_external_dirs, som innehåller /config/www)."
+                },
+                "name": {
+                    "name": "Namn",
+                    "description": "Namnet som bilden sparas under, med bokstäver och siffror. Filens namn om det utelämnas."
+                },
+                "show": {
+                    "name": "Visa",
+                    "description": "Visa bilden på skärmen direkt."
+                }
+            }
+        },
+        "remove_screen_picture": {
+            "name": "Ta bort en bild från pekskärmen",
+            "description": "Raderar en bild som en dörrstations pekskärm har sparad.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Dörrstation",
+                    "description": "Dörrstationen vars pekskärm har bilden."
+                },
+                "picture": {
+                    "name": "Bild",
+                    "description": "Bildens namn, som pekskärmens Visad bild listar det."
+                }
+            }
+        },
+        "set_ringback_tone": {
+            "name": "Ange ringsignal",
+            "description": "Gör en ljudfil till det som besökare hör medan en dörrstation ringer, i stället för dess egen signal. Den görs om till en WAV som dörrstationen tar emot, avkortad till dess storlek (cirka 50 sekunder).",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Dörrstation",
+                    "description": "Dörrstationen vars ringsignal ändras."
+                },
+                "file": {
+                    "name": "Fil",
+                    "description": "Sökvägen till ljudet (MP3, WAV, OGG...), i en mapp som Home Assistant får läsa (allowlist_external_dirs, som innehåller /config/www)."
+                },
+                "name": {
+                    "name": "Namn",
+                    "description": "Namnet som signalen sparas under, med bokstäver, siffror, - och _. Filens namn om det utelämnas."
+                }
+            }
+        },
+        "remove_ringback_tone": {
+            "name": "Ta bort ringsignalen",
+            "description": "Tar bort ringsignalen som angetts på en dörrstation: den ringer med sin egen signal igen.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Dörrstation",
+                    "description": "Dörrstationen vars ringsignal tas bort."
+                }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Samtal och röstbrevlåda",
+                "description": "Vad som läser ljudet och videon i den här dörrstationens samtal, och dess röstbrevlåda. Standardvalen använder det som följer med Home Assistant; väljer du aiortc installeras det. En ändring gäller från nästa samtal: ett pågående samtal fortsätter.",
+                "data": {
+                    "rtp_parser": "Samtalsljud",
+                    "video_source": "Samtalsvideo",
+                    "voicemail": "Röstbrevlåda",
+                    "voicemail_delay": "Svara efter",
+                    "voicemail_tts": "Hälsningens röst",
+                    "voicemail_greeting": "Hälsning"
+                },
+                "data_description": {
+                    "rtp_parser": "Vad som läser paketen med dörrens ljud under ett samtal.",
+                    "video_source": "Vad som tar emot dörrens video i ett samtal, när ett kort ber om den vid svar (`video: sip`).",
+                    "voicemail": "Home Assistant svarar när ingen har svarat, säger hälsningen, spelar en ton och spelar in besökarens meddelande (högst 30 s) i Media, där det sparas i 8 veckor. Att spela in besökare kan kräva deras samtycke där du bor: se README.",
+                    "voicemail_delay": "Sekunder som dörren ringer innan Home Assistant svarar: kortare än dörrstationens SIP-ringtid, efter vilken den ger upp.",
+                    "voicemail_tts": "Text-till-tal-entiteten som säger hälsningen.",
+                    "voicemail_greeting": "Det besökaren hör före tonen. Tomt: bara tonen."
+                }
+            }
+        },
+        "error": {
+            "aiortc_not_installed": "Home Assistant kunde inte installera aiortc (loggen visar varför): behåll standardvalen.",
+            "voicemail_needs_tts": "Välj rösten som säger hälsningen.",
+            "voicemail_delay_too_long": "Röstbrevlådan måste svara minst {margin} s innan dörrstationen slutar ringa Home Assistant, efter {ring_time} s (dess SIP-ringtid): sänk fördröjningen eller höj SIP-ringtiden."
+        }
+    },
+    "selector": {
+        "rtp_parser": {
+            "options": {
+                "stdlib": "Pythons standardbibliotek (standard)",
+                "aiortc": "aiortc"
+            }
+        },
+        "video_source": {
+            "options": {
+                "pyav": "PyAV (standard)",
+                "aiortc": "aiortc"
+            }
+        }
+    }
+}

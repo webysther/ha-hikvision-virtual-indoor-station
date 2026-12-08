@@ -1,0 +1,790 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "Dodaj stację drzwiową",
+                "description": "Adres stacji drzwiowej i konto na niej (wystarczy konto admin). Następnie skieruj jej linię VoIP na Home Assistant, jak opisuje README, aby przycisk wywołania dzwonił tutaj.",
+                "data": {
+                    "host": "Host",
+                    "username": "Nazwa użytkownika",
+                    "password": "Hasło"
+                },
+                "data_description": {
+                    "host": "Adres IP lub nazwa stacji drzwiowej w Twojej sieci.",
+                    "username": "Konto interfejsu WWW stacji drzwiowej.",
+                    "password": "Hasło do tego konta."
+                }
+            },
+            "reauth_confirm": {
+                "title": "Zaloguj się ponownie do stacji drzwiowej",
+                "description": "Stacja drzwiowa pod adresem {host} odrzuciła zapisane konto.",
+                "data": {
+                    "username": "Nazwa użytkownika",
+                    "password": "Hasło"
+                },
+                "data_description": {
+                    "username": "Konto interfejsu WWW stacji drzwiowej.",
+                    "password": "Nowe hasło do tego konta."
+                }
+            },
+            "reconfigure": {
+                "title": "Zmień stację drzwiową",
+                "description": "Nowy adres lub konto stacji drzwiowej. Musi to być ta sama stacja drzwiowa.",
+                "data": {
+                    "host": "Host",
+                    "username": "Nazwa użytkownika",
+                    "password": "Hasło"
+                },
+                "data_description": {
+                    "host": "Adres IP lub nazwa stacji drzwiowej w Twojej sieci.",
+                    "username": "Konto interfejsu WWW stacji drzwiowej.",
+                    "password": "Hasło do tego konta."
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "Stacja drzwiowa nie odpowiedziała. Sprawdź jej adres i czy Home Assistant ma do niej dostęp.",
+            "invalid_auth": "Stacja drzwiowa odrzuciła nazwę użytkownika lub hasło.",
+            "locked_out": "Stacja drzwiowa zablokowała konto po nieudanych logowaniach. Poczekaj na odblokowanie i spróbuj ponownie.",
+            "not_door_station": "To urządzenie odpowiada, ale nie jest stacją drzwiową wideodomofonu.",
+            "not_isapi": "To urządzenie nie obsługuje Hikvision ISAPI.",
+            "unknown": "Nieoczekiwany błąd."
+        },
+        "abort": {
+            "already_configured": "Ta stacja drzwiowa jest już dodana.",
+            "reauth_successful": "Zalogowano ponownie.",
+            "wrong_device": "To inna stacja drzwiowa niż ta z tego wpisu.",
+            "reconfigure_successful": "Stacja drzwiowa została zmieniona."
+        }
+    },
+    "config_subentries": {
+        "extension": {
+            "entry_type": "Aplikacja mobilna",
+            "initiate_flow": {
+                "user": "Dodaj aplikację mobilną",
+                "reconfigure": "Zmień aplikację mobilną"
+            },
+            "step": {
+                "user": {
+                    "title": "Dodaj aplikację mobilną",
+                    "description": "Urządzenie z aplikacją Home Assistant (Mobile App) dzwoni razem ze stacją drzwiową: powiadomienie pokazuje drzwi i pozwala odebrać, odrzucić połączenie lub otworzyć drzwi.",
+                    "data": {
+                        "device_id": "Aplikacja mobilna",
+                        "do_not_disturb": "Nie przeszkadzać",
+                        "open_door": "Może otwierać drzwi"
+                    },
+                    "data_description": {
+                        "device_id": "Urządzenie z aplikacją Home Assistant (Mobile App).",
+                        "do_not_disturb": "Aplikacja mobilna nie dostaje powiadomień, gdy dzwoni ta stacja drzwiowa.",
+                        "open_door": "Powiadomienie ma przycisk otwierający drzwi."
+                    }
+                },
+                "reconfigure": {
+                    "title": "Zmień aplikację mobilną",
+                    "description": "Co robi ta aplikacja mobilna, gdy dzwoni stacja drzwiowa.",
+                    "data": {
+                        "do_not_disturb": "Nie przeszkadzać",
+                        "open_door": "Może otwierać drzwi"
+                    },
+                    "data_description": {
+                        "do_not_disturb": "Aplikacja mobilna nie dostaje powiadomień, gdy dzwoni ta stacja drzwiowa.",
+                        "open_door": "Powiadomienie ma przycisk otwierający drzwi."
+                    }
+                }
+            },
+            "abort": {
+                "already_configured": "Ta aplikacja mobilna już dzwoni razem z tą stacją drzwiową.",
+                "reconfigure_successful": "Aplikacja mobilna została zmieniona."
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "sip_registered": {
+                "name": "VoIP"
+            },
+            "motion": {
+                "name": "Ruch"
+            },
+            "wired_network": {
+                "name": "Sieć przewodowa"
+            },
+            "hik_connect": {
+                "name": "Hik-Connect"
+            }
+        },
+        "button": {
+            "open_door": {
+                "name": "Otwórz drzwi"
+            },
+            "open_door_numbered": {
+                "name": "Otwórz drzwi {door}"
+            },
+            "answer": {
+                "name": "Odbierz"
+            },
+            "hang_up": {
+                "name": "Rozłącz"
+            },
+            "reject": {
+                "name": "Odrzuć"
+            }
+        },
+        "camera": {
+            "main_stream": {
+                "name": "Strumień główny"
+            },
+            "sub_stream": {
+                "name": "Strumień pomocniczy"
+            },
+            "third_stream": {
+                "name": "Strumień trzeci"
+            },
+            "stream": {
+                "name": "Strumień {stream}"
+            }
+        },
+        "event": {
+            "doorbell": {
+                "name": "Dzwonek do drzwi",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "ring": "Dzwoni",
+                            "answered": "Odebrane",
+                            "rejected": "Odrzucone",
+                            "missed": "Nieodebrane",
+                            "ended": "Zakończone",
+                            "voicemail": "Pozostawiono wiadomość"
+                        }
+                    }
+                }
+            },
+            "access": {
+                "name": "Dostęp",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "card": "Otwarte kartą",
+                            "password": "Otwarte hasłem",
+                            "exit_button": "Przycisk wyjścia",
+                            "remote": "Otwarte zdalnie",
+                            "indoor_station": "Otwarte ze stacji wewnętrznej",
+                            "held_open": "Przytrzymane otwarte",
+                            "forced_open": "Otwarte siłą",
+                            "not_closed": "Niezamknięte",
+                            "open_too_long": "Otwarte zbyt długo",
+                            "tamper": "Sabotaż"
+                        }
+                    },
+                    "door": {
+                        "name": "Drzwi"
+                    }
+                }
+            }
+        },
+        "image": {
+            "visits_by_hour": {
+                "name": "Wizyty według godzin"
+            },
+            "visits_by_day": {
+                "name": "Wizyty według dni"
+            },
+            "motion_by_hour": {
+                "name": "Ruch według godzin"
+            },
+            "motion_by_day": {
+                "name": "Ruch według dni"
+            },
+            "screen_picture": {
+                "name": "Wyświetlany obraz"
+            }
+        },
+        "number": {
+            "microphone_volume": {
+                "name": "Głośność mikrofonu"
+            },
+            "speaker_volume": {
+                "name": "Głośność głośnika"
+            },
+            "talk_volume": {
+                "name": "Głośność rozmowy"
+            },
+            "open_time": {
+                "name": "Czas otwarcia drzwi"
+            },
+            "open_time_numbered": {
+                "name": "Czas otwarcia drzwi {door}"
+            },
+            "talk_time": {
+                "name": "Maksymalny czas rozmowy"
+            },
+            "max_ring_time": {
+                "name": "Maksymalny czas dzwonienia"
+            },
+            "message_time": {
+                "name": "Maksymalny czas wiadomości"
+            },
+            "voip_ring_time": {
+                "name": "Czas dzwonienia SIP"
+            },
+            "motion_sensitivity": {
+                "name": "Czułość wykrywania ruchu"
+            },
+            "day_night_sensitivity": {
+                "name": "Czułość dzień/noc"
+            },
+            "brightness": {
+                "name": "Jasność"
+            },
+            "contrast": {
+                "name": "Kontrast"
+            },
+            "saturation": {
+                "name": "Nasycenie"
+            },
+            "sharpness": {
+                "name": "Ostrość"
+            },
+            "wdr_level": {
+                "name": "Poziom WDR"
+            },
+            "screen_brightness": {
+                "name": "Jasność"
+            },
+            "call_button_number": {
+                "name": "Numer przycisku wywołania"
+            },
+            "call_button_number_numbered": {
+                "name": "Numer przycisku wywołania {button}"
+            },
+            "main_stream_keyframe_interval": {
+                "name": "Interwał I-frame strumienia głównego",
+                "unit_of_measurement": "klatek"
+            },
+            "sub_stream_keyframe_interval": {
+                "name": "Interwał I-frame strumienia pomocniczego",
+                "unit_of_measurement": "klatek"
+            },
+            "main_stream_max_bitrate": {
+                "name": "Maksymalna przepływność strumienia głównego"
+            },
+            "sub_stream_max_bitrate": {
+                "name": "Maksymalna przepływność strumienia pomocniczego"
+            }
+        },
+        "select": {
+            "day_night": {
+                "name": "Tryb dzień/noc",
+                "state": {
+                    "day": "Dzień",
+                    "night": "Noc",
+                    "auto": "Auto",
+                    "schedule": "Według harmonogramu"
+                }
+            },
+            "wdr": {
+                "name": "WDR",
+                "state": {
+                    "close": "Wył.",
+                    "open": "Wł.",
+                    "auto": "Auto"
+                }
+            },
+            "blc_area": {
+                "name": "Obszar kompensacji tylnego światła",
+                "state": {
+                    "up": "Góra",
+                    "down": "Dół",
+                    "left": "Lewo",
+                    "right": "Prawo",
+                    "center": "Środek"
+                }
+            },
+            "power_line_frequency": {
+                "name": "Częstotliwość sieci zasilającej",
+                "state": {
+                    "50hz": "50 Hz",
+                    "60hz": "60 Hz"
+                }
+            },
+            "door_voice_prompt_type": {
+                "name": "Komunikat głosowy drzwi",
+                "state": {
+                    "long": "Długi",
+                    "short": "Krótki",
+                    "doorisopen": "„Drzwi są otwarte”"
+                }
+            },
+            "home_screen": {
+                "name": "Strona główna",
+                "state": {
+                    "dial": "Wybieranie numeru",
+                    "contacts": "Kontakty",
+                    "callbutton": "Przycisk wywołania",
+                    "card": "Przyłóż kartę"
+                }
+            },
+            "screen_theme": {
+                "name": "Motyw",
+                "state": {
+                    "dark": "Ciemny",
+                    "light": "Jasny"
+                }
+            },
+            "main_stream_video_codec": {
+                "name": "Kodek wideo strumienia głównego"
+            },
+            "main_stream_resolution": {
+                "name": "Rozdzielczość strumienia głównego"
+            },
+            "main_stream_frame_rate": {
+                "name": "Liczba klatek strumienia głównego"
+            },
+            "main_stream_bitrate_control": {
+                "name": "Kontrola przepływności strumienia głównego",
+                "state": {
+                    "vbr": "Zmienna",
+                    "cbr": "Stała"
+                }
+            },
+            "main_stream_video_quality": {
+                "name": "Jakość wideo strumienia głównego",
+                "state": {
+                    "1": "Najniższa",
+                    "20": "Niższa",
+                    "40": "Niska",
+                    "60": "Średnia",
+                    "80": "Wyższa",
+                    "100": "Najwyższa"
+                }
+            },
+            "main_stream_audio_codec": {
+                "name": "Kodek audio strumienia głównego"
+            },
+            "sub_stream_video_codec": {
+                "name": "Kodek wideo strumienia pomocniczego"
+            },
+            "sub_stream_resolution": {
+                "name": "Rozdzielczość strumienia pomocniczego"
+            },
+            "sub_stream_frame_rate": {
+                "name": "Liczba klatek strumienia pomocniczego"
+            },
+            "sub_stream_bitrate_control": {
+                "name": "Kontrola przepływności strumienia pomocniczego",
+                "state": {
+                    "vbr": "Zmienna",
+                    "cbr": "Stała"
+                }
+            },
+            "sub_stream_video_quality": {
+                "name": "Jakość wideo strumienia pomocniczego",
+                "state": {
+                    "1": "Najniższa",
+                    "20": "Niższa",
+                    "40": "Niska",
+                    "60": "Średnia",
+                    "80": "Wyższa",
+                    "100": "Najwyższa"
+                }
+            },
+            "sub_stream_audio_codec": {
+                "name": "Kodek audio strumienia pomocniczego"
+            },
+            "screen_picture": {
+                "name": "Wyświetlany obraz"
+            },
+            "button_backlight": {
+                "name": "Podświetlenie przycisków",
+                "state": {
+                    "on": "Wł.",
+                    "off": "Wył.",
+                    "auto": "Automatycznie",
+                    "custom": "W wybranych godzinach"
+                }
+            }
+        },
+        "sensor": {
+            "call": {
+                "name": "Połączenie",
+                "state": {
+                    "idle": "Bezczynne",
+                    "ringing": "Dzwoni",
+                    "answered": "Rozmowa",
+                    "voicemail": "Poczta głosowa"
+                }
+            },
+            "visits": {
+                "name": "Wizyty"
+            },
+            "missed_visits": {
+                "name": "Nieodebrane wizyty"
+            },
+            "motion_events": {
+                "name": "Zdarzenia ruchu"
+            },
+            "output": {
+                "name": "Wyjście {output}",
+                "state": {
+                    "electric_lock": "Elektrozamek",
+                    "doorbell": "Dzwonek do drzwi",
+                    "disabled": "Wyłączone",
+                    "other": "Inne"
+                }
+            },
+            "input": {
+                "name": "Wejście {input}",
+                "state": {
+                    "door_contact": "Kontaktron drzwi",
+                    "exit_button": "Przycisk wyjścia",
+                    "disabled": "Wyłączone",
+                    "other": "Inne"
+                }
+            },
+            "cpu_usage": {
+                "name": "Użycie procesora"
+            },
+            "video_sessions": {
+                "name": "Sesje wideo"
+            },
+            "clock_offset": {
+                "name": "Przesunięcie zegara"
+            },
+            "persons": {
+                "name": "Osoby"
+            },
+            "persons_capacity": {
+                "name": "Limit osób"
+            },
+            "cards": {
+                "name": "Karty"
+            },
+            "cards_capacity": {
+                "name": "Limit kart"
+            },
+            "fingerprints": {
+                "name": "Odciski palców"
+            },
+            "fingerprints_capacity": {
+                "name": "Limit odcisków palców"
+            },
+            "access_log_entries": {
+                "name": "Wpisy dziennika dostępu"
+            },
+            "access_log_capacity": {
+                "name": "Pojemność dziennika dostępu"
+            },
+            "linked_door_stations_online": {
+                "name": "Połączone stacje drzwiowe online"
+            },
+            "linked_door_stations_offline": {
+                "name": "Połączone stacje drzwiowe offline"
+            },
+            "linked_indoor_stations_online": {
+                "name": "Połączone stacje wewnętrzne online"
+            },
+            "linked_indoor_stations_offline": {
+                "name": "Połączone stacje wewnętrzne offline"
+            },
+            "model": {
+                "name": "Model"
+            },
+            "serial_number": {
+                "name": "Numer seryjny"
+            },
+            "firmware": {
+                "name": "Oprogramowanie układowe"
+            }
+        },
+        "switch": {
+            "door_voice_prompt": {
+                "name": "Komunikat głosowy przy otwarciu drzwi"
+            },
+            "motion_detection": {
+                "name": "Wykrywanie ruchu"
+            },
+            "blc": {
+                "name": "Kompensacja tylnego światła"
+            },
+            "keypad_tone": {
+                "name": "Dźwięk klawiszy"
+            },
+            "screen_text_shown": {
+                "name": "Pokaż tekst"
+            },
+            "hold_open": {
+                "name": "Przytrzymaj drzwi otwarte"
+            },
+            "hold_open_numbered": {
+                "name": "Przytrzymaj drzwi {door} otwarte"
+            },
+            "date_overlay": {
+                "name": "Data na wideo"
+            },
+            "name_overlay": {
+                "name": "Nazwa na wideo"
+            },
+            "do_not_disturb": {
+                "name": "Nie przeszkadzać"
+            }
+        },
+        "text": {
+            "screen_text": {
+                "name": "Tekst"
+            }
+        }
+    },
+    "exceptions": {
+        "answer_failed": {
+            "message": "Nie udało się odebrać połączenia: {error}"
+        },
+        "auth_failed": {
+            "message": "Stacja drzwiowa odrzuciła konto: {error}"
+        },
+        "call_gone": {
+            "message": "Połączenie odebrano gdzie indziej albo już się zakończyło."
+        },
+        "cannot_connect": {
+            "message": "Stacja drzwiowa nie odpowiedziała: {error}"
+        },
+        "no_answered_call": {
+            "message": "Nie trwa żadna rozmowa."
+        },
+        "no_ringing_call": {
+            "message": "Nie ma połączenia przychodzącego."
+        },
+        "no_sip": {
+            "message": "Serwer SIP nie działa."
+        },
+        "not_door_station": {
+            "message": "Urządzenie pod tym adresem nie jest już stacją drzwiową wideodomofonu."
+        },
+        "open_door_failed": {
+            "message": "Stacja drzwiowa nie otworzyła drzwi {door}: {error}"
+        },
+        "sip_port_in_use": {
+            "message": "Port SIP {port} jest zajęty ({error}). Nasłuchuje na nim inny serwer SIP albo integracja Voice over IP: zatrzymaj go, aby stacje drzwiowe mogły dzwonić do Home Assistant."
+        },
+        "wrong_device": {
+            "message": "Pod adresem {host} jest teraz inna stacja drzwiowa: skonfiguruj wpis ponownie z adresem tej stacji."
+        },
+        "not_a_lock": {
+            "message": "Drzwi {door} się nie otwierają: ich wyjście nie steruje zamkiem ({use}). Ustaw je na Electric Lock w interfejsie WWW stacji drzwiowej (Access Control → I/O Settings)."
+        },
+        "setting_failed": {
+            "message": "Stacja drzwiowa nie przyjęła zmiany: {error}"
+        },
+        "screen_failed": {
+            "message": "Ekran dotykowy nie przyjął zmiany: {error}"
+        },
+        "picture_refused": {
+            "message": "Stacja drzwiowa odrzuciła obraz ({error})"
+        },
+        "no_screen": {
+            "message": "Urządzenie {name} nie ma ekranu dotykowego"
+        },
+        "screen_full": {
+            "message": "Ekran dotykowy przechowuje już maksymalną liczbę obrazów ({max}): najpierw usuń jeden"
+        },
+        "path_not_allowed": {
+            "message": "Home Assistant nie może odczytać {path}: dodaj ten folder do allowlist_external_dirs"
+        },
+        "picture_unreadable": {
+            "message": "{path} nie jest obrazem, który ekran dotykowy może wyświetlić: {error}"
+        },
+        "no_ringback": {
+            "message": "Urządzenie {name} nie obsługuje melodii oczekiwania"
+        },
+        "ringback_failed": {
+            "message": "Stacja drzwiowa nie przyjęła melodii oczekiwania: {error}"
+        },
+        "sound_unreadable": {
+            "message": "{path} nie jest dźwiękiem, który stacja drzwiowa może odtworzyć: {error}"
+        },
+        "unknown_picture": {
+            "message": "Ekran dotykowy nie przechowuje obrazu o nazwie {picture}"
+        },
+        "hold_door_failed": {
+            "message": "Stacja drzwiowa nie zmieniła stanu drzwi {door}: {error}"
+        }
+    },
+    "issues": {
+        "door_unheard": {
+            "title": "{name} nie dzwoni do Home Assistant",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Skieruj linię VoIP {name} na Home Assistant",
+                        "description": "Home Assistant nie słyszy linii VoIP {name} od ponad 11 minut, więc przycisk wywołania nie dzwoni tutaj. Obecnie linia rejestruje się w {now}.\n\nWybierz **Zatwierdź**, aby pierwsza linia stacji rejestrowała się w `{address}`, port `{port}`: linia zostanie włączona, a P2P wyłączone. Numer, nazwa, hasło i czas ważności rejestracji linii pozostaną bez zmian (linia bez numeru dostanie `100`). Czujnik rejestracji SIP włączy się, gdy stacja drzwiowa się zarejestruje.\n\nLokale stacji drzwiowej nadal wywołują linię przez jej Number Settings, a dźwięk pozostaje bez zmian: tylko G.711 (zobacz sekcję Configuration w README)."
+                    }
+                },
+                "error": {
+                    "not_pointed": "Stacja drzwiowa nie przyjęła zmiany. Spróbuj ponownie lub ustaw linię w jej interfejsie WWW."
+                },
+                "abort": {
+                    "already_pointed": "Linia VoIP {name} już rejestruje się w `{address}`, port `{port}`, i nie dzwoni przez P2P. Sprawdź, czy port UDP {port} jest otwarty między nimi i czy linia jest zarejestrowana w interfejsie WWW stacji drzwiowej.",
+                    "no_voip_line": "{name}: brak standardowego SIP — oprogramowanie układowe nie ma linii VoIP, którą można skierować na Home Assistant.",
+                    "cannot_connect": "{name} nie odpowiada. Spróbuj ponownie, gdy urządzenie będzie dostępne.",
+                    "not_loaded": "Stacja drzwiowa nie jest skonfigurowana. Spróbuj ponownie, gdy będzie."
+                }
+            }
+        },
+        "phone_gone": {
+            "title": "Aplikacja mobilna dla {name} zniknęła z Home Assistant",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Usuń {phone} z {name}",
+                        "description": "Aplikacja mobilna {phone}, abonent {name}, nie jest już urządzeniem Home Assistant (aplikację usunięto lub wylogowano się z niej), więc nie może dzwonić.\n\nWybierz **Zatwierdź**, aby usunąć ją z {name}. Gdy aplikacja wróci, dodaj ją ponownie przez **Dodaj aplikację mobilną**."
+                    }
+                }
+            }
+        },
+        "aiortc_not_installed": {
+            "title": "{name} obsługuje połączenia bez aiortc",
+            "description": "Opcje {name} wybierają aiortc, którego Home Assistant nie mógł zainstalować, więc na razie połączenia są obsługiwane przez ustawienia domyślne. Przyczyna jest w dzienniku.\n\nUruchom ponownie Home Assistant, aby spróbować jeszcze raz, albo wybierz ustawienia domyślne w opcjach {name} (**Konfiguruj** na stronie integracji); wtedy ten problem zniknie."
+        },
+        "clock_off": {
+            "title": "Zegar {name} pokazuje zły czas",
+            "description": "Zegar {name} różni się od zegara Home Assistant o {minutes} min. Według niego stacja drzwiowa oznacza czas w dzienniku dostępu, na zrzutach i w dacie na wideo.\n\nW jej interfejsie WWW, w ustawieniach czasu, włącz synchronizację przez NTP z dostępnym dla niej serwerem czasu (Twój router lub `pool.ntp.org`) i ustaw swoją strefę czasową. Problem zniknie w ciągu 5 minut od poprawienia zegara."
+        },
+        "voip_not_first": {
+            "title": "{name} dzwoni do Home Assistant z opóźnieniem",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Dzwoń najpierw do Home Assistant na {name}",
+                        "description": "Przycisk {name} wywołuje odbiorców według priorytetów, a linia VoIP, która dzwoni do Home Assistant, nie jest w pierwszym z nich: dzwoni dopiero wtedy, gdy odbiorcy przed nią nie odebrali w swoim limicie czasu (domyślnie 60 sekund), a gość czeka.\n\nWybierz **Zatwierdź**, aby umieścić linię VoIP w pierwszym priorytecie Call Priority. Odbiorcy, którzy już tam są, zostają i dzwonią razem z Home Assistant; limity czasu pozostają bez zmian."
+                    }
+                },
+                "error": {
+                    "not_changed": "Stacja drzwiowa nie przyjęła zmiany. Spróbuj ponownie lub zmień Call Priority w jej interfejsie WWW."
+                },
+                "abort": {
+                    "already_first": "{name} już dzwoni najpierw na linię VoIP.",
+                    "no_voip_priority": "Żaden priorytet {name} nie wywołuje linii VoIP: dodaj ją do Call Priority w interfejsie WWW.",
+                    "cannot_connect": "{name} nie odpowiada. Spróbuj ponownie, gdy urządzenie będzie dostępne.",
+                    "not_loaded": "Stacja drzwiowa nie jest skonfigurowana. Spróbuj ponownie, gdy będzie."
+                }
+            }
+        }
+    },
+    "device": {
+        "touch_screen": {
+            "name": "Ekran dotykowy {name}"
+        },
+        "phone": {
+            "name": "{phone} dla {name}"
+        }
+    },
+    "services": {
+        "add_screen_picture": {
+            "name": "Dodaj obraz do ekranu dotykowego",
+            "description": "Wysyła obraz na ekran dotykowy stacji drzwiowej, który pokazuje go, gdy nikt nie używa ekranu. Obraz jest zamieniany na JPG dopasowany do ekranu.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Stacja drzwiowa",
+                    "description": "Stacja drzwiowa, na której ekran dotykowy trafia obraz."
+                },
+                "file": {
+                    "name": "Plik",
+                    "description": "Ścieżka do obrazu w folderze, który Home Assistant może odczytać (allowlist_external_dirs, który obejmuje /config/www)."
+                },
+                "name": {
+                    "name": "Nazwa",
+                    "description": "Nazwa, pod którą obraz jest przechowywany: litery i cyfry. Jeśli pominięta, używana jest nazwa pliku."
+                },
+                "show": {
+                    "name": "Pokaż",
+                    "description": "Od razu pokaż obraz na ekranie."
+                }
+            }
+        },
+        "remove_screen_picture": {
+            "name": "Usuń obraz z ekranu dotykowego",
+            "description": "Usuwa obraz przechowywany na ekranie dotykowym stacji drzwiowej.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Stacja drzwiowa",
+                    "description": "Stacja drzwiowa, której ekran dotykowy przechowuje obraz."
+                },
+                "picture": {
+                    "name": "Obraz",
+                    "description": "Nazwa obrazu, tak jak wymienia ją encja „Wyświetlany obraz” ekranu dotykowego."
+                }
+            }
+        },
+        "set_ringback_tone": {
+            "name": "Ustaw melodię oczekiwania",
+            "description": "Sprawia, że plik dźwiękowy jest tym, co słyszą goście, gdy stacja drzwiowa dzwoni, zamiast jej własnego sygnału. Plik jest zamieniany na WAV akceptowany przez stację drzwiową i przycinany do jej limitu (około 50 sekund).",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Stacja drzwiowa",
+                    "description": "Stacja drzwiowa, której melodia oczekiwania się zmienia."
+                },
+                "file": {
+                    "name": "Plik",
+                    "description": "Ścieżka do dźwięku (MP3, WAV, OGG...) w folderze, który Home Assistant może odczytać (allowlist_external_dirs, który obejmuje /config/www)."
+                },
+                "name": {
+                    "name": "Nazwa",
+                    "description": "Nazwa, pod którą melodia jest przechowywana: litery, cyfry, - i _. Jeśli pominięta, używana jest nazwa pliku."
+                }
+            }
+        },
+        "remove_ringback_tone": {
+            "name": "Usuń melodię oczekiwania",
+            "description": "Usuwa melodię oczekiwania ustawioną na stacji drzwiowej: znów dzwoni własnym sygnałem.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Stacja drzwiowa",
+                    "description": "Stacja drzwiowa, której melodia oczekiwania jest usuwana."
+                }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Połączenia i poczta głosowa",
+                "description": "Co odczytuje dźwięk i wideo połączeń tej stacji drzwiowej, oraz jej poczta głosowa. Ustawienia domyślne korzystają z tego, co zawiera Home Assistant; wybranie aiortc go instaluje. Zmiana obowiązuje od następnego połączenia: trwające połączenie biegnie dalej.",
+                "data": {
+                    "rtp_parser": "Dźwięk połączenia",
+                    "video_source": "Wideo połączenia",
+                    "voicemail": "Poczta głosowa",
+                    "voicemail_delay": "Odbierz po",
+                    "voicemail_tts": "Głos powitania",
+                    "voicemail_greeting": "Powitanie"
+                },
+                "data_description": {
+                    "rtp_parser": "Co odczytuje pakiety dźwięku z drzwi podczas połączenia.",
+                    "video_source": "Co odbiera wideo z drzwi podczas połączenia, gdy karta poprosi o nie przy odbieraniu (`video: sip`).",
+                    "voicemail": "Home Assistant odbiera dzwonek, którego nikt nie odebrał, odtwarza powitanie i sygnał, po czym nagrywa wiadomość gościa (maksymalnie 30 s) w Media, gdzie jest przechowywana 8 tygodni. Nagrywanie gości może wymagać ich zgody w Twoim kraju: zobacz README.",
+                    "voicemail_delay": "Ile sekund dzwonią drzwi, zanim Home Assistant odbierze: mniej niż czas dzwonienia SIP stacji drzwiowej, po którym przestaje ona dzwonić.",
+                    "voicemail_tts": "Encja zamiany tekstu na mowę (TTS), która wypowiada powitanie.",
+                    "voicemail_greeting": "Co gość słyszy przed sygnałem. Puste: tylko sygnał."
+                }
+            }
+        },
+        "error": {
+            "aiortc_not_installed": "Home Assistant nie mógł zainstalować aiortc (przyczyna jest w dzienniku): zostaw ustawienia domyślne.",
+            "voicemail_needs_tts": "Wybierz głos, który wypowiada powitanie.",
+            "voicemail_delay_too_long": "Poczta głosowa musi odebrać co najmniej {margin} s przed tym, jak stacja drzwiowa przestanie dzwonić do Home Assistant, czyli po {ring_time} s (jej czas dzwonienia SIP): zmniejsz opóźnienie albo wydłuż czas dzwonienia SIP."
+        }
+    },
+    "selector": {
+        "rtp_parser": {
+            "options": {
+                "stdlib": "Biblioteka standardowa Pythona (domyślnie)",
+                "aiortc": "aiortc"
+            }
+        },
+        "video_source": {
+            "options": {
+                "pyav": "PyAV (domyślnie)",
+                "aiortc": "aiortc"
+            }
+        }
+    }
+}

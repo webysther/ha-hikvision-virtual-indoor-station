@@ -1,0 +1,790 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "添加门口机",
+                "description": "填写门口机的地址和一个账户（管理员账户即可）。然后按 README 中的说明，将它的 VoIP 线路指向 Home Assistant，这样按下门口机的按键就会呼叫到这里。",
+                "data": {
+                    "host": "主机",
+                    "username": "用户名",
+                    "password": "密码"
+                },
+                "data_description": {
+                    "host": "门口机在你网络中的 IP 地址或主机名。",
+                    "username": "门口机网页的账户。",
+                    "password": "该账户的密码。"
+                }
+            },
+            "reauth_confirm": {
+                "title": "重新登录门口机",
+                "description": "位于 {host} 的门口机拒绝了已保存的账户。",
+                "data": {
+                    "username": "用户名",
+                    "password": "密码"
+                },
+                "data_description": {
+                    "username": "门口机网页的账户。",
+                    "password": "该账户的新密码。"
+                }
+            },
+            "reconfigure": {
+                "title": "更改门口机",
+                "description": "门口机的新地址或新账户。必须是同一台门口机。",
+                "data": {
+                    "host": "主机",
+                    "username": "用户名",
+                    "password": "密码"
+                },
+                "data_description": {
+                    "host": "门口机在你网络中的 IP 地址或主机名。",
+                    "username": "门口机网页的账户。",
+                    "password": "该账户的密码。"
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "门口机没有响应。请检查它的地址，以及 Home Assistant 能否访问它。",
+            "invalid_auth": "门口机拒绝了用户名或密码。",
+            "locked_out": "多次登录失败后，门口机锁定了该账户。请等待解锁后再试。",
+            "not_door_station": "该设备有响应，但它不是可视门口机。",
+            "not_isapi": "该设备不支持海康威视 ISAPI。",
+            "unknown": "意外错误。"
+        },
+        "abort": {
+            "already_configured": "此门口机已添加。",
+            "reauth_successful": "已重新登录。",
+            "wrong_device": "这是另一台门口机，不是此条目对应的那台。",
+            "reconfigure_successful": "门口机已更改。"
+        }
+    },
+    "config_subentries": {
+        "extension": {
+            "entry_type": "移动应用",
+            "initiate_flow": {
+                "user": "添加移动应用",
+                "reconfigure": "更改移动应用"
+            },
+            "step": {
+                "user": {
+                    "title": "添加移动应用",
+                    "description": "装有 Home Assistant 应用（Mobile App）的设备会随门口机一起响铃：通知中显示门口画面，并可接听、拒接或开门。",
+                    "data": {
+                        "device_id": "移动应用",
+                        "do_not_disturb": "免打扰",
+                        "open_door": "允许开门"
+                    },
+                    "data_description": {
+                        "device_id": "装有 Home Assistant 应用（Mobile App）的设备。",
+                        "do_not_disturb": "此门口机响铃时，不通知该移动应用。",
+                        "open_door": "通知中带有开门按钮。"
+                    }
+                },
+                "reconfigure": {
+                    "title": "更改移动应用",
+                    "description": "门口机响铃时，此移动应用如何响应。",
+                    "data": {
+                        "do_not_disturb": "免打扰",
+                        "open_door": "允许开门"
+                    },
+                    "data_description": {
+                        "do_not_disturb": "此门口机响铃时，不通知该移动应用。",
+                        "open_door": "通知中带有开门按钮。"
+                    }
+                }
+            },
+            "abort": {
+                "already_configured": "此移动应用已随该门口机响铃。",
+                "reconfigure_successful": "移动应用已更改。"
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "sip_registered": {
+                "name": "VoIP"
+            },
+            "motion": {
+                "name": "移动"
+            },
+            "wired_network": {
+                "name": "有线网络"
+            },
+            "hik_connect": {
+                "name": "Hik-Connect"
+            }
+        },
+        "button": {
+            "open_door": {
+                "name": "开门"
+            },
+            "open_door_numbered": {
+                "name": "开门 {door}"
+            },
+            "answer": {
+                "name": "接听"
+            },
+            "hang_up": {
+                "name": "挂断"
+            },
+            "reject": {
+                "name": "拒接"
+            }
+        },
+        "camera": {
+            "main_stream": {
+                "name": "主码流"
+            },
+            "sub_stream": {
+                "name": "子码流"
+            },
+            "third_stream": {
+                "name": "第三码流"
+            },
+            "stream": {
+                "name": "码流 {stream}"
+            }
+        },
+        "event": {
+            "doorbell": {
+                "name": "门铃",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "ring": "正在呼叫",
+                            "answered": "已接听",
+                            "rejected": "已拒接",
+                            "missed": "未接",
+                            "ended": "已结束",
+                            "voicemail": "已留言"
+                        }
+                    }
+                }
+            },
+            "access": {
+                "name": "门禁",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "card": "刷卡开门",
+                            "password": "密码开门",
+                            "exit_button": "出门按钮",
+                            "remote": "远程开门",
+                            "indoor_station": "室内机开门",
+                            "held_open": "门常开",
+                            "forced_open": "强行开门",
+                            "not_closed": "门未关",
+                            "open_too_long": "开门超时",
+                            "tamper": "防拆报警"
+                        }
+                    },
+                    "door": {
+                        "name": "门"
+                    }
+                }
+            }
+        },
+        "image": {
+            "visits_by_hour": {
+                "name": "按小时来访"
+            },
+            "visits_by_day": {
+                "name": "按天来访"
+            },
+            "motion_by_hour": {
+                "name": "按小时移动"
+            },
+            "motion_by_day": {
+                "name": "按天移动"
+            },
+            "screen_picture": {
+                "name": "当前图片"
+            }
+        },
+        "number": {
+            "microphone_volume": {
+                "name": "麦克风音量"
+            },
+            "speaker_volume": {
+                "name": "扬声器音量"
+            },
+            "talk_volume": {
+                "name": "通话音量"
+            },
+            "open_time": {
+                "name": "开门时长"
+            },
+            "open_time_numbered": {
+                "name": "门 {door} 开门时长"
+            },
+            "talk_time": {
+                "name": "最长通话时长"
+            },
+            "max_ring_time": {
+                "name": "最长振铃时长"
+            },
+            "message_time": {
+                "name": "最长留言时长"
+            },
+            "voip_ring_time": {
+                "name": "SIP 振铃时长"
+            },
+            "motion_sensitivity": {
+                "name": "移动侦测灵敏度"
+            },
+            "day_night_sensitivity": {
+                "name": "日夜转换灵敏度"
+            },
+            "brightness": {
+                "name": "亮度"
+            },
+            "contrast": {
+                "name": "对比度"
+            },
+            "saturation": {
+                "name": "饱和度"
+            },
+            "sharpness": {
+                "name": "锐度"
+            },
+            "wdr_level": {
+                "name": "WDR 等级"
+            },
+            "screen_brightness": {
+                "name": "亮度"
+            },
+            "call_button_number": {
+                "name": "呼叫按键号码"
+            },
+            "call_button_number_numbered": {
+                "name": "呼叫按键 {button} 号码"
+            },
+            "main_stream_keyframe_interval": {
+                "name": "主码流 I-frame 间隔",
+                "unit_of_measurement": "帧"
+            },
+            "sub_stream_keyframe_interval": {
+                "name": "子码流 I-frame 间隔",
+                "unit_of_measurement": "帧"
+            },
+            "main_stream_max_bitrate": {
+                "name": "主码流码率上限"
+            },
+            "sub_stream_max_bitrate": {
+                "name": "子码流码率上限"
+            }
+        },
+        "select": {
+            "day_night": {
+                "name": "日夜模式",
+                "state": {
+                    "day": "白天",
+                    "night": "夜晚",
+                    "auto": "自动",
+                    "schedule": "定时"
+                }
+            },
+            "wdr": {
+                "name": "WDR",
+                "state": {
+                    "close": "关",
+                    "open": "开",
+                    "auto": "自动"
+                }
+            },
+            "blc_area": {
+                "name": "背光补偿区域",
+                "state": {
+                    "up": "上",
+                    "down": "下",
+                    "left": "左",
+                    "right": "右",
+                    "center": "中"
+                }
+            },
+            "power_line_frequency": {
+                "name": "电源频率",
+                "state": {
+                    "50hz": "50 Hz",
+                    "60hz": "60 Hz"
+                }
+            },
+            "door_voice_prompt_type": {
+                "name": "开门语音提示",
+                "state": {
+                    "long": "长",
+                    "short": "短",
+                    "doorisopen": "“门已开”"
+                }
+            },
+            "home_screen": {
+                "name": "主页",
+                "state": {
+                    "dial": "拨号",
+                    "contacts": "联系人",
+                    "callbutton": "呼叫按键",
+                    "card": "刷卡"
+                }
+            },
+            "screen_theme": {
+                "name": "主题",
+                "state": {
+                    "dark": "深色",
+                    "light": "浅色"
+                }
+            },
+            "main_stream_video_codec": {
+                "name": "主码流视频编码"
+            },
+            "main_stream_resolution": {
+                "name": "主码流分辨率"
+            },
+            "main_stream_frame_rate": {
+                "name": "主码流帧率"
+            },
+            "main_stream_bitrate_control": {
+                "name": "主码流码率类型",
+                "state": {
+                    "vbr": "变码率",
+                    "cbr": "定码率"
+                }
+            },
+            "main_stream_video_quality": {
+                "name": "主码流图像质量",
+                "state": {
+                    "1": "最低",
+                    "20": "较低",
+                    "40": "低",
+                    "60": "中",
+                    "80": "较高",
+                    "100": "最高"
+                }
+            },
+            "main_stream_audio_codec": {
+                "name": "主码流音频编码"
+            },
+            "sub_stream_video_codec": {
+                "name": "子码流视频编码"
+            },
+            "sub_stream_resolution": {
+                "name": "子码流分辨率"
+            },
+            "sub_stream_frame_rate": {
+                "name": "子码流帧率"
+            },
+            "sub_stream_bitrate_control": {
+                "name": "子码流码率类型",
+                "state": {
+                    "vbr": "变码率",
+                    "cbr": "定码率"
+                }
+            },
+            "sub_stream_video_quality": {
+                "name": "子码流图像质量",
+                "state": {
+                    "1": "最低",
+                    "20": "较低",
+                    "40": "低",
+                    "60": "中",
+                    "80": "较高",
+                    "100": "最高"
+                }
+            },
+            "sub_stream_audio_codec": {
+                "name": "子码流音频编码"
+            },
+            "screen_picture": {
+                "name": "当前图片"
+            },
+            "button_backlight": {
+                "name": "按键背光",
+                "state": {
+                    "on": "开",
+                    "off": "关",
+                    "auto": "自动",
+                    "custom": "自定义时段"
+                }
+            }
+        },
+        "sensor": {
+            "call": {
+                "name": "通话",
+                "state": {
+                    "idle": "空闲",
+                    "ringing": "正在呼叫",
+                    "answered": "已接听",
+                    "voicemail": "留言中"
+                }
+            },
+            "visits": {
+                "name": "来访"
+            },
+            "missed_visits": {
+                "name": "未接来访"
+            },
+            "motion_events": {
+                "name": "移动事件"
+            },
+            "output": {
+                "name": "输出 {output}",
+                "state": {
+                    "electric_lock": "电锁",
+                    "doorbell": "门铃",
+                    "disabled": "禁用",
+                    "other": "其他"
+                }
+            },
+            "input": {
+                "name": "输入 {input}",
+                "state": {
+                    "door_contact": "门磁",
+                    "exit_button": "出门按钮",
+                    "disabled": "禁用",
+                    "other": "其他"
+                }
+            },
+            "cpu_usage": {
+                "name": "CPU 使用率"
+            },
+            "video_sessions": {
+                "name": "视频会话"
+            },
+            "clock_offset": {
+                "name": "时钟偏差"
+            },
+            "persons": {
+                "name": "人员"
+            },
+            "persons_capacity": {
+                "name": "人员容量"
+            },
+            "cards": {
+                "name": "卡片"
+            },
+            "cards_capacity": {
+                "name": "卡片容量"
+            },
+            "fingerprints": {
+                "name": "指纹"
+            },
+            "fingerprints_capacity": {
+                "name": "指纹容量"
+            },
+            "access_log_entries": {
+                "name": "门禁记录"
+            },
+            "access_log_capacity": {
+                "name": "门禁记录容量"
+            },
+            "linked_door_stations_online": {
+                "name": "在线的关联门口机"
+            },
+            "linked_door_stations_offline": {
+                "name": "离线的关联门口机"
+            },
+            "linked_indoor_stations_online": {
+                "name": "在线的关联室内机"
+            },
+            "linked_indoor_stations_offline": {
+                "name": "离线的关联室内机"
+            },
+            "model": {
+                "name": "型号"
+            },
+            "serial_number": {
+                "name": "序列号"
+            },
+            "firmware": {
+                "name": "固件"
+            }
+        },
+        "switch": {
+            "door_voice_prompt": {
+                "name": "开门时语音提示"
+            },
+            "motion_detection": {
+                "name": "移动侦测"
+            },
+            "blc": {
+                "name": "背光补偿"
+            },
+            "keypad_tone": {
+                "name": "按键音"
+            },
+            "screen_text_shown": {
+                "name": "显示文字"
+            },
+            "hold_open": {
+                "name": "门常开"
+            },
+            "hold_open_numbered": {
+                "name": "门 {door} 常开"
+            },
+            "date_overlay": {
+                "name": "视频显示日期"
+            },
+            "name_overlay": {
+                "name": "视频显示名称"
+            },
+            "do_not_disturb": {
+                "name": "免打扰"
+            }
+        },
+        "text": {
+            "screen_text": {
+                "name": "文字"
+            }
+        }
+    },
+    "exceptions": {
+        "answer_failed": {
+            "message": "无法接听通话：{error}"
+        },
+        "auth_failed": {
+            "message": "门口机拒绝了该账户：{error}"
+        },
+        "call_gone": {
+            "message": "通话已在别处接听，或已结束。"
+        },
+        "cannot_connect": {
+            "message": "门口机没有响应：{error}"
+        },
+        "no_answered_call": {
+            "message": "当前没有进行中的通话。"
+        },
+        "no_ringing_call": {
+            "message": "当前没有正在呼叫的通话。"
+        },
+        "no_sip": {
+            "message": "SIP 服务器未运行。"
+        },
+        "not_door_station": {
+            "message": "此地址上的设备已不再是可视门口机。"
+        },
+        "open_door_failed": {
+            "message": "门口机未能打开门 {door}：{error}"
+        },
+        "sip_port_in_use": {
+            "message": "SIP 端口 {port} 已被占用（{error}）。另一个 SIP 服务器或 Voice over IP 集成正在监听该端口：请停止它，门口机才能呼叫 Home Assistant。"
+        },
+        "wrong_device": {
+            "message": "{host} 现在连接的是另一台门口机：请用这台门口机的地址重新配置该条目。"
+        },
+        "not_a_lock": {
+            "message": "门 {door} 无法打开：它的输出没有控制门锁（{use}）。请在门口机网页中将其设为 Electric Lock（Access Control → I/O Settings）。"
+        },
+        "setting_failed": {
+            "message": "门口机未接受此更改：{error}"
+        },
+        "screen_failed": {
+            "message": "触摸屏未接受此更改：{error}"
+        },
+        "picture_refused": {
+            "message": "门口机拒绝了该图片（{error}）"
+        },
+        "no_screen": {
+            "message": "{name} 没有触摸屏"
+        },
+        "screen_full": {
+            "message": "触摸屏已存有 {max} 张图片，已达上限：请先删除一张"
+        },
+        "path_not_allowed": {
+            "message": "Home Assistant 无权读取 {path}：请将其所在文件夹加入 allowlist_external_dirs"
+        },
+        "picture_unreadable": {
+            "message": "{path} 不是触摸屏可以显示的图片：{error}"
+        },
+        "no_ringback": {
+            "message": "{name} 不支持回铃音"
+        },
+        "ringback_failed": {
+            "message": "门口机未接受该回铃音：{error}"
+        },
+        "sound_unreadable": {
+            "message": "{path} 不是门口机可以播放的声音：{error}"
+        },
+        "unknown_picture": {
+            "message": "触摸屏上没有名为 {picture} 的图片"
+        },
+        "hold_door_failed": {
+            "message": "门口机未能更改门 {door}：{error}"
+        }
+    },
+    "issues": {
+        "door_unheard": {
+            "title": "{name} 没有呼叫 Home Assistant",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "将 {name} 的 VoIP 线路指向 Home Assistant",
+                        "description": "Home Assistant 已超过 11 分钟没有收到 {name} 的 VoIP 线路的任何消息，因此按下它的按键不会在这里响铃。该线路目前注册到 {now}。\n\n选择 **提交**，让它的第一条线路注册到 `{address}`、端口 `{port}`：线路将启用，P2P 将关闭。号码、名称、密码和有效期保持不变（没有号码的线路将使用 `100`）。门口机注册成功后，SIP 注册传感器会变为开启。\n\n门口机的各个房间仍通过其 Number Settings 呼叫该线路，音频也保持不变：仅 G.711（见 README 中的 Configuration）。"
+                    }
+                },
+                "error": {
+                    "not_pointed": "门口机未接受此更改。请重试，或在门口机网页中设置该线路。"
+                },
+                "abort": {
+                    "already_pointed": "{name} 的 VoIP 线路已注册到 `{address}`、端口 `{port}`，且不通过 P2P 呼叫。请检查两者之间的 UDP 端口 {port} 是否开放，以及门口机网页中该线路是否已注册。",
+                    "no_voip_line": "{name} 不支持标准 SIP：它的固件没有可指向 Home Assistant 的 VoIP 线路。",
+                    "cannot_connect": "{name} 没有响应。请在它恢复后重试。",
+                    "not_loaded": "门口机尚未设置完成。请在完成后重试。"
+                }
+            }
+        },
+        "phone_gone": {
+            "title": "{name} 的一个移动应用已离开 Home Assistant",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "从 {name} 移除 {phone}",
+                        "description": "移动应用 {phone} 是 {name} 的一个分机，但它已不再是 Home Assistant 的设备（应用已被删除或已退出登录），因此无法响铃。\n\n选择 **提交** 将其从 {name} 移除。应用恢复后，请通过 **添加移动应用** 重新添加。"
+                    }
+                }
+            }
+        },
+        "aiortc_not_installed": {
+            "title": "{name} 在没有 aiortc 的情况下处理通话",
+            "description": "{name} 的选项选择了 aiortc，但 Home Assistant 无法安装它，因此目前通话以默认方式处理。原因见日志。\n\n重启 Home Assistant 以重试，或在 {name} 的选项中改选默认值（集成页面上的 **配置**）；之后此问题会消失。"
+        },
+        "clock_off": {
+            "title": "{name} 的时钟不准",
+            "description": "{name} 的时钟与 Home Assistant 相差 {minutes} 分钟。门口机用它为门禁记录、抓图以及视频上叠加的日期打时间戳。\n\n请在其网页的时间设置中，让它通过 NTP 从可访问的时间服务器（你的路由器，或 `pool.ntp.org`）校时，并选择你所在的时区。时钟正确后 5 分钟内，此问题会消失。"
+        },
+        "voip_not_first": {
+            "title": "{name} 呼叫 Home Assistant 太晚",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "让 {name} 优先呼叫 Home Assistant",
+                        "description": "{name} 的按键按优先级呼叫各个目标，而呼叫 Home Assistant 的 VoIP 线路不在第一优先级中：只有排在前面的目标在超时（默认 60 秒）内无人接听后，它才会响铃，访客只能一直等着。\n\n选择 **提交**，将 VoIP 线路加入其 Call Priority 的第一优先级。已在其中的目标保留不变，并与 Home Assistant 同时响铃；超时设置保持不变。"
+                    }
+                },
+                "error": {
+                    "not_changed": "门口机未接受此更改。请重试，或在门口机网页中更改其 Call Priority。"
+                },
+                "abort": {
+                    "already_first": "{name} 已优先呼叫其 VoIP 线路。",
+                    "no_voip_priority": "{name} 的所有优先级都不呼叫其 VoIP 线路：请在门口机网页中将其加入 Call Priority。",
+                    "cannot_connect": "{name} 没有响应。请在它恢复后重试。",
+                    "not_loaded": "门口机尚未设置完成。请在完成后重试。"
+                }
+            }
+        }
+    },
+    "device": {
+        "touch_screen": {
+            "name": "{name} 触摸屏"
+        },
+        "phone": {
+            "name": "{name} 的 {phone}"
+        }
+    },
+    "services": {
+        "add_screen_picture": {
+            "name": "向触摸屏添加图片",
+            "description": "将一张图片发送到门口机的触摸屏，无人使用屏幕时显示。图片会转换为适合屏幕的 JPG。",
+            "fields": {
+                "config_entry_id": {
+                    "name": "门口机",
+                    "description": "接收图片的触摸屏所属的门口机。"
+                },
+                "file": {
+                    "name": "文件",
+                    "description": "图片的路径，须位于 Home Assistant 可读取的文件夹中（allowlist_external_dirs，其中包括 /config/www）。"
+                },
+                "name": {
+                    "name": "名称",
+                    "description": "保存图片所用的名称，只能包含字母和数字。留空则使用文件名。"
+                },
+                "show": {
+                    "name": "显示",
+                    "description": "立即在屏幕上显示该图片。"
+                }
+            }
+        },
+        "remove_screen_picture": {
+            "name": "从触摸屏删除图片",
+            "description": "删除门口机触摸屏上保存的一张图片。",
+            "fields": {
+                "config_entry_id": {
+                    "name": "门口机",
+                    "description": "保存该图片的触摸屏所属的门口机。"
+                },
+                "picture": {
+                    "name": "图片",
+                    "description": "图片名称，与触摸屏“当前图片”中列出的一致。"
+                }
+            }
+        },
+        "set_ringback_tone": {
+            "name": "设置回铃音",
+            "description": "将一个声音文件设为门口机响铃时访客听到的声音，代替它自带的提示音。文件会转换为门口机可接受的 WAV，并截短以符合其大小限制（约 50 秒）。",
+            "fields": {
+                "config_entry_id": {
+                    "name": "门口机",
+                    "description": "要更改回铃音的门口机。"
+                },
+                "file": {
+                    "name": "文件",
+                    "description": "声音文件的路径（MP3、WAV、OGG...），须位于 Home Assistant 可读取的文件夹中（allowlist_external_dirs，其中包括 /config/www）。"
+                },
+                "name": {
+                    "name": "名称",
+                    "description": "保存提示音所用的名称，只能包含字母、数字、- 和 _。留空则使用文件名。"
+                }
+            }
+        },
+        "remove_ringback_tone": {
+            "name": "移除回铃音",
+            "description": "移除门口机上设置的回铃音：它将重新使用自带的提示音。",
+            "fields": {
+                "config_entry_id": {
+                    "name": "门口机",
+                    "description": "要移除回铃音的门口机。"
+                }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "通话与留言",
+                "description": "选择由什么处理此门口机通话的声音和视频，以及它的留言功能。默认选项使用 Home Assistant 自带的组件；选择 aiortc 会安装它。更改从下一次通话起生效：进行中的通话不受影响。",
+                "data": {
+                    "rtp_parser": "通话声音",
+                    "video_source": "通话视频",
+                    "voicemail": "留言",
+                    "voicemail_delay": "多久后接听",
+                    "voicemail_tts": "问候语音",
+                    "voicemail_greeting": "问候语"
+                },
+                "data_description": {
+                    "rtp_parser": "通话期间由什么读取门口声音的数据包。",
+                    "video_source": "当卡片在接听时请求视频（`video: sip`）时，由什么接收通话中的门口视频。",
+                    "voicemail": "无人接听时，Home Assistant 会接听，播放问候语和提示音，然后将访客的留言（最长 30 秒）录制到媒体中，保留 8 周。在你所在的地区，录制访客可能需要征得其同意：详见 README。",
+                    "voicemail_delay": "门口机响铃多少秒后由 Home Assistant 接听：须小于门口机的 SIP 振铃时长，超过该时长它就会放弃呼叫。",
+                    "voicemail_tts": "朗读问候语的文字转语音实体。",
+                    "voicemail_greeting": "访客在提示音之前听到的内容。留空则只播放提示音。"
+                }
+            }
+        },
+        "error": {
+            "aiortc_not_installed": "Home Assistant 无法安装 aiortc（原因见日志）：请保留默认选项。",
+            "voicemail_needs_tts": "请选择朗读问候语的语音。",
+            "voicemail_delay_too_long": "留言必须在门口机停止呼叫 Home Assistant 之前至少 {margin} 秒接听，门口机会在 {ring_time} 秒（其 SIP 振铃时长）后停止：请缩短延迟，或增加 SIP 振铃时长。"
+        }
+    },
+    "selector": {
+        "rtp_parser": {
+            "options": {
+                "stdlib": "Python 标准库（默认）",
+                "aiortc": "aiortc"
+            }
+        },
+        "video_source": {
+            "options": {
+                "pyav": "PyAV（默认）",
+                "aiortc": "aiortc"
+            }
+        }
+    }
+}

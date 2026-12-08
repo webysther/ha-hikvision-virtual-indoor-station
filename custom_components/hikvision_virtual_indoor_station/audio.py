@@ -7,18 +7,35 @@ executor: decoding is blocking.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 import io
 from itertools import chain
 from typing import Final
 import wave
 
 import av
+from av.audio.frame import AudioFrame
 from av.audio.resampler import AudioResampler
+from av.container import InputContainer
 
 # 16-bit samples: two bytes each, as the door station's WAVs and G.711's PCM have them
 SAMPLE_WIDTH: Final = 2
 # The size of a WAV's header (RIFF, fmt and data chunks) as the wave module writes it
 WAV_HEADER_BYTES: Final = 44
+
+
+def _frames(container: InputContainer) -> Iterator[AudioFrame]:
+    """Yield the decoded frames of a file's first sound, skipping a packet refused.
+
+    A TTS engine that streams its MP3 in parts (ElevenLabs) gives each part its own ID3
+    tag: the decoder takes the tag in the middle for a damaged packet ("Header missing")
+    and would stop there. Skipped, the sound around it is kept.
+    """
+    for packet in container.demux(container.streams.audio[0]):
+        try:
+            yield from packet.decode()
+        except av.InvalidDataError:
+            continue
 
 
 def mono_pcm(data: bytes, rate: int) -> bytes:
@@ -34,7 +51,7 @@ def mono_pcm(data: bytes, rate: int) -> bytes:
             resampler = AudioResampler(format="s16", layout="mono", rate=rate)
             pcm = bytearray()
             # None last drains the resampler
-            for frame in chain(container.decode(audio=0), [None]):
+            for frame in chain(_frames(container), [None]):
                 for resampled in resampler.resample(frame):
                     size = resampled.samples * SAMPLE_WIDTH
                     pcm += bytes(resampled.planes[0])[:size]

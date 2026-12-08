@@ -20,6 +20,12 @@ are `YEAR.MONTH.PATCH`.
   nothing to its access log. Requires aiohikvision 0.2.6.
 - **Model**, **Serial number** and **Firmware** of the door station as entities,
   for a card to show them.
+- The integration and its card in 27 more languages, those of Hikvision Bridge:
+  Arabic, Bengali, Chinese (Simplified), Czech, Danish, Dutch, Finnish, French,
+  German, Greek, Hindi, Hungarian, Indonesian, Japanese, Korean, Norwegian Bokmål,
+  Persian, Polish, Portuguese, Romanian, Russian, Spanish, Swedish, Turkish,
+  Ukrainian, Urdu and Vietnamese. The README in Arabic, Chinese, French, German,
+  Russian and Spanish too.
 
 ### Changed
 
@@ -33,6 +39,13 @@ are `YEAR.MONTH.PATCH`.
   recorder follows it, and a DS-KD8003 posted nothing to its notification host.
   Its id leaves the entry data. If you confirmed that repair, the door station's
   notification host still points at the webhook: harmless, as nothing posts there.
+
+### Fixed
+
+- The voicemail's greeting is spoken with a TTS that sends its sound in parts, such
+  as ElevenLabs: the call stayed silent. The README tells where the messages go
+  when Home Assistant runs in a container, whose media folder it may not be allowed
+  to write.
 
 ## [2026.12.6] - 2026-12-07
 

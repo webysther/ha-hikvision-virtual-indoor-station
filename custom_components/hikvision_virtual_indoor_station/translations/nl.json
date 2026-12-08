@@ -1,0 +1,790 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "Een deurstation toevoegen",
+                "description": "Het adres van het deurstation en een account ervan (het admin-account werkt). Richt daarna de VoIP-lijn ervan op Home Assistant, zoals de README uitlegt, zodat de knop hier belt.",
+                "data": {
+                    "host": "Host",
+                    "username": "Gebruikersnaam",
+                    "password": "Wachtwoord"
+                },
+                "data_description": {
+                    "host": "Het IP-adres of de naam van het deurstation in je netwerk.",
+                    "username": "Een account van de webpagina van het deurstation.",
+                    "password": "Het wachtwoord van dat account."
+                }
+            },
+            "reauth_confirm": {
+                "title": "Opnieuw aanmelden bij het deurstation",
+                "description": "Het deurstation op {host} heeft het opgeslagen account geweigerd.",
+                "data": {
+                    "username": "Gebruikersnaam",
+                    "password": "Wachtwoord"
+                },
+                "data_description": {
+                    "username": "Een account van de webpagina van het deurstation.",
+                    "password": "Het nieuwe wachtwoord van dat account."
+                }
+            },
+            "reconfigure": {
+                "title": "Het deurstation wijzigen",
+                "description": "Een nieuw adres of account van het deurstation. Het moet hetzelfde deurstation zijn.",
+                "data": {
+                    "host": "Host",
+                    "username": "Gebruikersnaam",
+                    "password": "Wachtwoord"
+                },
+                "data_description": {
+                    "host": "Het IP-adres of de naam van het deurstation in je netwerk.",
+                    "username": "Een account van de webpagina van het deurstation.",
+                    "password": "Het wachtwoord van dat account."
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "Het deurstation antwoordde niet. Controleer het adres en of Home Assistant het kan bereiken.",
+            "invalid_auth": "Het deurstation weigerde de gebruikersnaam of het wachtwoord.",
+            "locked_out": "Het deurstation heeft het account geblokkeerd na mislukte aanmeldingen. Wacht tot het weer vrijgegeven is en probeer het opnieuw.",
+            "not_door_station": "Dit apparaat antwoordt, maar is geen video-deurstation.",
+            "not_isapi": "Dit apparaat spreekt geen Hikvision ISAPI.",
+            "unknown": "Onverwachte fout."
+        },
+        "abort": {
+            "already_configured": "Dit deurstation is al toegevoegd.",
+            "reauth_successful": "Opnieuw aangemeld.",
+            "wrong_device": "Dit is een ander deurstation dan dat van deze invoer.",
+            "reconfigure_successful": "Het deurstation is gewijzigd."
+        }
+    },
+    "config_subentries": {
+        "extension": {
+            "entry_type": "Mobiele app",
+            "initiate_flow": {
+                "user": "Mobiele app toevoegen",
+                "reconfigure": "Mobiele app wijzigen"
+            },
+            "step": {
+                "user": {
+                    "title": "Een mobiele app toevoegen",
+                    "description": "Een apparaat met de Home Assistant-app (Mobile App) gaat over wanneer het deurstation belt: de melding toont de deur en kan opnemen, weigeren of de deur openen.",
+                    "data": {
+                        "device_id": "Mobiele app",
+                        "do_not_disturb": "Niet storen",
+                        "open_door": "Mag de deur openen"
+                    },
+                    "data_description": {
+                        "device_id": "Een apparaat van de Home Assistant-app (Mobile App).",
+                        "do_not_disturb": "De mobiele app krijgt geen melding wanneer dit deurstation belt.",
+                        "open_door": "De melding heeft een knop die de deur opent."
+                    }
+                },
+                "reconfigure": {
+                    "title": "De mobiele app wijzigen",
+                    "description": "Wat deze mobiele app doet wanneer het deurstation belt.",
+                    "data": {
+                        "do_not_disturb": "Niet storen",
+                        "open_door": "Mag de deur openen"
+                    },
+                    "data_description": {
+                        "do_not_disturb": "De mobiele app krijgt geen melding wanneer dit deurstation belt.",
+                        "open_door": "De melding heeft een knop die de deur opent."
+                    }
+                }
+            },
+            "abort": {
+                "already_configured": "Deze mobiele app gaat al over met dit deurstation.",
+                "reconfigure_successful": "De mobiele app is gewijzigd."
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "sip_registered": {
+                "name": "VoIP"
+            },
+            "motion": {
+                "name": "Beweging"
+            },
+            "wired_network": {
+                "name": "Bekabeld netwerk"
+            },
+            "hik_connect": {
+                "name": "Hik-Connect"
+            }
+        },
+        "button": {
+            "open_door": {
+                "name": "Deur openen"
+            },
+            "open_door_numbered": {
+                "name": "Deur {door} openen"
+            },
+            "answer": {
+                "name": "Opnemen"
+            },
+            "hang_up": {
+                "name": "Ophangen"
+            },
+            "reject": {
+                "name": "Weigeren"
+            }
+        },
+        "camera": {
+            "main_stream": {
+                "name": "Hoofdstream"
+            },
+            "sub_stream": {
+                "name": "Substream"
+            },
+            "third_stream": {
+                "name": "Derde stream"
+            },
+            "stream": {
+                "name": "Stream {stream}"
+            }
+        },
+        "event": {
+            "doorbell": {
+                "name": "Deurbel",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "ring": "Gaat over",
+                            "answered": "Opgenomen",
+                            "rejected": "Geweigerd",
+                            "missed": "Gemist",
+                            "ended": "Beëindigd",
+                            "voicemail": "Bericht ingesproken"
+                        }
+                    }
+                }
+            },
+            "access": {
+                "name": "Toegang",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "card": "Geopend met kaart",
+                            "password": "Geopend met wachtwoord",
+                            "exit_button": "Uitgangsknop",
+                            "remote": "Op afstand geopend",
+                            "indoor_station": "Geopend vanaf een binnenpost",
+                            "held_open": "Opengehouden",
+                            "forced_open": "Opengebroken",
+                            "not_closed": "Niet gesloten",
+                            "open_too_long": "Te lang open",
+                            "tamper": "Sabotage"
+                        }
+                    },
+                    "door": {
+                        "name": "Deur"
+                    }
+                }
+            }
+        },
+        "image": {
+            "visits_by_hour": {
+                "name": "Bezoeken per uur"
+            },
+            "visits_by_day": {
+                "name": "Bezoeken per dag"
+            },
+            "motion_by_hour": {
+                "name": "Beweging per uur"
+            },
+            "motion_by_day": {
+                "name": "Beweging per dag"
+            },
+            "screen_picture": {
+                "name": "Getoonde afbeelding"
+            }
+        },
+        "number": {
+            "microphone_volume": {
+                "name": "Microfoonvolume"
+            },
+            "speaker_volume": {
+                "name": "Luidsprekervolume"
+            },
+            "talk_volume": {
+                "name": "Gespreksvolume"
+            },
+            "open_time": {
+                "name": "Openingstijd deur"
+            },
+            "open_time_numbered": {
+                "name": "Openingstijd deur {door}"
+            },
+            "talk_time": {
+                "name": "Maximale gespreksduur"
+            },
+            "max_ring_time": {
+                "name": "Maximale beltijd"
+            },
+            "message_time": {
+                "name": "Maximale berichtduur"
+            },
+            "voip_ring_time": {
+                "name": "SIP-beltijd"
+            },
+            "motion_sensitivity": {
+                "name": "Bewegingsgevoeligheid"
+            },
+            "day_night_sensitivity": {
+                "name": "Dag/nachtgevoeligheid"
+            },
+            "brightness": {
+                "name": "Helderheid"
+            },
+            "contrast": {
+                "name": "Contrast"
+            },
+            "saturation": {
+                "name": "Verzadiging"
+            },
+            "sharpness": {
+                "name": "Scherpte"
+            },
+            "wdr_level": {
+                "name": "WDR-niveau"
+            },
+            "screen_brightness": {
+                "name": "Helderheid"
+            },
+            "call_button_number": {
+                "name": "Nummer belknop"
+            },
+            "call_button_number_numbered": {
+                "name": "Nummer belknop {button}"
+            },
+            "main_stream_keyframe_interval": {
+                "name": "I-frame-interval hoofdstream",
+                "unit_of_measurement": "frames"
+            },
+            "sub_stream_keyframe_interval": {
+                "name": "I-frame-interval substream",
+                "unit_of_measurement": "frames"
+            },
+            "main_stream_max_bitrate": {
+                "name": "Maximale bitrate hoofdstream"
+            },
+            "sub_stream_max_bitrate": {
+                "name": "Maximale bitrate substream"
+            }
+        },
+        "select": {
+            "day_night": {
+                "name": "Dag/nachtmodus",
+                "state": {
+                    "day": "Dag",
+                    "night": "Nacht",
+                    "auto": "Automatisch",
+                    "schedule": "Schema"
+                }
+            },
+            "wdr": {
+                "name": "WDR",
+                "state": {
+                    "close": "Uit",
+                    "open": "Aan",
+                    "auto": "Automatisch"
+                }
+            },
+            "blc_area": {
+                "name": "Gebied tegenlichtcompensatie",
+                "state": {
+                    "up": "Boven",
+                    "down": "Onder",
+                    "left": "Links",
+                    "right": "Rechts",
+                    "center": "Midden"
+                }
+            },
+            "power_line_frequency": {
+                "name": "Netfrequentie",
+                "state": {
+                    "50hz": "50 Hz",
+                    "60hz": "60 Hz"
+                }
+            },
+            "door_voice_prompt_type": {
+                "name": "Gesproken melding deur",
+                "state": {
+                    "long": "Lang",
+                    "short": "Kort",
+                    "doorisopen": "De deur is open"
+                }
+            },
+            "home_screen": {
+                "name": "Startpagina",
+                "state": {
+                    "dial": "Kiezen",
+                    "contacts": "Contacten",
+                    "callbutton": "Belknop",
+                    "card": "Kaart aanbieden"
+                }
+            },
+            "screen_theme": {
+                "name": "Thema",
+                "state": {
+                    "dark": "Donker",
+                    "light": "Licht"
+                }
+            },
+            "main_stream_video_codec": {
+                "name": "Videocodec hoofdstream"
+            },
+            "main_stream_resolution": {
+                "name": "Resolutie hoofdstream"
+            },
+            "main_stream_frame_rate": {
+                "name": "Framerate hoofdstream"
+            },
+            "main_stream_bitrate_control": {
+                "name": "Bitratebeheer hoofdstream",
+                "state": {
+                    "vbr": "Variabel",
+                    "cbr": "Constant"
+                }
+            },
+            "main_stream_video_quality": {
+                "name": "Videokwaliteit hoofdstream",
+                "state": {
+                    "1": "Laagst",
+                    "20": "Lager",
+                    "40": "Laag",
+                    "60": "Gemiddeld",
+                    "80": "Hoger",
+                    "100": "Hoogst"
+                }
+            },
+            "main_stream_audio_codec": {
+                "name": "Audiocodec hoofdstream"
+            },
+            "sub_stream_video_codec": {
+                "name": "Videocodec substream"
+            },
+            "sub_stream_resolution": {
+                "name": "Resolutie substream"
+            },
+            "sub_stream_frame_rate": {
+                "name": "Framerate substream"
+            },
+            "sub_stream_bitrate_control": {
+                "name": "Bitratebeheer substream",
+                "state": {
+                    "vbr": "Variabel",
+                    "cbr": "Constant"
+                }
+            },
+            "sub_stream_video_quality": {
+                "name": "Videokwaliteit substream",
+                "state": {
+                    "1": "Laagst",
+                    "20": "Lager",
+                    "40": "Laag",
+                    "60": "Gemiddeld",
+                    "80": "Hoger",
+                    "100": "Hoogst"
+                }
+            },
+            "sub_stream_audio_codec": {
+                "name": "Audiocodec substream"
+            },
+            "screen_picture": {
+                "name": "Getoonde afbeelding"
+            },
+            "button_backlight": {
+                "name": "Knopverlichting",
+                "state": {
+                    "on": "Aan",
+                    "off": "Uit",
+                    "auto": "Automatisch",
+                    "custom": "Eigen tijden"
+                }
+            }
+        },
+        "sensor": {
+            "call": {
+                "name": "Oproep",
+                "state": {
+                    "idle": "Inactief",
+                    "ringing": "Gaat over",
+                    "answered": "Opgenomen",
+                    "voicemail": "Voicemail"
+                }
+            },
+            "visits": {
+                "name": "Bezoeken"
+            },
+            "missed_visits": {
+                "name": "Gemiste bezoeken"
+            },
+            "motion_events": {
+                "name": "Bewegingsgebeurtenissen"
+            },
+            "output": {
+                "name": "Uitgang {output}",
+                "state": {
+                    "electric_lock": "Elektrisch slot",
+                    "doorbell": "Deurbel",
+                    "disabled": "Uitgeschakeld",
+                    "other": "Overig"
+                }
+            },
+            "input": {
+                "name": "Ingang {input}",
+                "state": {
+                    "door_contact": "Deurcontact",
+                    "exit_button": "Uitgangsknop",
+                    "disabled": "Uitgeschakeld",
+                    "other": "Overig"
+                }
+            },
+            "cpu_usage": {
+                "name": "CPU-gebruik"
+            },
+            "video_sessions": {
+                "name": "Videosessies"
+            },
+            "clock_offset": {
+                "name": "Klokafwijking"
+            },
+            "persons": {
+                "name": "Personen"
+            },
+            "persons_capacity": {
+                "name": "Capaciteit personen"
+            },
+            "cards": {
+                "name": "Kaarten"
+            },
+            "cards_capacity": {
+                "name": "Capaciteit kaarten"
+            },
+            "fingerprints": {
+                "name": "Vingerafdrukken"
+            },
+            "fingerprints_capacity": {
+                "name": "Capaciteit vingerafdrukken"
+            },
+            "access_log_entries": {
+                "name": "Items in toegangslogboek"
+            },
+            "access_log_capacity": {
+                "name": "Capaciteit toegangslogboek"
+            },
+            "linked_door_stations_online": {
+                "name": "Gekoppelde deurstations online"
+            },
+            "linked_door_stations_offline": {
+                "name": "Gekoppelde deurstations offline"
+            },
+            "linked_indoor_stations_online": {
+                "name": "Gekoppelde binnenposten online"
+            },
+            "linked_indoor_stations_offline": {
+                "name": "Gekoppelde binnenposten offline"
+            },
+            "model": {
+                "name": "Model"
+            },
+            "serial_number": {
+                "name": "Serienummer"
+            },
+            "firmware": {
+                "name": "Firmware"
+            }
+        },
+        "switch": {
+            "door_voice_prompt": {
+                "name": "Gesproken melding bij openen deur"
+            },
+            "motion_detection": {
+                "name": "Bewegingsdetectie"
+            },
+            "blc": {
+                "name": "Tegenlichtcompensatie"
+            },
+            "keypad_tone": {
+                "name": "Toetstoon"
+            },
+            "screen_text_shown": {
+                "name": "Tekst tonen"
+            },
+            "hold_open": {
+                "name": "Deur openhouden"
+            },
+            "hold_open_numbered": {
+                "name": "Deur {door} openhouden"
+            },
+            "date_overlay": {
+                "name": "Datum in video"
+            },
+            "name_overlay": {
+                "name": "Naam in video"
+            },
+            "do_not_disturb": {
+                "name": "Niet storen"
+            }
+        },
+        "text": {
+            "screen_text": {
+                "name": "Tekst"
+            }
+        }
+    },
+    "exceptions": {
+        "answer_failed": {
+            "message": "De oproep kon niet worden opgenomen: {error}"
+        },
+        "auth_failed": {
+            "message": "Het deurstation weigerde het account: {error}"
+        },
+        "call_gone": {
+            "message": "De oproep is elders opgenomen of is beëindigd."
+        },
+        "cannot_connect": {
+            "message": "Het deurstation antwoordde niet: {error}"
+        },
+        "no_answered_call": {
+            "message": "Er is geen oproep bezig."
+        },
+        "no_ringing_call": {
+            "message": "Er gaat geen oproep over."
+        },
+        "no_sip": {
+            "message": "De SIP-server draait niet."
+        },
+        "not_door_station": {
+            "message": "Het apparaat op dit adres is geen video-deurstation meer."
+        },
+        "open_door_failed": {
+            "message": "Het deurstation heeft deur {door} niet geopend: {error}"
+        },
+        "sip_port_in_use": {
+            "message": "SIP-poort {port} is bezet ({error}). Een andere SIP-server, of de Voice over IP-integratie, luistert daar: stop die zodat deurstations Home Assistant kunnen bellen."
+        },
+        "wrong_device": {
+            "message": "{host} leidt nu naar een ander deurstation: configureer de invoer opnieuw met het adres van dit deurstation."
+        },
+        "not_a_lock": {
+            "message": "Deur {door} gaat niet open: de uitgang ervan stuurt geen slot aan ({use}). Zet deze op Electric Lock in de webpagina van het deurstation (Access Control → I/O Settings)."
+        },
+        "setting_failed": {
+            "message": "Het deurstation heeft de wijziging niet overgenomen: {error}"
+        },
+        "screen_failed": {
+            "message": "Het touchscreen heeft de wijziging niet overgenomen: {error}"
+        },
+        "picture_refused": {
+            "message": "Het deurstation weigerde de afbeelding ({error})"
+        },
+        "no_screen": {
+            "message": "{name} heeft geen touchscreen"
+        },
+        "screen_full": {
+            "message": "Het touchscreen bewaart al {max} afbeeldingen, het maximum dat het aankan: verwijder er eerst een"
+        },
+        "path_not_allowed": {
+            "message": "Home Assistant mag {path} niet lezen: voeg de map toe aan allowlist_external_dirs"
+        },
+        "picture_unreadable": {
+            "message": "{path} is geen afbeelding die het touchscreen kan tonen: {error}"
+        },
+        "no_ringback": {
+            "message": "{name} ondersteunt geen ringtoon"
+        },
+        "ringback_failed": {
+            "message": "Het deurstation heeft de ringtoon niet overgenomen: {error}"
+        },
+        "sound_unreadable": {
+            "message": "{path} is geen geluid dat het deurstation kan afspelen: {error}"
+        },
+        "unknown_picture": {
+            "message": "Het touchscreen bewaart geen afbeelding met de naam {picture}"
+        },
+        "hold_door_failed": {
+            "message": "Het deurstation heeft deur {door} niet gewijzigd: {error}"
+        }
+    },
+    "issues": {
+        "door_unheard": {
+            "title": "{name} belt Home Assistant niet",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "De VoIP-lijn van {name} op Home Assistant richten",
+                        "description": "Home Assistant heeft de VoIP-lijn van {name} al meer dan 11 minuten niet gehoord, dus de knop van het deurstation belt hier niet. De lijn registreert zich nu bij {now}.\n\nKies **Verzend** om de eerste lijn te laten registreren bij `{address}`, poort `{port}`: de lijn wordt ingeschakeld en P2P uitgeschakeld. Nummer, naam, wachtwoord en verlooptijd blijven zoals ze zijn (een lijn zonder nummer krijgt `100`). De sensor van de SIP-registratie gaat aan zodra het deurstation zich registreert.\n\nDe kamers van het deurstation bellen de lijn nog steeds via de Number Settings, en het geluid blijft zoals het is: alleen G.711 (zie Configuratie)."
+                    }
+                },
+                "error": {
+                    "not_pointed": "Het deurstation heeft de wijziging niet overgenomen. Probeer het opnieuw, of stel de lijn in op de webpagina ervan."
+                },
+                "abort": {
+                    "already_pointed": "De VoIP-lijn van {name} registreert zich al bij `{address}`, poort `{port}`, en belt niet via P2P. Controleer of UDP-poort {port} tussen beide open is, en of de lijn geregistreerd is in de webpagina van het deurstation.",
+                    "no_voip_line": "{name} heeft geen standaard-SIP: de firmware heeft geen VoIP-lijn om op Home Assistant te richten.",
+                    "cannot_connect": "{name} antwoordde niet. Probeer het opnieuw zodra het apparaat terug is.",
+                    "not_loaded": "Het deurstation is niet ingesteld. Probeer het opnieuw zodra dat wel zo is."
+                }
+            }
+        },
+        "phone_gone": {
+            "title": "Een mobiele app van {name} heeft Home Assistant verlaten",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "{phone} verwijderen uit {name}",
+                        "description": "De mobiele app {phone}, een toestel van {name}, is geen apparaat van Home Assistant meer (de app is verwijderd of afgemeld) en kan dus niet overgaan.\n\nKies **Verzend** om de app uit {name} te verwijderen. Voeg de app, zodra die terug is, opnieuw toe met **Mobiele app toevoegen**."
+                    }
+                }
+            }
+        },
+        "aiortc_not_installed": {
+            "title": "{name} leest de oproepen zonder aiortc",
+            "description": "De opties van {name} kiezen aiortc, dat Home Assistant niet kon installeren, dus de oproepen worden intussen gelezen met de standaardinstellingen. Het logboek zegt waarom.\n\nStart Home Assistant opnieuw om het nog eens te proberen, of kies de standaardinstellingen in de opties van {name} (**Configureren** op de pagina van de integratie); dit probleem verdwijnt dan."
+        },
+        "clock_off": {
+            "title": "De klok van {name} loopt verkeerd",
+            "description": "De klok van {name} wijkt {minutes} minuten af van die van Home Assistant. Het deurstation gebruikt die klok voor zijn toegangslogboek, zijn momentopnames en de datum in de video.\n\nLaat de klok in de tijdinstellingen op de webpagina via NTP instellen vanaf een tijdserver die het deurstation bereikt (je router, of `pool.ntp.org`), in jouw tijdzone. Het probleem verdwijnt binnen 5 minuten nadat de klok goed staat."
+        },
+        "voip_not_first": {
+            "title": "{name} belt Home Assistant te laat",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Eerst Home Assistant bellen op {name}",
+                        "description": "De knop van {name} belt de bestemmingen op prioriteit, en de VoIP-lijn, die Home Assistant belt, zit niet in de eerste: die gaat pas over nadat de bestemmingen ervoor hun wachttijd (standaard 60 seconden) onbeantwoord zijn gebleven, terwijl de bezoeker wacht.\n\nKies **Verzend** om de VoIP-lijn in de eerste prioriteit van de Call Priority te zetten. De bestemmingen die er al staan blijven, en gaan samen met Home Assistant over; de wachttijden blijven zoals ze zijn."
+                    }
+                },
+                "error": {
+                    "not_changed": "Het deurstation heeft de wijziging niet overgenomen. Probeer het opnieuw, of wijzig de Call Priority op de webpagina ervan."
+                },
+                "abort": {
+                    "already_first": "{name} belt de VoIP-lijn al als eerste.",
+                    "no_voip_priority": "Geen enkele prioriteit van {name} belt de VoIP-lijn: voeg die toe aan de Call Priority op de webpagina.",
+                    "cannot_connect": "{name} antwoordde niet. Probeer het opnieuw zodra het apparaat terug is.",
+                    "not_loaded": "Het deurstation is niet ingesteld. Probeer het opnieuw zodra dat wel zo is."
+                }
+            }
+        }
+    },
+    "device": {
+        "touch_screen": {
+            "name": "Touchscreen van {name}"
+        },
+        "phone": {
+            "name": "{phone} bij {name}"
+        }
+    },
+    "services": {
+        "add_screen_picture": {
+            "name": "Afbeelding toevoegen aan het touchscreen",
+            "description": "Stuurt een afbeelding naar het touchscreen van een deurstation, dat ze toont zolang niemand het scherm gebruikt. Ze wordt omgezet naar een JPG die op het scherm past.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Deurstation",
+                    "description": "Het deurstation waarvan het touchscreen de afbeelding krijgt."
+                },
+                "file": {
+                    "name": "Bestand",
+                    "description": "Het pad van de afbeelding, in een map die Home Assistant mag lezen (allowlist_external_dirs, waarin /config/www staat)."
+                },
+                "name": {
+                    "name": "Naam",
+                    "description": "De naam waaronder de afbeelding wordt bewaard, in letters en cijfers. Leeg gelaten: de naam van het bestand."
+                },
+                "show": {
+                    "name": "Tonen",
+                    "description": "De afbeelding meteen op het scherm tonen."
+                }
+            }
+        },
+        "remove_screen_picture": {
+            "name": "Afbeelding verwijderen van het touchscreen",
+            "description": "Verwijdert een afbeelding die het touchscreen van een deurstation bewaart.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Deurstation",
+                    "description": "Het deurstation waarvan het touchscreen de afbeelding bewaart."
+                },
+                "picture": {
+                    "name": "Afbeelding",
+                    "description": "De naam van de afbeelding, zoals Getoonde afbeelding van het touchscreen die toont."
+                }
+            }
+        },
+        "set_ringback_tone": {
+            "name": "Ringtoon instellen",
+            "description": "Maakt van een geluidsbestand wat bezoekers horen terwijl een deurstation belt, in plaats van de eigen toon. Het wordt omgezet naar een WAV die het deurstation accepteert, ingekort tot de maximale grootte (zo'n 50 seconden).",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Deurstation",
+                    "description": "Het deurstation waarvan de ringtoon verandert."
+                },
+                "file": {
+                    "name": "Bestand",
+                    "description": "Het pad van het geluid (MP3, WAV, OGG...), in een map die Home Assistant mag lezen (allowlist_external_dirs, waarin /config/www staat)."
+                },
+                "name": {
+                    "name": "Naam",
+                    "description": "De naam waaronder de toon wordt bewaard, in letters, cijfers, - en _. Leeg gelaten: de naam van het bestand."
+                }
+            }
+        },
+        "remove_ringback_tone": {
+            "name": "Ringtoon verwijderen",
+            "description": "Verwijdert de ringtoon die op een deurstation is ingesteld: het belt weer met de eigen toon.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Deurstation",
+                    "description": "Het deurstation waarvan de ringtoon wordt verwijderd."
+                }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Oproepen en voicemail",
+                "description": "Wat het geluid en de video van de oproepen van dit deurstation leest, en de voicemail. De standaardinstellingen gebruiken wat Home Assistant meelevert; aiortc kiezen installeert het. Een wijziging geldt vanaf de volgende oproep: een lopende oproep gaat gewoon door.",
+                "data": {
+                    "rtp_parser": "Geluid van de oproep",
+                    "video_source": "Video van de oproep",
+                    "voicemail": "Voicemail",
+                    "voicemail_delay": "Opnemen na",
+                    "voicemail_tts": "Stem van de begroeting",
+                    "voicemail_greeting": "Begroeting"
+                },
+                "data_description": {
+                    "rtp_parser": "Wat de pakketten van het geluid van de deur leest tijdens een oproep.",
+                    "video_source": "Wat de video van de deur ontvangt tijdens een oproep, wanneer een kaart erom vraagt bij het opnemen (`video: sip`).",
+                    "voicemail": "Home Assistant neemt een oproep op die niemand opnam, spreekt de begroeting uit, speelt een toon en neemt het bericht van de bezoeker op (hooguit 30 s) in Media, 8 weken bewaard. Waar je woont kan het opnemen van bezoekers hun toestemming vereisen: zie de README.",
+                    "voicemail_delay": "Seconden dat de deur belt voordat Home Assistant opneemt: minder dan de SIP-beltijd van het deurstation, waarna het opgeeft.",
+                    "voicemail_tts": "De tekst-naar-spraak-entiteit die de begroeting uitspreekt.",
+                    "voicemail_greeting": "Wat de bezoeker hoort vóór de toon. Leeg: alleen de toon."
+                }
+            }
+        },
+        "error": {
+            "aiortc_not_installed": "Home Assistant kon aiortc niet installeren (het logboek zegt waarom): houd de standaardinstellingen.",
+            "voicemail_needs_tts": "Kies de stem die de begroeting uitspreekt.",
+            "voicemail_delay_too_long": "De voicemail moet minstens {margin} s opnemen voordat het deurstation stopt met Home Assistant bellen, na {ring_time} s (de SIP-beltijd): verkort de vertraging, of verhoog de SIP-beltijd."
+        }
+    },
+    "selector": {
+        "rtp_parser": {
+            "options": {
+                "stdlib": "Standaardbibliotheek van Python (standaard)",
+                "aiortc": "aiortc"
+            }
+        },
+        "video_source": {
+            "options": {
+                "pyav": "PyAV (standaard)",
+                "aiortc": "aiortc"
+            }
+        }
+    }
+}

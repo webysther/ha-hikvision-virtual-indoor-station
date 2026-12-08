@@ -1,0 +1,790 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "একটি দরজা স্টেশন যোগ করুন",
+                "description": "দরজা স্টেশনের ঠিকানা এবং এর একটি অ্যাকাউন্ট (এর অ্যাডমিন অ্যাকাউন্টও চলবে)। তারপর README-তে যেমন বলা আছে, এর VoIP লাইনটি Home Assistant-এর দিকে নির্দেশ করুন, যাতে এর বোতাম এখানে কল করে।",
+                "data": {
+                    "host": "হোস্ট",
+                    "username": "ব্যবহারকারীর নাম",
+                    "password": "পাসওয়ার্ড"
+                },
+                "data_description": {
+                    "host": "আপনার নেটওয়ার্কে দরজা স্টেশনের IP ঠিকানা বা নাম।",
+                    "username": "দরজা স্টেশনের ওয়েব পেজের একটি অ্যাকাউন্ট।",
+                    "password": "সেই অ্যাকাউন্টের পাসওয়ার্ড।"
+                }
+            },
+            "reauth_confirm": {
+                "title": "দরজা স্টেশনে আবার সাইন ইন করুন",
+                "description": "{host}-এর দরজা স্টেশন সংরক্ষিত অ্যাকাউন্টটি প্রত্যাখ্যান করেছে।",
+                "data": {
+                    "username": "ব্যবহারকারীর নাম",
+                    "password": "পাসওয়ার্ড"
+                },
+                "data_description": {
+                    "username": "দরজা স্টেশনের ওয়েব পেজের একটি অ্যাকাউন্ট।",
+                    "password": "সেই অ্যাকাউন্টের নতুন পাসওয়ার্ড।"
+                }
+            },
+            "reconfigure": {
+                "title": "দরজা স্টেশন পরিবর্তন করুন",
+                "description": "দরজা স্টেশনের নতুন ঠিকানা বা অ্যাকাউন্ট। এটি অবশ্যই একই দরজা স্টেশন হতে হবে।",
+                "data": {
+                    "host": "হোস্ট",
+                    "username": "ব্যবহারকারীর নাম",
+                    "password": "পাসওয়ার্ড"
+                },
+                "data_description": {
+                    "host": "আপনার নেটওয়ার্কে দরজা স্টেশনের IP ঠিকানা বা নাম।",
+                    "username": "দরজা স্টেশনের ওয়েব পেজের একটি অ্যাকাউন্ট।",
+                    "password": "সেই অ্যাকাউন্টের পাসওয়ার্ড।"
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "দরজা স্টেশন সাড়া দেয়নি। এর ঠিকানা দেখুন, এবং Home Assistant এটিতে পৌঁছাতে পারে কিনা যাচাই করুন।",
+            "invalid_auth": "দরজা স্টেশন ব্যবহারকারীর নাম বা পাসওয়ার্ড প্রত্যাখ্যান করেছে।",
+            "locked_out": "বারবার ব্যর্থ লগইনের পর দরজা স্টেশন অ্যাকাউন্টটি লক করেছে। এটি আনলক হওয়া পর্যন্ত অপেক্ষা করে আবার চেষ্টা করুন।",
+            "not_door_station": "এই ডিভাইস সাড়া দেয়, কিন্তু এটি কোনো ভিডিও দরজা স্টেশন নয়।",
+            "not_isapi": "এই ডিভাইস Hikvision ISAPI বোঝে না।",
+            "unknown": "অপ্রত্যাশিত ত্রুটি।"
+        },
+        "abort": {
+            "already_configured": "এই দরজা স্টেশন আগেই যোগ করা হয়েছে।",
+            "reauth_successful": "আবার সাইন ইন করা হয়েছে।",
+            "wrong_device": "এটি এই এন্ট্রির দরজা স্টেশন নয়, অন্য একটি দরজা স্টেশন।",
+            "reconfigure_successful": "দরজা স্টেশন পরিবর্তন করা হয়েছে।"
+        }
+    },
+    "config_subentries": {
+        "extension": {
+            "entry_type": "মোবাইল অ্যাপ",
+            "initiate_flow": {
+                "user": "মোবাইল অ্যাপ যোগ করুন",
+                "reconfigure": "মোবাইল অ্যাপ পরিবর্তন করুন"
+            },
+            "step": {
+                "user": {
+                    "title": "একটি মোবাইল অ্যাপ যোগ করুন",
+                    "description": "Home Assistant অ্যাপ (Mobile App) থাকা একটি ডিভাইস দরজা স্টেশন বাজলে সঙ্গে বাজে: এর বিজ্ঞপ্তিতে দরজা দেখা যায়, আর সেখান থেকেই কলের উত্তর দেওয়া, প্রত্যাখ্যান করা বা দরজা খোলা যায়।",
+                    "data": {
+                        "device_id": "মোবাইল অ্যাপ",
+                        "do_not_disturb": "বিরক্ত করবেন না",
+                        "open_door": "দরজা খুলতে পারে"
+                    },
+                    "data_description": {
+                        "device_id": "Home Assistant অ্যাপের (Mobile App) একটি ডিভাইস।",
+                        "do_not_disturb": "এই দরজা স্টেশন বাজলে মোবাইল অ্যাপে কোনো বিজ্ঞপ্তি যায় না।",
+                        "open_door": "বিজ্ঞপ্তিতে দরজা খোলার একটি বোতাম থাকে।"
+                    }
+                },
+                "reconfigure": {
+                    "title": "মোবাইল অ্যাপ পরিবর্তন করুন",
+                    "description": "দরজা স্টেশন বাজলে এই মোবাইল অ্যাপ কী করে।",
+                    "data": {
+                        "do_not_disturb": "বিরক্ত করবেন না",
+                        "open_door": "দরজা খুলতে পারে"
+                    },
+                    "data_description": {
+                        "do_not_disturb": "এই দরজা স্টেশন বাজলে মোবাইল অ্যাপে কোনো বিজ্ঞপ্তি যায় না।",
+                        "open_door": "বিজ্ঞপ্তিতে দরজা খোলার একটি বোতাম থাকে।"
+                    }
+                }
+            },
+            "abort": {
+                "already_configured": "এই মোবাইল অ্যাপ আগে থেকেই এই দরজা স্টেশনের সঙ্গে বাজে।",
+                "reconfigure_successful": "মোবাইল অ্যাপ পরিবর্তন করা হয়েছে।"
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "sip_registered": {
+                "name": "VoIP"
+            },
+            "motion": {
+                "name": "গতি"
+            },
+            "wired_network": {
+                "name": "তারযুক্ত নেটওয়ার্ক"
+            },
+            "hik_connect": {
+                "name": "Hik-Connect"
+            }
+        },
+        "button": {
+            "open_door": {
+                "name": "দরজা খুলুন"
+            },
+            "open_door_numbered": {
+                "name": "দরজা {door} খুলুন"
+            },
+            "answer": {
+                "name": "উত্তর দিন"
+            },
+            "hang_up": {
+                "name": "কল কাটুন"
+            },
+            "reject": {
+                "name": "প্রত্যাখ্যান করুন"
+            }
+        },
+        "camera": {
+            "main_stream": {
+                "name": "মূল স্ট্রিম"
+            },
+            "sub_stream": {
+                "name": "সাব স্ট্রিম"
+            },
+            "third_stream": {
+                "name": "তৃতীয় স্ট্রিম"
+            },
+            "stream": {
+                "name": "স্ট্রিম {stream}"
+            }
+        },
+        "event": {
+            "doorbell": {
+                "name": "ডোরবেল",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "ring": "বাজছে",
+                            "answered": "উত্তর দেওয়া হয়েছে",
+                            "rejected": "প্রত্যাখ্যাত",
+                            "missed": "মিসড",
+                            "ended": "শেষ",
+                            "voicemail": "বার্তা রাখা হয়েছে"
+                        }
+                    }
+                }
+            },
+            "access": {
+                "name": "অ্যাক্সেস",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "card": "কার্ড দিয়ে খোলা",
+                            "password": "পাসওয়ার্ড দিয়ে খোলা",
+                            "exit_button": "এক্সিট বোতাম",
+                            "remote": "দূর থেকে খোলা",
+                            "indoor_station": "ইনডোর স্টেশন থেকে খোলা",
+                            "held_open": "খোলা রাখা",
+                            "forced_open": "জোর করে খোলা",
+                            "not_closed": "বন্ধ হয়নি",
+                            "open_too_long": "অনেকক্ষণ খোলা",
+                            "tamper": "কারসাজি"
+                        }
+                    },
+                    "door": {
+                        "name": "দরজা"
+                    }
+                }
+            }
+        },
+        "image": {
+            "visits_by_hour": {
+                "name": "ঘণ্টা অনুযায়ী ভিজিট"
+            },
+            "visits_by_day": {
+                "name": "দিন অনুযায়ী ভিজিট"
+            },
+            "motion_by_hour": {
+                "name": "ঘণ্টা অনুযায়ী গতি"
+            },
+            "motion_by_day": {
+                "name": "দিন অনুযায়ী গতি"
+            },
+            "screen_picture": {
+                "name": "দেখানো ছবি"
+            }
+        },
+        "number": {
+            "microphone_volume": {
+                "name": "মাইক্রোফোনের ভলিউম"
+            },
+            "speaker_volume": {
+                "name": "স্পিকারের ভলিউম"
+            },
+            "talk_volume": {
+                "name": "কলের ভলিউম"
+            },
+            "open_time": {
+                "name": "দরজা খোলার সময়"
+            },
+            "open_time_numbered": {
+                "name": "দরজা {door} খোলার সময়"
+            },
+            "talk_time": {
+                "name": "সর্বোচ্চ কলের সময়কাল"
+            },
+            "max_ring_time": {
+                "name": "সর্বোচ্চ রিংয়ের সময়কাল"
+            },
+            "message_time": {
+                "name": "সর্বোচ্চ বার্তার সময়কাল"
+            },
+            "voip_ring_time": {
+                "name": "SIP রিংয়ের সময়কাল"
+            },
+            "motion_sensitivity": {
+                "name": "গতির সংবেদনশীলতা"
+            },
+            "day_night_sensitivity": {
+                "name": "দিন/রাত সংবেদনশীলতা"
+            },
+            "brightness": {
+                "name": "উজ্জ্বলতা"
+            },
+            "contrast": {
+                "name": "কনট্রাস্ট"
+            },
+            "saturation": {
+                "name": "স্যাচুরেশন"
+            },
+            "sharpness": {
+                "name": "তীক্ষ্ণতা"
+            },
+            "wdr_level": {
+                "name": "WDR স্তর"
+            },
+            "screen_brightness": {
+                "name": "উজ্জ্বলতা"
+            },
+            "call_button_number": {
+                "name": "কল বোতামের নম্বর"
+            },
+            "call_button_number_numbered": {
+                "name": "কল বোতাম {button}-এর নম্বর"
+            },
+            "main_stream_keyframe_interval": {
+                "name": "মূল স্ট্রিমের I-frame ব্যবধান",
+                "unit_of_measurement": "ফ্রেম"
+            },
+            "sub_stream_keyframe_interval": {
+                "name": "সাব স্ট্রিমের I-frame ব্যবধান",
+                "unit_of_measurement": "ফ্রেম"
+            },
+            "main_stream_max_bitrate": {
+                "name": "মূল স্ট্রিমের সর্বোচ্চ বিটরেট"
+            },
+            "sub_stream_max_bitrate": {
+                "name": "সাব স্ট্রিমের সর্বোচ্চ বিটরেট"
+            }
+        },
+        "select": {
+            "day_night": {
+                "name": "দিন/রাত মোড",
+                "state": {
+                    "day": "দিন",
+                    "night": "রাত",
+                    "auto": "স্বয়ংক্রিয়",
+                    "schedule": "সময়সূচি"
+                }
+            },
+            "wdr": {
+                "name": "WDR",
+                "state": {
+                    "close": "বন্ধ",
+                    "open": "চালু",
+                    "auto": "স্বয়ংক্রিয়"
+                }
+            },
+            "blc_area": {
+                "name": "ব্যাকলাইট ক্ষতিপূরণ এলাকা",
+                "state": {
+                    "up": "উপরে",
+                    "down": "নিচে",
+                    "left": "বামে",
+                    "right": "ডানে",
+                    "center": "মাঝখানে"
+                }
+            },
+            "power_line_frequency": {
+                "name": "বিদ্যুৎ লাইনের ফ্রিকোয়েন্সি",
+                "state": {
+                    "50hz": "50 Hz",
+                    "60hz": "60 Hz"
+                }
+            },
+            "door_voice_prompt_type": {
+                "name": "দরজার ভয়েস প্রম্পট",
+                "state": {
+                    "long": "দীর্ঘ",
+                    "short": "সংক্ষিপ্ত",
+                    "doorisopen": "দরজা খোলা হয়েছে"
+                }
+            },
+            "home_screen": {
+                "name": "হোম পেজ",
+                "state": {
+                    "dial": "ডায়াল প্যাড",
+                    "contacts": "পরিচিতি",
+                    "callbutton": "কল বোতাম",
+                    "card": "কার্ড সোয়াইপ"
+                }
+            },
+            "screen_theme": {
+                "name": "থিম",
+                "state": {
+                    "dark": "গাঢ়",
+                    "light": "হালকা"
+                }
+            },
+            "main_stream_video_codec": {
+                "name": "মূল স্ট্রিমের ভিডিও কোডেক"
+            },
+            "main_stream_resolution": {
+                "name": "মূল স্ট্রিমের রেজোলিউশন"
+            },
+            "main_stream_frame_rate": {
+                "name": "মূল স্ট্রিমের ফ্রেম রেট"
+            },
+            "main_stream_bitrate_control": {
+                "name": "মূল স্ট্রিমের বিটরেট নিয়ন্ত্রণ",
+                "state": {
+                    "vbr": "পরিবর্তনশীল",
+                    "cbr": "স্থির"
+                }
+            },
+            "main_stream_video_quality": {
+                "name": "মূল স্ট্রিমের ভিডিওর মান",
+                "state": {
+                    "1": "সর্বনিম্ন",
+                    "20": "আরও কম",
+                    "40": "কম",
+                    "60": "মাঝারি",
+                    "80": "আরও বেশি",
+                    "100": "সর্বোচ্চ"
+                }
+            },
+            "main_stream_audio_codec": {
+                "name": "মূল স্ট্রিমের অডিও কোডেক"
+            },
+            "sub_stream_video_codec": {
+                "name": "সাব স্ট্রিমের ভিডিও কোডেক"
+            },
+            "sub_stream_resolution": {
+                "name": "সাব স্ট্রিমের রেজোলিউশন"
+            },
+            "sub_stream_frame_rate": {
+                "name": "সাব স্ট্রিমের ফ্রেম রেট"
+            },
+            "sub_stream_bitrate_control": {
+                "name": "সাব স্ট্রিমের বিটরেট নিয়ন্ত্রণ",
+                "state": {
+                    "vbr": "পরিবর্তনশীল",
+                    "cbr": "স্থির"
+                }
+            },
+            "sub_stream_video_quality": {
+                "name": "সাব স্ট্রিমের ভিডিওর মান",
+                "state": {
+                    "1": "সর্বনিম্ন",
+                    "20": "আরও কম",
+                    "40": "কম",
+                    "60": "মাঝারি",
+                    "80": "আরও বেশি",
+                    "100": "সর্বোচ্চ"
+                }
+            },
+            "sub_stream_audio_codec": {
+                "name": "সাব স্ট্রিমের অডিও কোডেক"
+            },
+            "screen_picture": {
+                "name": "দেখানো ছবি"
+            },
+            "button_backlight": {
+                "name": "বোতামের ব্যাকলাইট",
+                "state": {
+                    "on": "চালু",
+                    "off": "বন্ধ",
+                    "auto": "স্বয়ংক্রিয়",
+                    "custom": "নির্দিষ্ট সময়ে"
+                }
+            }
+        },
+        "sensor": {
+            "call": {
+                "name": "কল",
+                "state": {
+                    "idle": "নিষ্ক্রিয়",
+                    "ringing": "বাজছে",
+                    "answered": "উত্তর দেওয়া হয়েছে",
+                    "voicemail": "ভয়েসমেইল"
+                }
+            },
+            "visits": {
+                "name": "ভিজিট"
+            },
+            "missed_visits": {
+                "name": "মিসড ভিজিট"
+            },
+            "motion_events": {
+                "name": "গতির ঘটনা"
+            },
+            "output": {
+                "name": "আউটপুট {output}",
+                "state": {
+                    "electric_lock": "ইলেকট্রিক লক",
+                    "doorbell": "ডোরবেল",
+                    "disabled": "বন্ধ করা",
+                    "other": "অন্যান্য"
+                }
+            },
+            "input": {
+                "name": "ইনপুট {input}",
+                "state": {
+                    "door_contact": "দরজার সেন্সর",
+                    "exit_button": "এক্সিট বোতাম",
+                    "disabled": "বন্ধ করা",
+                    "other": "অন্যান্য"
+                }
+            },
+            "cpu_usage": {
+                "name": "CPU ব্যবহার"
+            },
+            "video_sessions": {
+                "name": "ভিডিও সেশন"
+            },
+            "clock_offset": {
+                "name": "ঘড়ির পার্থক্য"
+            },
+            "persons": {
+                "name": "ব্যক্তি"
+            },
+            "persons_capacity": {
+                "name": "ব্যক্তির ধারণক্ষমতা"
+            },
+            "cards": {
+                "name": "কার্ড"
+            },
+            "cards_capacity": {
+                "name": "কার্ডের ধারণক্ষমতা"
+            },
+            "fingerprints": {
+                "name": "আঙুলের ছাপ"
+            },
+            "fingerprints_capacity": {
+                "name": "আঙুলের ছাপের ধারণক্ষমতা"
+            },
+            "access_log_entries": {
+                "name": "অ্যাক্সেস লগের এন্ট্রি"
+            },
+            "access_log_capacity": {
+                "name": "অ্যাক্সেস লগের ধারণক্ষমতা"
+            },
+            "linked_door_stations_online": {
+                "name": "সংযুক্ত দরজা স্টেশন অনলাইন"
+            },
+            "linked_door_stations_offline": {
+                "name": "সংযুক্ত দরজা স্টেশন অফলাইন"
+            },
+            "linked_indoor_stations_online": {
+                "name": "সংযুক্ত ইনডোর স্টেশন অনলাইন"
+            },
+            "linked_indoor_stations_offline": {
+                "name": "সংযুক্ত ইনডোর স্টেশন অফলাইন"
+            },
+            "model": {
+                "name": "মডেল"
+            },
+            "serial_number": {
+                "name": "সিরিয়াল নম্বর"
+            },
+            "firmware": {
+                "name": "ফার্মওয়্যার"
+            }
+        },
+        "switch": {
+            "door_voice_prompt": {
+                "name": "দরজা খুললে ভয়েস প্রম্পট"
+            },
+            "motion_detection": {
+                "name": "গতি শনাক্তকরণ"
+            },
+            "blc": {
+                "name": "ব্যাকলাইট ক্ষতিপূরণ"
+            },
+            "keypad_tone": {
+                "name": "কী টোন"
+            },
+            "screen_text_shown": {
+                "name": "টেক্সট দেখান"
+            },
+            "hold_open": {
+                "name": "দরজা খোলা রাখুন"
+            },
+            "hold_open_numbered": {
+                "name": "দরজা {door} খোলা রাখুন"
+            },
+            "date_overlay": {
+                "name": "ভিডিওতে তারিখ"
+            },
+            "name_overlay": {
+                "name": "ভিডিওতে নাম"
+            },
+            "do_not_disturb": {
+                "name": "বিরক্ত করবেন না"
+            }
+        },
+        "text": {
+            "screen_text": {
+                "name": "টেক্সট"
+            }
+        }
+    },
+    "exceptions": {
+        "answer_failed": {
+            "message": "কলের উত্তর দেওয়া যায়নি: {error}"
+        },
+        "auth_failed": {
+            "message": "দরজা স্টেশন অ্যাকাউন্টটি প্রত্যাখ্যান করেছে: {error}"
+        },
+        "call_gone": {
+            "message": "কলটির উত্তর অন্য কোথাও দেওয়া হয়েছে, অথবা এটি শেষ হয়ে গেছে।"
+        },
+        "cannot_connect": {
+            "message": "দরজা স্টেশন সাড়া দেয়নি: {error}"
+        },
+        "no_answered_call": {
+            "message": "কোনো কল চলছে না।"
+        },
+        "no_ringing_call": {
+            "message": "কোনো কল বাজছে না।"
+        },
+        "no_sip": {
+            "message": "SIP সার্ভার চলছে না।"
+        },
+        "not_door_station": {
+            "message": "এই ঠিকানার ডিভাইসটি আর ভিডিও দরজা স্টেশন নয়।"
+        },
+        "open_door_failed": {
+            "message": "দরজা স্টেশন দরজা {door} খোলেনি: {error}"
+        },
+        "sip_port_in_use": {
+            "message": "SIP পোর্ট {port} ব্যস্ত ({error})। অন্য কোনো SIP সার্ভার, বা Voice over IP ইন্টিগ্রেশন, সেখানে শুনছে: দরজা স্টেশনগুলো যাতে Home Assistant-কে কল করতে পারে, সেজন্য সেটি বন্ধ করুন।"
+        },
+        "wrong_device": {
+            "message": "{host} এখন অন্য একটি দরজা স্টেশনে পৌঁছায়: এই দরজা স্টেশনের ঠিকানা দিয়ে এন্ট্রিটি পুনরায় কনফিগার করুন।"
+        },
+        "not_a_lock": {
+            "message": "দরজা {door} খোলে না: এর আউটপুট কোনো লক চালায় না ({use})। দরজা স্টেশনের ওয়েব পেজে (Access Control → I/O Settings) এটিকে Electric Lock-এ সেট করুন।"
+        },
+        "setting_failed": {
+            "message": "দরজা স্টেশন পরিবর্তনটি গ্রহণ করেনি: {error}"
+        },
+        "screen_failed": {
+            "message": "টাচ স্ক্রিন পরিবর্তনটি গ্রহণ করেনি: {error}"
+        },
+        "picture_refused": {
+            "message": "দরজা স্টেশন ছবিটি প্রত্যাখ্যান করেছে ({error})"
+        },
+        "no_screen": {
+            "message": "{name}-এর কোনো টাচ স্ক্রিন নেই"
+        },
+        "screen_full": {
+            "message": "টাচ স্ক্রিনে আগে থেকেই {max}টি ছবি আছে, যত ছবি এটি রাখতে পারে: আগে একটি সরান"
+        },
+        "path_not_allowed": {
+            "message": "Home Assistant {path} পড়তে পারে না: এর ফোল্ডারটি allowlist_external_dirs-এ যোগ করুন"
+        },
+        "picture_unreadable": {
+            "message": "{path} এমন কোনো ছবি নয় যা টাচ স্ক্রিন দেখাতে পারে: {error}"
+        },
+        "no_ringback": {
+            "message": "{name} কোনো রিংব্যাক টোন নেয় না"
+        },
+        "ringback_failed": {
+            "message": "দরজা স্টেশন রিংব্যাক টোনটি গ্রহণ করেনি: {error}"
+        },
+        "sound_unreadable": {
+            "message": "{path} এমন কোনো শব্দ নয় যা দরজা স্টেশন বাজাতে পারে: {error}"
+        },
+        "unknown_picture": {
+            "message": "টাচ স্ক্রিনে {picture} নামে কোনো ছবি নেই"
+        },
+        "hold_door_failed": {
+            "message": "দরজা স্টেশন দরজা {door} পরিবর্তন করেনি: {error}"
+        }
+    },
+    "issues": {
+        "door_unheard": {
+            "title": "{name} Home Assistant-কে কল করে না",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "{name}-এর VoIP লাইন Home Assistant-এর দিকে নির্দেশ করুন",
+                        "description": "Home Assistant 11 মিনিটের বেশি সময় ধরে {name}-এর VoIP লাইনের কোনো সাড়া পায়নি, তাই এর বোতাম এখানে বাজে না। লাইনটি এখন {now}-এ নিবন্ধিত হয়।\n\nএর প্রথম লাইনটি `{address}`, পোর্ট `{port}`-এ নিবন্ধিত করাতে **জমা দিন** বেছে নিন: লাইনটি চালু হবে এবং P2P বন্ধ হবে। এর নম্বর, নাম, পাসওয়ার্ড ও মেয়াদ যেমন আছে তেমনই থাকবে (নম্বর ছাড়া লাইন `100` পাবে)। দরজা স্টেশন নিবন্ধিত হলে SIP নিবন্ধন সেন্সর চালু হবে।\n\nদরজা স্টেশনের রুমগুলো এখনও এর Number Settings দিয়ে লাইনটিকে কল করে, আর এর অডিও যেমন আছে তেমনই থাকে: শুধু G.711 (README-র Configuration অংশ দেখুন)।"
+                    }
+                },
+                "error": {
+                    "not_pointed": "দরজা স্টেশন পরিবর্তনটি গ্রহণ করেনি। আবার চেষ্টা করুন, অথবা এর ওয়েব পেজে লাইনটি সেট করুন।"
+                },
+                "abort": {
+                    "already_pointed": "{name}-এর VoIP লাইন আগে থেকেই `{address}`, পোর্ট `{port}`-এ নিবন্ধিত হয়, এবং P2P দিয়ে কল করে না। এদের মধ্যে UDP পোর্ট {port} খোলা আছে কিনা, এবং দরজা স্টেশনের ওয়েব পেজে লাইনটি নিবন্ধিত কিনা দেখুন।",
+                    "no_voip_line": "{name}-এ স্ট্যান্ডার্ড SIP নেই: এর ফার্মওয়্যারে Home Assistant-এর দিকে নির্দেশ করার মতো কোনো VoIP লাইন নেই।",
+                    "cannot_connect": "{name} সাড়া দেয়নি। এটি ফিরে এলে আবার চেষ্টা করুন।",
+                    "not_loaded": "দরজা স্টেশন সেট আপ করা নেই। সেট আপ হলে আবার চেষ্টা করুন।"
+                }
+            }
+        },
+        "phone_gone": {
+            "title": "{name}-এর একটি মোবাইল অ্যাপ Home Assistant থেকে চলে গেছে",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "{name} থেকে {phone} সরান",
+                        "description": "মোবাইল অ্যাপ {phone}, {name}-এর একটি এক্সটেনশন, আর Home Assistant-এর ডিভাইস নয় (অ্যাপটি সরানো হয়েছে বা সাইন আউট করা হয়েছে), তাই এটি বাজতে পারে না।\n\n{name} থেকে এটি সরাতে **জমা দিন** বেছে নিন। অ্যাপটি ফিরে এলে **মোবাইল অ্যাপ যোগ করুন** দিয়ে আবার যোগ করুন।"
+                    }
+                }
+            }
+        },
+        "aiortc_not_installed": {
+            "title": "{name} aiortc ছাড়াই এর কল পড়ছে",
+            "description": "{name}-এর বিকল্পে aiortc বেছে নেওয়া আছে, যা Home Assistant ইনস্টল করতে পারেনি, তাই আপাতত এর কল ডিফল্ট দিয়ে পড়া হচ্ছে। কেন, তা এর লগে লেখা আছে।\n\nআবার চেষ্টা করতে Home Assistant রিস্টার্ট করুন, অথবা {name}-এর বিকল্পে (ইন্টিগ্রেশনের পেজে **কনফিগার করুন**) ডিফল্ট বেছে নিন; তখন এই সমস্যাটি চলে যাবে।"
+        },
+        "clock_off": {
+            "title": "{name}-এর ঘড়ি ভুল",
+            "description": "{name}-এর ঘড়ি Home Assistant-এর ঘড়ি থেকে {minutes} মিনিট এগিয়ে বা পিছিয়ে আছে। দরজা স্টেশন এই ঘড়ি দিয়েই এর অ্যাক্সেস লগ, স্ন্যাপশট আর ভিডিওর ওপরের তারিখে সময় বসায়।\n\nএর ওয়েব পেজের সময় সেটিংসে, এটি যে টাইম সার্ভারে পৌঁছাতে পারে (আপনার রাউটার, বা `pool.ntp.org`) সেখান থেকে NTP দিয়ে সময় নিতে দিন, আপনার টাইম জোনে। ঘড়ি ঠিক হওয়ার 5 মিনিটের মধ্যে সমস্যাটি চলে যাবে।"
+        },
+        "voip_not_first": {
+            "title": "{name} Home Assistant-কে দেরিতে বাজায়",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "{name}-এ প্রথমে Home Assistant বাজান",
+                        "description": "{name}-এর বোতাম অগ্রাধিকার অনুযায়ী এর লক্ষ্যগুলোকে কল করে, আর এর VoIP লাইন, যা Home Assistant-কে বাজায়, প্রথম অগ্রাধিকারে নেই: এর আগের লক্ষ্যগুলো তাদের টাইমআউট পর্যন্ত (ডিফল্টে 60 সেকেন্ড) উত্তর না পেলে তবেই এটি বাজে, আর ততক্ষণ দর্শনার্থী অপেক্ষা করেন।\n\nVoIP লাইনটিকে এর Call Priority-র প্রথম অগ্রাধিকারে রাখতে **জমা দিন** বেছে নিন। যে লক্ষ্যগুলো আগে থেকেই সেখানে আছে সেগুলো থাকবে, এবং Home Assistant-এর সঙ্গে একসাথে বাজবে; টাইমআউট যেমন আছে তেমনই থাকবে।"
+                    }
+                },
+                "error": {
+                    "not_changed": "দরজা স্টেশন পরিবর্তনটি গ্রহণ করেনি। আবার চেষ্টা করুন, অথবা এর ওয়েব পেজে Call Priority পরিবর্তন করুন।"
+                },
+                "abort": {
+                    "already_first": "{name} আগে থেকেই প্রথমে এর VoIP লাইন বাজায়।",
+                    "no_voip_priority": "{name}-এর কোনো অগ্রাধিকার এর VoIP লাইনকে কল করে না: এর ওয়েব পেজে Call Priority-তে লাইনটি যোগ করুন।",
+                    "cannot_connect": "{name} সাড়া দেয়নি। এটি ফিরে এলে আবার চেষ্টা করুন।",
+                    "not_loaded": "দরজা স্টেশন সেট আপ করা নেই। সেট আপ হলে আবার চেষ্টা করুন।"
+                }
+            }
+        }
+    },
+    "device": {
+        "touch_screen": {
+            "name": "{name} টাচ স্ক্রিন"
+        },
+        "phone": {
+            "name": "{name}-এ {phone}"
+        }
+    },
+    "services": {
+        "add_screen_picture": {
+            "name": "টাচ স্ক্রিনে একটি ছবি যোগ করুন",
+            "description": "দরজা স্টেশনের টাচ স্ক্রিনে একটি ছবি পাঠায়, যা কেউ স্ক্রিন ব্যবহার না করলে দেখানো হয়। ছবিটিকে স্ক্রিনের মাপের একটি JPG বানানো হয়।",
+            "fields": {
+                "config_entry_id": {
+                    "name": "দরজা স্টেশন",
+                    "description": "যে দরজা স্টেশনের টাচ স্ক্রিন ছবিটি পাবে।"
+                },
+                "file": {
+                    "name": "ফাইল",
+                    "description": "ছবির পাথ, এমন একটি ফোল্ডারে যা Home Assistant পড়তে পারে (allowlist_external_dirs, যাতে /config/www আছে)।"
+                },
+                "name": {
+                    "name": "নাম",
+                    "description": "যে নামে ছবিটি রাখা হবে, অক্ষর ও সংখ্যায়। না দিলে ফাইলের নাম।"
+                },
+                "show": {
+                    "name": "দেখান",
+                    "description": "ছবিটি এখনই স্ক্রিনে দেখান।"
+                }
+            }
+        },
+        "remove_screen_picture": {
+            "name": "টাচ স্ক্রিন থেকে একটি ছবি সরান",
+            "description": "দরজা স্টেশনের টাচ স্ক্রিনে রাখা একটি ছবি মুছে ফেলে।",
+            "fields": {
+                "config_entry_id": {
+                    "name": "দরজা স্টেশন",
+                    "description": "যে দরজা স্টেশনের টাচ স্ক্রিনে ছবিটি আছে।"
+                },
+                "picture": {
+                    "name": "ছবি",
+                    "description": "ছবির নাম, টাচ স্ক্রিনের \"দেখানো ছবি\" তালিকায় যেমন আছে।"
+                }
+            }
+        },
+        "set_ringback_tone": {
+            "name": "রিংব্যাক টোন সেট করুন",
+            "description": "দরজা স্টেশন বাজার সময় দর্শনার্থীরা যা শোনেন, সেখানে এর নিজস্ব টোনের বদলে একটি সাউন্ড ফাইল বসায়। এটিকে দরজা স্টেশনের উপযোগী একটি WAV বানানো হয়, আকারে মানাতে কেটে ছোট করা হয় (প্রায় 50 সেকেন্ড)।",
+            "fields": {
+                "config_entry_id": {
+                    "name": "দরজা স্টেশন",
+                    "description": "যে দরজা স্টেশনের রিংব্যাক টোন বদলাবে।"
+                },
+                "file": {
+                    "name": "ফাইল",
+                    "description": "শব্দের পাথ (MP3, WAV, OGG...), এমন একটি ফোল্ডারে যা Home Assistant পড়তে পারে (allowlist_external_dirs, যাতে /config/www আছে)।"
+                },
+                "name": {
+                    "name": "নাম",
+                    "description": "যে নামে টোনটি রাখা হবে, অক্ষর, সংখ্যা, - এবং _ দিয়ে। না দিলে ফাইলের নাম।"
+                }
+            }
+        },
+        "remove_ringback_tone": {
+            "name": "রিংব্যাক টোন সরান",
+            "description": "দরজা স্টেশনে সেট করা রিংব্যাক টোন সরায়: এটি আবার নিজের টোনে বাজবে।",
+            "fields": {
+                "config_entry_id": {
+                    "name": "দরজা স্টেশন",
+                    "description": "যে দরজা স্টেশনের রিংব্যাক টোন সরানো হবে।"
+                }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "কল ও ভয়েসমেইল",
+                "description": "এই দরজা স্টেশনের কলের শব্দ ও ভিডিও কী দিয়ে পড়া হয়, আর এর ভয়েসমেইল। ডিফল্টগুলো Home Assistant-এর সঙ্গে আসা জিনিসই ব্যবহার করে; aiortc বেছে নিলে সেটি ইনস্টল হয়। পরিবর্তন পরের কল থেকে কার্যকর হয়: চলমান কল যেমন চলছে চলবে।",
+                "data": {
+                    "rtp_parser": "কলের শব্দ",
+                    "video_source": "কলের ভিডিও",
+                    "voicemail": "ভয়েসমেইল",
+                    "voicemail_delay": "উত্তর দেওয়ার আগে অপেক্ষা",
+                    "voicemail_tts": "শুভেচ্ছাবার্তার কণ্ঠ",
+                    "voicemail_greeting": "শুভেচ্ছাবার্তা"
+                },
+                "data_description": {
+                    "rtp_parser": "কলের সময় দরজার শব্দের প্যাকেট কী দিয়ে পড়া হয়।",
+                    "video_source": "কোনো কার্ড উত্তর দেওয়ার সময় চাইলে (`video: sip`) কলের সময় দরজার ভিডিও কী দিয়ে গ্রহণ করা হয়।",
+                    "voicemail": "কেউ উত্তর না দিলে Home Assistant রিংয়ের উত্তর দেয়, শুভেচ্ছাবার্তা বলে, একটি টোন বাজায় এবং দর্শনার্থীর বার্তা (সর্বোচ্চ 30 s) মিডিয়ায় রেকর্ড করে, যা 8 সপ্তাহ রাখা হয়। আপনার এলাকায় দর্শনার্থীদের রেকর্ড করতে তাঁদের সম্মতি লাগতে পারে: README দেখুন।",
+                    "voicemail_delay": "Home Assistant উত্তর দেওয়ার আগে দরজা কত সেকেন্ড বাজবে: দরজা স্টেশনের SIP রিংয়ের সময়কালের চেয়ে কম, যার পরে এটি বাজানো ছেড়ে দেয়।",
+                    "voicemail_tts": "যে টেক্সট-টু-স্পিচ এন্টিটি শুভেচ্ছাবার্তা বলে।",
+                    "voicemail_greeting": "টোনের আগে দর্শনার্থী যা শোনেন। খালি থাকলে শুধু টোন।"
+                }
+            }
+        },
+        "error": {
+            "aiortc_not_installed": "Home Assistant aiortc ইনস্টল করতে পারেনি (কেন, তা এর লগে আছে): ডিফল্টই রাখুন।",
+            "voicemail_needs_tts": "শুভেচ্ছাবার্তা বলার কণ্ঠ বেছে নিন।",
+            "voicemail_delay_too_long": "দরজা স্টেশন {ring_time} s পরে (এর SIP রিংয়ের সময়কাল) Home Assistant-কে বাজানো বন্ধ করে, তার অন্তত {margin} s আগে ভয়েসমেইলকে উত্তর দিতে হবে: বিলম্ব কমান, বা SIP রিংয়ের সময়কাল বাড়ান।"
+        }
+    },
+    "selector": {
+        "rtp_parser": {
+            "options": {
+                "stdlib": "Python-এর স্ট্যান্ডার্ড লাইব্রেরি (ডিফল্ট)",
+                "aiortc": "aiortc"
+            }
+        },
+        "video_source": {
+            "options": {
+                "pyav": "PyAV (ডিফল্ট)",
+                "aiortc": "aiortc"
+            }
+        }
+    }
+}

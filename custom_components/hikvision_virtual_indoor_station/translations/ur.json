@@ -1,0 +1,790 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "ڈور اسٹیشن شامل کریں",
+                "description": "ڈور اسٹیشن کا پتہ اور اس کا ایک اکاؤنٹ (اس کا admin اکاؤنٹ بھی چلتا ہے)۔ پھر README کی وضاحت کے مطابق اس کی VoIP لائن کو Home Assistant کی طرف کریں، تاکہ اس کا بٹن یہاں کال کرے۔",
+                "data": {
+                    "host": "ہوسٹ",
+                    "username": "صارف نام",
+                    "password": "پاس ورڈ"
+                },
+                "data_description": {
+                    "host": "آپ کے نیٹ ورک پر ڈور اسٹیشن کا IP پتہ یا نام۔",
+                    "username": "ڈور اسٹیشن کے ویب صفحے کا ایک اکاؤنٹ۔",
+                    "password": "اس اکاؤنٹ کا پاس ورڈ۔"
+                }
+            },
+            "reauth_confirm": {
+                "title": "ڈور اسٹیشن میں دوبارہ سائن ان کریں",
+                "description": "{host} پر موجود ڈور اسٹیشن نے محفوظ اکاؤنٹ قبول نہیں کیا۔",
+                "data": {
+                    "username": "صارف نام",
+                    "password": "پاس ورڈ"
+                },
+                "data_description": {
+                    "username": "ڈور اسٹیشن کے ویب صفحے کا ایک اکاؤنٹ۔",
+                    "password": "اس اکاؤنٹ کا نیا پاس ورڈ۔"
+                }
+            },
+            "reconfigure": {
+                "title": "ڈور اسٹیشن تبدیل کریں",
+                "description": "ڈور اسٹیشن کا نیا پتہ یا اکاؤنٹ۔ ڈور اسٹیشن وہی ہونا چاہیے۔",
+                "data": {
+                    "host": "ہوسٹ",
+                    "username": "صارف نام",
+                    "password": "پاس ورڈ"
+                },
+                "data_description": {
+                    "host": "آپ کے نیٹ ورک پر ڈور اسٹیشن کا IP پتہ یا نام۔",
+                    "username": "ڈور اسٹیشن کے ویب صفحے کا ایک اکاؤنٹ۔",
+                    "password": "اس اکاؤنٹ کا پاس ورڈ۔"
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "ڈور اسٹیشن نے جواب نہیں دیا۔ اس کا پتہ چیک کریں، اور یہ کہ Home Assistant اس تک پہنچ سکتا ہے۔",
+            "invalid_auth": "ڈور اسٹیشن نے صارف نام یا پاس ورڈ قبول نہیں کیا۔",
+            "locked_out": "ناکام لاگ اِن کے بعد ڈور اسٹیشن نے اکاؤنٹ لاک کر دیا۔ اس کے کھلنے کا انتظار کریں اور دوبارہ کوشش کریں۔",
+            "not_door_station": "یہ آلہ جواب دیتا ہے، لیکن یہ ویڈیو ڈور اسٹیشن نہیں ہے۔",
+            "not_isapi": "یہ آلہ Hikvision ISAPI کو سپورٹ نہیں کرتا۔",
+            "unknown": "غیر متوقع خرابی۔"
+        },
+        "abort": {
+            "already_configured": "یہ ڈور اسٹیشن پہلے ہی شامل ہے۔",
+            "reauth_successful": "دوبارہ سائن ان ہو گیا۔",
+            "wrong_device": "یہ اس اندراج والے ڈور اسٹیشن کے بجائے کوئی دوسرا ڈور اسٹیشن ہے۔",
+            "reconfigure_successful": "ڈور اسٹیشن تبدیل ہو گیا۔"
+        }
+    },
+    "config_subentries": {
+        "extension": {
+            "entry_type": "موبائل ایپ",
+            "initiate_flow": {
+                "user": "موبائل ایپ شامل کریں",
+                "reconfigure": "موبائل ایپ تبدیل کریں"
+            },
+            "step": {
+                "user": {
+                    "title": "موبائل ایپ شامل کریں",
+                    "description": "Home Assistant ایپ (Mobile App) والا آلہ اس وقت بجتا ہے جب ڈور اسٹیشن بجتا ہے: اس کی اطلاع دروازہ دکھاتی ہے، اور اس سے جواب دیا، مسترد کیا یا دروازہ کھولا جا سکتا ہے۔",
+                    "data": {
+                        "device_id": "موبائل ایپ",
+                        "do_not_disturb": "ڈسٹرب نہ کریں",
+                        "open_door": "دروازہ کھول سکتی ہے"
+                    },
+                    "data_description": {
+                        "device_id": "Home Assistant ایپ (Mobile App) والا آلہ۔",
+                        "do_not_disturb": "جب یہ ڈور اسٹیشن بجے تو موبائل ایپ کو اطلاع نہیں دی جاتی۔",
+                        "open_door": "اطلاع میں ایک بٹن ہوتا ہے جو دروازہ کھولتا ہے۔"
+                    }
+                },
+                "reconfigure": {
+                    "title": "موبائل ایپ تبدیل کریں",
+                    "description": "ڈور اسٹیشن کے بجنے پر یہ موبائل ایپ کیا کرتی ہے۔",
+                    "data": {
+                        "do_not_disturb": "ڈسٹرب نہ کریں",
+                        "open_door": "دروازہ کھول سکتی ہے"
+                    },
+                    "data_description": {
+                        "do_not_disturb": "جب یہ ڈور اسٹیشن بجے تو موبائل ایپ کو اطلاع نہیں دی جاتی۔",
+                        "open_door": "اطلاع میں ایک بٹن ہوتا ہے جو دروازہ کھولتا ہے۔"
+                    }
+                }
+            },
+            "abort": {
+                "already_configured": "یہ موبائل ایپ پہلے ہی اس ڈور اسٹیشن کے ساتھ بجتی ہے۔",
+                "reconfigure_successful": "موبائل ایپ تبدیل ہو گئی۔"
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "sip_registered": {
+                "name": "VoIP"
+            },
+            "motion": {
+                "name": "حرکت"
+            },
+            "wired_network": {
+                "name": "تار والا نیٹ ورک"
+            },
+            "hik_connect": {
+                "name": "Hik-Connect"
+            }
+        },
+        "button": {
+            "open_door": {
+                "name": "دروازہ کھولیں"
+            },
+            "open_door_numbered": {
+                "name": "دروازہ {door} کھولیں"
+            },
+            "answer": {
+                "name": "جواب دیں"
+            },
+            "hang_up": {
+                "name": "کال ختم کریں"
+            },
+            "reject": {
+                "name": "مسترد کریں"
+            }
+        },
+        "camera": {
+            "main_stream": {
+                "name": "مین اسٹریم"
+            },
+            "sub_stream": {
+                "name": "سب اسٹریم"
+            },
+            "third_stream": {
+                "name": "تیسری اسٹریم"
+            },
+            "stream": {
+                "name": "اسٹریم {stream}"
+            }
+        },
+        "event": {
+            "doorbell": {
+                "name": "دروازے کی گھنٹی",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "ring": "بج رہا ہے",
+                            "answered": "جواب دیا گیا",
+                            "rejected": "مسترد",
+                            "missed": "چھوٹ گئی",
+                            "ended": "ختم",
+                            "voicemail": "پیغام چھوڑا گیا"
+                        }
+                    }
+                }
+            },
+            "access": {
+                "name": "رسائی",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "card": "کارڈ سے کھولا گیا",
+                            "password": "پاس ورڈ سے کھولا گیا",
+                            "exit_button": "ایگزٹ بٹن",
+                            "remote": "ریموٹ سے کھولا گیا",
+                            "indoor_station": "انڈور اسٹیشن سے کھولا گیا",
+                            "held_open": "کھلا رکھا گیا",
+                            "forced_open": "زبردستی کھولا گیا",
+                            "not_closed": "بند نہیں ہوا",
+                            "open_too_long": "بہت دیر سے کھلا",
+                            "tamper": "چھیڑ چھاڑ"
+                        }
+                    },
+                    "door": {
+                        "name": "دروازہ"
+                    }
+                }
+            }
+        },
+        "image": {
+            "visits_by_hour": {
+                "name": "گھنٹے کے لحاظ سے آمد"
+            },
+            "visits_by_day": {
+                "name": "دن کے لحاظ سے آمد"
+            },
+            "motion_by_hour": {
+                "name": "گھنٹے کے لحاظ سے حرکت"
+            },
+            "motion_by_day": {
+                "name": "دن کے لحاظ سے حرکت"
+            },
+            "screen_picture": {
+                "name": "دکھائی گئی تصویر"
+            }
+        },
+        "number": {
+            "microphone_volume": {
+                "name": "مائیکروفون والیوم"
+            },
+            "speaker_volume": {
+                "name": "اسپیکر والیوم"
+            },
+            "talk_volume": {
+                "name": "کال والیوم"
+            },
+            "open_time": {
+                "name": "دروازہ کھلا رہنے کا وقت"
+            },
+            "open_time_numbered": {
+                "name": "دروازہ {door} کھلا رہنے کا وقت"
+            },
+            "talk_time": {
+                "name": "کال کا زیادہ سے زیادہ دورانیہ"
+            },
+            "max_ring_time": {
+                "name": "گھنٹی کا زیادہ سے زیادہ دورانیہ"
+            },
+            "message_time": {
+                "name": "پیغام کا زیادہ سے زیادہ دورانیہ"
+            },
+            "voip_ring_time": {
+                "name": "SIP گھنٹی کا دورانیہ"
+            },
+            "motion_sensitivity": {
+                "name": "حرکت کی حساسیت"
+            },
+            "day_night_sensitivity": {
+                "name": "دن/رات کی حساسیت"
+            },
+            "brightness": {
+                "name": "چمک"
+            },
+            "contrast": {
+                "name": "کنٹراسٹ"
+            },
+            "saturation": {
+                "name": "سیچوریشن"
+            },
+            "sharpness": {
+                "name": "شارپنس"
+            },
+            "wdr_level": {
+                "name": "WDR سطح"
+            },
+            "screen_brightness": {
+                "name": "چمک"
+            },
+            "call_button_number": {
+                "name": "کال بٹن نمبر"
+            },
+            "call_button_number_numbered": {
+                "name": "کال بٹن {button} نمبر"
+            },
+            "main_stream_keyframe_interval": {
+                "name": "مین اسٹریم I-frame وقفہ",
+                "unit_of_measurement": "فریم"
+            },
+            "sub_stream_keyframe_interval": {
+                "name": "سب اسٹریم I-frame وقفہ",
+                "unit_of_measurement": "فریم"
+            },
+            "main_stream_max_bitrate": {
+                "name": "مین اسٹریم کا زیادہ سے زیادہ بٹ ریٹ"
+            },
+            "sub_stream_max_bitrate": {
+                "name": "سب اسٹریم کا زیادہ سے زیادہ بٹ ریٹ"
+            }
+        },
+        "select": {
+            "day_night": {
+                "name": "دن/رات موڈ",
+                "state": {
+                    "day": "دن",
+                    "night": "رات",
+                    "auto": "خودکار",
+                    "schedule": "شیڈول"
+                }
+            },
+            "wdr": {
+                "name": "WDR",
+                "state": {
+                    "close": "بند",
+                    "open": "آن",
+                    "auto": "خودکار"
+                }
+            },
+            "blc_area": {
+                "name": "بیک لائٹ کمپنسیشن کا علاقہ",
+                "state": {
+                    "up": "اوپر",
+                    "down": "نیچے",
+                    "left": "بائیں",
+                    "right": "دائیں",
+                    "center": "درمیان"
+                }
+            },
+            "power_line_frequency": {
+                "name": "بجلی کی لائن کی فریکوئنسی",
+                "state": {
+                    "50hz": "50 Hz",
+                    "60hz": "60 Hz"
+                }
+            },
+            "door_voice_prompt_type": {
+                "name": "دروازے کا صوتی اعلان",
+                "state": {
+                    "long": "طویل",
+                    "short": "مختصر",
+                    "doorisopen": "دروازہ کھلا ہے"
+                }
+            },
+            "home_screen": {
+                "name": "ہوم صفحہ",
+                "state": {
+                    "dial": "ڈائل",
+                    "contacts": "رابطے",
+                    "callbutton": "کال بٹن",
+                    "card": "کارڈ سوائپ کریں"
+                }
+            },
+            "screen_theme": {
+                "name": "تھیم",
+                "state": {
+                    "dark": "گہرا",
+                    "light": "ہلکا"
+                }
+            },
+            "main_stream_video_codec": {
+                "name": "مین اسٹریم ویڈیو کوڈیک"
+            },
+            "main_stream_resolution": {
+                "name": "مین اسٹریم ریزولوشن"
+            },
+            "main_stream_frame_rate": {
+                "name": "مین اسٹریم فریم ریٹ"
+            },
+            "main_stream_bitrate_control": {
+                "name": "مین اسٹریم بٹ ریٹ کنٹرول",
+                "state": {
+                    "vbr": "متغیر",
+                    "cbr": "مستقل"
+                }
+            },
+            "main_stream_video_quality": {
+                "name": "مین اسٹریم ویڈیو کوالٹی",
+                "state": {
+                    "1": "سب سے کم",
+                    "20": "کمتر",
+                    "40": "کم",
+                    "60": "درمیانی",
+                    "80": "بہتر",
+                    "100": "سب سے زیادہ"
+                }
+            },
+            "main_stream_audio_codec": {
+                "name": "مین اسٹریم آڈیو کوڈیک"
+            },
+            "sub_stream_video_codec": {
+                "name": "سب اسٹریم ویڈیو کوڈیک"
+            },
+            "sub_stream_resolution": {
+                "name": "سب اسٹریم ریزولوشن"
+            },
+            "sub_stream_frame_rate": {
+                "name": "سب اسٹریم فریم ریٹ"
+            },
+            "sub_stream_bitrate_control": {
+                "name": "سب اسٹریم بٹ ریٹ کنٹرول",
+                "state": {
+                    "vbr": "متغیر",
+                    "cbr": "مستقل"
+                }
+            },
+            "sub_stream_video_quality": {
+                "name": "سب اسٹریم ویڈیو کوالٹی",
+                "state": {
+                    "1": "سب سے کم",
+                    "20": "کمتر",
+                    "40": "کم",
+                    "60": "درمیانی",
+                    "80": "بہتر",
+                    "100": "سب سے زیادہ"
+                }
+            },
+            "sub_stream_audio_codec": {
+                "name": "سب اسٹریم آڈیو کوڈیک"
+            },
+            "screen_picture": {
+                "name": "دکھائی گئی تصویر"
+            },
+            "button_backlight": {
+                "name": "بٹنوں کی بیک لائٹ",
+                "state": {
+                    "on": "آن",
+                    "off": "آف",
+                    "auto": "خودکار",
+                    "custom": "مخصوص اوقات"
+                }
+            }
+        },
+        "sensor": {
+            "call": {
+                "name": "کال",
+                "state": {
+                    "idle": "فارغ",
+                    "ringing": "بج رہی ہے",
+                    "answered": "جواب دیا گیا",
+                    "voicemail": "وائس میل"
+                }
+            },
+            "visits": {
+                "name": "آمد"
+            },
+            "missed_visits": {
+                "name": "چھوٹی ہوئی آمد"
+            },
+            "motion_events": {
+                "name": "حرکت کے واقعات"
+            },
+            "output": {
+                "name": "آؤٹ پٹ {output}",
+                "state": {
+                    "electric_lock": "برقی تالا",
+                    "doorbell": "دروازے کی گھنٹی",
+                    "disabled": "غیر فعال",
+                    "other": "دیگر"
+                }
+            },
+            "input": {
+                "name": "ان پٹ {input}",
+                "state": {
+                    "door_contact": "دروازے کا سینسر",
+                    "exit_button": "ایگزٹ بٹن",
+                    "disabled": "غیر فعال",
+                    "other": "دیگر"
+                }
+            },
+            "cpu_usage": {
+                "name": "CPU استعمال"
+            },
+            "video_sessions": {
+                "name": "ویڈیو سیشن"
+            },
+            "clock_offset": {
+                "name": "گھڑی کا فرق"
+            },
+            "persons": {
+                "name": "افراد"
+            },
+            "persons_capacity": {
+                "name": "افراد کی گنجائش"
+            },
+            "cards": {
+                "name": "کارڈ"
+            },
+            "cards_capacity": {
+                "name": "کارڈ کی گنجائش"
+            },
+            "fingerprints": {
+                "name": "فنگر پرنٹس"
+            },
+            "fingerprints_capacity": {
+                "name": "فنگر پرنٹ کی گنجائش"
+            },
+            "access_log_entries": {
+                "name": "رسائی لاگ کے اندراجات"
+            },
+            "access_log_capacity": {
+                "name": "رسائی لاگ کی گنجائش"
+            },
+            "linked_door_stations_online": {
+                "name": "منسلک ڈور اسٹیشن آن لائن"
+            },
+            "linked_door_stations_offline": {
+                "name": "منسلک ڈور اسٹیشن آف لائن"
+            },
+            "linked_indoor_stations_online": {
+                "name": "منسلک انڈور اسٹیشن آن لائن"
+            },
+            "linked_indoor_stations_offline": {
+                "name": "منسلک انڈور اسٹیشن آف لائن"
+            },
+            "model": {
+                "name": "ماڈل"
+            },
+            "serial_number": {
+                "name": "سیریل نمبر"
+            },
+            "firmware": {
+                "name": "فرم ویئر"
+            }
+        },
+        "switch": {
+            "door_voice_prompt": {
+                "name": "دروازہ کھلنے پر صوتی اعلان"
+            },
+            "motion_detection": {
+                "name": "حرکت کا پتہ لگانا"
+            },
+            "blc": {
+                "name": "بیک لائٹ کمپنسیشن"
+            },
+            "keypad_tone": {
+                "name": "کی ٹون"
+            },
+            "screen_text_shown": {
+                "name": "متن دکھائیں"
+            },
+            "hold_open": {
+                "name": "دروازہ کھلا رکھیں"
+            },
+            "hold_open_numbered": {
+                "name": "دروازہ {door} کھلا رکھیں"
+            },
+            "date_overlay": {
+                "name": "ویڈیو پر تاریخ"
+            },
+            "name_overlay": {
+                "name": "ویڈیو پر نام"
+            },
+            "do_not_disturb": {
+                "name": "ڈسٹرب نہ کریں"
+            }
+        },
+        "text": {
+            "screen_text": {
+                "name": "متن"
+            }
+        }
+    },
+    "exceptions": {
+        "answer_failed": {
+            "message": "کال کا جواب نہیں دیا جا سکا: {error}"
+        },
+        "auth_failed": {
+            "message": "ڈور اسٹیشن نے اکاؤنٹ قبول نہیں کیا: {error}"
+        },
+        "call_gone": {
+            "message": "کال کا جواب کہیں اور دیا گیا، یا کال ختم ہو چکی ہے۔"
+        },
+        "cannot_connect": {
+            "message": "ڈور اسٹیشن نے جواب نہیں دیا: {error}"
+        },
+        "no_answered_call": {
+            "message": "کوئی کال جاری نہیں ہے۔"
+        },
+        "no_ringing_call": {
+            "message": "کوئی کال نہیں بج رہی۔"
+        },
+        "no_sip": {
+            "message": "SIP سرور نہیں چل رہا۔"
+        },
+        "not_door_station": {
+            "message": "اس پتے پر موجود آلہ اب ویڈیو ڈور اسٹیشن نہیں ہے۔"
+        },
+        "open_door_failed": {
+            "message": "ڈور اسٹیشن نے دروازہ {door} نہیں کھولا: {error}"
+        },
+        "sip_port_in_use": {
+            "message": "SIP پورٹ {port} مصروف ہے ({error})۔ کوئی دوسرا SIP سرور، یا Voice over IP انٹیگریشن، وہاں سن رہا ہے: اسے بند کریں تاکہ ڈور اسٹیشن Home Assistant کو کال کر سکیں۔"
+        },
+        "wrong_device": {
+            "message": "{host} اب کسی دوسرے ڈور اسٹیشن تک پہنچتا ہے: اس ڈور اسٹیشن کے پتے کے ساتھ اندراج کو دوبارہ ترتیب دیں۔"
+        },
+        "not_a_lock": {
+            "message": "دروازہ {door} نہیں کھلتا: اس کا آؤٹ پٹ کوئی تالا نہیں چلاتا ({use})۔ ڈور اسٹیشن کے ویب صفحے میں اسے Electric Lock پر سیٹ کریں (Access Control → I/O Settings)۔"
+        },
+        "setting_failed": {
+            "message": "ڈور اسٹیشن نے تبدیلی قبول نہیں کی: {error}"
+        },
+        "screen_failed": {
+            "message": "ٹچ اسکرین نے تبدیلی قبول نہیں کی: {error}"
+        },
+        "picture_refused": {
+            "message": "ڈور اسٹیشن نے تصویر قبول نہیں کی ({error})"
+        },
+        "no_screen": {
+            "message": "{name} میں ٹچ اسکرین نہیں ہے"
+        },
+        "screen_full": {
+            "message": "ٹچ اسکرین پہلے ہی {max} تصاویر رکھتی ہے، جتنی اس میں گنجائش ہے: پہلے ایک ہٹائیں"
+        },
+        "path_not_allowed": {
+            "message": "Home Assistant کو {path} پڑھنے کی اجازت نہیں: اس کا فولڈر allowlist_external_dirs میں شامل کریں"
+        },
+        "picture_unreadable": {
+            "message": "{path} ایسی تصویر نہیں جو ٹچ اسکرین دکھا سکے: {error}"
+        },
+        "no_ringback": {
+            "message": "{name} رنگ بیک ٹون قبول نہیں کرتا"
+        },
+        "ringback_failed": {
+            "message": "ڈور اسٹیشن نے رنگ بیک ٹون قبول نہیں کی: {error}"
+        },
+        "sound_unreadable": {
+            "message": "{path} ایسی آواز نہیں جو ڈور اسٹیشن چلا سکے: {error}"
+        },
+        "unknown_picture": {
+            "message": "ٹچ اسکرین میں {picture} نام کی کوئی تصویر نہیں ہے"
+        },
+        "hold_door_failed": {
+            "message": "ڈور اسٹیشن نے دروازہ {door} تبدیل نہیں کیا: {error}"
+        }
+    },
+    "issues": {
+        "door_unheard": {
+            "title": "{name} Home Assistant کو کال نہیں کرتا",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "{name} کی VoIP لائن کو Home Assistant کی طرف کریں",
+                        "description": "Home Assistant نے 11 منٹ سے زیادہ عرصے سے {name} کی VoIP لائن کو نہیں سنا، اس لیے اس کا بٹن یہاں نہیں بجتا۔ لائن اس وقت {now} کے ساتھ رجسٹر ہوتی ہے۔\n\n**جمع کرائیں** منتخب کریں تاکہ اس کی پہلی لائن `{address}`، پورٹ `{port}` کے ساتھ رجسٹر ہو: لائن آن اور P2P آف ہو جاتا ہے۔ اس کا نمبر، نام، پاس ورڈ اور میعاد جوں کے توں رہتے ہیں (بغیر نمبر والی لائن `100` لیتی ہے)۔ ڈور اسٹیشن کے رجسٹر ہوتے ہی SIP رجسٹریشن سینسر آن ہو جاتا ہے۔\n\nڈور اسٹیشن کے کمرے اب بھی اس کی Number Settings کے ذریعے لائن کو کال کرتے ہیں، اور اس کی آڈیو جوں کی توں رہتی ہے: صرف G.711 (کنفیگریشن دیکھیں)۔"
+                    }
+                },
+                "error": {
+                    "not_pointed": "ڈور اسٹیشن نے تبدیلی قبول نہیں کی۔ دوبارہ کوشش کریں، یا اس کے ویب صفحے میں لائن سیٹ کریں۔"
+                },
+                "abort": {
+                    "already_pointed": "{name} کی VoIP لائن پہلے ہی `{address}`، پورٹ `{port}` کے ساتھ رجسٹر ہوتی ہے، اور P2P سے کال نہیں کرتی۔ چیک کریں کہ ان کے درمیان UDP پورٹ {port} کھلا ہے، اور یہ کہ لائن ڈور اسٹیشن کے ویب صفحے میں رجسٹرڈ ہے۔",
+                    "no_voip_line": "{name} میں معیاری SIP نہیں ہے: اس کے فرم ویئر میں کوئی VoIP لائن نہیں جسے Home Assistant کی طرف کیا جا سکے۔",
+                    "cannot_connect": "{name} نے جواب نہیں دیا۔ اس کے واپس آنے پر دوبارہ کوشش کریں۔",
+                    "not_loaded": "ڈور اسٹیشن سیٹ اپ نہیں ہے۔ سیٹ اپ ہونے پر دوبارہ کوشش کریں۔"
+                }
+            }
+        },
+        "phone_gone": {
+            "title": "{name} کی ایک موبائل ایپ Home Assistant سے نکل گئی",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "{phone} کو {name} سے ہٹائیں",
+                        "description": "موبائل ایپ {phone}، جو {name} کی ایک ایکسٹینشن ہے، اب Home Assistant کا آلہ نہیں رہی (ایپ ہٹا دی گئی یا سائن آؤٹ ہو گئی)، اس لیے وہ بج نہیں سکتی۔\n\nاسے {name} سے ہٹانے کے لیے **جمع کرائیں** منتخب کریں۔ ایپ واپس آنے پر اسے **موبائل ایپ شامل کریں** سے دوبارہ شامل کریں۔"
+                    }
+                }
+            }
+        },
+        "aiortc_not_installed": {
+            "title": "{name} اپنی کالیں aiortc کے بغیر پڑھتا ہے",
+            "description": "{name} کے اختیارات aiortc منتخب کرتے ہیں، جسے Home Assistant انسٹال نہیں کر سکا، اس لیے فی الحال اس کی کالیں ڈیفالٹ کے ساتھ پڑھی جاتی ہیں۔ اس کا لاگ وجہ بتاتا ہے۔\n\nدوبارہ کوشش کے لیے Home Assistant کو ری اسٹارٹ کریں، یا {name} کے اختیارات میں ڈیفالٹ منتخب کریں (انٹیگریشن کے صفحے پر **ترتیب دیں**)؛ پھر یہ مسئلہ ختم ہو جائے گا۔"
+        },
+        "clock_off": {
+            "title": "{name} کی گھڑی غلط ہے",
+            "description": "{name} کی گھڑی Home Assistant کی گھڑی سے {minutes} منٹ مختلف ہے۔ ڈور اسٹیشن اسی سے اپنے رسائی لاگ، اپنے اسنیپ شاٹس اور اپنی ویڈیو پر تاریخ کا وقت لگاتا ہے۔\n\nاس کے ویب صفحے پر، وقت کی ترتیبات میں، اسے کسی ایسے ٹائم سرور سے NTP کے ذریعے وقت لینے پر سیٹ کریں جس تک وہ پہنچ سکے (آپ کا راؤٹر، یا `pool.ntp.org`)، اپنے ٹائم زون میں۔ گھڑی درست ہونے کے 5 منٹ کے اندر یہ مسئلہ ختم ہو جاتا ہے۔"
+        },
+        "voip_not_first": {
+            "title": "{name} Home Assistant پر دیر سے بجتا ہے",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "{name} پر Home Assistant کو پہلے بجائیں",
+                        "description": "{name} کا بٹن اپنے اہداف کو ترجیح کے مطابق کال کرتا ہے، اور اس کی VoIP لائن، جو Home Assistant پر بجتی ہے، پہلی ترجیح میں نہیں ہے: یہ تبھی بجتی ہے جب اس سے پہلے والے اہداف اپنے ٹائم آؤٹ (ڈیفالٹ 60 سیکنڈ) تک جواب نہ دیں، جبکہ ملاقاتی انتظار کرتا ہے۔\n\nVoIP لائن کو Call Priority کی پہلی ترجیح میں رکھنے کے لیے **جمع کرائیں** منتخب کریں۔ وہاں پہلے سے موجود اہداف رہتے ہیں، اور Home Assistant کے ساتھ مل کر بجتے ہیں؛ ٹائم آؤٹ جوں کے توں رہتے ہیں۔"
+                    }
+                },
+                "error": {
+                    "not_changed": "ڈور اسٹیشن نے تبدیلی قبول نہیں کی۔ دوبارہ کوشش کریں، یا اس کے ویب صفحے میں Call Priority تبدیل کریں۔"
+                },
+                "abort": {
+                    "already_first": "{name} پہلے ہی اپنی VoIP لائن کو سب سے پہلے بجاتا ہے۔",
+                    "no_voip_priority": "{name} کی کوئی ترجیح اس کی VoIP لائن کو کال نہیں کرتی: اسے اس کے ویب صفحے میں Call Priority میں شامل کریں۔",
+                    "cannot_connect": "{name} نے جواب نہیں دیا۔ اس کے واپس آنے پر دوبارہ کوشش کریں۔",
+                    "not_loaded": "ڈور اسٹیشن سیٹ اپ نہیں ہے۔ سیٹ اپ ہونے پر دوبارہ کوشش کریں۔"
+                }
+            }
+        }
+    },
+    "device": {
+        "touch_screen": {
+            "name": "{name} ٹچ اسکرین"
+        },
+        "phone": {
+            "name": "{name} پر {phone}"
+        }
+    },
+    "services": {
+        "add_screen_picture": {
+            "name": "ٹچ اسکرین میں تصویر شامل کریں",
+            "description": "ڈور اسٹیشن کی ٹچ اسکرین کو ایک تصویر بھیجتا ہے، جو اسے اس وقت دکھاتی ہے جب کوئی اسکرین استعمال نہ کر رہا ہو۔ اسے اسکرین کے مطابق JPG بنا دیا جاتا ہے۔",
+            "fields": {
+                "config_entry_id": {
+                    "name": "ڈور اسٹیشن",
+                    "description": "وہ ڈور اسٹیشن جس کی ٹچ اسکرین کو تصویر ملتی ہے۔"
+                },
+                "file": {
+                    "name": "فائل",
+                    "description": "تصویر کا راستہ، ایسے فولڈر میں جسے Home Assistant پڑھ سکے (allowlist_external_dirs، جس میں /config/www شامل ہے)۔"
+                },
+                "name": {
+                    "name": "نام",
+                    "description": "وہ نام جس سے تصویر محفوظ ہوتی ہے، حروف اور ہندسوں میں۔ خالی چھوڑنے پر فائل کا نام۔"
+                },
+                "show": {
+                    "name": "دکھائیں",
+                    "description": "تصویر فوراً اسکرین پر دکھائیں۔"
+                }
+            }
+        },
+        "remove_screen_picture": {
+            "name": "ٹچ اسکرین سے تصویر ہٹائیں",
+            "description": "ڈور اسٹیشن کی ٹچ اسکرین میں رکھی ایک تصویر حذف کرتا ہے۔",
+            "fields": {
+                "config_entry_id": {
+                    "name": "ڈور اسٹیشن",
+                    "description": "وہ ڈور اسٹیشن جس کی ٹچ اسکرین تصویر رکھتی ہے۔"
+                },
+                "picture": {
+                    "name": "تصویر",
+                    "description": "تصویر کا نام، جیسا کہ ٹچ اسکرین کی «دکھائی گئی تصویر» اسے فہرست کرتی ہے۔"
+                }
+            }
+        },
+        "set_ringback_tone": {
+            "name": "رنگ بیک ٹون سیٹ کریں",
+            "description": "ایک آواز کی فائل کو وہ آواز بناتا ہے جو ملاقاتی ڈور اسٹیشن کے بجنے کے دوران سنتے ہیں، اس کی اپنی ٹون کے بجائے۔ اسے ایسی WAV بنایا جاتا ہے جو ڈور اسٹیشن قبول کرے، اور اس کی گنجائش کے مطابق کاٹ دیا جاتا ہے (تقریباً 50 سیکنڈ)۔",
+            "fields": {
+                "config_entry_id": {
+                    "name": "ڈور اسٹیشن",
+                    "description": "وہ ڈور اسٹیشن جس کی رنگ بیک ٹون بدلتی ہے۔"
+                },
+                "file": {
+                    "name": "فائل",
+                    "description": "آواز کا راستہ (MP3، WAV، OGG...)، ایسے فولڈر میں جسے Home Assistant پڑھ سکے (allowlist_external_dirs، جس میں /config/www شامل ہے)۔"
+                },
+                "name": {
+                    "name": "نام",
+                    "description": "وہ نام جس سے ٹون محفوظ ہوتی ہے، حروف، ہندسوں، - اور _ میں۔ خالی چھوڑنے پر فائل کا نام۔"
+                }
+            }
+        },
+        "remove_ringback_tone": {
+            "name": "رنگ بیک ٹون ہٹائیں",
+            "description": "ڈور اسٹیشن پر سیٹ کی گئی رنگ بیک ٹون ہٹاتا ہے: وہ دوبارہ اپنی ٹون سے بجتا ہے۔",
+            "fields": {
+                "config_entry_id": {
+                    "name": "ڈور اسٹیشن",
+                    "description": "وہ ڈور اسٹیشن جس کی رنگ بیک ٹون ہٹائی جاتی ہے۔"
+                }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "کالیں اور وائس میل",
+                "description": "اس ڈور اسٹیشن کی کالوں کی آواز اور ویڈیو، اور اس کی وائس میل کو کیا پڑھتا ہے۔ ڈیفالٹ وہی استعمال کرتے ہیں جو Home Assistant کے ساتھ آتا ہے؛ aiortc منتخب کرنے سے وہ انسٹال ہو جاتا ہے۔ تبدیلی اگلی کال سے لاگو ہوتی ہے: جاری کال چلتی رہتی ہے۔",
+                "data": {
+                    "rtp_parser": "کال کی آواز",
+                    "video_source": "کال کی ویڈیو",
+                    "voicemail": "وائس میل",
+                    "voicemail_delay": "جواب دیں اتنی دیر بعد",
+                    "voicemail_tts": "خوش آمدید پیغام کی آواز",
+                    "voicemail_greeting": "خوش آمدید پیغام"
+                },
+                "data_description": {
+                    "rtp_parser": "کال کے دوران دروازے کی آواز کے پیکٹس کو کیا پڑھتا ہے۔",
+                    "video_source": "کال میں دروازے کی ویڈیو کو کیا وصول کرتا ہے، جب کوئی کارڈ جواب دیتے وقت اسے مانگے (`video: sip`)۔",
+                    "voicemail": "Home Assistant اس گھنٹی کا جواب دیتا ہے جس کا کسی نے جواب نہیں دیا، خوش آمدید پیغام سناتا ہے، ایک ٹون بجاتا ہے اور ملاقاتی کا پیغام (زیادہ سے زیادہ 30 سیکنڈ) میڈیا میں ریکارڈ کرتا ہے، جو 8 ہفتے رکھا جاتا ہے۔ آپ کے علاقے میں ملاقاتیوں کو ریکارڈ کرنے کے لیے ان کی رضامندی درکار ہو سکتی ہے: README دیکھیں۔",
+                    "voicemail_delay": "Home Assistant کے جواب دینے سے پہلے دروازہ کتنے سیکنڈ بجتا ہے: ڈور اسٹیشن کے SIP گھنٹی کے دورانیے سے کم، جس کے بعد وہ کال چھوڑ دیتا ہے۔",
+                    "voicemail_tts": "ٹیکسٹ ٹو اسپیچ اینٹیٹی جو خوش آمدید پیغام سناتی ہے۔",
+                    "voicemail_greeting": "ٹون سے پہلے ملاقاتی کیا سنتا ہے۔ خالی: صرف ٹون۔"
+                }
+            }
+        },
+        "error": {
+            "aiortc_not_installed": "Home Assistant aiortc انسٹال نہیں کر سکا (اس کا لاگ وجہ بتاتا ہے): ڈیفالٹ برقرار رکھیں۔",
+            "voicemail_needs_tts": "وہ آواز منتخب کریں جو خوش آمدید پیغام سنائے۔",
+            "voicemail_delay_too_long": "وائس میل کو ڈور اسٹیشن کے Home Assistant پر بجنا بند کرنے سے کم از کم {margin} سیکنڈ پہلے جواب دینا چاہیے، جو {ring_time} سیکنڈ (اس کا SIP گھنٹی کا دورانیہ) بعد ہوتا ہے: تاخیر کم کریں، یا SIP گھنٹی کا دورانیہ بڑھائیں۔"
+        }
+    },
+    "selector": {
+        "rtp_parser": {
+            "options": {
+                "stdlib": "Python کی معیاری لائبریری (ڈیفالٹ)",
+                "aiortc": "aiortc"
+            }
+        },
+        "video_source": {
+            "options": {
+                "pyav": "PyAV (ڈیفالٹ)",
+                "aiortc": "aiortc"
+            }
+        }
+    }
+}

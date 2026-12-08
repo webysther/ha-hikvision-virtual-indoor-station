@@ -1,0 +1,790 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "Türstation hinzufügen",
+                "description": "Adresse der Türstation und ein Konto dafür (das Admin-Konto genügt). Richte danach ihre VoIP-Leitung auf Home Assistant aus, wie im README beschrieben, damit ihre Taste hier klingelt.",
+                "data": {
+                    "host": "Host",
+                    "username": "Benutzername",
+                    "password": "Passwort"
+                },
+                "data_description": {
+                    "host": "IP-Adresse oder Name der Türstation in deinem Netzwerk.",
+                    "username": "Ein Konto der Weboberfläche der Türstation.",
+                    "password": "Das Passwort dieses Kontos."
+                }
+            },
+            "reauth_confirm": {
+                "title": "Erneut bei der Türstation anmelden",
+                "description": "Die Türstation unter {host} hat das gespeicherte Konto abgelehnt.",
+                "data": {
+                    "username": "Benutzername",
+                    "password": "Passwort"
+                },
+                "data_description": {
+                    "username": "Ein Konto der Weboberfläche der Türstation.",
+                    "password": "Das neue Passwort dieses Kontos."
+                }
+            },
+            "reconfigure": {
+                "title": "Türstation ändern",
+                "description": "Eine neue Adresse oder ein neues Konto der Türstation. Es muss dieselbe Türstation sein.",
+                "data": {
+                    "host": "Host",
+                    "username": "Benutzername",
+                    "password": "Passwort"
+                },
+                "data_description": {
+                    "host": "IP-Adresse oder Name der Türstation in deinem Netzwerk.",
+                    "username": "Ein Konto der Weboberfläche der Türstation.",
+                    "password": "Das Passwort dieses Kontos."
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "Die Türstation hat nicht geantwortet. Prüfe ihre Adresse und ob Home Assistant sie erreicht.",
+            "invalid_auth": "Die Türstation hat Benutzername oder Passwort abgelehnt.",
+            "locked_out": "Die Türstation hat das Konto nach fehlgeschlagenen Anmeldungen gesperrt. Warte, bis es entsperrt ist, und versuche es erneut.",
+            "not_door_station": "Dieses Gerät antwortet, ist aber keine Video-Türstation.",
+            "not_isapi": "Dieses Gerät spricht kein Hikvision ISAPI.",
+            "unknown": "Unerwarteter Fehler."
+        },
+        "abort": {
+            "already_configured": "Diese Türstation ist bereits hinzugefügt.",
+            "reauth_successful": "Erneut angemeldet.",
+            "wrong_device": "Das ist eine andere Türstation als die dieses Eintrags.",
+            "reconfigure_successful": "Die Türstation wurde geändert."
+        }
+    },
+    "config_subentries": {
+        "extension": {
+            "entry_type": "Mobile App",
+            "initiate_flow": {
+                "user": "Mobile App hinzufügen",
+                "reconfigure": "Mobile App ändern"
+            },
+            "step": {
+                "user": {
+                    "title": "Mobile App hinzufügen",
+                    "description": "Ein Gerät mit der Home Assistant App (Mobile App) klingelt, wenn die Türstation klingelt: Die Benachrichtigung zeigt die Tür und kann annehmen, ablehnen oder die Tür öffnen.",
+                    "data": {
+                        "device_id": "Mobile App",
+                        "do_not_disturb": "Nicht stören",
+                        "open_door": "Darf die Tür öffnen"
+                    },
+                    "data_description": {
+                        "device_id": "Ein Gerät mit der Home Assistant App (Mobile App).",
+                        "do_not_disturb": "Die Mobile App wird nicht benachrichtigt, wenn diese Türstation klingelt.",
+                        "open_door": "Die Benachrichtigung hat eine Taste, die die Tür öffnet."
+                    }
+                },
+                "reconfigure": {
+                    "title": "Mobile App ändern",
+                    "description": "Was diese Mobile App tut, wenn die Türstation klingelt.",
+                    "data": {
+                        "do_not_disturb": "Nicht stören",
+                        "open_door": "Darf die Tür öffnen"
+                    },
+                    "data_description": {
+                        "do_not_disturb": "Die Mobile App wird nicht benachrichtigt, wenn diese Türstation klingelt.",
+                        "open_door": "Die Benachrichtigung hat eine Taste, die die Tür öffnet."
+                    }
+                }
+            },
+            "abort": {
+                "already_configured": "Diese Mobile App klingelt bereits mit dieser Türstation.",
+                "reconfigure_successful": "Die Mobile App wurde geändert."
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "sip_registered": {
+                "name": "VoIP"
+            },
+            "motion": {
+                "name": "Bewegung"
+            },
+            "wired_network": {
+                "name": "Kabelnetzwerk"
+            },
+            "hik_connect": {
+                "name": "Hik-Connect"
+            }
+        },
+        "button": {
+            "open_door": {
+                "name": "Tür öffnen"
+            },
+            "open_door_numbered": {
+                "name": "Tür {door} öffnen"
+            },
+            "answer": {
+                "name": "Annehmen"
+            },
+            "hang_up": {
+                "name": "Auflegen"
+            },
+            "reject": {
+                "name": "Ablehnen"
+            }
+        },
+        "camera": {
+            "main_stream": {
+                "name": "Hauptstream"
+            },
+            "sub_stream": {
+                "name": "Substream"
+            },
+            "third_stream": {
+                "name": "Drittstream"
+            },
+            "stream": {
+                "name": "Stream {stream}"
+            }
+        },
+        "event": {
+            "doorbell": {
+                "name": "Türklingel",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "ring": "Klingelt",
+                            "answered": "Angenommen",
+                            "rejected": "Abgelehnt",
+                            "missed": "Verpasst",
+                            "ended": "Beendet",
+                            "voicemail": "Nachricht hinterlassen"
+                        }
+                    }
+                }
+            },
+            "access": {
+                "name": "Zutritt",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "card": "Mit Karte geöffnet",
+                            "password": "Mit Passwort geöffnet",
+                            "exit_button": "Austrittstaster",
+                            "remote": "Fernöffnung",
+                            "indoor_station": "Von einer Innenstation geöffnet",
+                            "held_open": "Offen gehalten",
+                            "forced_open": "Aufgebrochen",
+                            "not_closed": "Nicht geschlossen",
+                            "open_too_long": "Zu lange offen",
+                            "tamper": "Sabotage"
+                        }
+                    },
+                    "door": {
+                        "name": "Tür"
+                    }
+                }
+            }
+        },
+        "image": {
+            "visits_by_hour": {
+                "name": "Besuche nach Stunde"
+            },
+            "visits_by_day": {
+                "name": "Besuche nach Tag"
+            },
+            "motion_by_hour": {
+                "name": "Bewegung nach Stunde"
+            },
+            "motion_by_day": {
+                "name": "Bewegung nach Tag"
+            },
+            "screen_picture": {
+                "name": "Angezeigtes Bild"
+            }
+        },
+        "number": {
+            "microphone_volume": {
+                "name": "Mikrofonlautstärke"
+            },
+            "speaker_volume": {
+                "name": "Lautsprecherlautstärke"
+            },
+            "talk_volume": {
+                "name": "Gesprächslautstärke"
+            },
+            "open_time": {
+                "name": "Türöffnungszeit"
+            },
+            "open_time_numbered": {
+                "name": "Öffnungszeit Tür {door}"
+            },
+            "talk_time": {
+                "name": "Maximale Gesprächsdauer"
+            },
+            "max_ring_time": {
+                "name": "Maximale Klingeldauer"
+            },
+            "message_time": {
+                "name": "Maximale Nachrichtendauer"
+            },
+            "voip_ring_time": {
+                "name": "SIP-Klingeldauer"
+            },
+            "motion_sensitivity": {
+                "name": "Bewegungsempfindlichkeit"
+            },
+            "day_night_sensitivity": {
+                "name": "Tag/Nacht-Empfindlichkeit"
+            },
+            "brightness": {
+                "name": "Helligkeit"
+            },
+            "contrast": {
+                "name": "Kontrast"
+            },
+            "saturation": {
+                "name": "Sättigung"
+            },
+            "sharpness": {
+                "name": "Schärfe"
+            },
+            "wdr_level": {
+                "name": "WDR-Stufe"
+            },
+            "screen_brightness": {
+                "name": "Helligkeit"
+            },
+            "call_button_number": {
+                "name": "Nummer der Ruftaste"
+            },
+            "call_button_number_numbered": {
+                "name": "Nummer der Ruftaste {button}"
+            },
+            "main_stream_keyframe_interval": {
+                "name": "I-frame-Intervall Hauptstream",
+                "unit_of_measurement": "Bilder"
+            },
+            "sub_stream_keyframe_interval": {
+                "name": "I-frame-Intervall Substream",
+                "unit_of_measurement": "Bilder"
+            },
+            "main_stream_max_bitrate": {
+                "name": "Maximale Bitrate Hauptstream"
+            },
+            "sub_stream_max_bitrate": {
+                "name": "Maximale Bitrate Substream"
+            }
+        },
+        "select": {
+            "day_night": {
+                "name": "Tag/Nacht-Modus",
+                "state": {
+                    "day": "Tag",
+                    "night": "Nacht",
+                    "auto": "Automatisch",
+                    "schedule": "Zeitplan"
+                }
+            },
+            "wdr": {
+                "name": "WDR",
+                "state": {
+                    "close": "Aus",
+                    "open": "Ein",
+                    "auto": "Automatisch"
+                }
+            },
+            "blc_area": {
+                "name": "Gegenlichtkompensation Bereich",
+                "state": {
+                    "up": "Oben",
+                    "down": "Unten",
+                    "left": "Links",
+                    "right": "Rechts",
+                    "center": "Mitte"
+                }
+            },
+            "power_line_frequency": {
+                "name": "Netzfrequenz",
+                "state": {
+                    "50hz": "50 Hz",
+                    "60hz": "60 Hz"
+                }
+            },
+            "door_voice_prompt_type": {
+                "name": "Sprachansage der Tür",
+                "state": {
+                    "long": "Lang",
+                    "short": "Kurz",
+                    "doorisopen": "Die Tür ist offen"
+                }
+            },
+            "home_screen": {
+                "name": "Startseite",
+                "state": {
+                    "dial": "Wählen",
+                    "contacts": "Kontakte",
+                    "callbutton": "Ruftaste",
+                    "card": "Karte vorhalten"
+                }
+            },
+            "screen_theme": {
+                "name": "Design",
+                "state": {
+                    "dark": "Dunkel",
+                    "light": "Hell"
+                }
+            },
+            "main_stream_video_codec": {
+                "name": "Videocodec Hauptstream"
+            },
+            "main_stream_resolution": {
+                "name": "Auflösung Hauptstream"
+            },
+            "main_stream_frame_rate": {
+                "name": "Bildrate Hauptstream"
+            },
+            "main_stream_bitrate_control": {
+                "name": "Bitratensteuerung Hauptstream",
+                "state": {
+                    "vbr": "Variabel",
+                    "cbr": "Konstant"
+                }
+            },
+            "main_stream_video_quality": {
+                "name": "Videoqualität Hauptstream",
+                "state": {
+                    "1": "Am niedrigsten",
+                    "20": "Niedriger",
+                    "40": "Niedrig",
+                    "60": "Mittel",
+                    "80": "Höher",
+                    "100": "Am höchsten"
+                }
+            },
+            "main_stream_audio_codec": {
+                "name": "Audiocodec Hauptstream"
+            },
+            "sub_stream_video_codec": {
+                "name": "Videocodec Substream"
+            },
+            "sub_stream_resolution": {
+                "name": "Auflösung Substream"
+            },
+            "sub_stream_frame_rate": {
+                "name": "Bildrate Substream"
+            },
+            "sub_stream_bitrate_control": {
+                "name": "Bitratensteuerung Substream",
+                "state": {
+                    "vbr": "Variabel",
+                    "cbr": "Konstant"
+                }
+            },
+            "sub_stream_video_quality": {
+                "name": "Videoqualität Substream",
+                "state": {
+                    "1": "Am niedrigsten",
+                    "20": "Niedriger",
+                    "40": "Niedrig",
+                    "60": "Mittel",
+                    "80": "Höher",
+                    "100": "Am höchsten"
+                }
+            },
+            "sub_stream_audio_codec": {
+                "name": "Audiocodec Substream"
+            },
+            "screen_picture": {
+                "name": "Angezeigtes Bild"
+            },
+            "button_backlight": {
+                "name": "Tastenbeleuchtung",
+                "state": {
+                    "on": "Ein",
+                    "off": "Aus",
+                    "auto": "Automatisch",
+                    "custom": "Eigene Zeiten"
+                }
+            }
+        },
+        "sensor": {
+            "call": {
+                "name": "Anruf",
+                "state": {
+                    "idle": "Inaktiv",
+                    "ringing": "Klingelt",
+                    "answered": "Angenommen",
+                    "voicemail": "Anrufbeantworter"
+                }
+            },
+            "visits": {
+                "name": "Besuche"
+            },
+            "missed_visits": {
+                "name": "Verpasste Besuche"
+            },
+            "motion_events": {
+                "name": "Bewegungsereignisse"
+            },
+            "output": {
+                "name": "Ausgang {output}",
+                "state": {
+                    "electric_lock": "Elektrisches Schloss",
+                    "doorbell": "Türklingel",
+                    "disabled": "Deaktiviert",
+                    "other": "Sonstiges"
+                }
+            },
+            "input": {
+                "name": "Eingang {input}",
+                "state": {
+                    "door_contact": "Türkontakt",
+                    "exit_button": "Austrittstaster",
+                    "disabled": "Deaktiviert",
+                    "other": "Sonstiges"
+                }
+            },
+            "cpu_usage": {
+                "name": "CPU-Auslastung"
+            },
+            "video_sessions": {
+                "name": "Videositzungen"
+            },
+            "clock_offset": {
+                "name": "Uhrabweichung"
+            },
+            "persons": {
+                "name": "Personen"
+            },
+            "persons_capacity": {
+                "name": "Personenkapazität"
+            },
+            "cards": {
+                "name": "Karten"
+            },
+            "cards_capacity": {
+                "name": "Kartenkapazität"
+            },
+            "fingerprints": {
+                "name": "Fingerabdrücke"
+            },
+            "fingerprints_capacity": {
+                "name": "Fingerabdruckkapazität"
+            },
+            "access_log_entries": {
+                "name": "Einträge im Zutrittsprotokoll"
+            },
+            "access_log_capacity": {
+                "name": "Kapazität des Zutrittsprotokolls"
+            },
+            "linked_door_stations_online": {
+                "name": "Verknüpfte Türstationen online"
+            },
+            "linked_door_stations_offline": {
+                "name": "Verknüpfte Türstationen offline"
+            },
+            "linked_indoor_stations_online": {
+                "name": "Verknüpfte Innenstationen online"
+            },
+            "linked_indoor_stations_offline": {
+                "name": "Verknüpfte Innenstationen offline"
+            },
+            "model": {
+                "name": "Modell"
+            },
+            "serial_number": {
+                "name": "Seriennummer"
+            },
+            "firmware": {
+                "name": "Firmware"
+            }
+        },
+        "switch": {
+            "door_voice_prompt": {
+                "name": "Sprachansage beim Türöffnen"
+            },
+            "motion_detection": {
+                "name": "Bewegungserkennung"
+            },
+            "blc": {
+                "name": "Gegenlichtkompensation"
+            },
+            "keypad_tone": {
+                "name": "Tastenton"
+            },
+            "screen_text_shown": {
+                "name": "Text anzeigen"
+            },
+            "hold_open": {
+                "name": "Tür offen halten"
+            },
+            "hold_open_numbered": {
+                "name": "Tür {door} offen halten"
+            },
+            "date_overlay": {
+                "name": "Datum im Video"
+            },
+            "name_overlay": {
+                "name": "Name im Video"
+            },
+            "do_not_disturb": {
+                "name": "Nicht stören"
+            }
+        },
+        "text": {
+            "screen_text": {
+                "name": "Text"
+            }
+        }
+    },
+    "exceptions": {
+        "answer_failed": {
+            "message": "Der Anruf konnte nicht angenommen werden: {error}"
+        },
+        "auth_failed": {
+            "message": "Die Türstation hat das Konto abgelehnt: {error}"
+        },
+        "call_gone": {
+            "message": "Der Anruf wurde anderswo angenommen oder ist beendet."
+        },
+        "cannot_connect": {
+            "message": "Die Türstation hat nicht geantwortet: {error}"
+        },
+        "no_answered_call": {
+            "message": "Es läuft kein Anruf."
+        },
+        "no_ringing_call": {
+            "message": "Es klingelt kein Anruf."
+        },
+        "no_sip": {
+            "message": "Der SIP-Server läuft nicht."
+        },
+        "not_door_station": {
+            "message": "Das Gerät unter dieser Adresse ist keine Video-Türstation mehr."
+        },
+        "open_door_failed": {
+            "message": "Die Türstation hat Tür {door} nicht geöffnet: {error}"
+        },
+        "sip_port_in_use": {
+            "message": "Der SIP-Port {port} ist belegt ({error}). Dort lauscht ein anderer SIP-Server oder die Voice-over-IP-Integration: Beende ihn, damit Türstationen Home Assistant anrufen können."
+        },
+        "wrong_device": {
+            "message": "{host} führt jetzt zu einer anderen Türstation: Konfiguriere den Eintrag mit der Adresse dieser Türstation neu."
+        },
+        "not_a_lock": {
+            "message": "Tür {door} öffnet nicht: Ihr Ausgang steuert kein Schloss ({use}). Stelle ihn in der Weboberfläche der Türstation auf Electric Lock (Access Control → I/O Settings)."
+        },
+        "setting_failed": {
+            "message": "Die Türstation hat die Änderung nicht übernommen: {error}"
+        },
+        "screen_failed": {
+            "message": "Der Touchscreen hat die Änderung nicht übernommen: {error}"
+        },
+        "picture_refused": {
+            "message": "Die Türstation hat das Bild abgelehnt ({error})"
+        },
+        "no_screen": {
+            "message": "{name} hat keinen Touchscreen"
+        },
+        "screen_full": {
+            "message": "Der Touchscreen speichert bereits {max} Bilder, so viele er aufnehmen kann: Entferne zuerst eines"
+        },
+        "path_not_allowed": {
+            "message": "Home Assistant darf {path} nicht lesen: Füge den Ordner zu allowlist_external_dirs hinzu"
+        },
+        "picture_unreadable": {
+            "message": "{path} ist kein Bild, das der Touchscreen anzeigen kann: {error}"
+        },
+        "no_ringback": {
+            "message": "{name} unterstützt keinen Freiton"
+        },
+        "ringback_failed": {
+            "message": "Die Türstation hat den Freiton nicht übernommen: {error}"
+        },
+        "sound_unreadable": {
+            "message": "{path} ist kein Ton, den die Türstation abspielen kann: {error}"
+        },
+        "unknown_picture": {
+            "message": "Der Touchscreen hat kein Bild namens {picture}"
+        },
+        "hold_door_failed": {
+            "message": "Die Türstation hat Tür {door} nicht geändert: {error}"
+        }
+    },
+    "issues": {
+        "door_unheard": {
+            "title": "{name} ruft Home Assistant nicht an",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "VoIP-Leitung von {name} auf Home Assistant ausrichten",
+                        "description": "Home Assistant hat seit mehr als 11 Minuten nichts von der VoIP-Leitung von {name} gehört, daher klingelt die Taste der Türstation hier nicht. Die Leitung registriert sich derzeit bei {now}.\n\nWähle **OK**, damit sich die erste Leitung bei `{address}`, Port `{port}` registriert: Die Leitung wird eingeschaltet und P2P ausgeschaltet. Nummer, Name, Passwort und Ablaufzeit bleiben unverändert (eine Leitung ohne Nummer erhält `100`). Der Sensor der SIP-Registrierung schaltet sich ein, sobald sich die Türstation registriert.\n\nDie Räume der Türstation rufen die Leitung weiterhin über ihre Number Settings an, und ihr Audio bleibt unverändert: nur G.711 (siehe Konfiguration)."
+                    }
+                },
+                "error": {
+                    "not_pointed": "Die Türstation hat die Änderung nicht übernommen. Versuche es erneut oder richte die Leitung in ihrer Weboberfläche ein."
+                },
+                "abort": {
+                    "already_pointed": "Die VoIP-Leitung von {name} registriert sich bereits bei `{address}`, Port `{port}`, und ruft nicht per P2P an. Prüfe, ob der UDP-Port {port} zwischen beiden offen ist und ob die Leitung in der Weboberfläche der Türstation registriert ist.",
+                    "no_voip_line": "{name} hat kein Standard-SIP: Die Firmware hat keine VoIP-Leitung, die sich auf Home Assistant ausrichten ließe.",
+                    "cannot_connect": "{name} hat nicht geantwortet. Versuche es erneut, sobald das Gerät wieder erreichbar ist.",
+                    "not_loaded": "Die Türstation ist nicht eingerichtet. Versuche es erneut, sobald sie es ist."
+                }
+            }
+        },
+        "phone_gone": {
+            "title": "Eine Mobile App von {name} hat Home Assistant verlassen",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "{phone} aus {name} entfernen",
+                        "description": "Die Mobile App {phone}, eine Nebenstelle von {name}, ist kein Gerät von Home Assistant mehr (die App wurde entfernt oder abgemeldet) und kann daher nicht klingeln.\n\nWähle **OK**, um sie aus {name} zu entfernen. Sobald die App wieder da ist, füge sie mit **Mobile App hinzufügen** erneut hinzu."
+                    }
+                }
+            }
+        },
+        "aiortc_not_installed": {
+            "title": "{name} liest Anrufe ohne aiortc",
+            "description": "Die Optionen von {name} wählen aiortc, das Home Assistant nicht installieren konnte, daher werden die Anrufe so lange mit den Standardeinstellungen gelesen. Das Protokoll nennt den Grund.\n\nStarte Home Assistant neu, um es erneut zu versuchen, oder wähle die Standardeinstellungen in den Optionen von {name} (**Konfigurieren** auf der Seite der Integration); dieses Problem verschwindet dann."
+        },
+        "clock_off": {
+            "title": "Die Uhr von {name} geht falsch",
+            "description": "Die Uhr von {name} weicht um {minutes} Minuten von der von Home Assistant ab. Die Türstation versieht damit ihr Zutrittsprotokoll, ihre Schnappschüsse und das Datum im Video.\n\nLass sie in ihrer Weboberfläche in den Zeiteinstellungen per NTP von einem erreichbaren Zeitserver stellen (deinem Router oder `pool.ntp.org`), in deiner Zeitzone. Das Problem verschwindet innerhalb von 5 Minuten, nachdem die Uhr stimmt."
+        },
+        "voip_not_first": {
+            "title": "{name} klingelt bei Home Assistant zu spät",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Auf {name} zuerst bei Home Assistant klingeln",
+                        "description": "Die Taste von {name} ruft ihre Ziele nach Priorität an, und die VoIP-Leitung, die bei Home Assistant klingelt, ist nicht in der ersten: Sie klingelt erst, wenn die Ziele davor ihre Zeit lang (standardmäßig 60 Sekunden) unbeantwortet blieben, während der Besucher wartet.\n\nWähle **OK**, um die VoIP-Leitung in die erste Priorität der Call Priority zu setzen. Die Ziele, die schon dort sind, bleiben und klingeln zusammen mit Home Assistant; die Zeiten bleiben unverändert."
+                    }
+                },
+                "error": {
+                    "not_changed": "Die Türstation hat die Änderung nicht übernommen. Versuche es erneut oder ändere die Call Priority in ihrer Weboberfläche."
+                },
+                "abort": {
+                    "already_first": "{name} ruft die VoIP-Leitung bereits zuerst an.",
+                    "no_voip_priority": "Keine Priorität von {name} ruft die VoIP-Leitung an: Füge sie in der Weboberfläche zur Call Priority hinzu.",
+                    "cannot_connect": "{name} hat nicht geantwortet. Versuche es erneut, sobald das Gerät wieder erreichbar ist.",
+                    "not_loaded": "Die Türstation ist nicht eingerichtet. Versuche es erneut, sobald sie es ist."
+                }
+            }
+        }
+    },
+    "device": {
+        "touch_screen": {
+            "name": "Touchscreen von {name}"
+        },
+        "phone": {
+            "name": "{phone} an {name}"
+        }
+    },
+    "services": {
+        "add_screen_picture": {
+            "name": "Bild zum Touchscreen hinzufügen",
+            "description": "Sendet ein Bild an den Touchscreen einer Türstation, der es zeigt, solange niemand den Bildschirm benutzt. Es wird in ein JPG umgewandelt, das zum Bildschirm passt.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Türstation",
+                    "description": "Die Türstation, deren Touchscreen das Bild erhält."
+                },
+                "file": {
+                    "name": "Datei",
+                    "description": "Der Pfad des Bildes, in einem Ordner, den Home Assistant lesen darf (allowlist_external_dirs, das /config/www enthält)."
+                },
+                "name": {
+                    "name": "Name",
+                    "description": "Der Name, unter dem das Bild gespeichert wird, aus Buchstaben und Ziffern. Ohne Angabe der Dateiname."
+                },
+                "show": {
+                    "name": "Anzeigen",
+                    "description": "Das Bild sofort auf dem Bildschirm anzeigen."
+                }
+            }
+        },
+        "remove_screen_picture": {
+            "name": "Bild vom Touchscreen entfernen",
+            "description": "Löscht ein Bild, das der Touchscreen einer Türstation gespeichert hat.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Türstation",
+                    "description": "Die Türstation, deren Touchscreen das Bild gespeichert hat."
+                },
+                "picture": {
+                    "name": "Bild",
+                    "description": "Der Name des Bildes, wie ihn „Angezeigtes Bild“ des Touchscreens auflistet."
+                }
+            }
+        },
+        "set_ringback_tone": {
+            "name": "Freiton festlegen",
+            "description": "Macht eine Tondatei zu dem, was Besucher hören, während eine Türstation klingelt, statt ihres eigenen Tons. Sie wird in ein WAV umgewandelt, das die Türstation annimmt, und auf deren Größe gekürzt (etwa 50 Sekunden).",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Türstation",
+                    "description": "Die Türstation, deren Freiton sich ändert."
+                },
+                "file": {
+                    "name": "Datei",
+                    "description": "Der Pfad des Tons (MP3, WAV, OGG...), in einem Ordner, den Home Assistant lesen darf (allowlist_external_dirs, das /config/www enthält)."
+                },
+                "name": {
+                    "name": "Name",
+                    "description": "Der Name, unter dem der Ton gespeichert wird, aus Buchstaben, Ziffern, - und _. Ohne Angabe der Dateiname."
+                }
+            }
+        },
+        "remove_ringback_tone": {
+            "name": "Freiton entfernen",
+            "description": "Entfernt den Freiton, der auf einer Türstation festgelegt ist: Sie klingelt wieder mit ihrem eigenen Ton.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Türstation",
+                    "description": "Die Türstation, deren Freiton entfernt wird."
+                }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Anrufe und Anrufbeantworter",
+                "description": "Was Ton und Video der Anrufe dieser Türstation liest, und ihr Anrufbeantworter. Die Standardeinstellungen nutzen, was Home Assistant mitbringt; die Wahl von aiortc installiert es. Eine Änderung gilt ab dem nächsten Anruf: Ein laufender Anruf geht weiter.",
+                "data": {
+                    "rtp_parser": "Ton des Anrufs",
+                    "video_source": "Video des Anrufs",
+                    "voicemail": "Anrufbeantworter",
+                    "voicemail_delay": "Annehmen nach",
+                    "voicemail_tts": "Stimme der Ansage",
+                    "voicemail_greeting": "Ansage"
+                },
+                "data_description": {
+                    "rtp_parser": "Was die Pakete des Türtons während eines Anrufs liest.",
+                    "video_source": "Was das Video der Tür während eines Anrufs empfängt, wenn eine Karte es beim Annehmen anfordert (`video: sip`).",
+                    "voicemail": "Home Assistant nimmt ein Klingeln an, das niemand angenommen hat, spricht die Ansage, spielt einen Ton und nimmt die Nachricht des Besuchers auf (höchstens 30 s), in Medien, 8 Wochen aufbewahrt. Wo du wohnst, kann das Aufnehmen von Besuchern deren Einwilligung erfordern: siehe README.",
+                    "voicemail_delay": "Sekunden, die die Tür klingelt, bevor Home Assistant annimmt: weniger als die SIP-Klingeldauer der Türstation, nach der sie aufgibt.",
+                    "voicemail_tts": "Die Text-zu-Sprache-Entität, die die Ansage spricht.",
+                    "voicemail_greeting": "Was der Besucher vor dem Ton hört. Leer: nur der Ton."
+                }
+            }
+        },
+        "error": {
+            "aiortc_not_installed": "Home Assistant konnte aiortc nicht installieren (das Protokoll nennt den Grund): Behalte die Standardeinstellungen.",
+            "voicemail_needs_tts": "Wähle die Stimme, die die Ansage spricht.",
+            "voicemail_delay_too_long": "Der Anrufbeantworter muss mindestens {margin} s annehmen, bevor die Türstation aufhört, bei Home Assistant zu klingeln, nach {ring_time} s (ihre SIP-Klingeldauer): Verkürze die Verzögerung oder erhöhe die SIP-Klingeldauer."
+        }
+    },
+    "selector": {
+        "rtp_parser": {
+            "options": {
+                "stdlib": "Python-Standardbibliothek (Standard)",
+                "aiortc": "aiortc"
+            }
+        },
+        "video_source": {
+            "options": {
+                "pyav": "PyAV (Standard)",
+                "aiortc": "aiortc"
+            }
+        }
+    }
+}

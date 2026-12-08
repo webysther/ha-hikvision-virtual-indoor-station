@@ -1,0 +1,790 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "Tambahkan stasiun pintu",
+                "description": "Alamat stasiun pintu dan sebuah akunnya (akun admin juga bisa). Lalu arahkan saluran VoIP-nya ke Home Assistant, seperti dijelaskan di README, agar tombolnya memanggil ke sini.",
+                "data": {
+                    "host": "Host",
+                    "username": "Nama pengguna",
+                    "password": "Kata sandi"
+                },
+                "data_description": {
+                    "host": "Alamat IP atau nama stasiun pintu di jaringan Anda.",
+                    "username": "Akun halaman web stasiun pintu.",
+                    "password": "Kata sandi akun tersebut."
+                }
+            },
+            "reauth_confirm": {
+                "title": "Masuk lagi ke stasiun pintu",
+                "description": "Stasiun pintu di {host} menolak akun yang tersimpan.",
+                "data": {
+                    "username": "Nama pengguna",
+                    "password": "Kata sandi"
+                },
+                "data_description": {
+                    "username": "Akun halaman web stasiun pintu.",
+                    "password": "Kata sandi baru akun tersebut."
+                }
+            },
+            "reconfigure": {
+                "title": "Ubah stasiun pintu",
+                "description": "Alamat atau akun baru stasiun pintu. Harus tetap stasiun pintu yang sama.",
+                "data": {
+                    "host": "Host",
+                    "username": "Nama pengguna",
+                    "password": "Kata sandi"
+                },
+                "data_description": {
+                    "host": "Alamat IP atau nama stasiun pintu di jaringan Anda.",
+                    "username": "Akun halaman web stasiun pintu.",
+                    "password": "Kata sandi akun tersebut."
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "Stasiun pintu tidak menjawab. Periksa alamatnya, dan pastikan Home Assistant dapat menjangkaunya.",
+            "invalid_auth": "Stasiun pintu menolak nama pengguna atau kata sandi.",
+            "locked_out": "Stasiun pintu mengunci akun setelah beberapa kali gagal masuk. Tunggu hingga terbuka kembali, lalu coba lagi.",
+            "not_door_station": "Perangkat ini menjawab, tetapi bukan stasiun pintu video.",
+            "not_isapi": "Perangkat ini tidak mendukung Hikvision ISAPI.",
+            "unknown": "Kesalahan tak terduga."
+        },
+        "abort": {
+            "already_configured": "Stasiun pintu ini sudah ditambahkan.",
+            "reauth_successful": "Berhasil masuk lagi.",
+            "wrong_device": "Ini stasiun pintu lain, bukan stasiun pintu entri ini.",
+            "reconfigure_successful": "Stasiun pintu sudah diubah."
+        }
+    },
+    "config_subentries": {
+        "extension": {
+            "entry_type": "Aplikasi seluler",
+            "initiate_flow": {
+                "user": "Tambahkan aplikasi seluler",
+                "reconfigure": "Ubah aplikasi seluler"
+            },
+            "step": {
+                "user": {
+                    "title": "Tambahkan aplikasi seluler",
+                    "description": "Perangkat dengan aplikasi Home Assistant (Mobile App) ikut berdering saat stasiun pintu berdering: notifikasinya menampilkan pintu, dan dari sana Anda bisa menjawab, menolak, atau membuka pintu.",
+                    "data": {
+                        "device_id": "Aplikasi seluler",
+                        "do_not_disturb": "Jangan ganggu",
+                        "open_door": "Dapat membuka pintu"
+                    },
+                    "data_description": {
+                        "device_id": "Perangkat aplikasi Home Assistant (Mobile App).",
+                        "do_not_disturb": "Aplikasi seluler tidak diberi notifikasi saat stasiun pintu ini berdering.",
+                        "open_door": "Notifikasi memiliki tombol untuk membuka pintu."
+                    }
+                },
+                "reconfigure": {
+                    "title": "Ubah aplikasi seluler",
+                    "description": "Apa yang dilakukan aplikasi seluler ini saat stasiun pintu berdering.",
+                    "data": {
+                        "do_not_disturb": "Jangan ganggu",
+                        "open_door": "Dapat membuka pintu"
+                    },
+                    "data_description": {
+                        "do_not_disturb": "Aplikasi seluler tidak diberi notifikasi saat stasiun pintu ini berdering.",
+                        "open_door": "Notifikasi memiliki tombol untuk membuka pintu."
+                    }
+                }
+            },
+            "abort": {
+                "already_configured": "Aplikasi seluler ini sudah berdering bersama stasiun pintu ini.",
+                "reconfigure_successful": "Aplikasi seluler sudah diubah."
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "sip_registered": {
+                "name": "VoIP"
+            },
+            "motion": {
+                "name": "Gerakan"
+            },
+            "wired_network": {
+                "name": "Jaringan kabel"
+            },
+            "hik_connect": {
+                "name": "Hik-Connect"
+            }
+        },
+        "button": {
+            "open_door": {
+                "name": "Buka pintu"
+            },
+            "open_door_numbered": {
+                "name": "Buka pintu {door}"
+            },
+            "answer": {
+                "name": "Jawab"
+            },
+            "hang_up": {
+                "name": "Tutup panggilan"
+            },
+            "reject": {
+                "name": "Tolak"
+            }
+        },
+        "camera": {
+            "main_stream": {
+                "name": "Stream utama"
+            },
+            "sub_stream": {
+                "name": "Sub stream"
+            },
+            "third_stream": {
+                "name": "Stream ketiga"
+            },
+            "stream": {
+                "name": "Stream {stream}"
+            }
+        },
+        "event": {
+            "doorbell": {
+                "name": "Bel pintu",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "ring": "Berdering",
+                            "answered": "Dijawab",
+                            "rejected": "Ditolak",
+                            "missed": "Tak terjawab",
+                            "ended": "Selesai",
+                            "voicemail": "Pesan ditinggalkan"
+                        }
+                    }
+                }
+            },
+            "access": {
+                "name": "Akses",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "card": "Dibuka dengan kartu",
+                            "password": "Dibuka dengan kata sandi",
+                            "exit_button": "Tombol keluar",
+                            "remote": "Dibuka dari jarak jauh",
+                            "indoor_station": "Dibuka dari stasiun dalam ruangan",
+                            "held_open": "Ditahan terbuka",
+                            "forced_open": "Dibuka paksa",
+                            "not_closed": "Tidak tertutup",
+                            "open_too_long": "Terbuka terlalu lama",
+                            "tamper": "Disabotase"
+                        }
+                    },
+                    "door": {
+                        "name": "Pintu"
+                    }
+                }
+            }
+        },
+        "image": {
+            "visits_by_hour": {
+                "name": "Kunjungan per jam"
+            },
+            "visits_by_day": {
+                "name": "Kunjungan per hari"
+            },
+            "motion_by_hour": {
+                "name": "Gerakan per jam"
+            },
+            "motion_by_day": {
+                "name": "Gerakan per hari"
+            },
+            "screen_picture": {
+                "name": "Gambar yang ditampilkan"
+            }
+        },
+        "number": {
+            "microphone_volume": {
+                "name": "Volume mikrofon"
+            },
+            "speaker_volume": {
+                "name": "Volume speaker"
+            },
+            "talk_volume": {
+                "name": "Volume panggilan"
+            },
+            "open_time": {
+                "name": "Durasi pintu terbuka"
+            },
+            "open_time_numbered": {
+                "name": "Durasi pintu {door} terbuka"
+            },
+            "talk_time": {
+                "name": "Durasi panggilan maksimum"
+            },
+            "max_ring_time": {
+                "name": "Durasi dering maksimum"
+            },
+            "message_time": {
+                "name": "Durasi pesan maksimum"
+            },
+            "voip_ring_time": {
+                "name": "Durasi dering SIP"
+            },
+            "motion_sensitivity": {
+                "name": "Sensitivitas gerakan"
+            },
+            "day_night_sensitivity": {
+                "name": "Sensitivitas siang/malam"
+            },
+            "brightness": {
+                "name": "Kecerahan"
+            },
+            "contrast": {
+                "name": "Kontras"
+            },
+            "saturation": {
+                "name": "Saturasi"
+            },
+            "sharpness": {
+                "name": "Ketajaman"
+            },
+            "wdr_level": {
+                "name": "Level WDR"
+            },
+            "screen_brightness": {
+                "name": "Kecerahan"
+            },
+            "call_button_number": {
+                "name": "Nomor tombol panggil"
+            },
+            "call_button_number_numbered": {
+                "name": "Nomor tombol panggil {button}"
+            },
+            "main_stream_keyframe_interval": {
+                "name": "Interval I-frame stream utama",
+                "unit_of_measurement": "frame"
+            },
+            "sub_stream_keyframe_interval": {
+                "name": "Interval I-frame sub stream",
+                "unit_of_measurement": "frame"
+            },
+            "main_stream_max_bitrate": {
+                "name": "Bitrate maksimum stream utama"
+            },
+            "sub_stream_max_bitrate": {
+                "name": "Bitrate maksimum sub stream"
+            }
+        },
+        "select": {
+            "day_night": {
+                "name": "Mode siang/malam",
+                "state": {
+                    "day": "Siang",
+                    "night": "Malam",
+                    "auto": "Otomatis",
+                    "schedule": "Jadwal"
+                }
+            },
+            "wdr": {
+                "name": "WDR",
+                "state": {
+                    "close": "Mati",
+                    "open": "Nyala",
+                    "auto": "Otomatis"
+                }
+            },
+            "blc_area": {
+                "name": "Area kompensasi cahaya latar",
+                "state": {
+                    "up": "Atas",
+                    "down": "Bawah",
+                    "left": "Kiri",
+                    "right": "Kanan",
+                    "center": "Tengah"
+                }
+            },
+            "power_line_frequency": {
+                "name": "Frekuensi jaringan listrik",
+                "state": {
+                    "50hz": "50 Hz",
+                    "60hz": "60 Hz"
+                }
+            },
+            "door_voice_prompt_type": {
+                "name": "Petunjuk suara pintu",
+                "state": {
+                    "long": "Panjang",
+                    "short": "Pendek",
+                    "doorisopen": "Pintu terbuka"
+                }
+            },
+            "home_screen": {
+                "name": "Halaman utama",
+                "state": {
+                    "dial": "Papan angka",
+                    "contacts": "Kontak",
+                    "callbutton": "Tombol panggil",
+                    "card": "Gesek kartu"
+                }
+            },
+            "screen_theme": {
+                "name": "Tema",
+                "state": {
+                    "dark": "Gelap",
+                    "light": "Terang"
+                }
+            },
+            "main_stream_video_codec": {
+                "name": "Codec video stream utama"
+            },
+            "main_stream_resolution": {
+                "name": "Resolusi stream utama"
+            },
+            "main_stream_frame_rate": {
+                "name": "Frame rate stream utama"
+            },
+            "main_stream_bitrate_control": {
+                "name": "Kontrol bitrate stream utama",
+                "state": {
+                    "vbr": "Variabel",
+                    "cbr": "Konstan"
+                }
+            },
+            "main_stream_video_quality": {
+                "name": "Kualitas video stream utama",
+                "state": {
+                    "1": "Terendah",
+                    "20": "Lebih rendah",
+                    "40": "Rendah",
+                    "60": "Sedang",
+                    "80": "Lebih tinggi",
+                    "100": "Tertinggi"
+                }
+            },
+            "main_stream_audio_codec": {
+                "name": "Codec audio stream utama"
+            },
+            "sub_stream_video_codec": {
+                "name": "Codec video sub stream"
+            },
+            "sub_stream_resolution": {
+                "name": "Resolusi sub stream"
+            },
+            "sub_stream_frame_rate": {
+                "name": "Frame rate sub stream"
+            },
+            "sub_stream_bitrate_control": {
+                "name": "Kontrol bitrate sub stream",
+                "state": {
+                    "vbr": "Variabel",
+                    "cbr": "Konstan"
+                }
+            },
+            "sub_stream_video_quality": {
+                "name": "Kualitas video sub stream",
+                "state": {
+                    "1": "Terendah",
+                    "20": "Lebih rendah",
+                    "40": "Rendah",
+                    "60": "Sedang",
+                    "80": "Lebih tinggi",
+                    "100": "Tertinggi"
+                }
+            },
+            "sub_stream_audio_codec": {
+                "name": "Codec audio sub stream"
+            },
+            "screen_picture": {
+                "name": "Gambar yang ditampilkan"
+            },
+            "button_backlight": {
+                "name": "Lampu latar tombol",
+                "state": {
+                    "on": "Nyala",
+                    "off": "Mati",
+                    "auto": "Otomatis",
+                    "custom": "Jam tertentu"
+                }
+            }
+        },
+        "sensor": {
+            "call": {
+                "name": "Panggilan",
+                "state": {
+                    "idle": "Siaga",
+                    "ringing": "Berdering",
+                    "answered": "Dijawab",
+                    "voicemail": "Pesan suara"
+                }
+            },
+            "visits": {
+                "name": "Kunjungan"
+            },
+            "missed_visits": {
+                "name": "Kunjungan tak terjawab"
+            },
+            "motion_events": {
+                "name": "Peristiwa gerakan"
+            },
+            "output": {
+                "name": "Output {output}",
+                "state": {
+                    "electric_lock": "Kunci elektrik",
+                    "doorbell": "Bel pintu",
+                    "disabled": "Nonaktif",
+                    "other": "Lainnya"
+                }
+            },
+            "input": {
+                "name": "Input {input}",
+                "state": {
+                    "door_contact": "Kontak pintu",
+                    "exit_button": "Tombol keluar",
+                    "disabled": "Nonaktif",
+                    "other": "Lainnya"
+                }
+            },
+            "cpu_usage": {
+                "name": "Penggunaan CPU"
+            },
+            "video_sessions": {
+                "name": "Sesi video"
+            },
+            "clock_offset": {
+                "name": "Selisih jam"
+            },
+            "persons": {
+                "name": "Orang"
+            },
+            "persons_capacity": {
+                "name": "Kapasitas orang"
+            },
+            "cards": {
+                "name": "Kartu"
+            },
+            "cards_capacity": {
+                "name": "Kapasitas kartu"
+            },
+            "fingerprints": {
+                "name": "Sidik jari"
+            },
+            "fingerprints_capacity": {
+                "name": "Kapasitas sidik jari"
+            },
+            "access_log_entries": {
+                "name": "Entri log akses"
+            },
+            "access_log_capacity": {
+                "name": "Kapasitas log akses"
+            },
+            "linked_door_stations_online": {
+                "name": "Stasiun pintu tertaut online"
+            },
+            "linked_door_stations_offline": {
+                "name": "Stasiun pintu tertaut offline"
+            },
+            "linked_indoor_stations_online": {
+                "name": "Stasiun dalam ruangan tertaut online"
+            },
+            "linked_indoor_stations_offline": {
+                "name": "Stasiun dalam ruangan tertaut offline"
+            },
+            "model": {
+                "name": "Model"
+            },
+            "serial_number": {
+                "name": "Nomor seri"
+            },
+            "firmware": {
+                "name": "Firmware"
+            }
+        },
+        "switch": {
+            "door_voice_prompt": {
+                "name": "Petunjuk suara saat pintu terbuka"
+            },
+            "motion_detection": {
+                "name": "Deteksi gerakan"
+            },
+            "blc": {
+                "name": "Kompensasi cahaya latar"
+            },
+            "keypad_tone": {
+                "name": "Nada tombol"
+            },
+            "screen_text_shown": {
+                "name": "Tampilkan teks"
+            },
+            "hold_open": {
+                "name": "Tahan pintu terbuka"
+            },
+            "hold_open_numbered": {
+                "name": "Tahan pintu {door} terbuka"
+            },
+            "date_overlay": {
+                "name": "Tanggal pada video"
+            },
+            "name_overlay": {
+                "name": "Nama pada video"
+            },
+            "do_not_disturb": {
+                "name": "Jangan ganggu"
+            }
+        },
+        "text": {
+            "screen_text": {
+                "name": "Teks"
+            }
+        }
+    },
+    "exceptions": {
+        "answer_failed": {
+            "message": "Panggilan tidak dapat dijawab: {error}"
+        },
+        "auth_failed": {
+            "message": "Stasiun pintu menolak akun: {error}"
+        },
+        "call_gone": {
+            "message": "Panggilan sudah dijawab di tempat lain, atau sudah berakhir."
+        },
+        "cannot_connect": {
+            "message": "Stasiun pintu tidak menjawab: {error}"
+        },
+        "no_answered_call": {
+            "message": "Tidak ada panggilan yang sedang berlangsung."
+        },
+        "no_ringing_call": {
+            "message": "Tidak ada panggilan yang berdering."
+        },
+        "no_sip": {
+            "message": "Server SIP tidak berjalan."
+        },
+        "not_door_station": {
+            "message": "Perangkat di alamat ini bukan lagi stasiun pintu video."
+        },
+        "open_door_failed": {
+            "message": "Stasiun pintu tidak membuka pintu {door}: {error}"
+        },
+        "sip_port_in_use": {
+            "message": "Port SIP {port} sudah dipakai ({error}). Server SIP lain, atau integrasi Voice over IP, mendengarkan di sana: hentikan agar stasiun pintu dapat memanggil Home Assistant."
+        },
+        "wrong_device": {
+            "message": "{host} kini mengarah ke stasiun pintu lain: konfigurasikan ulang entri dengan alamat stasiun pintu ini."
+        },
+        "not_a_lock": {
+            "message": "Pintu {door} tidak terbuka: output-nya tidak menggerakkan kunci ({use}). Setel ke Electric Lock di halaman web stasiun pintu (Access Control → I/O Settings)."
+        },
+        "setting_failed": {
+            "message": "Stasiun pintu tidak menerima perubahan: {error}"
+        },
+        "screen_failed": {
+            "message": "Layar sentuh tidak menerima perubahan: {error}"
+        },
+        "picture_refused": {
+            "message": "Stasiun pintu menolak gambar ({error})"
+        },
+        "no_screen": {
+            "message": "{name} tidak memiliki layar sentuh"
+        },
+        "screen_full": {
+            "message": "Layar sentuh sudah menyimpan {max} gambar, batas maksimumnya: hapus satu dulu"
+        },
+        "path_not_allowed": {
+            "message": "Home Assistant tidak boleh membaca {path}: tambahkan foldernya ke allowlist_external_dirs"
+        },
+        "picture_unreadable": {
+            "message": "{path} bukan gambar yang dapat ditampilkan layar sentuh: {error}"
+        },
+        "no_ringback": {
+            "message": "{name} tidak mendukung nada sambung"
+        },
+        "ringback_failed": {
+            "message": "Stasiun pintu tidak menerima nada sambung: {error}"
+        },
+        "sound_unreadable": {
+            "message": "{path} bukan suara yang dapat diputar stasiun pintu: {error}"
+        },
+        "unknown_picture": {
+            "message": "Layar sentuh tidak menyimpan gambar bernama {picture}"
+        },
+        "hold_door_failed": {
+            "message": "Stasiun pintu tidak mengubah pintu {door}: {error}"
+        }
+    },
+    "issues": {
+        "door_unheard": {
+            "title": "{name} tidak memanggil Home Assistant",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Arahkan saluran VoIP {name} ke Home Assistant",
+                        "description": "Home Assistant tidak mendengar saluran VoIP {name} selama lebih dari 11 menit, sehingga tombolnya tidak berdering di sini. Saat ini saluran tersebut terdaftar ke {now}.\n\nPilih **Kirim** agar saluran pertamanya terdaftar ke `{address}`, port `{port}`: saluran diaktifkan dan P2P dimatikan. Nomor, nama, kata sandi, dan masa berlakunya tetap seperti semula (saluran tanpa nomor mendapat `100`). Sensor pendaftaran SIP menyala setelah stasiun pintu terdaftar.\n\nRuangan stasiun pintu tetap memanggil saluran tersebut melalui Number Settings-nya, dan audionya tetap seperti semula: hanya G.711 (lihat bagian Configuration di README)."
+                    }
+                },
+                "error": {
+                    "not_pointed": "Stasiun pintu tidak menerima perubahan. Coba lagi, atau atur saluran di halaman webnya."
+                },
+                "abort": {
+                    "already_pointed": "Saluran VoIP {name} sudah terdaftar ke `{address}`, port `{port}`, dan tidak memanggil lewat P2P. Pastikan port UDP {port} terbuka di antara keduanya, dan saluran terdaftar di halaman web stasiun pintu.",
+                    "no_voip_line": "{name} tidak memiliki SIP standar: firmware-nya tidak punya saluran VoIP untuk diarahkan ke Home Assistant.",
+                    "cannot_connect": "{name} tidak menjawab. Coba lagi setelah perangkat kembali aktif.",
+                    "not_loaded": "Stasiun pintu belum disiapkan. Coba lagi setelah siap."
+                }
+            }
+        },
+        "phone_gone": {
+            "title": "Aplikasi seluler {name} sudah tidak ada di Home Assistant",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Hapus {phone} dari {name}",
+                        "description": "Aplikasi seluler {phone}, ekstensi dari {name}, bukan lagi perangkat Home Assistant (aplikasinya dihapus atau keluar dari akun), sehingga tidak dapat berdering.\n\nPilih **Kirim** untuk menghapusnya dari {name}. Setelah aplikasi kembali, tambahkan lagi dengan **Tambahkan aplikasi seluler**."
+                    }
+                }
+            }
+        },
+        "aiortc_not_installed": {
+            "title": "{name} membaca panggilannya tanpa aiortc",
+            "description": "Opsi {name} memilih aiortc, yang tidak dapat dipasang oleh Home Assistant, sehingga untuk sementara panggilannya dibaca dengan bawaan. Lognya menjelaskan alasannya.\n\nMulai ulang Home Assistant untuk mencoba lagi, atau pilih bawaan di opsi {name} (**Konfigurasikan** di halaman integrasi); masalah ini lalu hilang."
+        },
+        "clock_off": {
+            "title": "Jam {name} salah",
+            "description": "Jam {name} selisih {minutes} menit dari jam Home Assistant. Stasiun pintu memakainya untuk mencatat waktu di log akses, snapshot, dan tanggal di atas videonya.\n\nDi halaman webnya, pada pengaturan waktu, setel agar jam diatur oleh NTP dari server waktu yang dapat dijangkaunya (router Anda, atau `pool.ntp.org`), di zona waktu Anda. Masalah ini hilang dalam 5 menit setelah jam benar."
+        },
+        "voip_not_first": {
+            "title": "{name} terlambat memanggil Home Assistant",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Panggil Home Assistant lebih dulu di {name}",
+                        "description": "Tombol {name} memanggil tujuannya berdasarkan prioritas, dan saluran VoIP-nya, yang memanggil Home Assistant, tidak ada di prioritas pertama: saluran itu baru berdering setelah tujuan sebelumnya tidak menjawab hingga batas waktunya (60 detik secara bawaan), sementara tamu menunggu.\n\nPilih **Kirim** untuk menaruh saluran VoIP di prioritas pertama Call Priority-nya. Tujuan yang sudah ada di sana tetap, dan berdering bersama Home Assistant; batas waktunya tetap seperti semula."
+                    }
+                },
+                "error": {
+                    "not_changed": "Stasiun pintu tidak menerima perubahan. Coba lagi, atau ubah Call Priority-nya di halaman webnya."
+                },
+                "abort": {
+                    "already_first": "{name} sudah memanggil saluran VoIP-nya lebih dulu.",
+                    "no_voip_priority": "Tidak ada prioritas {name} yang memanggil saluran VoIP-nya: tambahkan saluran itu ke Call Priority di halaman webnya.",
+                    "cannot_connect": "{name} tidak menjawab. Coba lagi setelah perangkat kembali aktif.",
+                    "not_loaded": "Stasiun pintu belum disiapkan. Coba lagi setelah siap."
+                }
+            }
+        }
+    },
+    "device": {
+        "touch_screen": {
+            "name": "Layar sentuh {name}"
+        },
+        "phone": {
+            "name": "{phone} di {name}"
+        }
+    },
+    "services": {
+        "add_screen_picture": {
+            "name": "Tambahkan gambar ke layar sentuh",
+            "description": "Mengirim gambar ke layar sentuh stasiun pintu, yang menampilkannya saat layar tidak dipakai. Gambar diubah menjadi JPG yang pas dengan layar.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Stasiun pintu",
+                    "description": "Stasiun pintu yang layar sentuhnya menerima gambar."
+                },
+                "file": {
+                    "name": "File",
+                    "description": "Path gambar, di folder yang boleh dibaca Home Assistant (allowlist_external_dirs, yang mencakup /config/www)."
+                },
+                "name": {
+                    "name": "Nama",
+                    "description": "Nama untuk menyimpan gambar, berupa huruf dan angka. Jika dikosongkan, nama file yang dipakai."
+                },
+                "show": {
+                    "name": "Tampilkan",
+                    "description": "Langsung tampilkan gambar di layar."
+                }
+            }
+        },
+        "remove_screen_picture": {
+            "name": "Hapus gambar dari layar sentuh",
+            "description": "Menghapus gambar yang disimpan layar sentuh stasiun pintu.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Stasiun pintu",
+                    "description": "Stasiun pintu yang layar sentuhnya menyimpan gambar."
+                },
+                "picture": {
+                    "name": "Gambar",
+                    "description": "Nama gambar, seperti tercantum di \"Gambar yang ditampilkan\" pada layar sentuh."
+                }
+            }
+        },
+        "set_ringback_tone": {
+            "name": "Atur nada sambung",
+            "description": "Menjadikan file suara sebagai yang didengar tamu saat stasiun pintu berdering, menggantikan nadanya sendiri. File diubah menjadi WAV yang diterima stasiun pintu, dipotong sesuai batas ukurannya (sekitar 50 detik).",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Stasiun pintu",
+                    "description": "Stasiun pintu yang nada sambungnya diubah."
+                },
+                "file": {
+                    "name": "File",
+                    "description": "Path suara (MP3, WAV, OGG...), di folder yang boleh dibaca Home Assistant (allowlist_external_dirs, yang mencakup /config/www)."
+                },
+                "name": {
+                    "name": "Nama",
+                    "description": "Nama untuk menyimpan nada, berupa huruf, angka, - dan _. Jika dikosongkan, nama file yang dipakai."
+                }
+            }
+        },
+        "remove_ringback_tone": {
+            "name": "Hapus nada sambung",
+            "description": "Menghapus nada sambung yang diatur pada stasiun pintu: stasiun pintu kembali berdering dengan nadanya sendiri.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Stasiun pintu",
+                    "description": "Stasiun pintu yang nada sambungnya dihapus."
+                }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Panggilan dan pesan suara",
+                "description": "Apa yang membaca suara dan video panggilan stasiun pintu ini, serta pesan suaranya. Bawaan memakai apa yang disertakan Home Assistant; memilih aiortc akan memasangnya. Perubahan berlaku mulai panggilan berikutnya: panggilan yang sedang berlangsung tetap berjalan.",
+                "data": {
+                    "rtp_parser": "Suara panggilan",
+                    "video_source": "Video panggilan",
+                    "voicemail": "Pesan suara",
+                    "voicemail_delay": "Jawab setelah",
+                    "voicemail_tts": "Suara sapaan",
+                    "voicemail_greeting": "Sapaan"
+                },
+                "data_description": {
+                    "rtp_parser": "Apa yang membaca paket suara pintu selama panggilan.",
+                    "video_source": "Apa yang menerima video pintu dalam panggilan, saat kartu memintanya ketika menjawab (`video: sip`).",
+                    "voicemail": "Home Assistant menjawab dering yang tidak dijawab siapa pun, mengucapkan sapaan, membunyikan nada, dan merekam pesan tamu (maksimum 30 s) di Media, disimpan 8 minggu. Merekam tamu mungkin memerlukan persetujuan mereka di tempat Anda tinggal: lihat README.",
+                    "voicemail_delay": "Berapa detik pintu berdering sebelum Home Assistant menjawab: kurang dari durasi dering SIP stasiun pintu, setelah itu stasiun pintu berhenti mencoba.",
+                    "voicemail_tts": "Entitas text-to-speech yang mengucapkan sapaan.",
+                    "voicemail_greeting": "Yang didengar tamu sebelum nada. Kosong: hanya nada."
+                }
+            }
+        },
+        "error": {
+            "aiortc_not_installed": "Home Assistant tidak dapat memasang aiortc (lognya menjelaskan alasannya): tetap gunakan bawaan.",
+            "voicemail_needs_tts": "Pilih suara yang mengucapkan sapaan.",
+            "voicemail_delay_too_long": "Pesan suara harus menjawab paling tidak {margin} s sebelum stasiun pintu berhenti memanggil Home Assistant, yaitu setelah {ring_time} s (durasi dering SIP-nya): kurangi jedanya, atau naikkan durasi dering SIP."
+        }
+    },
+    "selector": {
+        "rtp_parser": {
+            "options": {
+                "stdlib": "Pustaka standar Python (bawaan)",
+                "aiortc": "aiortc"
+            }
+        },
+        "video_source": {
+            "options": {
+                "pyav": "PyAV (bawaan)",
+                "aiortc": "aiortc"
+            }
+        }
+    }
+}

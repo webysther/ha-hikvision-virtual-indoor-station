@@ -11,6 +11,7 @@ import wave
 
 from aiohikvision import RingbackLimits
 from aiohikvision.isapi.wire.faults import Unreachable
+import av
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from PIL import Image
@@ -84,6 +85,35 @@ def test_a_sound_made_mono_at_a_rate() -> None:
         mono_pcm(b"not a sound", RINGBACK_RATE)
     with pytest.raises(ValueError, match="no sound"):
         mono_pcm(_tone(0), RINGBACK_RATE)
+
+
+def _mp3(seconds: float, rate: int = 22050) -> bytes:
+    """Return an MP3 of a 440 Hz tone, its ID3 tag first, as an encoder writes it."""
+    out = io.BytesIO()
+    with av.open(out, "w", format="mp3") as container:
+        stream = container.add_stream("libmp3lame", rate=rate, layout="mono")
+        frames = int(seconds * rate)
+        samples = (
+            int(8000 * math.sin(2 * math.pi * 440 * n / rate)) for n in range(frames)
+        )
+        pcm = b"".join(struct.pack("<h", sample) for sample in samples)
+        frame = av.AudioFrame(format="s16", layout="mono", samples=frames)
+        frame.planes[0].update(pcm)
+        frame.rate = rate
+        for packet in [*stream.encode(frame), *stream.encode(None)]:
+            container.mux(packet)
+    return out.getvalue()
+
+
+def test_an_mp3_in_parts() -> None:
+    """An MP3 made of parts, each with its ID3 tag (ElevenLabs), is all its sound."""
+    part = _mp3(1)
+    assert part.startswith(b"ID3")
+
+    pcm = mono_pcm(part + part, RINGBACK_RATE)
+
+    # The packet the tag in the middle breaks is skipped: about two seconds remain
+    assert len(pcm) == pytest.approx(2 * 2 * RINGBACK_RATE, rel=0.1)
 
 
 def test_a_sound_without_sound() -> None:

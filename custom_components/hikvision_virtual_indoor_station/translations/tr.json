@@ -1,0 +1,790 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "Kapı istasyonu ekle",
+                "description": "Kapı istasyonunun adresi ve bir hesabı (admin hesabı da olur). Ardından, README'de anlatıldığı gibi, VoIP hattını Home Assistant'a yönlendirin; böylece düğmesi buraya çağrı yapar.",
+                "data": {
+                    "host": "Ana bilgisayar",
+                    "username": "Kullanıcı adı",
+                    "password": "Parola"
+                },
+                "data_description": {
+                    "host": "Kapı istasyonunun ağınızdaki IP adresi veya adı.",
+                    "username": "Kapı istasyonunun web sayfasındaki bir hesap.",
+                    "password": "Bu hesabın parolası."
+                }
+            },
+            "reauth_confirm": {
+                "title": "Kapı istasyonunda yeniden oturum açın",
+                "description": "{host} adresindeki kapı istasyonu kayıtlı hesabı reddetti.",
+                "data": {
+                    "username": "Kullanıcı adı",
+                    "password": "Parola"
+                },
+                "data_description": {
+                    "username": "Kapı istasyonunun web sayfasındaki bir hesap.",
+                    "password": "Bu hesabın yeni parolası."
+                }
+            },
+            "reconfigure": {
+                "title": "Kapı istasyonunu değiştir",
+                "description": "Kapı istasyonunun yeni adresi veya hesabı. Aynı kapı istasyonu olmalıdır.",
+                "data": {
+                    "host": "Ana bilgisayar",
+                    "username": "Kullanıcı adı",
+                    "password": "Parola"
+                },
+                "data_description": {
+                    "host": "Kapı istasyonunun ağınızdaki IP adresi veya adı.",
+                    "username": "Kapı istasyonunun web sayfasındaki bir hesap.",
+                    "password": "Bu hesabın parolası."
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "Kapı istasyonu yanıt vermedi. Adresini ve Home Assistant'ın ona ulaşabildiğini kontrol edin.",
+            "invalid_auth": "Kapı istasyonu kullanıcı adını veya parolayı reddetti.",
+            "locked_out": "Kapı istasyonu, başarısız girişlerden sonra hesabı kilitledi. Kilidin açılmasını bekleyip yeniden deneyin.",
+            "not_door_station": "Bu cihaz yanıt veriyor, ancak bir görüntülü kapı istasyonu değil.",
+            "not_isapi": "Bu cihaz Hikvision ISAPI konuşmuyor.",
+            "unknown": "Beklenmeyen hata."
+        },
+        "abort": {
+            "already_configured": "Bu kapı istasyonu zaten eklenmiş.",
+            "reauth_successful": "Yeniden oturum açıldı.",
+            "wrong_device": "Bu, bu girişteki kapı istasyonundan farklı bir kapı istasyonu.",
+            "reconfigure_successful": "Kapı istasyonu değiştirildi."
+        }
+    },
+    "config_subentries": {
+        "extension": {
+            "entry_type": "Mobil uygulama",
+            "initiate_flow": {
+                "user": "Mobil uygulama ekle",
+                "reconfigure": "Mobil uygulamayı değiştir"
+            },
+            "step": {
+                "user": {
+                    "title": "Mobil uygulama ekle",
+                    "description": "Home Assistant uygulamasının (Mobil Uygulama) yüklü olduğu bir cihaz, kapı istasyonu çaldığında çalar: bildirimi kapıyı gösterir; çağrıyı yanıtlar, reddeder veya kapıyı açar.",
+                    "data": {
+                        "device_id": "Mobil uygulama",
+                        "do_not_disturb": "Rahatsız etmeyin",
+                        "open_door": "Kapıyı açabilir"
+                    },
+                    "data_description": {
+                        "device_id": "Home Assistant uygulamasının (Mobil Uygulama) bir cihazı.",
+                        "do_not_disturb": "Bu kapı istasyonu çaldığında mobil uygulamaya bildirim gönderilmez.",
+                        "open_door": "Bildirimde kapıyı açan bir düğme bulunur."
+                    }
+                },
+                "reconfigure": {
+                    "title": "Mobil uygulamayı değiştir",
+                    "description": "Kapı istasyonu çaldığında bu mobil uygulamanın ne yapacağı.",
+                    "data": {
+                        "do_not_disturb": "Rahatsız etmeyin",
+                        "open_door": "Kapıyı açabilir"
+                    },
+                    "data_description": {
+                        "do_not_disturb": "Bu kapı istasyonu çaldığında mobil uygulamaya bildirim gönderilmez.",
+                        "open_door": "Bildirimde kapıyı açan bir düğme bulunur."
+                    }
+                }
+            },
+            "abort": {
+                "already_configured": "Bu mobil uygulama zaten bu kapı istasyonuyla birlikte çalıyor.",
+                "reconfigure_successful": "Mobil uygulama değiştirildi."
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "sip_registered": {
+                "name": "VoIP"
+            },
+            "motion": {
+                "name": "Hareket"
+            },
+            "wired_network": {
+                "name": "Kablolu ağ"
+            },
+            "hik_connect": {
+                "name": "Hik-Connect"
+            }
+        },
+        "button": {
+            "open_door": {
+                "name": "Kapıyı aç"
+            },
+            "open_door_numbered": {
+                "name": "{door}. kapıyı aç"
+            },
+            "answer": {
+                "name": "Yanıtla"
+            },
+            "hang_up": {
+                "name": "Kapat"
+            },
+            "reject": {
+                "name": "Reddet"
+            }
+        },
+        "camera": {
+            "main_stream": {
+                "name": "Ana akış"
+            },
+            "sub_stream": {
+                "name": "Alt akış"
+            },
+            "third_stream": {
+                "name": "Üçüncü akış"
+            },
+            "stream": {
+                "name": "Akış {stream}"
+            }
+        },
+        "event": {
+            "doorbell": {
+                "name": "Kapı zili",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "ring": "Çalıyor",
+                            "answered": "Yanıtlandı",
+                            "rejected": "Reddedildi",
+                            "missed": "Cevapsız",
+                            "ended": "Sona erdi",
+                            "voicemail": "Mesaj bırakıldı"
+                        }
+                    }
+                }
+            },
+            "access": {
+                "name": "Erişim",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "card": "Kartla açıldı",
+                            "password": "Şifreyle açıldı",
+                            "exit_button": "Çıkış düğmesi",
+                            "remote": "Uzaktan açıldı",
+                            "indoor_station": "İç üniteden açıldı",
+                            "held_open": "Açık tutuldu",
+                            "forced_open": "Zorla açıldı",
+                            "not_closed": "Kapanmadı",
+                            "open_too_long": "Çok uzun süre açık",
+                            "tamper": "Sabotaj"
+                        }
+                    },
+                    "door": {
+                        "name": "Kapı"
+                    }
+                }
+            }
+        },
+        "image": {
+            "visits_by_hour": {
+                "name": "Saate göre ziyaretler"
+            },
+            "visits_by_day": {
+                "name": "Güne göre ziyaretler"
+            },
+            "motion_by_hour": {
+                "name": "Saate göre hareket"
+            },
+            "motion_by_day": {
+                "name": "Güne göre hareket"
+            },
+            "screen_picture": {
+                "name": "Gösterilen resim"
+            }
+        },
+        "number": {
+            "microphone_volume": {
+                "name": "Mikrofon ses düzeyi"
+            },
+            "speaker_volume": {
+                "name": "Hoparlör ses düzeyi"
+            },
+            "talk_volume": {
+                "name": "Görüşme ses düzeyi"
+            },
+            "open_time": {
+                "name": "Kapı açık kalma süresi"
+            },
+            "open_time_numbered": {
+                "name": "{door}. kapı açık kalma süresi"
+            },
+            "talk_time": {
+                "name": "Maksimum görüşme süresi"
+            },
+            "max_ring_time": {
+                "name": "Maksimum çalma süresi"
+            },
+            "message_time": {
+                "name": "Maksimum mesaj süresi"
+            },
+            "voip_ring_time": {
+                "name": "SIP çalma süresi"
+            },
+            "motion_sensitivity": {
+                "name": "Hareket hassasiyeti"
+            },
+            "day_night_sensitivity": {
+                "name": "Gündüz/gece hassasiyeti"
+            },
+            "brightness": {
+                "name": "Parlaklık"
+            },
+            "contrast": {
+                "name": "Kontrast"
+            },
+            "saturation": {
+                "name": "Doygunluk"
+            },
+            "sharpness": {
+                "name": "Keskinlik"
+            },
+            "wdr_level": {
+                "name": "WDR seviyesi"
+            },
+            "screen_brightness": {
+                "name": "Parlaklık"
+            },
+            "call_button_number": {
+                "name": "Çağrı düğmesi numarası"
+            },
+            "call_button_number_numbered": {
+                "name": "{button}. çağrı düğmesinin numarası"
+            },
+            "main_stream_keyframe_interval": {
+                "name": "Ana akış I-frame aralığı",
+                "unit_of_measurement": "kare"
+            },
+            "sub_stream_keyframe_interval": {
+                "name": "Alt akış I-frame aralığı",
+                "unit_of_measurement": "kare"
+            },
+            "main_stream_max_bitrate": {
+                "name": "Ana akış maksimum bit hızı"
+            },
+            "sub_stream_max_bitrate": {
+                "name": "Alt akış maksimum bit hızı"
+            }
+        },
+        "select": {
+            "day_night": {
+                "name": "Gündüz/gece modu",
+                "state": {
+                    "day": "Gündüz",
+                    "night": "Gece",
+                    "auto": "Otomatik",
+                    "schedule": "Zamanlama"
+                }
+            },
+            "wdr": {
+                "name": "WDR",
+                "state": {
+                    "close": "Kapalı",
+                    "open": "Açık",
+                    "auto": "Otomatik"
+                }
+            },
+            "blc_area": {
+                "name": "Arka ışık telafisi bölgesi",
+                "state": {
+                    "up": "Üst",
+                    "down": "Alt",
+                    "left": "Sol",
+                    "right": "Sağ",
+                    "center": "Orta"
+                }
+            },
+            "power_line_frequency": {
+                "name": "Şebeke frekansı",
+                "state": {
+                    "50hz": "50 Hz",
+                    "60hz": "60 Hz"
+                }
+            },
+            "door_voice_prompt_type": {
+                "name": "Kapı sesli uyarısı",
+                "state": {
+                    "long": "Uzun",
+                    "short": "Kısa",
+                    "doorisopen": "Kapı açık"
+                }
+            },
+            "home_screen": {
+                "name": "Ana sayfa",
+                "state": {
+                    "dial": "Tuş takımı",
+                    "contacts": "Kişiler",
+                    "callbutton": "Çağrı düğmesi",
+                    "card": "Kart okutma"
+                }
+            },
+            "screen_theme": {
+                "name": "Tema",
+                "state": {
+                    "dark": "Koyu",
+                    "light": "Açık"
+                }
+            },
+            "main_stream_video_codec": {
+                "name": "Ana akış video kodeği"
+            },
+            "main_stream_resolution": {
+                "name": "Ana akış çözünürlüğü"
+            },
+            "main_stream_frame_rate": {
+                "name": "Ana akış kare hızı"
+            },
+            "main_stream_bitrate_control": {
+                "name": "Ana akış bit hızı denetimi",
+                "state": {
+                    "vbr": "Değişken",
+                    "cbr": "Sabit"
+                }
+            },
+            "main_stream_video_quality": {
+                "name": "Ana akış video kalitesi",
+                "state": {
+                    "1": "En düşük",
+                    "20": "Daha düşük",
+                    "40": "Düşük",
+                    "60": "Orta",
+                    "80": "Daha yüksek",
+                    "100": "En yüksek"
+                }
+            },
+            "main_stream_audio_codec": {
+                "name": "Ana akış ses kodeği"
+            },
+            "sub_stream_video_codec": {
+                "name": "Alt akış video kodeği"
+            },
+            "sub_stream_resolution": {
+                "name": "Alt akış çözünürlüğü"
+            },
+            "sub_stream_frame_rate": {
+                "name": "Alt akış kare hızı"
+            },
+            "sub_stream_bitrate_control": {
+                "name": "Alt akış bit hızı denetimi",
+                "state": {
+                    "vbr": "Değişken",
+                    "cbr": "Sabit"
+                }
+            },
+            "sub_stream_video_quality": {
+                "name": "Alt akış video kalitesi",
+                "state": {
+                    "1": "En düşük",
+                    "20": "Daha düşük",
+                    "40": "Düşük",
+                    "60": "Orta",
+                    "80": "Daha yüksek",
+                    "100": "En yüksek"
+                }
+            },
+            "sub_stream_audio_codec": {
+                "name": "Alt akış ses kodeği"
+            },
+            "screen_picture": {
+                "name": "Gösterilen resim"
+            },
+            "button_backlight": {
+                "name": "Düğme arka ışığı",
+                "state": {
+                    "on": "Açık",
+                    "off": "Kapalı",
+                    "auto": "Otomatik",
+                    "custom": "Özel saatler"
+                }
+            }
+        },
+        "sensor": {
+            "call": {
+                "name": "Çağrı",
+                "state": {
+                    "idle": "Boşta",
+                    "ringing": "Çalıyor",
+                    "answered": "Yanıtlandı",
+                    "voicemail": "Sesli mesaj"
+                }
+            },
+            "visits": {
+                "name": "Ziyaretler"
+            },
+            "missed_visits": {
+                "name": "Cevapsız ziyaretler"
+            },
+            "motion_events": {
+                "name": "Hareket olayları"
+            },
+            "output": {
+                "name": "Çıkış {output}",
+                "state": {
+                    "electric_lock": "Elektrikli kilit",
+                    "doorbell": "Kapı zili",
+                    "disabled": "Devre dışı",
+                    "other": "Diğer"
+                }
+            },
+            "input": {
+                "name": "Giriş {input}",
+                "state": {
+                    "door_contact": "Kapı kontağı",
+                    "exit_button": "Çıkış düğmesi",
+                    "disabled": "Devre dışı",
+                    "other": "Diğer"
+                }
+            },
+            "cpu_usage": {
+                "name": "CPU kullanımı"
+            },
+            "video_sessions": {
+                "name": "Video oturumları"
+            },
+            "clock_offset": {
+                "name": "Saat sapması"
+            },
+            "persons": {
+                "name": "Kişiler"
+            },
+            "persons_capacity": {
+                "name": "Kişi kapasitesi"
+            },
+            "cards": {
+                "name": "Kartlar"
+            },
+            "cards_capacity": {
+                "name": "Kart kapasitesi"
+            },
+            "fingerprints": {
+                "name": "Parmak izleri"
+            },
+            "fingerprints_capacity": {
+                "name": "Parmak izi kapasitesi"
+            },
+            "access_log_entries": {
+                "name": "Erişim günlüğü kayıtları"
+            },
+            "access_log_capacity": {
+                "name": "Erişim günlüğü kapasitesi"
+            },
+            "linked_door_stations_online": {
+                "name": "Çevrimiçi bağlı kapı istasyonları"
+            },
+            "linked_door_stations_offline": {
+                "name": "Çevrimdışı bağlı kapı istasyonları"
+            },
+            "linked_indoor_stations_online": {
+                "name": "Çevrimiçi bağlı iç üniteler"
+            },
+            "linked_indoor_stations_offline": {
+                "name": "Çevrimdışı bağlı iç üniteler"
+            },
+            "model": {
+                "name": "Model"
+            },
+            "serial_number": {
+                "name": "Seri numarası"
+            },
+            "firmware": {
+                "name": "Ürün yazılımı"
+            }
+        },
+        "switch": {
+            "door_voice_prompt": {
+                "name": "Kapı açılınca sesli uyarı"
+            },
+            "motion_detection": {
+                "name": "Hareket algılama"
+            },
+            "blc": {
+                "name": "Arka ışık telafisi"
+            },
+            "keypad_tone": {
+                "name": "Tuş sesi"
+            },
+            "screen_text_shown": {
+                "name": "Metni göster"
+            },
+            "hold_open": {
+                "name": "Kapıyı açık tut"
+            },
+            "hold_open_numbered": {
+                "name": "{door}. kapıyı açık tut"
+            },
+            "date_overlay": {
+                "name": "Videoda tarih"
+            },
+            "name_overlay": {
+                "name": "Videoda ad"
+            },
+            "do_not_disturb": {
+                "name": "Rahatsız etmeyin"
+            }
+        },
+        "text": {
+            "screen_text": {
+                "name": "Metin"
+            }
+        }
+    },
+    "exceptions": {
+        "answer_failed": {
+            "message": "Çağrı yanıtlanamadı: {error}"
+        },
+        "auth_failed": {
+            "message": "Kapı istasyonu hesabı reddetti: {error}"
+        },
+        "call_gone": {
+            "message": "Çağrı başka bir yerde yanıtlandı veya sona erdi."
+        },
+        "cannot_connect": {
+            "message": "Kapı istasyonu yanıt vermedi: {error}"
+        },
+        "no_answered_call": {
+            "message": "Devam eden bir çağrı yok."
+        },
+        "no_ringing_call": {
+            "message": "Çalan bir çağrı yok."
+        },
+        "no_sip": {
+            "message": "SIP sunucusu çalışmıyor."
+        },
+        "not_door_station": {
+            "message": "Bu adresteki cihaz artık bir görüntülü kapı istasyonu değil."
+        },
+        "open_door_failed": {
+            "message": "Kapı istasyonu {door}. kapıyı açmadı: {error}"
+        },
+        "sip_port_in_use": {
+            "message": "SIP bağlantı noktası {port} kullanımda ({error}). Orada başka bir SIP sunucusu veya Voice over IP entegrasyonu dinliyor: kapı istasyonlarının Home Assistant'ı arayabilmesi için onu durdurun."
+        },
+        "wrong_device": {
+            "message": "{host} artık başka bir kapı istasyonuna ulaşıyor: girişi bu kapı istasyonunun adresiyle yeniden yapılandırın."
+        },
+        "not_a_lock": {
+            "message": "{door}. kapı açılmıyor: çıkışı bir kilidi sürmüyor ({use}). Kapı istasyonunun web sayfasında (Access Control → I/O Settings) çıkışı Electric Lock olarak ayarlayın."
+        },
+        "setting_failed": {
+            "message": "Kapı istasyonu değişikliği kabul etmedi: {error}"
+        },
+        "screen_failed": {
+            "message": "Dokunmatik ekran değişikliği kabul etmedi: {error}"
+        },
+        "picture_refused": {
+            "message": "Kapı istasyonu resmi reddetti ({error})"
+        },
+        "no_screen": {
+            "message": "{name} cihazında dokunmatik ekran yok"
+        },
+        "screen_full": {
+            "message": "Dokunmatik ekran zaten alabileceği kadar, yani {max} resim tutuyor: önce birini kaldırın"
+        },
+        "path_not_allowed": {
+            "message": "Home Assistant {path} yolunu okuyamaz: klasörünü allowlist_external_dirs listesine ekleyin"
+        },
+        "picture_unreadable": {
+            "message": "{path}, dokunmatik ekranın gösterebileceği bir resim değil: {error}"
+        },
+        "no_ringback": {
+            "message": "{name} cihazı çalma tonu kabul etmiyor"
+        },
+        "ringback_failed": {
+            "message": "Kapı istasyonu çalma tonunu kabul etmedi: {error}"
+        },
+        "sound_unreadable": {
+            "message": "{path}, kapı istasyonunun çalabileceği bir ses değil: {error}"
+        },
+        "unknown_picture": {
+            "message": "Dokunmatik ekranda {picture} adlı bir resim yok"
+        },
+        "hold_door_failed": {
+            "message": "Kapı istasyonu {door}. kapıyı değiştirmedi: {error}"
+        }
+    },
+    "issues": {
+        "door_unheard": {
+            "title": "{name}, Home Assistant'ı aramıyor",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "{name} cihazının VoIP hattını Home Assistant'a yönlendirin",
+                        "description": "Home Assistant, {name} cihazının VoIP hattını 11 dakikadan uzun süredir duymadı; bu yüzden düğmesi burada çalmıyor. Hat şu anda şuraya kaydoluyor: {now}.\n\nİlk hattının `{address}` adresine, `{port}` bağlantı noktasına kaydolması için **Gönder**'i seçin: hat etkinleştirilir ve P2P kapatılır. Numarası, adı, parolası ve süre sonu olduğu gibi kalır (numarası olmayan bir hat `100` alır). Kapı istasyonu kaydolunca SIP kaydı sensörü açılır.\n\nKapı istasyonunun daireleri hattı yine Number Settings üzerinden arar ve sesi olduğu gibi kalır: yalnızca G.711 (README'deki Yapılandırma bölümüne bakın)."
+                    }
+                },
+                "error": {
+                    "not_pointed": "Kapı istasyonu değişikliği kabul etmedi. Yeniden deneyin veya hattı kapı istasyonunun web sayfasından ayarlayın."
+                },
+                "abort": {
+                    "already_pointed": "{name} cihazının VoIP hattı zaten `{address}` adresine, `{port}` bağlantı noktasına kaydoluyor ve P2P ile arama yapmıyor. Aralarında UDP {port} bağlantı noktasının açık olduğunu ve hattın kapı istasyonunun web sayfasında kayıtlı göründüğünü kontrol edin.",
+                    "no_voip_line": "{name} cihazında standart SIP yok: ürün yazılımında Home Assistant'a yönlendirilecek bir VoIP hattı bulunmuyor.",
+                    "cannot_connect": "{name} yanıt vermedi. Yeniden erişilebilir olduğunda tekrar deneyin.",
+                    "not_loaded": "Kapı istasyonu kurulu değil. Kurulduğunda yeniden deneyin."
+                }
+            }
+        },
+        "phone_gone": {
+            "title": "{name} cihazının bir mobil uygulaması Home Assistant'tan ayrıldı",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "{phone} uygulamasını {name} cihazından kaldırın",
+                        "description": "{name} cihazının dahili hattı olan {phone} mobil uygulaması artık bir Home Assistant cihazı değil (uygulama kaldırıldı veya oturumu kapatıldı); bu yüzden çalamaz.\n\n{name} cihazından kaldırmak için **Gönder**'i seçin. Uygulama geri geldiğinde **Mobil uygulama ekle** ile yeniden ekleyin."
+                    }
+                }
+            }
+        },
+        "aiortc_not_installed": {
+            "title": "{name}, çağrılarını aiortc olmadan okuyor",
+            "description": "{name} seçeneklerinde aiortc seçili, ancak Home Assistant onu kuramadı; bu yüzden şimdilik çağrıları varsayılanlarla okunuyor. Nedeni günlüğünde yazıyor.\n\nYeniden denemek için Home Assistant'ı yeniden başlatın veya {name} seçeneklerinde varsayılanları seçin (entegrasyon sayfasında **Yapılandır**); bu sorun o zaman kaybolur."
+        },
+        "clock_off": {
+            "title": "{name} cihazının saati yanlış",
+            "description": "{name} cihazının saati, Home Assistant'ın saatinden {minutes} dakika farklı. Kapı istasyonu erişim günlüğünü, anlık görüntülerini ve videosunun üzerindeki tarihi bu saate göre damgalar.\n\nWeb sayfasındaki saat ayarlarında, saatin ulaşabildiği bir saat sunucusundan (yönlendiriciniz veya `pool.ntp.org`) NTP ile, sizin saat diliminizde ayarlanmasını sağlayın. Saat doğru olduktan sonra 5 dakika içinde sorun kaybolur."
+        },
+        "voip_not_first": {
+            "title": "{name}, Home Assistant'ı geç çaldırıyor",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "{name} önce Home Assistant'ı çaldırsın",
+                        "description": "{name} cihazının düğmesi hedeflerini önceliğe göre arar ve Home Assistant'ı çaldıran VoIP hattı ilk öncelikte değil: ziyaretçi beklerken, ancak önündeki hedefler zaman aşımları boyunca (varsayılan 60 saniye) yanıtsız kaldıktan sonra çalar.\n\nVoIP hattını Call Priority ayarının ilk önceliğine koymak için **Gönder**'i seçin. Zaten orada olan hedefler kalır ve Home Assistant ile birlikte çalar; zaman aşımları olduğu gibi kalır."
+                    }
+                },
+                "error": {
+                    "not_changed": "Kapı istasyonu değişikliği kabul etmedi. Yeniden deneyin veya Call Priority ayarını kapı istasyonunun web sayfasından değiştirin."
+                },
+                "abort": {
+                    "already_first": "{name}, VoIP hattını zaten ilk önce çaldırıyor.",
+                    "no_voip_priority": "{name} cihazının hiçbir önceliği VoIP hattını aramıyor: web sayfasında hattı Call Priority ayarına ekleyin.",
+                    "cannot_connect": "{name} yanıt vermedi. Yeniden erişilebilir olduğunda tekrar deneyin.",
+                    "not_loaded": "Kapı istasyonu kurulu değil. Kurulduğunda yeniden deneyin."
+                }
+            }
+        }
+    },
+    "device": {
+        "touch_screen": {
+            "name": "{name} dokunmatik ekranı"
+        },
+        "phone": {
+            "name": "{phone} ({name})"
+        }
+    },
+    "services": {
+        "add_screen_picture": {
+            "name": "Dokunmatik ekrana resim ekle",
+            "description": "Bir kapı istasyonunun dokunmatik ekranına, ekranı kimse kullanmazken göstereceği bir resim gönderir. Resim, ekrana sığan bir JPG'ye dönüştürülür.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Kapı istasyonu",
+                    "description": "Dokunmatik ekranı resmi alacak kapı istasyonu."
+                },
+                "file": {
+                    "name": "Dosya",
+                    "description": "Resmin yolu; Home Assistant'ın okuyabildiği bir klasörde (/config/www'yi içeren allowlist_external_dirs)."
+                },
+                "name": {
+                    "name": "Ad",
+                    "description": "Resmin saklanacağı ad; harf ve rakamlardan oluşur. Boş bırakılırsa dosyanın adı kullanılır."
+                },
+                "show": {
+                    "name": "Göster",
+                    "description": "Resmi hemen ekranda göster."
+                }
+            }
+        },
+        "remove_screen_picture": {
+            "name": "Dokunmatik ekrandan resim kaldır",
+            "description": "Bir kapı istasyonunun dokunmatik ekranında saklanan bir resmi siler.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Kapı istasyonu",
+                    "description": "Dokunmatik ekranı resmi saklayan kapı istasyonu."
+                },
+                "picture": {
+                    "name": "Resim",
+                    "description": "Resmin adı; dokunmatik ekranın Gösterilen resim listesinde göründüğü gibi."
+                }
+            }
+        },
+        "set_ringback_tone": {
+            "name": "Çalma tonunu ayarla",
+            "description": "Bir kapı istasyonu çalarken ziyaretçilerin, kendi tonu yerine bir ses dosyasını duymasını sağlar. Dosya, kapı istasyonunun kabul ettiği bir WAV'a dönüştürülür ve boyutuna sığacak şekilde kesilir (yaklaşık 50 saniye).",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Kapı istasyonu",
+                    "description": "Çalma tonu değişecek kapı istasyonu."
+                },
+                "file": {
+                    "name": "Dosya",
+                    "description": "Sesin yolu (MP3, WAV, OGG...); Home Assistant'ın okuyabildiği bir klasörde (/config/www'yi içeren allowlist_external_dirs)."
+                },
+                "name": {
+                    "name": "Ad",
+                    "description": "Tonun saklanacağı ad; harf, rakam, - ve _ içerebilir. Boş bırakılırsa dosyanın adı kullanılır."
+                }
+            }
+        },
+        "remove_ringback_tone": {
+            "name": "Çalma tonunu kaldır",
+            "description": "Bir kapı istasyonunda ayarlanan çalma tonunu kaldırır: kapı istasyonu yeniden kendi tonuyla çalar.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Kapı istasyonu",
+                    "description": "Çalma tonu kaldırılacak kapı istasyonu."
+                }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Çağrılar ve sesli mesaj",
+                "description": "Bu kapı istasyonunun çağrılarındaki sesi ve görüntüyü neyin okuyacağı ve sesli mesajı. Varsayılanlar Home Assistant ile gelenleri kullanır; aiortc seçilirse kurulur. Değişiklik bir sonraki çağrıdan itibaren geçerli olur: devam eden çağrı sürer.",
+                "data": {
+                    "rtp_parser": "Çağrı sesi",
+                    "video_source": "Çağrı videosu",
+                    "voicemail": "Sesli mesaj",
+                    "voicemail_delay": "Yanıtlama gecikmesi",
+                    "voicemail_tts": "Karşılama mesajının sesi",
+                    "voicemail_greeting": "Karşılama mesajı"
+                },
+                "data_description": {
+                    "rtp_parser": "Çağrı sırasında kapıdan gelen ses paketlerini neyin okuyacağı.",
+                    "video_source": "Bir kart yanıtlarken isterse (`video: sip`), çağrıda kapının videosunu neyin alacağı.",
+                    "voicemail": "Home Assistant kimsenin yanıtlamadığı bir çağrıyı yanıtlar, karşılama mesajını söyler, bir ton çalar ve ziyaretçinin mesajını (en fazla 30 sn) Medya'ya kaydeder; kayıt 8 hafta saklanır. Yaşadığınız yerde ziyaretçileri kaydetmek için onayları gerekebilir: README'ye bakın.",
+                    "voicemail_delay": "Home Assistant yanıtlamadan önce kapının kaç saniye çalacağı: kapı istasyonunun SIP çalma süresinden kısa olmalıdır, çünkü o süreden sonra kapı istasyonu vazgeçer.",
+                    "voicemail_tts": "Karşılama mesajını söyleyen metinden konuşmaya varlığı.",
+                    "voicemail_greeting": "Ziyaretçinin tondan önce duyduğu metin. Boş: yalnızca ton."
+                }
+            }
+        },
+        "error": {
+            "aiortc_not_installed": "Home Assistant aiortc'yi kuramadı (nedeni günlüğünde yazıyor): varsayılanları koruyun.",
+            "voicemail_needs_tts": "Karşılama mesajını söyleyecek sesi seçin.",
+            "voicemail_delay_too_long": "Sesli mesaj, kapı istasyonu {ring_time} sn sonra (SIP çalma süresi) Home Assistant'ı aramayı bırakmadan en az {margin} sn önce yanıtlamalıdır: gecikmeyi azaltın veya SIP çalma süresini artırın."
+        }
+    },
+    "selector": {
+        "rtp_parser": {
+            "options": {
+                "stdlib": "Python standart kütüphanesi (varsayılan)",
+                "aiortc": "aiortc"
+            }
+        },
+        "video_source": {
+            "options": {
+                "pyav": "PyAV (varsayılan)",
+                "aiortc": "aiortc"
+            }
+        }
+    }
+}

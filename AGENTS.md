@@ -181,7 +181,8 @@ custom_components/hikvision_virtual_indoor_station/
                    why, first-picture times, held sound; never an address nor
                    the SIP Call-ID), talk.js, talk-audio.js and
                    talk-worklet.js (the microphone)
-  strings.json, translations/ (en, it, pt-BR), icons.json, quality_scale.yaml,
+  strings.json, translations/ (the languages of Hikvision Bridge: 30),
+  icons.json, quality_scale.yaml,
   manifest.json, version.py, brand/ (original art, not Hikvision's)
 tests/             pytest-homeassistant-custom-component; aiohikvision mocked
                    at its boundary (connect, CallServer)
@@ -255,7 +256,10 @@ Users' automations and dashboards depend on what the integration exposes.
 ## Home Assistant conventions
 
 - `strings.json` is the source of the texts and `translations/en.json` is identical
-  to it; every key exists in each language (`tests/test_texts.py`).
+  to it; every key exists in each language, with the same placeholders
+  (`tests/test_texts.py`). The integration speaks the languages Hikvision Bridge
+  speaks; the card's own texts (`TEXTS` of the dashboard's script) the same ones.
+  A text that changes changes in every language.
 - Data is an entity, not an attribute: only the doorbell's events carry data.
 - Every entity has an icon in `icons.json`, and the states and event types have
   theirs.
@@ -263,9 +267,13 @@ Users' automations and dashboards depend on what the integration exposes.
   Keep it true when a change affects a rule.
 - The README is the page users install from, through the Marketplace, and holds the
   sections the quality scale asks for: keep them current.
-- `README.it.md` and `README.pt-BR.md` are the README in Italian and Brazilian
-  Portuguese, the languages of the integration's texts: change the three together,
-  section by section (the language line on top links them).
+- The README is translated into the languages of aiohikvision's README:
+  `README.<language>.md` in Arabic (`ar`, inside `<div dir="rtl">`), German (`de`),
+  Spanish (`es`), French (`fr`), Italian (`it`), Brazilian Portuguese (`pt-BR`),
+  Russian (`ru`) and Simplified Chinese (`zh-CN`). Change them all together,
+  section by section (the language line on top links them), with the entity names
+  of the matching `translations/` file (`zh-Hans` for `zh-CN`), and
+  `docs/images/media_flow.py` draws the figure in each.
 - `brand/` holds original art (`icon.png` 256 px, `icon@2x.png` 512 px,
   transparent, `dark_icon*`, `logo*`), checked by `tests/test_brand.py`. Hikvision's
   logo is its trademark: never use it.

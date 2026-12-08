@@ -1,0 +1,790 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "Adicionar uma estação de porta",
+                "description": "O endereço da estação de porta e uma conta dela (a conta admin serve). Depois aponte a linha VoIP dela para o Home Assistant, como o README explica, para que o botão dela chame aqui.",
+                "data": {
+                    "host": "Anfitrião",
+                    "username": "Nome de utilizador",
+                    "password": "Palavra-passe"
+                },
+                "data_description": {
+                    "host": "O endereço IP ou o nome da estação de porta na sua rede.",
+                    "username": "Uma conta da página web da estação de porta.",
+                    "password": "A palavra-passe dessa conta."
+                }
+            },
+            "reauth_confirm": {
+                "title": "Iniciar sessão novamente na estação de porta",
+                "description": "A estação de porta em {host} recusou a conta guardada.",
+                "data": {
+                    "username": "Nome de utilizador",
+                    "password": "Palavra-passe"
+                },
+                "data_description": {
+                    "username": "Uma conta da página web da estação de porta.",
+                    "password": "A nova palavra-passe dessa conta."
+                }
+            },
+            "reconfigure": {
+                "title": "Alterar a estação de porta",
+                "description": "Um novo endereço ou conta da estação de porta. Tem de ser a mesma estação de porta.",
+                "data": {
+                    "host": "Anfitrião",
+                    "username": "Nome de utilizador",
+                    "password": "Palavra-passe"
+                },
+                "data_description": {
+                    "host": "O endereço IP ou o nome da estação de porta na sua rede.",
+                    "username": "Uma conta da página web da estação de porta.",
+                    "password": "A palavra-passe dessa conta."
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "A estação de porta não respondeu. Verifique o endereço e se o Home Assistant consegue chegar a ela.",
+            "invalid_auth": "A estação de porta recusou o nome de utilizador ou a palavra-passe.",
+            "locked_out": "A estação de porta bloqueou a conta após inícios de sessão falhados. Aguarde que seja desbloqueada e tente de novo.",
+            "not_door_station": "Este dispositivo responde, mas não é uma estação de porta com vídeo.",
+            "not_isapi": "Este dispositivo não fala Hikvision ISAPI.",
+            "unknown": "Erro inesperado."
+        },
+        "abort": {
+            "already_configured": "Esta estação de porta já foi adicionada.",
+            "reauth_successful": "Sessão iniciada novamente.",
+            "wrong_device": "Esta não é a estação de porta desta entrada.",
+            "reconfigure_successful": "A estação de porta foi alterada."
+        }
+    },
+    "config_subentries": {
+        "extension": {
+            "entry_type": "Aplicação móvel",
+            "initiate_flow": {
+                "user": "Adicionar aplicação móvel",
+                "reconfigure": "Alterar aplicação móvel"
+            },
+            "step": {
+                "user": {
+                    "title": "Adicionar uma aplicação móvel",
+                    "description": "Um dispositivo com a aplicação do Home Assistant (Mobile App) toca quando a estação de porta toca: a notificação mostra a porta e permite atender, recusar ou abrir a porta.",
+                    "data": {
+                        "device_id": "Aplicação móvel",
+                        "do_not_disturb": "Não incomodar",
+                        "open_door": "Pode abrir a porta"
+                    },
+                    "data_description": {
+                        "device_id": "Um dispositivo da aplicação do Home Assistant (Mobile App).",
+                        "do_not_disturb": "A aplicação móvel não é avisada quando esta estação de porta toca.",
+                        "open_door": "A notificação tem um botão que abre a porta."
+                    }
+                },
+                "reconfigure": {
+                    "title": "Alterar a aplicação móvel",
+                    "description": "O que esta aplicação móvel faz quando a estação de porta toca.",
+                    "data": {
+                        "do_not_disturb": "Não incomodar",
+                        "open_door": "Pode abrir a porta"
+                    },
+                    "data_description": {
+                        "do_not_disturb": "A aplicação móvel não é avisada quando esta estação de porta toca.",
+                        "open_door": "A notificação tem um botão que abre a porta."
+                    }
+                }
+            },
+            "abort": {
+                "already_configured": "Esta aplicação móvel já toca com esta estação de porta.",
+                "reconfigure_successful": "A aplicação móvel foi alterada."
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "sip_registered": {
+                "name": "VoIP"
+            },
+            "motion": {
+                "name": "Movimento"
+            },
+            "wired_network": {
+                "name": "Rede por cabo"
+            },
+            "hik_connect": {
+                "name": "Hik-Connect"
+            }
+        },
+        "button": {
+            "open_door": {
+                "name": "Abrir porta"
+            },
+            "open_door_numbered": {
+                "name": "Abrir porta {door}"
+            },
+            "answer": {
+                "name": "Atender"
+            },
+            "hang_up": {
+                "name": "Desligar"
+            },
+            "reject": {
+                "name": "Recusar"
+            }
+        },
+        "camera": {
+            "main_stream": {
+                "name": "Stream principal"
+            },
+            "sub_stream": {
+                "name": "Substream"
+            },
+            "third_stream": {
+                "name": "Terceiro stream"
+            },
+            "stream": {
+                "name": "Stream {stream}"
+            }
+        },
+        "event": {
+            "doorbell": {
+                "name": "Campainha",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "ring": "A tocar",
+                            "answered": "Atendida",
+                            "rejected": "Recusada",
+                            "missed": "Não atendida",
+                            "ended": "Terminada",
+                            "voicemail": "Mensagem deixada"
+                        }
+                    }
+                }
+            },
+            "access": {
+                "name": "Acessos",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "card": "Aberta com cartão",
+                            "password": "Aberta com a palavra-passe",
+                            "exit_button": "Botão de saída",
+                            "remote": "Aberta remotamente",
+                            "indoor_station": "Aberta a partir de um monitor interior",
+                            "held_open": "Mantida aberta",
+                            "forced_open": "Forçada",
+                            "not_closed": "Não fechada",
+                            "open_too_long": "Aberta demasiado tempo",
+                            "tamper": "Adulterada"
+                        }
+                    },
+                    "door": {
+                        "name": "Porta"
+                    }
+                }
+            }
+        },
+        "image": {
+            "visits_by_hour": {
+                "name": "Visitas por hora"
+            },
+            "visits_by_day": {
+                "name": "Visitas por dia"
+            },
+            "motion_by_hour": {
+                "name": "Movimento por hora"
+            },
+            "motion_by_day": {
+                "name": "Movimento por dia"
+            },
+            "screen_picture": {
+                "name": "Imagem mostrada"
+            }
+        },
+        "number": {
+            "microphone_volume": {
+                "name": "Volume do microfone"
+            },
+            "speaker_volume": {
+                "name": "Volume do altifalante"
+            },
+            "talk_volume": {
+                "name": "Volume da chamada"
+            },
+            "open_time": {
+                "name": "Tempo de abertura da porta"
+            },
+            "open_time_numbered": {
+                "name": "Tempo de abertura da porta {door}"
+            },
+            "talk_time": {
+                "name": "Duração máxima da chamada"
+            },
+            "max_ring_time": {
+                "name": "Duração máxima do toque"
+            },
+            "message_time": {
+                "name": "Duração máxima da mensagem"
+            },
+            "voip_ring_time": {
+                "name": "Duração do toque SIP"
+            },
+            "motion_sensitivity": {
+                "name": "Sensibilidade de movimento"
+            },
+            "day_night_sensitivity": {
+                "name": "Sensibilidade dia/noite"
+            },
+            "brightness": {
+                "name": "Brilho"
+            },
+            "contrast": {
+                "name": "Contraste"
+            },
+            "saturation": {
+                "name": "Saturação"
+            },
+            "sharpness": {
+                "name": "Nitidez"
+            },
+            "wdr_level": {
+                "name": "Nível de WDR"
+            },
+            "screen_brightness": {
+                "name": "Brilho"
+            },
+            "call_button_number": {
+                "name": "Número do botão de chamada"
+            },
+            "call_button_number_numbered": {
+                "name": "Número do botão de chamada {button}"
+            },
+            "main_stream_keyframe_interval": {
+                "name": "Intervalo de I-frames do stream principal",
+                "unit_of_measurement": "fotogramas"
+            },
+            "sub_stream_keyframe_interval": {
+                "name": "Intervalo de I-frames do substream",
+                "unit_of_measurement": "fotogramas"
+            },
+            "main_stream_max_bitrate": {
+                "name": "Taxa de bits máxima do stream principal"
+            },
+            "sub_stream_max_bitrate": {
+                "name": "Taxa de bits máxima do substream"
+            }
+        },
+        "select": {
+            "day_night": {
+                "name": "Modo dia/noite",
+                "state": {
+                    "day": "Dia",
+                    "night": "Noite",
+                    "auto": "Auto",
+                    "schedule": "Agendado"
+                }
+            },
+            "wdr": {
+                "name": "WDR",
+                "state": {
+                    "close": "Desligado",
+                    "open": "Ligado",
+                    "auto": "Auto"
+                }
+            },
+            "blc_area": {
+                "name": "Área de compensação de contraluz",
+                "state": {
+                    "up": "Cima",
+                    "down": "Baixo",
+                    "left": "Esquerda",
+                    "right": "Direita",
+                    "center": "Centro"
+                }
+            },
+            "power_line_frequency": {
+                "name": "Frequência da rede elétrica",
+                "state": {
+                    "50hz": "50 Hz",
+                    "60hz": "60 Hz"
+                }
+            },
+            "door_voice_prompt_type": {
+                "name": "Aviso de voz da porta",
+                "state": {
+                    "long": "Longo",
+                    "short": "Curto",
+                    "doorisopen": "A porta está aberta"
+                }
+            },
+            "home_screen": {
+                "name": "Página inicial",
+                "state": {
+                    "dial": "Teclado",
+                    "contacts": "Contactos",
+                    "callbutton": "Botão de chamada",
+                    "card": "Cartão"
+                }
+            },
+            "screen_theme": {
+                "name": "Tema",
+                "state": {
+                    "dark": "Escuro",
+                    "light": "Claro"
+                }
+            },
+            "main_stream_video_codec": {
+                "name": "Codec de vídeo do stream principal"
+            },
+            "main_stream_resolution": {
+                "name": "Resolução do stream principal"
+            },
+            "main_stream_frame_rate": {
+                "name": "Fotogramas por segundo do stream principal"
+            },
+            "main_stream_bitrate_control": {
+                "name": "Controlo da taxa de bits do stream principal",
+                "state": {
+                    "vbr": "Variável",
+                    "cbr": "Constante"
+                }
+            },
+            "main_stream_video_quality": {
+                "name": "Qualidade de vídeo do stream principal",
+                "state": {
+                    "1": "Mínima",
+                    "20": "Muito baixa",
+                    "40": "Baixa",
+                    "60": "Média",
+                    "80": "Muito alta",
+                    "100": "Máxima"
+                }
+            },
+            "main_stream_audio_codec": {
+                "name": "Codec de áudio do stream principal"
+            },
+            "sub_stream_video_codec": {
+                "name": "Codec de vídeo do substream"
+            },
+            "sub_stream_resolution": {
+                "name": "Resolução do substream"
+            },
+            "sub_stream_frame_rate": {
+                "name": "Fotogramas por segundo do substream"
+            },
+            "sub_stream_bitrate_control": {
+                "name": "Controlo da taxa de bits do substream",
+                "state": {
+                    "vbr": "Variável",
+                    "cbr": "Constante"
+                }
+            },
+            "sub_stream_video_quality": {
+                "name": "Qualidade de vídeo do substream",
+                "state": {
+                    "1": "Mínima",
+                    "20": "Muito baixa",
+                    "40": "Baixa",
+                    "60": "Média",
+                    "80": "Muito alta",
+                    "100": "Máxima"
+                }
+            },
+            "sub_stream_audio_codec": {
+                "name": "Codec de áudio do substream"
+            },
+            "screen_picture": {
+                "name": "Imagem mostrada"
+            },
+            "button_backlight": {
+                "name": "Retroiluminação dos botões",
+                "state": {
+                    "on": "Ligada",
+                    "off": "Desligada",
+                    "auto": "Automática",
+                    "custom": "Horário personalizado"
+                }
+            }
+        },
+        "sensor": {
+            "call": {
+                "name": "Chamada",
+                "state": {
+                    "idle": "Livre",
+                    "ringing": "A tocar",
+                    "answered": "Em curso",
+                    "voicemail": "Correio de voz"
+                }
+            },
+            "visits": {
+                "name": "Visitas"
+            },
+            "missed_visits": {
+                "name": "Visitas perdidas"
+            },
+            "motion_events": {
+                "name": "Eventos de movimento"
+            },
+            "output": {
+                "name": "Saída {output}",
+                "state": {
+                    "electric_lock": "Fechadura elétrica",
+                    "doorbell": "Campainha",
+                    "disabled": "Desativada",
+                    "other": "Outro"
+                }
+            },
+            "input": {
+                "name": "Entrada {input}",
+                "state": {
+                    "door_contact": "Contacto de porta",
+                    "exit_button": "Botão de saída",
+                    "disabled": "Desativada",
+                    "other": "Outro"
+                }
+            },
+            "cpu_usage": {
+                "name": "Utilização da CPU"
+            },
+            "video_sessions": {
+                "name": "Sessões de vídeo"
+            },
+            "clock_offset": {
+                "name": "Desvio do relógio"
+            },
+            "persons": {
+                "name": "Pessoas"
+            },
+            "persons_capacity": {
+                "name": "Capacidade de pessoas"
+            },
+            "cards": {
+                "name": "Cartões"
+            },
+            "cards_capacity": {
+                "name": "Capacidade de cartões"
+            },
+            "fingerprints": {
+                "name": "Impressões digitais"
+            },
+            "fingerprints_capacity": {
+                "name": "Capacidade de impressões digitais"
+            },
+            "access_log_entries": {
+                "name": "Entradas do registo de acessos"
+            },
+            "access_log_capacity": {
+                "name": "Capacidade do registo de acessos"
+            },
+            "linked_door_stations_online": {
+                "name": "Estações de porta associadas online"
+            },
+            "linked_door_stations_offline": {
+                "name": "Estações de porta associadas offline"
+            },
+            "linked_indoor_stations_online": {
+                "name": "Monitores interiores associados online"
+            },
+            "linked_indoor_stations_offline": {
+                "name": "Monitores interiores associados offline"
+            },
+            "model": {
+                "name": "Modelo"
+            },
+            "serial_number": {
+                "name": "Número de série"
+            },
+            "firmware": {
+                "name": "Firmware"
+            }
+        },
+        "switch": {
+            "door_voice_prompt": {
+                "name": "Aviso de voz ao abrir uma porta"
+            },
+            "motion_detection": {
+                "name": "Deteção de movimento"
+            },
+            "blc": {
+                "name": "Compensação de contraluz"
+            },
+            "keypad_tone": {
+                "name": "Som das teclas"
+            },
+            "screen_text_shown": {
+                "name": "Mostrar texto"
+            },
+            "hold_open": {
+                "name": "Manter a porta aberta"
+            },
+            "hold_open_numbered": {
+                "name": "Manter a porta {door} aberta"
+            },
+            "date_overlay": {
+                "name": "Data no vídeo"
+            },
+            "name_overlay": {
+                "name": "Nome no vídeo"
+            },
+            "do_not_disturb": {
+                "name": "Não incomodar"
+            }
+        },
+        "text": {
+            "screen_text": {
+                "name": "Texto"
+            }
+        }
+    },
+    "exceptions": {
+        "answer_failed": {
+            "message": "Não foi possível atender a chamada: {error}"
+        },
+        "auth_failed": {
+            "message": "A estação de porta recusou a conta: {error}"
+        },
+        "call_gone": {
+            "message": "A chamada foi atendida noutro lado, ou já terminou."
+        },
+        "cannot_connect": {
+            "message": "A estação de porta não respondeu: {error}"
+        },
+        "no_answered_call": {
+            "message": "Não há nenhuma chamada em curso."
+        },
+        "no_ringing_call": {
+            "message": "Não há nenhuma chamada a tocar."
+        },
+        "no_sip": {
+            "message": "O servidor SIP não está em execução."
+        },
+        "not_door_station": {
+            "message": "O dispositivo neste endereço já não é uma estação de porta com vídeo."
+        },
+        "open_door_failed": {
+            "message": "A estação de porta não abriu a porta {door}: {error}"
+        },
+        "sip_port_in_use": {
+            "message": "A porta SIP {port} está ocupada ({error}). Outro servidor SIP, ou a integração Voice over IP, está à escuta nela: pare-o para que as estações de porta possam chamar o Home Assistant."
+        },
+        "wrong_device": {
+            "message": "{host} leva agora a outra estação de porta: reconfigure a entrada com o endereço desta."
+        },
+        "not_a_lock": {
+            "message": "A porta {door} não abre: a saída dela não aciona nenhuma fechadura ({use}). Defina-a como Electric Lock na página web da estação de porta (Access Control → I/O Settings)."
+        },
+        "setting_failed": {
+            "message": "A estação de porta não aceitou a alteração: {error}"
+        },
+        "screen_failed": {
+            "message": "O ecrã tátil não aceitou a alteração: {error}"
+        },
+        "picture_refused": {
+            "message": "A estação de porta recusou a imagem ({error})"
+        },
+        "no_screen": {
+            "message": "{name} não tem ecrã tátil"
+        },
+        "screen_full": {
+            "message": "O ecrã tátil já guarda {max} imagens, o máximo que aceita: remova uma primeiro"
+        },
+        "path_not_allowed": {
+            "message": "O Home Assistant não tem permissão para ler {path}: adicione a pasta a allowlist_external_dirs"
+        },
+        "picture_unreadable": {
+            "message": "{path} não é uma imagem que o ecrã tátil consiga mostrar: {error}"
+        },
+        "no_ringback": {
+            "message": "{name} não aceita tom de chamada"
+        },
+        "ringback_failed": {
+            "message": "A estação de porta não aceitou o tom de chamada: {error}"
+        },
+        "sound_unreadable": {
+            "message": "{path} não é um som que a estação de porta consiga reproduzir: {error}"
+        },
+        "unknown_picture": {
+            "message": "O ecrã tátil não guarda nenhuma imagem chamada {picture}"
+        },
+        "hold_door_failed": {
+            "message": "A estação de porta não alterou a porta {door}: {error}"
+        }
+    },
+    "issues": {
+        "door_unheard": {
+            "title": "{name} não chama o Home Assistant",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Apontar a linha VoIP de {name} para o Home Assistant",
+                        "description": "O Home Assistant não ouve a linha VoIP de {name} há mais de 11 minutos, por isso o botão dela não toca aqui. Neste momento a linha regista-se em {now}.\n\nSelecione **Enviar** para que a primeira linha dela se registe em `{address}`, porta `{port}`: a linha é ativada e o P2P desativado. O número, o nome, a palavra-passe e a expiração mantêm-se (uma linha sem número recebe `100`). O sensor de registo SIP liga-se quando a estação de porta se registar.\n\nAs habitações da estação de porta continuam a chamar a linha através das Number Settings dela, e o áudio mantém-se: só G.711 (ver Configuração)."
+                    }
+                },
+                "error": {
+                    "not_pointed": "A estação de porta não aceitou a alteração. Tente de novo, ou configure a linha na página web dela."
+                },
+                "abort": {
+                    "already_pointed": "A linha VoIP de {name} já se regista em `{address}`, porta `{port}`, e não chama por P2P. Verifique se a porta UDP {port} está aberta entre ambos, e se a linha aparece registada na página web da estação de porta.",
+                    "no_voip_line": "{name} não tem SIP padrão: o firmware não tem nenhuma linha VoIP para apontar para o Home Assistant.",
+                    "cannot_connect": "{name} não respondeu. Tente de novo quando voltar a estar disponível.",
+                    "not_loaded": "A estação de porta não está configurada. Tente de novo quando estiver."
+                }
+            }
+        },
+        "phone_gone": {
+            "title": "Uma aplicação móvel de {name} saiu do Home Assistant",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Remover {phone} de {name}",
+                        "description": "A aplicação móvel {phone}, uma extensão de {name}, já não é um dispositivo do Home Assistant (a aplicação foi removida ou terminou a sessão), por isso não consegue tocar.\n\nSelecione **Enviar** para a remover de {name}. Quando a aplicação voltar, adicione-a de novo com **Adicionar aplicação móvel**."
+                    }
+                }
+            }
+        },
+        "aiortc_not_installed": {
+            "title": "{name} lê as chamadas sem o aiortc",
+            "description": "As opções de {name} escolhem o aiortc, que o Home Assistant não conseguiu instalar, por isso entretanto as chamadas são lidas com as predefinições. O registo explica porquê.\n\nReinicie o Home Assistant para tentar de novo, ou escolha as predefinições nas opções de {name} (**Configurar** na página da integração); este problema desaparece então."
+        },
+        "clock_off": {
+            "title": "O relógio de {name} está errado",
+            "description": "O relógio de {name} está desfasado {minutes} minutos do relógio do Home Assistant. A estação de porta usa-o para datar o registo de acessos, as capturas e a data sobre o vídeo.\n\nNa página web dela, nas definições de hora, configure-a para acertar por NTP a partir de um servidor de hora que consiga alcançar (o seu router, ou `pool.ntp.org`), no seu fuso horário. O problema desaparece até 5 minutos depois de o relógio estar certo."
+        },
+        "voip_not_first": {
+            "title": "{name} chama o Home Assistant com atraso",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Chamar primeiro o Home Assistant em {name}",
+                        "description": "O botão de {name} chama os destinos por prioridade, e a linha VoIP dele, que chama o Home Assistant, não está na primeira: só toca depois de os destinos anteriores ficarem sem resposta durante o tempo limite deles (60 segundos por predefinição), enquanto o visitante espera.\n\nSelecione **Enviar** para colocar a linha VoIP na primeira prioridade da Call Priority. Os destinos que já lá estão mantêm-se e tocam ao mesmo tempo que o Home Assistant; os tempos limite mantêm-se."
+                    }
+                },
+                "error": {
+                    "not_changed": "A estação de porta não aceitou a alteração. Tente de novo, ou altere a Call Priority na página web dela."
+                },
+                "abort": {
+                    "already_first": "{name} já chama primeiro a linha VoIP.",
+                    "no_voip_priority": "Nenhuma prioridade de {name} chama a linha VoIP: adicione-a à Call Priority na página web.",
+                    "cannot_connect": "{name} não respondeu. Tente de novo quando voltar a estar disponível.",
+                    "not_loaded": "A estação de porta não está configurada. Tente de novo quando estiver."
+                }
+            }
+        }
+    },
+    "device": {
+        "touch_screen": {
+            "name": "Ecrã tátil de {name}"
+        },
+        "phone": {
+            "name": "{phone} em {name}"
+        }
+    },
+    "services": {
+        "add_screen_picture": {
+            "name": "Adicionar uma imagem ao ecrã tátil",
+            "description": "Envia uma imagem para o ecrã tátil de uma estação de porta, que a mostra enquanto ninguém usa o ecrã. É convertida num JPG à medida do ecrã.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Estação de porta",
+                    "description": "A estação de porta cujo ecrã tátil recebe a imagem."
+                },
+                "file": {
+                    "name": "Ficheiro",
+                    "description": "O caminho da imagem, numa pasta que o Home Assistant possa ler (allowlist_external_dirs, que inclui /config/www)."
+                },
+                "name": {
+                    "name": "Nome",
+                    "description": "O nome com que a imagem é guardada, em letras e algarismos. O nome do ficheiro, se omitido."
+                },
+                "show": {
+                    "name": "Mostrar",
+                    "description": "Mostrar a imagem no ecrã de imediato."
+                }
+            }
+        },
+        "remove_screen_picture": {
+            "name": "Remover uma imagem do ecrã tátil",
+            "description": "Elimina uma imagem guardada no ecrã tátil de uma estação de porta.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Estação de porta",
+                    "description": "A estação de porta cujo ecrã tátil guarda a imagem."
+                },
+                "picture": {
+                    "name": "Imagem",
+                    "description": "O nome da imagem, tal como aparece em Imagem mostrada do ecrã tátil."
+                }
+            }
+        },
+        "set_ringback_tone": {
+            "name": "Definir o tom de chamada",
+            "description": "Faz de um ficheiro de som o que os visitantes ouvem enquanto uma estação de porta chama, em vez do tom dela. É convertido num WAV que a estação de porta aceita, cortado à medida (cerca de 50 segundos).",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Estação de porta",
+                    "description": "A estação de porta cujo tom de chamada muda."
+                },
+                "file": {
+                    "name": "Ficheiro",
+                    "description": "O caminho do som (MP3, WAV, OGG...), numa pasta que o Home Assistant possa ler (allowlist_external_dirs, que inclui /config/www)."
+                },
+                "name": {
+                    "name": "Nome",
+                    "description": "O nome com que o tom é guardado, em letras, algarismos, - e _. O nome do ficheiro, se omitido."
+                }
+            }
+        },
+        "remove_ringback_tone": {
+            "name": "Remover o tom de chamada",
+            "description": "Remove o tom de chamada definido numa estação de porta: volta a chamar com o tom dela.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Estação de porta",
+                    "description": "A estação de porta cujo tom de chamada é removido."
+                }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Chamadas e correio de voz",
+                "description": "O que lê o som e o vídeo das chamadas desta estação de porta, e o correio de voz. As predefinições usam o que vem com o Home Assistant; escolher o aiortc instala-o. Uma alteração aplica-se a partir da chamada seguinte: uma chamada em curso continua.",
+                "data": {
+                    "rtp_parser": "Som da chamada",
+                    "video_source": "Vídeo da chamada",
+                    "voicemail": "Correio de voz",
+                    "voicemail_delay": "Atender após",
+                    "voicemail_tts": "Voz da saudação",
+                    "voicemail_greeting": "Saudação"
+                },
+                "data_description": {
+                    "rtp_parser": "O que lê os pacotes do som da porta durante uma chamada.",
+                    "video_source": "O que recebe o vídeo da porta numa chamada, quando um cartão o pede ao atender (`video: sip`).",
+                    "voicemail": "O Home Assistant atende uma chamada que ninguém atendeu, diz a saudação, toca um bip e grava a mensagem do visitante (30 s no máximo) em Multimédia, guardada durante 8 semanas. Gravar visitantes pode exigir o consentimento deles onde vive: veja o README.",
+                    "voicemail_delay": "Segundos que a porta toca antes de o Home Assistant atender: menos do que a duração do toque SIP da estação de porta, após a qual ela desiste.",
+                    "voicemail_tts": "A entidade de texto para voz que diz a saudação.",
+                    "voicemail_greeting": "O que o visitante ouve antes do bip. Vazio: só o bip."
+                }
+            }
+        },
+        "error": {
+            "aiortc_not_installed": "O Home Assistant não conseguiu instalar o aiortc (o registo explica porquê): mantenha as predefinições.",
+            "voicemail_needs_tts": "Escolha a voz que diz a saudação.",
+            "voicemail_delay_too_long": "O correio de voz tem de atender pelo menos {margin} s antes de a estação de porta deixar de chamar o Home Assistant, após {ring_time} s (a duração do toque SIP dela): reduza o atraso, ou aumente a duração do toque SIP."
+        }
+    },
+    "selector": {
+        "rtp_parser": {
+            "options": {
+                "stdlib": "Biblioteca padrão do Python (predefinição)",
+                "aiortc": "aiortc"
+            }
+        },
+        "video_source": {
+            "options": {
+                "pyav": "PyAV (predefinição)",
+                "aiortc": "aiortc"
+            }
+        }
+    }
+}

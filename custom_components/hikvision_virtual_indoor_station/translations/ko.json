@@ -1,0 +1,790 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "도어 스테이션 추가",
+                "description": "도어 스테이션의 주소와 계정(관리자 계정도 됩니다)을 입력하세요. 그다음 README의 설명대로 도어 스테이션의 VoIP 회선이 Home Assistant를 가리키게 하면, 버튼을 눌렀을 때 이곳으로 호출이 옵니다.",
+                "data": {
+                    "host": "호스트",
+                    "username": "사용자 이름",
+                    "password": "비밀번호"
+                },
+                "data_description": {
+                    "host": "네트워크에 있는 도어 스테이션의 IP 주소 또는 이름.",
+                    "username": "도어 스테이션 웹 페이지의 계정.",
+                    "password": "그 계정의 비밀번호."
+                }
+            },
+            "reauth_confirm": {
+                "title": "도어 스테이션에 다시 로그인",
+                "description": "{host}의 도어 스테이션이 저장된 계정을 거부했습니다.",
+                "data": {
+                    "username": "사용자 이름",
+                    "password": "비밀번호"
+                },
+                "data_description": {
+                    "username": "도어 스테이션 웹 페이지의 계정.",
+                    "password": "그 계정의 새 비밀번호."
+                }
+            },
+            "reconfigure": {
+                "title": "도어 스테이션 변경",
+                "description": "도어 스테이션의 새 주소 또는 계정. 같은 도어 스테이션이어야 합니다.",
+                "data": {
+                    "host": "호스트",
+                    "username": "사용자 이름",
+                    "password": "비밀번호"
+                },
+                "data_description": {
+                    "host": "네트워크에 있는 도어 스테이션의 IP 주소 또는 이름.",
+                    "username": "도어 스테이션 웹 페이지의 계정.",
+                    "password": "그 계정의 비밀번호."
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "도어 스테이션이 응답하지 않았습니다. 주소와 Home Assistant가 도어 스테이션에 접속할 수 있는지 확인하세요.",
+            "invalid_auth": "도어 스테이션이 사용자 이름 또는 비밀번호를 거부했습니다.",
+            "locked_out": "로그인에 여러 번 실패하여 도어 스테이션이 계정을 잠갔습니다. 잠금이 풀릴 때까지 기다린 후 다시 시도하세요.",
+            "not_door_station": "이 장치는 응답하지만 비디오 도어 스테이션이 아닙니다.",
+            "not_isapi": "이 장치는 Hikvision ISAPI를 지원하지 않습니다.",
+            "unknown": "예기치 않은 오류입니다."
+        },
+        "abort": {
+            "already_configured": "이 도어 스테이션은 이미 추가되어 있습니다.",
+            "reauth_successful": "다시 로그인했습니다.",
+            "wrong_device": "이 항목의 도어 스테이션이 아닌 다른 도어 스테이션입니다.",
+            "reconfigure_successful": "도어 스테이션이 변경되었습니다."
+        }
+    },
+    "config_subentries": {
+        "extension": {
+            "entry_type": "모바일 앱",
+            "initiate_flow": {
+                "user": "모바일 앱 추가",
+                "reconfigure": "모바일 앱 변경"
+            },
+            "step": {
+                "user": {
+                    "title": "모바일 앱 추가",
+                    "description": "Home Assistant 앱(Mobile App)이 설치된 기기가 도어 스테이션과 함께 울립니다. 알림에 현관 화면이 표시되고, 응답하거나 거절하거나 문을 열 수 있습니다.",
+                    "data": {
+                        "device_id": "모바일 앱",
+                        "do_not_disturb": "방해 금지",
+                        "open_door": "문 열기 허용"
+                    },
+                    "data_description": {
+                        "device_id": "Home Assistant 앱(Mobile App)이 설치된 기기.",
+                        "do_not_disturb": "이 도어 스테이션이 울려도 모바일 앱에 알리지 않습니다.",
+                        "open_door": "알림에 문을 여는 버튼이 표시됩니다."
+                    }
+                },
+                "reconfigure": {
+                    "title": "모바일 앱 변경",
+                    "description": "도어 스테이션이 울릴 때 이 모바일 앱이 하는 일.",
+                    "data": {
+                        "do_not_disturb": "방해 금지",
+                        "open_door": "문 열기 허용"
+                    },
+                    "data_description": {
+                        "do_not_disturb": "이 도어 스테이션이 울려도 모바일 앱에 알리지 않습니다.",
+                        "open_door": "알림에 문을 여는 버튼이 표시됩니다."
+                    }
+                }
+            },
+            "abort": {
+                "already_configured": "이 모바일 앱은 이미 이 도어 스테이션과 함께 울립니다.",
+                "reconfigure_successful": "모바일 앱이 변경되었습니다."
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "sip_registered": {
+                "name": "VoIP"
+            },
+            "motion": {
+                "name": "동작"
+            },
+            "wired_network": {
+                "name": "유선 네트워크"
+            },
+            "hik_connect": {
+                "name": "Hik-Connect"
+            }
+        },
+        "button": {
+            "open_door": {
+                "name": "문 열기"
+            },
+            "open_door_numbered": {
+                "name": "문 {door} 열기"
+            },
+            "answer": {
+                "name": "응답"
+            },
+            "hang_up": {
+                "name": "끊기"
+            },
+            "reject": {
+                "name": "거절"
+            }
+        },
+        "camera": {
+            "main_stream": {
+                "name": "메인 스트림"
+            },
+            "sub_stream": {
+                "name": "서브 스트림"
+            },
+            "third_stream": {
+                "name": "세 번째 스트림"
+            },
+            "stream": {
+                "name": "스트림 {stream}"
+            }
+        },
+        "event": {
+            "doorbell": {
+                "name": "초인종",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "ring": "울리는 중",
+                            "answered": "응답함",
+                            "rejected": "거절함",
+                            "missed": "부재중",
+                            "ended": "종료됨",
+                            "voicemail": "메시지 남김"
+                        }
+                    }
+                }
+            },
+            "access": {
+                "name": "출입",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "card": "카드로 열림",
+                            "password": "비밀번호로 열림",
+                            "exit_button": "퇴실 버튼",
+                            "remote": "원격으로 열림",
+                            "indoor_station": "실내 스테이션에서 열림",
+                            "held_open": "열림 유지",
+                            "forced_open": "강제 열림",
+                            "not_closed": "닫히지 않음",
+                            "open_too_long": "장시간 열림",
+                            "tamper": "변조 감지"
+                        }
+                    },
+                    "door": {
+                        "name": "문"
+                    }
+                }
+            }
+        },
+        "image": {
+            "visits_by_hour": {
+                "name": "시간대별 방문"
+            },
+            "visits_by_day": {
+                "name": "일별 방문"
+            },
+            "motion_by_hour": {
+                "name": "시간대별 동작"
+            },
+            "motion_by_day": {
+                "name": "일별 동작"
+            },
+            "screen_picture": {
+                "name": "표시 중인 사진"
+            }
+        },
+        "number": {
+            "microphone_volume": {
+                "name": "마이크 음량"
+            },
+            "speaker_volume": {
+                "name": "스피커 음량"
+            },
+            "talk_volume": {
+                "name": "통화 음량"
+            },
+            "open_time": {
+                "name": "문 열림 시간"
+            },
+            "open_time_numbered": {
+                "name": "문 {door} 열림 시간"
+            },
+            "talk_time": {
+                "name": "최대 통화 시간"
+            },
+            "max_ring_time": {
+                "name": "최대 호출 시간"
+            },
+            "message_time": {
+                "name": "최대 메시지 시간"
+            },
+            "voip_ring_time": {
+                "name": "SIP 호출 시간"
+            },
+            "motion_sensitivity": {
+                "name": "동작 감지 민감도"
+            },
+            "day_night_sensitivity": {
+                "name": "주야간 전환 민감도"
+            },
+            "brightness": {
+                "name": "밝기"
+            },
+            "contrast": {
+                "name": "대비"
+            },
+            "saturation": {
+                "name": "채도"
+            },
+            "sharpness": {
+                "name": "선명도"
+            },
+            "wdr_level": {
+                "name": "WDR 레벨"
+            },
+            "screen_brightness": {
+                "name": "밝기"
+            },
+            "call_button_number": {
+                "name": "호출 버튼 번호"
+            },
+            "call_button_number_numbered": {
+                "name": "호출 버튼 {button} 번호"
+            },
+            "main_stream_keyframe_interval": {
+                "name": "메인 스트림 I-frame 간격",
+                "unit_of_measurement": "프레임"
+            },
+            "sub_stream_keyframe_interval": {
+                "name": "서브 스트림 I-frame 간격",
+                "unit_of_measurement": "프레임"
+            },
+            "main_stream_max_bitrate": {
+                "name": "메인 스트림 최대 비트레이트"
+            },
+            "sub_stream_max_bitrate": {
+                "name": "서브 스트림 최대 비트레이트"
+            }
+        },
+        "select": {
+            "day_night": {
+                "name": "주야간 모드",
+                "state": {
+                    "day": "주간",
+                    "night": "야간",
+                    "auto": "자동",
+                    "schedule": "일정"
+                }
+            },
+            "wdr": {
+                "name": "WDR",
+                "state": {
+                    "close": "끔",
+                    "open": "켬",
+                    "auto": "자동"
+                }
+            },
+            "blc_area": {
+                "name": "역광 보정 영역",
+                "state": {
+                    "up": "위",
+                    "down": "아래",
+                    "left": "왼쪽",
+                    "right": "오른쪽",
+                    "center": "가운데"
+                }
+            },
+            "power_line_frequency": {
+                "name": "전원 주파수",
+                "state": {
+                    "50hz": "50 Hz",
+                    "60hz": "60 Hz"
+                }
+            },
+            "door_voice_prompt_type": {
+                "name": "문 음성 안내",
+                "state": {
+                    "long": "길게",
+                    "short": "짧게",
+                    "doorisopen": "\"문이 열렸습니다\""
+                }
+            },
+            "home_screen": {
+                "name": "홈 화면",
+                "state": {
+                    "dial": "다이얼",
+                    "contacts": "연락처",
+                    "callbutton": "호출 버튼",
+                    "card": "카드 태그"
+                }
+            },
+            "screen_theme": {
+                "name": "테마",
+                "state": {
+                    "dark": "어둡게",
+                    "light": "밝게"
+                }
+            },
+            "main_stream_video_codec": {
+                "name": "메인 스트림 비디오 코덱"
+            },
+            "main_stream_resolution": {
+                "name": "메인 스트림 해상도"
+            },
+            "main_stream_frame_rate": {
+                "name": "메인 스트림 프레임 속도"
+            },
+            "main_stream_bitrate_control": {
+                "name": "메인 스트림 비트레이트 제어",
+                "state": {
+                    "vbr": "가변",
+                    "cbr": "고정"
+                }
+            },
+            "main_stream_video_quality": {
+                "name": "메인 스트림 화질",
+                "state": {
+                    "1": "최저",
+                    "20": "더 낮음",
+                    "40": "낮음",
+                    "60": "중간",
+                    "80": "더 높음",
+                    "100": "최고"
+                }
+            },
+            "main_stream_audio_codec": {
+                "name": "메인 스트림 오디오 코덱"
+            },
+            "sub_stream_video_codec": {
+                "name": "서브 스트림 비디오 코덱"
+            },
+            "sub_stream_resolution": {
+                "name": "서브 스트림 해상도"
+            },
+            "sub_stream_frame_rate": {
+                "name": "서브 스트림 프레임 속도"
+            },
+            "sub_stream_bitrate_control": {
+                "name": "서브 스트림 비트레이트 제어",
+                "state": {
+                    "vbr": "가변",
+                    "cbr": "고정"
+                }
+            },
+            "sub_stream_video_quality": {
+                "name": "서브 스트림 화질",
+                "state": {
+                    "1": "최저",
+                    "20": "더 낮음",
+                    "40": "낮음",
+                    "60": "중간",
+                    "80": "더 높음",
+                    "100": "최고"
+                }
+            },
+            "sub_stream_audio_codec": {
+                "name": "서브 스트림 오디오 코덱"
+            },
+            "screen_picture": {
+                "name": "표시 중인 사진"
+            },
+            "button_backlight": {
+                "name": "버튼 백라이트",
+                "state": {
+                    "on": "켬",
+                    "off": "끔",
+                    "auto": "자동",
+                    "custom": "시간 지정"
+                }
+            }
+        },
+        "sensor": {
+            "call": {
+                "name": "통화",
+                "state": {
+                    "idle": "대기",
+                    "ringing": "울리는 중",
+                    "answered": "통화 중",
+                    "voicemail": "음성 메시지"
+                }
+            },
+            "visits": {
+                "name": "방문"
+            },
+            "missed_visits": {
+                "name": "놓친 방문"
+            },
+            "motion_events": {
+                "name": "동작 이벤트"
+            },
+            "output": {
+                "name": "출력 {output}",
+                "state": {
+                    "electric_lock": "전기 잠금장치",
+                    "doorbell": "초인종",
+                    "disabled": "사용 안 함",
+                    "other": "기타"
+                }
+            },
+            "input": {
+                "name": "입력 {input}",
+                "state": {
+                    "door_contact": "문 접점",
+                    "exit_button": "퇴실 버튼",
+                    "disabled": "사용 안 함",
+                    "other": "기타"
+                }
+            },
+            "cpu_usage": {
+                "name": "CPU 사용률"
+            },
+            "video_sessions": {
+                "name": "비디오 세션"
+            },
+            "clock_offset": {
+                "name": "시계 오차"
+            },
+            "persons": {
+                "name": "인원"
+            },
+            "persons_capacity": {
+                "name": "인원 용량"
+            },
+            "cards": {
+                "name": "카드"
+            },
+            "cards_capacity": {
+                "name": "카드 용량"
+            },
+            "fingerprints": {
+                "name": "지문"
+            },
+            "fingerprints_capacity": {
+                "name": "지문 용량"
+            },
+            "access_log_entries": {
+                "name": "출입 기록 항목"
+            },
+            "access_log_capacity": {
+                "name": "출입 기록 용량"
+            },
+            "linked_door_stations_online": {
+                "name": "온라인 연결 도어 스테이션"
+            },
+            "linked_door_stations_offline": {
+                "name": "오프라인 연결 도어 스테이션"
+            },
+            "linked_indoor_stations_online": {
+                "name": "온라인 연결 실내 스테이션"
+            },
+            "linked_indoor_stations_offline": {
+                "name": "오프라인 연결 실내 스테이션"
+            },
+            "model": {
+                "name": "모델"
+            },
+            "serial_number": {
+                "name": "일련번호"
+            },
+            "firmware": {
+                "name": "펌웨어"
+            }
+        },
+        "switch": {
+            "door_voice_prompt": {
+                "name": "문 열림 음성 안내"
+            },
+            "motion_detection": {
+                "name": "동작 감지"
+            },
+            "blc": {
+                "name": "역광 보정"
+            },
+            "keypad_tone": {
+                "name": "키 소리"
+            },
+            "screen_text_shown": {
+                "name": "텍스트 표시"
+            },
+            "hold_open": {
+                "name": "문 열림 유지"
+            },
+            "hold_open_numbered": {
+                "name": "문 {door} 열림 유지"
+            },
+            "date_overlay": {
+                "name": "영상에 날짜 표시"
+            },
+            "name_overlay": {
+                "name": "영상에 이름 표시"
+            },
+            "do_not_disturb": {
+                "name": "방해 금지"
+            }
+        },
+        "text": {
+            "screen_text": {
+                "name": "텍스트"
+            }
+        }
+    },
+    "exceptions": {
+        "answer_failed": {
+            "message": "통화에 응답할 수 없습니다: {error}"
+        },
+        "auth_failed": {
+            "message": "도어 스테이션이 계정을 거부했습니다: {error}"
+        },
+        "call_gone": {
+            "message": "통화가 다른 곳에서 응답되었거나 이미 끝났습니다."
+        },
+        "cannot_connect": {
+            "message": "도어 스테이션이 응답하지 않았습니다: {error}"
+        },
+        "no_answered_call": {
+            "message": "진행 중인 통화가 없습니다."
+        },
+        "no_ringing_call": {
+            "message": "울리고 있는 통화가 없습니다."
+        },
+        "no_sip": {
+            "message": "SIP 서버가 실행 중이 아닙니다."
+        },
+        "not_door_station": {
+            "message": "이 주소의 장치는 더 이상 비디오 도어 스테이션이 아닙니다."
+        },
+        "open_door_failed": {
+            "message": "도어 스테이션이 문 {door}을(를) 열지 못했습니다: {error}"
+        },
+        "sip_port_in_use": {
+            "message": "SIP 포트 {port}이(가) 이미 사용 중입니다({error}). 다른 SIP 서버나 Voice over IP 통합 구성 요소가 그 포트를 사용하고 있습니다. 도어 스테이션이 Home Assistant를 호출할 수 있도록 중지하세요."
+        },
+        "wrong_device": {
+            "message": "{host}은(는) 이제 다른 도어 스테이션에 연결됩니다. 이 도어 스테이션의 주소로 항목을 다시 구성하세요."
+        },
+        "not_a_lock": {
+            "message": "문 {door}이(가) 열리지 않습니다. 해당 출력이 잠금장치를 제어하지 않습니다({use}). 도어 스테이션 웹 페이지(Access Control → I/O Settings)에서 Electric Lock으로 설정하세요."
+        },
+        "setting_failed": {
+            "message": "도어 스테이션이 변경을 받아들이지 않았습니다: {error}"
+        },
+        "screen_failed": {
+            "message": "터치스크린이 변경을 받아들이지 않았습니다: {error}"
+        },
+        "picture_refused": {
+            "message": "도어 스테이션이 사진을 거부했습니다({error})"
+        },
+        "no_screen": {
+            "message": "{name}에는 터치스크린이 없습니다"
+        },
+        "screen_full": {
+            "message": "터치스크린에 이미 최대치인 {max}장의 사진이 있습니다. 먼저 하나를 삭제하세요"
+        },
+        "path_not_allowed": {
+            "message": "Home Assistant는 {path}을(를) 읽을 수 없습니다. 해당 폴더를 allowlist_external_dirs에 추가하세요"
+        },
+        "picture_unreadable": {
+            "message": "{path}은(는) 터치스크린에 표시할 수 있는 사진이 아닙니다: {error}"
+        },
+        "no_ringback": {
+            "message": "{name}은(는) 통화 연결음을 지원하지 않습니다"
+        },
+        "ringback_failed": {
+            "message": "도어 스테이션이 통화 연결음을 받아들이지 않았습니다: {error}"
+        },
+        "sound_unreadable": {
+            "message": "{path}은(는) 도어 스테이션에서 재생할 수 있는 소리가 아닙니다: {error}"
+        },
+        "unknown_picture": {
+            "message": "터치스크린에 {picture}(이)라는 이름의 사진이 없습니다"
+        },
+        "hold_door_failed": {
+            "message": "도어 스테이션이 문 {door}을(를) 변경하지 못했습니다: {error}"
+        }
+    },
+    "issues": {
+        "door_unheard": {
+            "title": "{name}이(가) Home Assistant를 호출하지 않습니다",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "{name}의 VoIP 회선이 Home Assistant를 가리키게 하기",
+                        "description": "Home Assistant가 11분 넘게 {name}의 VoIP 회선으로부터 아무것도 받지 못해, 버튼을 눌러도 이곳이 울리지 않습니다. 현재 회선은 {now}에 등록되어 있습니다.\n\n**확인**을 선택하면 첫 번째 회선이 `{address}`, 포트 `{port}`에 등록됩니다. 회선은 켜지고 P2P는 꺼집니다. 번호, 이름, 비밀번호, 만료 시간은 그대로 유지됩니다(번호가 없는 회선은 `100`이 됩니다). 도어 스테이션이 등록되면 SIP 등록 센서가 켜집니다.\n\n도어 스테이션의 각 호실은 계속 Number Settings를 통해 이 회선을 호출하며, 오디오도 그대로 G.711만 사용합니다(README의 Configuration 참조)."
+                    }
+                },
+                "error": {
+                    "not_pointed": "도어 스테이션이 변경을 받아들이지 않았습니다. 다시 시도하거나 웹 페이지에서 회선을 설정하세요."
+                },
+                "abort": {
+                    "already_pointed": "{name}의 VoIP 회선은 이미 `{address}`, 포트 `{port}`에 등록되어 있으며 P2P로 호출하지 않습니다. 둘 사이에 UDP 포트 {port}이(가) 열려 있는지, 도어 스테이션 웹 페이지에서 회선이 등록되어 있는지 확인하세요.",
+                    "no_voip_line": "{name}은(는) 표준 SIP를 지원하지 않습니다. 펌웨어에 Home Assistant를 가리키게 할 VoIP 회선이 없습니다.",
+                    "cannot_connect": "{name}이(가) 응답하지 않았습니다. 다시 연결되면 다시 시도하세요.",
+                    "not_loaded": "도어 스테이션이 설정되지 않았습니다. 설정된 후 다시 시도하세요."
+                }
+            }
+        },
+        "phone_gone": {
+            "title": "{name}의 모바일 앱이 Home Assistant에서 사라졌습니다",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "{name}에서 {phone} 제거",
+                        "description": "{name}의 내선인 모바일 앱 {phone}이(가) 더 이상 Home Assistant의 기기가 아니므로(앱이 삭제되었거나 로그아웃됨) 울릴 수 없습니다.\n\n**확인**을 선택하면 {name}에서 제거합니다. 앱이 돌아오면 **모바일 앱 추가**로 다시 추가하세요."
+                    }
+                }
+            }
+        },
+        "aiortc_not_installed": {
+            "title": "{name}이(가) aiortc 없이 통화를 처리하고 있습니다",
+            "description": "{name}의 옵션에서 aiortc를 선택했지만 Home Assistant가 설치하지 못해, 당분간 통화를 기본값으로 처리합니다. 이유는 로그에 있습니다.\n\nHome Assistant를 다시 시작하여 다시 시도하거나, {name}의 옵션(통합 구성 요소 페이지의 **구성**)에서 기본값을 선택하세요. 그러면 이 문제는 사라집니다."
+        },
+        "clock_off": {
+            "title": "{name}의 시계가 맞지 않습니다",
+            "description": "{name}의 시계가 Home Assistant의 시계와 {minutes}분 차이 납니다. 도어 스테이션은 이 시계로 출입 기록, 스냅샷, 영상 위의 날짜를 표시합니다.\n\n웹 페이지의 시간 설정에서 접속 가능한 시간 서버(공유기 또는 `pool.ntp.org`)로부터 NTP로 시간을 맞추고, 사용자의 시간대를 선택하세요. 시계가 맞으면 5분 이내에 이 문제는 사라집니다."
+        },
+        "voip_not_first": {
+            "title": "{name}이(가) Home Assistant를 늦게 호출합니다",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "{name}에서 Home Assistant를 먼저 호출하기",
+                        "description": "{name}의 버튼은 우선순위에 따라 대상을 호출하는데, Home Assistant를 호출하는 VoIP 회선이 첫 번째 우선순위에 없습니다. 그래서 앞선 대상들이 제한 시간(기본 60초) 동안 응답하지 않은 뒤에야 울리고, 그동안 방문자는 기다려야 합니다.\n\n**확인**을 선택하면 VoIP 회선을 Call Priority의 첫 번째 우선순위에 넣습니다. 이미 있던 대상은 그대로 남아 Home Assistant와 함께 울리며, 제한 시간도 그대로입니다."
+                    }
+                },
+                "error": {
+                    "not_changed": "도어 스테이션이 변경을 받아들이지 않았습니다. 다시 시도하거나 웹 페이지에서 Call Priority를 변경하세요."
+                },
+                "abort": {
+                    "already_first": "{name}은(는) 이미 VoIP 회선을 먼저 호출합니다.",
+                    "no_voip_priority": "{name}의 어떤 우선순위도 VoIP 회선을 호출하지 않습니다. 웹 페이지에서 Call Priority에 추가하세요.",
+                    "cannot_connect": "{name}이(가) 응답하지 않았습니다. 다시 연결되면 다시 시도하세요.",
+                    "not_loaded": "도어 스테이션이 설정되지 않았습니다. 설정된 후 다시 시도하세요."
+                }
+            }
+        }
+    },
+    "device": {
+        "touch_screen": {
+            "name": "{name} 터치스크린"
+        },
+        "phone": {
+            "name": "{name}의 {phone}"
+        }
+    },
+    "services": {
+        "add_screen_picture": {
+            "name": "터치스크린에 사진 추가",
+            "description": "도어 스테이션의 터치스크린에 사진을 보냅니다. 아무도 화면을 사용하지 않을 때 표시됩니다. 화면에 맞는 JPG로 변환됩니다.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "도어 스테이션",
+                    "description": "사진을 받을 터치스크린의 도어 스테이션."
+                },
+                "file": {
+                    "name": "파일",
+                    "description": "사진의 경로. Home Assistant가 읽을 수 있는 폴더(/config/www가 포함된 allowlist_external_dirs)에 있어야 합니다."
+                },
+                "name": {
+                    "name": "이름",
+                    "description": "사진을 저장할 이름(영문자와 숫자). 비워 두면 파일 이름을 사용합니다."
+                },
+                "show": {
+                    "name": "표시",
+                    "description": "사진을 바로 화면에 표시합니다."
+                }
+            }
+        },
+        "remove_screen_picture": {
+            "name": "터치스크린에서 사진 삭제",
+            "description": "도어 스테이션의 터치스크린에 저장된 사진을 삭제합니다.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "도어 스테이션",
+                    "description": "사진이 저장된 터치스크린의 도어 스테이션."
+                },
+                "picture": {
+                    "name": "사진",
+                    "description": "사진 이름. 터치스크린의 '표시 중인 사진'에 나오는 이름입니다."
+                }
+            }
+        },
+        "set_ringback_tone": {
+            "name": "통화 연결음 설정",
+            "description": "도어 스테이션이 울리는 동안 방문자가 듣는 소리를 기본 소리 대신 사운드 파일로 바꿉니다. 도어 스테이션이 받아들이는 WAV로 변환되며, 크기에 맞게(약 50초) 잘립니다.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "도어 스테이션",
+                    "description": "통화 연결음을 바꿀 도어 스테이션."
+                },
+                "file": {
+                    "name": "파일",
+                    "description": "사운드의 경로(MP3, WAV, OGG...). Home Assistant가 읽을 수 있는 폴더(/config/www가 포함된 allowlist_external_dirs)에 있어야 합니다."
+                },
+                "name": {
+                    "name": "이름",
+                    "description": "연결음을 저장할 이름(영문자, 숫자, -, _). 비워 두면 파일 이름을 사용합니다."
+                }
+            }
+        },
+        "remove_ringback_tone": {
+            "name": "통화 연결음 제거",
+            "description": "도어 스테이션에 설정한 통화 연결음을 제거합니다. 다시 기본 소리로 울립니다.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "도어 스테이션",
+                    "description": "통화 연결음을 제거할 도어 스테이션."
+                }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "통화 및 음성 메시지",
+                "description": "이 도어 스테이션 통화의 소리와 영상을 무엇으로 받을지, 그리고 음성 메시지 설정입니다. 기본값은 Home Assistant에 포함된 것을 사용하며, aiortc를 선택하면 설치됩니다. 변경 사항은 다음 통화부터 적용되며, 진행 중인 통화는 그대로 계속됩니다.",
+                "data": {
+                    "rtp_parser": "통화 소리",
+                    "video_source": "통화 영상",
+                    "voicemail": "음성 메시지",
+                    "voicemail_delay": "응답 대기 시간",
+                    "voicemail_tts": "인사말 음성",
+                    "voicemail_greeting": "인사말"
+                },
+                "data_description": {
+                    "rtp_parser": "통화 중 현관 소리의 패킷을 읽는 방식.",
+                    "video_source": "카드가 응답할 때 영상을 요청하면(`video: sip`) 통화의 현관 영상을 받는 방식.",
+                    "voicemail": "아무도 받지 않은 호출에 Home Assistant가 응답하여 인사말을 말하고, 신호음을 울린 뒤 방문자의 메시지(최대 30초)를 미디어에 녹음해 8주 동안 보관합니다. 거주 지역에 따라 방문자 녹음에 동의가 필요할 수 있습니다. README를 참조하세요.",
+                    "voicemail_delay": "Home Assistant가 응답하기 전까지 문이 울리는 시간(초). 도어 스테이션의 SIP 호출 시간보다 짧아야 하며, 그 시간이 지나면 도어 스테이션이 호출을 포기합니다.",
+                    "voicemail_tts": "인사말을 읽는 텍스트 음성 변환 엔티티.",
+                    "voicemail_greeting": "방문자가 신호음 전에 듣는 내용. 비워 두면 신호음만 울립니다."
+                }
+            }
+        },
+        "error": {
+            "aiortc_not_installed": "Home Assistant가 aiortc를 설치하지 못했습니다(이유는 로그 참조). 기본값을 유지하세요.",
+            "voicemail_needs_tts": "인사말을 읽을 음성을 선택하세요.",
+            "voicemail_delay_too_long": "음성 메시지는 도어 스테이션이 {ring_time}초(SIP 호출 시간) 후 Home Assistant 호출을 멈추기 최소 {margin}초 전에 응답해야 합니다. 대기 시간을 줄이거나 SIP 호출 시간을 늘리세요."
+        }
+    },
+    "selector": {
+        "rtp_parser": {
+            "options": {
+                "stdlib": "Python 표준 라이브러리(기본값)",
+                "aiortc": "aiortc"
+            }
+        },
+        "video_source": {
+            "options": {
+                "pyav": "PyAV(기본값)",
+                "aiortc": "aiortc"
+            }
+        }
+    }
+}

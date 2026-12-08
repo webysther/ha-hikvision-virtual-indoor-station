@@ -71,7 +71,8 @@ describe("texts", () => {
   it("are in the language of the user, its base language, or English", () => {
     assert.equal(textsIn("pt-BR").visits, "Visitas");
     assert.equal(textsIn("it-IT").visits, "Visite");
-    assert.equal(textsIn("de").visits, "Visits");
+    assert.equal(textsIn("de-CH").visits, "Besuche");
+    assert.equal(textsIn("tlh").visits, "Visits");
     assert.equal(textsIn(undefined).visits, "Visits");
   });
 

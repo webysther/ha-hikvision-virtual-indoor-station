@@ -1,0 +1,790 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "Lisää ovikamera",
+                "description": "Ovikameran osoite ja sen käyttäjätili (pääkäyttäjän tili käy). Ohjaa sitten sen VoIP-linja Home Assistantiin README:n ohjeiden mukaan, jotta sen painike soittaa tänne.",
+                "data": {
+                    "host": "Isäntä",
+                    "username": "Käyttäjätunnus",
+                    "password": "Salasana"
+                },
+                "data_description": {
+                    "host": "Ovikameran IP-osoite tai nimi verkossasi.",
+                    "username": "Ovikameran verkkosivun käyttäjätili.",
+                    "password": "Kyseisen tilin salasana."
+                }
+            },
+            "reauth_confirm": {
+                "title": "Kirjaudu ovikameraan uudelleen",
+                "description": "Osoitteessa {host} oleva ovikamera hylkäsi tallennetun tilin.",
+                "data": {
+                    "username": "Käyttäjätunnus",
+                    "password": "Salasana"
+                },
+                "data_description": {
+                    "username": "Ovikameran verkkosivun käyttäjätili.",
+                    "password": "Kyseisen tilin uusi salasana."
+                }
+            },
+            "reconfigure": {
+                "title": "Muuta ovikameraa",
+                "description": "Ovikameran uusi osoite tai tili. Sen on oltava sama ovikamera.",
+                "data": {
+                    "host": "Isäntä",
+                    "username": "Käyttäjätunnus",
+                    "password": "Salasana"
+                },
+                "data_description": {
+                    "host": "Ovikameran IP-osoite tai nimi verkossasi.",
+                    "username": "Ovikameran verkkosivun käyttäjätili.",
+                    "password": "Kyseisen tilin salasana."
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "Ovikamera ei vastannut. Tarkista sen osoite ja että Home Assistant tavoittaa sen.",
+            "invalid_auth": "Ovikamera hylkäsi käyttäjätunnuksen tai salasanan.",
+            "locked_out": "Ovikamera lukitsi tilin epäonnistuneiden kirjautumisten jälkeen. Odota, että lukitus aukeaa, ja yritä uudelleen.",
+            "not_door_station": "Laite vastaa, mutta se ei ole videoovikamera.",
+            "not_isapi": "Laite ei tue Hikvision ISAPIa.",
+            "unknown": "Odottamaton virhe."
+        },
+        "abort": {
+            "already_configured": "Tämä ovikamera on jo lisätty.",
+            "reauth_successful": "Kirjauduttu uudelleen.",
+            "wrong_device": "Tämä on eri ovikamera kuin tämän merkinnän ovikamera.",
+            "reconfigure_successful": "Ovikamera muutettiin."
+        }
+    },
+    "config_subentries": {
+        "extension": {
+            "entry_type": "Mobiilisovellus",
+            "initiate_flow": {
+                "user": "Lisää mobiilisovellus",
+                "reconfigure": "Muuta mobiilisovellusta"
+            },
+            "step": {
+                "user": {
+                    "title": "Lisää mobiilisovellus",
+                    "description": "Laite, jossa on Home Assistant -sovellus (Mobile App), soi, kun ovikamera soi: sen ilmoitus näyttää oven, ja siitä voi vastata, hylätä tai avata oven.",
+                    "data": {
+                        "device_id": "Mobiilisovellus",
+                        "do_not_disturb": "Älä häiritse",
+                        "open_door": "Voi avata oven"
+                    },
+                    "data_description": {
+                        "device_id": "Home Assistant -sovelluksen (Mobile App) laite.",
+                        "do_not_disturb": "Mobiilisovellus ei saa ilmoitusta, kun tämä ovikamera soi.",
+                        "open_door": "Ilmoituksessa on painike, joka avaa oven."
+                    }
+                },
+                "reconfigure": {
+                    "title": "Muuta mobiilisovellusta",
+                    "description": "Mitä tämä mobiilisovellus tekee, kun ovikamera soi.",
+                    "data": {
+                        "do_not_disturb": "Älä häiritse",
+                        "open_door": "Voi avata oven"
+                    },
+                    "data_description": {
+                        "do_not_disturb": "Mobiilisovellus ei saa ilmoitusta, kun tämä ovikamera soi.",
+                        "open_door": "Ilmoituksessa on painike, joka avaa oven."
+                    }
+                }
+            },
+            "abort": {
+                "already_configured": "Tämä mobiilisovellus soi jo tämän ovikameran kanssa.",
+                "reconfigure_successful": "Mobiilisovellus muutettiin."
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "sip_registered": {
+                "name": "VoIP"
+            },
+            "motion": {
+                "name": "Liike"
+            },
+            "wired_network": {
+                "name": "Langallinen verkko"
+            },
+            "hik_connect": {
+                "name": "Hik-Connect"
+            }
+        },
+        "button": {
+            "open_door": {
+                "name": "Avaa ovi"
+            },
+            "open_door_numbered": {
+                "name": "Avaa ovi {door}"
+            },
+            "answer": {
+                "name": "Vastaa"
+            },
+            "hang_up": {
+                "name": "Lopeta puhelu"
+            },
+            "reject": {
+                "name": "Hylkää"
+            }
+        },
+        "camera": {
+            "main_stream": {
+                "name": "Päävirta"
+            },
+            "sub_stream": {
+                "name": "Alivirta"
+            },
+            "third_stream": {
+                "name": "Kolmas virta"
+            },
+            "stream": {
+                "name": "Virta {stream}"
+            }
+        },
+        "event": {
+            "doorbell": {
+                "name": "Ovikello",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "ring": "Soi",
+                            "answered": "Vastattu",
+                            "rejected": "Hylätty",
+                            "missed": "Vastaamatta",
+                            "ended": "Päättynyt",
+                            "voicemail": "Viesti jätetty"
+                        }
+                    }
+                }
+            },
+            "access": {
+                "name": "Kulku",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "card": "Avattu kortilla",
+                            "password": "Avattu salasanalla",
+                            "exit_button": "Poistumispainike",
+                            "remote": "Avattu etänä",
+                            "indoor_station": "Avattu sisäyksiköstä",
+                            "held_open": "Pidetty auki",
+                            "forced_open": "Murrettu auki",
+                            "not_closed": "Ei suljettu",
+                            "open_too_long": "Auki liian kauan",
+                            "tamper": "Sabotointi"
+                        }
+                    },
+                    "door": {
+                        "name": "Ovi"
+                    }
+                }
+            }
+        },
+        "image": {
+            "visits_by_hour": {
+                "name": "Käynnit tunneittain"
+            },
+            "visits_by_day": {
+                "name": "Käynnit päivittäin"
+            },
+            "motion_by_hour": {
+                "name": "Liike tunneittain"
+            },
+            "motion_by_day": {
+                "name": "Liike päivittäin"
+            },
+            "screen_picture": {
+                "name": "Näytettävä kuva"
+            }
+        },
+        "number": {
+            "microphone_volume": {
+                "name": "Mikrofonin äänenvoimakkuus"
+            },
+            "speaker_volume": {
+                "name": "Kaiuttimen äänenvoimakkuus"
+            },
+            "talk_volume": {
+                "name": "Puhelun äänenvoimakkuus"
+            },
+            "open_time": {
+                "name": "Oven aukioloaika"
+            },
+            "open_time_numbered": {
+                "name": "Oven {door} aukioloaika"
+            },
+            "talk_time": {
+                "name": "Puhelun enimmäiskesto"
+            },
+            "max_ring_time": {
+                "name": "Soiton enimmäiskesto"
+            },
+            "message_time": {
+                "name": "Viestin enimmäiskesto"
+            },
+            "voip_ring_time": {
+                "name": "SIP-soiton kesto"
+            },
+            "motion_sensitivity": {
+                "name": "Liikkeen herkkyys"
+            },
+            "day_night_sensitivity": {
+                "name": "Päivä/yö-herkkyys"
+            },
+            "brightness": {
+                "name": "Kirkkaus"
+            },
+            "contrast": {
+                "name": "Kontrasti"
+            },
+            "saturation": {
+                "name": "Värikylläisyys"
+            },
+            "sharpness": {
+                "name": "Terävyys"
+            },
+            "wdr_level": {
+                "name": "WDR-taso"
+            },
+            "screen_brightness": {
+                "name": "Kirkkaus"
+            },
+            "call_button_number": {
+                "name": "Soittopainikkeen numero"
+            },
+            "call_button_number_numbered": {
+                "name": "Soittopainikkeen {button} numero"
+            },
+            "main_stream_keyframe_interval": {
+                "name": "Päävirran I-frame-väli",
+                "unit_of_measurement": "kuvaa"
+            },
+            "sub_stream_keyframe_interval": {
+                "name": "Alivirran I-frame-väli",
+                "unit_of_measurement": "kuvaa"
+            },
+            "main_stream_max_bitrate": {
+                "name": "Päävirran enimmäisbittinopeus"
+            },
+            "sub_stream_max_bitrate": {
+                "name": "Alivirran enimmäisbittinopeus"
+            }
+        },
+        "select": {
+            "day_night": {
+                "name": "Päivä/yö-tila",
+                "state": {
+                    "day": "Päivä",
+                    "night": "Yö",
+                    "auto": "Automaattinen",
+                    "schedule": "Aikataulu"
+                }
+            },
+            "wdr": {
+                "name": "WDR",
+                "state": {
+                    "close": "Pois",
+                    "open": "Päällä",
+                    "auto": "Automaattinen"
+                }
+            },
+            "blc_area": {
+                "name": "Vastavalon kompensoinnin alue",
+                "state": {
+                    "up": "Ylä",
+                    "down": "Ala",
+                    "left": "Vasen",
+                    "right": "Oikea",
+                    "center": "Keski"
+                }
+            },
+            "power_line_frequency": {
+                "name": "Verkkotaajuus",
+                "state": {
+                    "50hz": "50 Hz",
+                    "60hz": "60 Hz"
+                }
+            },
+            "door_voice_prompt_type": {
+                "name": "Oven ääniopaste",
+                "state": {
+                    "long": "Pitkä",
+                    "short": "Lyhyt",
+                    "doorisopen": "Ovi on auki"
+                }
+            },
+            "home_screen": {
+                "name": "Aloitussivu",
+                "state": {
+                    "dial": "Numeronäppäimistö",
+                    "contacts": "Yhteystiedot",
+                    "callbutton": "Soittopainike",
+                    "card": "Näytä kortti"
+                }
+            },
+            "screen_theme": {
+                "name": "Teema",
+                "state": {
+                    "dark": "Tumma",
+                    "light": "Vaalea"
+                }
+            },
+            "main_stream_video_codec": {
+                "name": "Päävirran videokoodekki"
+            },
+            "main_stream_resolution": {
+                "name": "Päävirran resoluutio"
+            },
+            "main_stream_frame_rate": {
+                "name": "Päävirran kuvataajuus"
+            },
+            "main_stream_bitrate_control": {
+                "name": "Päävirran bittinopeuden hallinta",
+                "state": {
+                    "vbr": "Vaihteleva",
+                    "cbr": "Vakio"
+                }
+            },
+            "main_stream_video_quality": {
+                "name": "Päävirran videolaatu",
+                "state": {
+                    "1": "Matalin",
+                    "20": "Matalampi",
+                    "40": "Matala",
+                    "60": "Keskitaso",
+                    "80": "Korkeampi",
+                    "100": "Korkein"
+                }
+            },
+            "main_stream_audio_codec": {
+                "name": "Päävirran äänikoodekki"
+            },
+            "sub_stream_video_codec": {
+                "name": "Alivirran videokoodekki"
+            },
+            "sub_stream_resolution": {
+                "name": "Alivirran resoluutio"
+            },
+            "sub_stream_frame_rate": {
+                "name": "Alivirran kuvataajuus"
+            },
+            "sub_stream_bitrate_control": {
+                "name": "Alivirran bittinopeuden hallinta",
+                "state": {
+                    "vbr": "Vaihteleva",
+                    "cbr": "Vakio"
+                }
+            },
+            "sub_stream_video_quality": {
+                "name": "Alivirran videolaatu",
+                "state": {
+                    "1": "Matalin",
+                    "20": "Matalampi",
+                    "40": "Matala",
+                    "60": "Keskitaso",
+                    "80": "Korkeampi",
+                    "100": "Korkein"
+                }
+            },
+            "sub_stream_audio_codec": {
+                "name": "Alivirran äänikoodekki"
+            },
+            "screen_picture": {
+                "name": "Näytettävä kuva"
+            },
+            "button_backlight": {
+                "name": "Painikkeiden taustavalo",
+                "state": {
+                    "on": "Päällä",
+                    "off": "Pois",
+                    "auto": "Automaattinen",
+                    "custom": "Omat ajat"
+                }
+            }
+        },
+        "sensor": {
+            "call": {
+                "name": "Puhelu",
+                "state": {
+                    "idle": "Vapaa",
+                    "ringing": "Soi",
+                    "answered": "Vastattu",
+                    "voicemail": "Vastaaja"
+                }
+            },
+            "visits": {
+                "name": "Käynnit"
+            },
+            "missed_visits": {
+                "name": "Vastaamattomat käynnit"
+            },
+            "motion_events": {
+                "name": "Liiketapahtumat"
+            },
+            "output": {
+                "name": "Lähtö {output}",
+                "state": {
+                    "electric_lock": "Sähkölukko",
+                    "doorbell": "Ovikello",
+                    "disabled": "Poissa käytöstä",
+                    "other": "Muu"
+                }
+            },
+            "input": {
+                "name": "Tulo {input}",
+                "state": {
+                    "door_contact": "Ovikosketin",
+                    "exit_button": "Poistumispainike",
+                    "disabled": "Poissa käytöstä",
+                    "other": "Muu"
+                }
+            },
+            "cpu_usage": {
+                "name": "Suorittimen käyttö"
+            },
+            "video_sessions": {
+                "name": "Videoistunnot"
+            },
+            "clock_offset": {
+                "name": "Kellon poikkeama"
+            },
+            "persons": {
+                "name": "Henkilöt"
+            },
+            "persons_capacity": {
+                "name": "Henkilökapasiteetti"
+            },
+            "cards": {
+                "name": "Kortit"
+            },
+            "cards_capacity": {
+                "name": "Korttikapasiteetti"
+            },
+            "fingerprints": {
+                "name": "Sormenjäljet"
+            },
+            "fingerprints_capacity": {
+                "name": "Sormenjälkikapasiteetti"
+            },
+            "access_log_entries": {
+                "name": "Kulkulokin merkinnät"
+            },
+            "access_log_capacity": {
+                "name": "Kulkulokin kapasiteetti"
+            },
+            "linked_door_stations_online": {
+                "name": "Linkitetyt ovikamerat verkossa"
+            },
+            "linked_door_stations_offline": {
+                "name": "Linkitetyt ovikamerat poissa verkosta"
+            },
+            "linked_indoor_stations_online": {
+                "name": "Linkitetyt sisäyksiköt verkossa"
+            },
+            "linked_indoor_stations_offline": {
+                "name": "Linkitetyt sisäyksiköt poissa verkosta"
+            },
+            "model": {
+                "name": "Malli"
+            },
+            "serial_number": {
+                "name": "Sarjanumero"
+            },
+            "firmware": {
+                "name": "Laiteohjelmisto"
+            }
+        },
+        "switch": {
+            "door_voice_prompt": {
+                "name": "Ääniopaste oven avautuessa"
+            },
+            "motion_detection": {
+                "name": "Liikkeentunnistus"
+            },
+            "blc": {
+                "name": "Vastavalon kompensointi"
+            },
+            "keypad_tone": {
+                "name": "Näppäinääni"
+            },
+            "screen_text_shown": {
+                "name": "Näytä teksti"
+            },
+            "hold_open": {
+                "name": "Pidä ovi auki"
+            },
+            "hold_open_numbered": {
+                "name": "Pidä ovi {door} auki"
+            },
+            "date_overlay": {
+                "name": "Päivämäärä videossa"
+            },
+            "name_overlay": {
+                "name": "Nimi videossa"
+            },
+            "do_not_disturb": {
+                "name": "Älä häiritse"
+            }
+        },
+        "text": {
+            "screen_text": {
+                "name": "Teksti"
+            }
+        }
+    },
+    "exceptions": {
+        "answer_failed": {
+            "message": "Puheluun ei voitu vastata: {error}"
+        },
+        "auth_failed": {
+            "message": "Ovikamera hylkäsi tilin: {error}"
+        },
+        "call_gone": {
+            "message": "Puheluun vastattiin muualla, tai se on päättynyt."
+        },
+        "cannot_connect": {
+            "message": "Ovikamera ei vastannut: {error}"
+        },
+        "no_answered_call": {
+            "message": "Käynnissä ei ole puhelua."
+        },
+        "no_ringing_call": {
+            "message": "Mikään puhelu ei soi."
+        },
+        "no_sip": {
+            "message": "SIP-palvelin ei ole käynnissä."
+        },
+        "not_door_station": {
+            "message": "Tämän osoitteen laite ei ole enää videoovikamera."
+        },
+        "open_door_failed": {
+            "message": "Ovikamera ei avannut ovea {door}: {error}"
+        },
+        "sip_port_in_use": {
+            "message": "SIP-portti {port} on varattu ({error}). Toinen SIP-palvelin tai Voice over IP -integraatio kuuntelee siinä: pysäytä se, jotta ovikamerat voivat soittaa Home Assistantiin."
+        },
+        "wrong_device": {
+            "message": "Osoitteessa {host} on nyt eri ovikamera: määritä merkintä uudelleen tämän ovikameran osoitteella."
+        },
+        "not_a_lock": {
+            "message": "Ovi {door} ei aukea: sen lähtö ei ohjaa lukkoa ({use}). Aseta se tilaan Electric Lock ovikameran verkkosivulla (Access Control → I/O Settings)."
+        },
+        "setting_failed": {
+            "message": "Ovikamera ei hyväksynyt muutosta: {error}"
+        },
+        "screen_failed": {
+            "message": "Kosketusnäyttö ei hyväksynyt muutosta: {error}"
+        },
+        "picture_refused": {
+            "message": "Ovikamera hylkäsi kuvan ({error})"
+        },
+        "no_screen": {
+            "message": "Laitteessa {name} ei ole kosketusnäyttöä"
+        },
+        "screen_full": {
+            "message": "Kosketusnäytössä on jo {max} kuvaa, niin monta kuin siihen mahtuu: poista ensin yksi"
+        },
+        "path_not_allowed": {
+            "message": "Home Assistant ei saa lukea polkua {path}: lisää sen kansio kohtaan allowlist_external_dirs"
+        },
+        "picture_unreadable": {
+            "message": "{path} ei ole kuva, jonka kosketusnäyttö voi näyttää: {error}"
+        },
+        "no_ringback": {
+            "message": "Laite {name} ei ota vastaan soittoääntä"
+        },
+        "ringback_failed": {
+            "message": "Ovikamera ei hyväksynyt soittoääntä: {error}"
+        },
+        "sound_unreadable": {
+            "message": "{path} ei ole ääni, jonka ovikamera voi toistaa: {error}"
+        },
+        "unknown_picture": {
+            "message": "Kosketusnäytössä ei ole kuvaa nimeltä {picture}"
+        },
+        "hold_door_failed": {
+            "message": "Ovikamera ei muuttanut ovea {door}: {error}"
+        }
+    },
+    "issues": {
+        "door_unheard": {
+            "title": "{name} ei soita Home Assistantiin",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Ohjaa laitteen {name} VoIP-linja Home Assistantiin",
+                        "description": "Home Assistant ei ole kuullut laitteen {name} VoIP-linjaa yli 11 minuuttiin, joten sen painike ei soi täällä. Linja rekisteröityy nyt kohteeseen {now}.\n\nValitse **Lähetä**, niin sen ensimmäinen linja rekisteröityy osoitteeseen `{address}`, portti `{port}`: linja otetaan käyttöön ja P2P poistetaan käytöstä. Sen numero, nimi, salasana ja voimassaoloaika pysyvät ennallaan (linja ilman numeroa saa numeron `100`). SIP-rekisteröinnin anturi kytkeytyy päälle, kun ovikamera on rekisteröitynyt.\n\nOvikameran huoneet soittavat linjaan edelleen sen Number Settings -asetusten kautta, ja sen ääni pysyy ennallaan: vain G.711 (katso README:n kohta Configuration)."
+                    }
+                },
+                "error": {
+                    "not_pointed": "Ovikamera ei hyväksynyt muutosta. Yritä uudelleen tai aseta linja sen verkkosivulla."
+                },
+                "abort": {
+                    "already_pointed": "Laitteen {name} VoIP-linja rekisteröityy jo osoitteeseen `{address}`, portti `{port}`, eikä soita P2P:llä. Tarkista, että UDP-portti {port} on auki niiden välillä ja että linja näkyy rekisteröitynä ovikameran verkkosivulla.",
+                    "no_voip_line": "Laitteessa {name} ei ole standardia SIP:tä: sen laiteohjelmistossa ei ole VoIP-linjaa, jonka voisi ohjata Home Assistantiin.",
+                    "cannot_connect": "{name} ei vastannut. Yritä uudelleen, kun se on taas tavoitettavissa.",
+                    "not_loaded": "Ovikameraa ei ole otettu käyttöön. Yritä uudelleen, kun se on."
+                }
+            }
+        },
+        "phone_gone": {
+            "title": "Laitteen {name} mobiilisovellus poistui Home Assistantista",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Poista {phone} laitteesta {name}",
+                        "description": "Mobiilisovellus {phone}, laitteen {name} alanumero, ei ole enää Home Assistantin laite (sovellus poistettiin tai siitä kirjauduttiin ulos), joten se ei voi soida.\n\nValitse **Lähetä** poistaaksesi sen laitteesta {name}. Kun sovellus on taas käytössä, lisää se uudelleen kohdasta **Lisää mobiilisovellus**."
+                    }
+                }
+            }
+        },
+        "aiortc_not_installed": {
+            "title": "{name} lukee puhelunsa ilman aiortc:tä",
+            "description": "Laitteen {name} asetuksissa on valittu aiortc, jota Home Assistant ei pystynyt asentamaan, joten sen puhelut luetaan toistaiseksi oletusvalinnoilla. Loki kertoo syyn.\n\nYritä uudelleen käynnistämällä Home Assistant uudelleen, tai valitse oletukset laitteen {name} asetuksista (**Määritä** integraation sivulla); tämä ongelma poistuu silloin."
+        },
+        "clock_off": {
+            "title": "Laitteen {name} kello on väärässä",
+            "description": "Laitteen {name} kello poikkeaa Home Assistantin kellosta {minutes} minuuttia. Ovikamera merkitsee sillä ajan kulkulokiinsa, tilannekuviinsa ja videonsa päivämäärään.\n\nAseta se verkkosivunsa aika-asetuksissa hakemaan aika NTP:llä aikapalvelimelta, jonka se tavoittaa (reitittimesi tai `pool.ntp.org`), omalla aikavyöhykkeelläsi. Ongelma poistuu 5 minuutin kuluessa siitä, kun kello on oikeassa."
+        },
+        "voip_not_first": {
+            "title": "{name} soittaa Home Assistantiin myöhässä",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Soita ensin Home Assistantiin laitteella {name}",
+                        "description": "Laitteen {name} painike soittaa kohteisiinsa prioriteettijärjestyksessä, eikä sen VoIP-linja, joka soittaa Home Assistantiin, ole ensimmäisessä: se soi vasta, kun sitä edeltäviin kohteisiin ei ole vastattu niiden aikakatkaisun aikana (oletuksena 60 sekuntia), samalla kun vierailija odottaa.\n\nValitse **Lähetä** siirtääksesi VoIP-linjan sen Call Priority -asetuksen ensimmäiseen prioriteettiin. Siellä jo olevat kohteet pysyvät ja soivat yhdessä Home Assistantin kanssa; aikakatkaisut pysyvät ennallaan."
+                    }
+                },
+                "error": {
+                    "not_changed": "Ovikamera ei hyväksynyt muutosta. Yritä uudelleen tai muuta sen Call Priority -asetusta sen verkkosivulla."
+                },
+                "abort": {
+                    "already_first": "{name} soittaa jo ensin VoIP-linjaansa.",
+                    "no_voip_priority": "Mikään laitteen {name} prioriteetti ei soita sen VoIP-linjaan: lisää se Call Priority -asetukseen sen verkkosivulla.",
+                    "cannot_connect": "{name} ei vastannut. Yritä uudelleen, kun se on taas tavoitettavissa.",
+                    "not_loaded": "Ovikameraa ei ole otettu käyttöön. Yritä uudelleen, kun se on."
+                }
+            }
+        }
+    },
+    "device": {
+        "touch_screen": {
+            "name": "{name} – kosketusnäyttö"
+        },
+        "phone": {
+            "name": "{phone} – {name}"
+        }
+    },
+    "services": {
+        "add_screen_picture": {
+            "name": "Lisää kuva kosketusnäyttöön",
+            "description": "Lähettää kuvan ovikameran kosketusnäyttöön, joka näyttää sen, kun kukaan ei käytä näyttöä. Siitä tehdään näyttöön sopiva JPG.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Ovikamera",
+                    "description": "Ovikamera, jonka kosketusnäyttö saa kuvan."
+                },
+                "file": {
+                    "name": "Tiedosto",
+                    "description": "Kuvan polku kansiossa, jota Home Assistant saa lukea (allowlist_external_dirs, johon /config/www kuuluu)."
+                },
+                "name": {
+                    "name": "Nimi",
+                    "description": "Nimi, jolla kuva tallennetaan, kirjaimin ja numeroin. Tiedoston nimi, jos jätetään tyhjäksi."
+                },
+                "show": {
+                    "name": "Näytä",
+                    "description": "Näytä kuva näytöllä heti."
+                }
+            }
+        },
+        "remove_screen_picture": {
+            "name": "Poista kuva kosketusnäytöstä",
+            "description": "Poistaa kuvan, jonka ovikameran kosketusnäyttö on tallentanut.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Ovikamera",
+                    "description": "Ovikamera, jonka kosketusnäytössä kuva on."
+                },
+                "picture": {
+                    "name": "Kuva",
+                    "description": "Kuvan nimi sellaisena kuin kosketusnäytön Näytettävä kuva sen luettelee."
+                }
+            }
+        },
+        "set_ringback_tone": {
+            "name": "Aseta soittoääni",
+            "description": "Tekee äänitiedostosta sen, mitä vierailijat kuulevat ovikameran soidessa, sen oman äänen sijaan. Siitä tehdään ovikameralle kelpaava WAV, joka lyhennetään sen kokoon (noin 50 sekuntia).",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Ovikamera",
+                    "description": "Ovikamera, jonka soittoääni vaihtuu."
+                },
+                "file": {
+                    "name": "Tiedosto",
+                    "description": "Äänen polku (MP3, WAV, OGG...) kansiossa, jota Home Assistant saa lukea (allowlist_external_dirs, johon /config/www kuuluu)."
+                },
+                "name": {
+                    "name": "Nimi",
+                    "description": "Nimi, jolla ääni tallennetaan, kirjaimin, numeroin, - ja _. Tiedoston nimi, jos jätetään tyhjäksi."
+                }
+            }
+        },
+        "remove_ringback_tone": {
+            "name": "Poista soittoääni",
+            "description": "Poistaa ovikameraan asetetun soittoäänen: se soi taas omalla äänellään.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Ovikamera",
+                    "description": "Ovikamera, jonka soittoääni poistetaan."
+                }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Puhelut ja vastaaja",
+                "description": "Mikä lukee tämän ovikameran puheluiden äänen ja videon, sekä sen vastaaja. Oletukset käyttävät sitä, mitä Home Assistantin mukana tulee; aiortc:n valitseminen asentaa sen. Muutos tulee voimaan seuraavasta puhelusta alkaen: käynnissä oleva puhelu jatkuu.",
+                "data": {
+                    "rtp_parser": "Puhelun ääni",
+                    "video_source": "Puhelun video",
+                    "voicemail": "Vastaaja",
+                    "voicemail_delay": "Vastausviive",
+                    "voicemail_tts": "Tervehdyksen ääni",
+                    "voicemail_greeting": "Tervehdys"
+                },
+                "data_description": {
+                    "rtp_parser": "Mikä lukee oven äänen paketit puhelun aikana.",
+                    "video_source": "Mikä vastaanottaa oven videon puhelussa, kun kortti pyytää sitä vastatessaan (`video: sip`).",
+                    "voicemail": "Home Assistant vastaa soittoon, johon kukaan ei vastannut, sanoo tervehdyksen, soittaa merkkiäänen ja tallentaa vierailijan viestin (enintään 30 s) Mediaan, jossa sitä säilytetään 8 viikkoa. Vierailijoiden tallentaminen voi vaatia heidän suostumuksensa asuinpaikassasi: katso README.",
+                    "voicemail_delay": "Sekunnit, jotka ovi soi ennen kuin Home Assistant vastaa: vähemmän kuin ovikameran SIP-soiton kesto, jonka jälkeen se luovuttaa.",
+                    "voicemail_tts": "Puhesynteesikohde, joka sanoo tervehdyksen.",
+                    "voicemail_greeting": "Mitä vierailija kuulee ennen merkkiääntä. Tyhjä: vain merkkiääni."
+                }
+            }
+        },
+        "error": {
+            "aiortc_not_installed": "Home Assistant ei pystynyt asentamaan aiortc:tä (loki kertoo syyn): pidä oletukset.",
+            "voicemail_needs_tts": "Valitse ääni, joka sanoo tervehdyksen.",
+            "voicemail_delay_too_long": "Vastaajan on vastattava vähintään {margin} s ennen kuin ovikamera lakkaa soittamasta Home Assistantiin {ring_time} s:n jälkeen (sen SIP-soiton kesto): lyhennä viivettä tai pidennä SIP-soiton kestoa."
+        }
+    },
+    "selector": {
+        "rtp_parser": {
+            "options": {
+                "stdlib": "Pythonin vakiokirjasto (oletus)",
+                "aiortc": "aiortc"
+            }
+        },
+        "video_source": {
+            "options": {
+                "pyav": "PyAV (oletus)",
+                "aiortc": "aiortc"
+            }
+        }
+    }
+}

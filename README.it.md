@@ -16,7 +16,7 @@
   <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/LICENSE"><img alt="Licenza" src="https://img.shields.io/github/license/webysther/ha-hikvision-virtual-indoor-station?color=41BDF5"></a>
 </p>
 
-<p align="center"><a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.md">English</a> · <b>Italiano</b> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.pt-BR.md">Português (Brasil)</a></p>
+<p align="center"><a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.md">English</a> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.zh-CN.md">中文</a> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.es.md">Español</a> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.pt-BR.md">Português (Brasil)</a> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.fr.md">Français</a> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.ar.md">العربية</a> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.ru.md">Русский</a> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.de.md">Deutsch</a> · <b>Italiano</b></p>
 
 Fai di Home Assistant il posto interno del tuo citofono video Hikvision. Il suo
 pulsante suona in Home Assistant, sulle tue plance e sui telefoni: rispondi,
@@ -388,7 +388,7 @@ predefinito; si accende nelle opzioni del citofono (**Configura**):
 | Saluto | Ciò che il visitatore sente prima del tono. Vuoto: solo il tono |
 
 Il messaggio, al massimo 30 secondi, è un WAV nei media di Home Assistant
-(**Media** > **I miei media** > `hikvision_virtual_indoor_station` > `voicemail`,
+(**Media** > **My media** > `hikvision_virtual_indoor_station` > `voicemail`,
 con il nome di quando è stato registrato), conservato 8 settimane come le visite
 e poi cancellato. Il campanello lo dice con l'evento `voicemail`, il cui
 `recording` è l'id della sorgente multimediale del messaggio
@@ -397,6 +397,20 @@ multimediale); i telefoni ricevono una notifica che apre i media. Mentre la
 segreteria tiene la chiamata il sensore Call è `voicemail`, e la visita è contata
 come un messaggio lasciato (un visitatore che se ne va prima del tono è una
 chiamata persa).
+
+Home Assistant deve poter scrivere nella sua cartella dei media. In un container
+(Docker) quella cartella è `/media` in modo predefinito, dove Home Assistant può
+non avere il permesso di scrivere e che un nuovo container ricomincia vuota: crea
+una cartella `media` nella cartella della configurazione e indicala a Home
+Assistant, poi riavvia:
+
+```yaml
+homeassistant:
+  media_dirs:
+    local: /config/media
+```
+
+Quando il messaggio non può essere scritto, il registro dice perché, e va perso.
 
 Rispondere da una scheda nel frattempo (Rispondi, o Premi per parlare dopo
 essersi uniti) prende la chiamata: il saluto o la registrazione si ferma, e non
@@ -581,12 +595,6 @@ Come ogni parte del citofono arriva a Home Assistant:
   Trasmettilo da meno posti, o riproduci la sua telecamera **Flusso secondario**
   (attivala prima): un'immagine più piccola, più leggera per il citofono e per il
   telefono.
-- **Il sensore Motion non è disponibile.** Il citofono dà il suo flusso di allarmi
-  a un client alla volta, e un altro sistema lo tiene: un registratore, o un'altra
-  integrazione. Synology Surveillance Station può tenerlo finché la telecamera del
-  citofono è attiva lì, anche con il suo rilevamento del movimento spento; in tal
-  caso disattiva lì la telecamera, o non far più prendere all'altro sistema gli
-  eventi del citofono.
 - **Per vedere cosa fa la scheda.** Apri la console del browser (su un computer,
   F12; su un telefono, con il debug remoto) e filtrala per
   `hikvision-indoor-station`. La scheda vi dice, una riga per cambiamento: come

@@ -1,0 +1,790 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "Adăugați un interfon",
+                "description": "Adresa interfonului și un cont al acestuia (merge și contul admin). Apoi îndreptați linia VoIP a interfonului către Home Assistant, cum explică README, ca butonul lui să sune aici.",
+                "data": {
+                    "host": "Gazdă",
+                    "username": "Nume de utilizator",
+                    "password": "Parolă"
+                },
+                "data_description": {
+                    "host": "Adresa IP sau numele interfonului în rețeaua dumneavoastră.",
+                    "username": "Un cont al paginii web a interfonului.",
+                    "password": "Parola acelui cont."
+                }
+            },
+            "reauth_confirm": {
+                "title": "Autentificați-vă din nou la interfon",
+                "description": "Interfonul de la {host} a respins contul salvat.",
+                "data": {
+                    "username": "Nume de utilizator",
+                    "password": "Parolă"
+                },
+                "data_description": {
+                    "username": "Un cont al paginii web a interfonului.",
+                    "password": "Parola nouă a acelui cont."
+                }
+            },
+            "reconfigure": {
+                "title": "Modificați interfonul",
+                "description": "O adresă sau un cont nou al interfonului. Trebuie să fie același interfon.",
+                "data": {
+                    "host": "Gazdă",
+                    "username": "Nume de utilizator",
+                    "password": "Parolă"
+                },
+                "data_description": {
+                    "host": "Adresa IP sau numele interfonului în rețeaua dumneavoastră.",
+                    "username": "Un cont al paginii web a interfonului.",
+                    "password": "Parola acelui cont."
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "Interfonul nu a răspuns. Verificați adresa lui și că Home Assistant îl poate accesa.",
+            "invalid_auth": "Interfonul a respins numele de utilizator sau parola.",
+            "locked_out": "Interfonul a blocat contul după autentificări eșuate. Așteptați să se deblocheze și încercați din nou.",
+            "not_door_station": "Acest dispozitiv răspunde, dar nu este un videointerfon.",
+            "not_isapi": "Acest dispozitiv nu folosește Hikvision ISAPI.",
+            "unknown": "Eroare neașteptată."
+        },
+        "abort": {
+            "already_configured": "Acest interfon este deja adăugat.",
+            "reauth_successful": "V-ați autentificat din nou.",
+            "wrong_device": "Acesta este alt interfon decât cel al acestei intrări.",
+            "reconfigure_successful": "Interfonul a fost modificat."
+        }
+    },
+    "config_subentries": {
+        "extension": {
+            "entry_type": "Aplicație mobilă",
+            "initiate_flow": {
+                "user": "Adăugați aplicația mobilă",
+                "reconfigure": "Modificați aplicația mobilă"
+            },
+            "step": {
+                "user": {
+                    "title": "Adăugați o aplicație mobilă",
+                    "description": "Un dispozitiv cu aplicația Home Assistant (Mobile App) sună când sună interfonul: notificarea lui arată ușa și permite să răspundeți, să refuzați sau să deschideți ușa.",
+                    "data": {
+                        "device_id": "Aplicație mobilă",
+                        "do_not_disturb": "Nu deranjați",
+                        "open_door": "Poate deschide ușa"
+                    },
+                    "data_description": {
+                        "device_id": "Un dispozitiv cu aplicația Home Assistant (Mobile App).",
+                        "do_not_disturb": "Aplicația mobilă nu este notificată când sună acest interfon.",
+                        "open_door": "Notificarea are un buton care deschide ușa."
+                    }
+                },
+                "reconfigure": {
+                    "title": "Modificați aplicația mobilă",
+                    "description": "Ce face această aplicație mobilă când sună interfonul.",
+                    "data": {
+                        "do_not_disturb": "Nu deranjați",
+                        "open_door": "Poate deschide ușa"
+                    },
+                    "data_description": {
+                        "do_not_disturb": "Aplicația mobilă nu este notificată când sună acest interfon.",
+                        "open_door": "Notificarea are un buton care deschide ușa."
+                    }
+                }
+            },
+            "abort": {
+                "already_configured": "Această aplicație mobilă sună deja împreună cu acest interfon.",
+                "reconfigure_successful": "Aplicația mobilă a fost modificată."
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "sip_registered": {
+                "name": "VoIP"
+            },
+            "motion": {
+                "name": "Mișcare"
+            },
+            "wired_network": {
+                "name": "Rețea prin cablu"
+            },
+            "hik_connect": {
+                "name": "Hik-Connect"
+            }
+        },
+        "button": {
+            "open_door": {
+                "name": "Deschide ușa"
+            },
+            "open_door_numbered": {
+                "name": "Deschide ușa {door}"
+            },
+            "answer": {
+                "name": "Răspunde"
+            },
+            "hang_up": {
+                "name": "Închide"
+            },
+            "reject": {
+                "name": "Respinge"
+            }
+        },
+        "camera": {
+            "main_stream": {
+                "name": "Flux principal"
+            },
+            "sub_stream": {
+                "name": "Flux secundar"
+            },
+            "third_stream": {
+                "name": "Al treilea flux"
+            },
+            "stream": {
+                "name": "Flux {stream}"
+            }
+        },
+        "event": {
+            "doorbell": {
+                "name": "Sonerie",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "ring": "Sună",
+                            "answered": "Preluat",
+                            "rejected": "Respins",
+                            "missed": "Ratat",
+                            "ended": "Încheiat",
+                            "voicemail": "Mesaj lăsat"
+                        }
+                    }
+                }
+            },
+            "access": {
+                "name": "Acces",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "card": "Deschisă cu cardul",
+                            "password": "Deschisă cu parola",
+                            "exit_button": "Buton de ieșire",
+                            "remote": "Deschisă de la distanță",
+                            "indoor_station": "Deschisă de la un post interior",
+                            "held_open": "Ținută deschisă",
+                            "forced_open": "Deschisă forțat",
+                            "not_closed": "Neînchisă",
+                            "open_too_long": "Deschisă prea mult timp",
+                            "tamper": "Sabotaj"
+                        }
+                    },
+                    "door": {
+                        "name": "Ușă"
+                    }
+                }
+            }
+        },
+        "image": {
+            "visits_by_hour": {
+                "name": "Vizite pe oră"
+            },
+            "visits_by_day": {
+                "name": "Vizite pe zi"
+            },
+            "motion_by_hour": {
+                "name": "Mișcare pe oră"
+            },
+            "motion_by_day": {
+                "name": "Mișcare pe zi"
+            },
+            "screen_picture": {
+                "name": "Imagine afișată"
+            }
+        },
+        "number": {
+            "microphone_volume": {
+                "name": "Volum microfon"
+            },
+            "speaker_volume": {
+                "name": "Volum difuzor"
+            },
+            "talk_volume": {
+                "name": "Volum apel"
+            },
+            "open_time": {
+                "name": "Timp de deschidere a ușii"
+            },
+            "open_time_numbered": {
+                "name": "Timp de deschidere a ușii {door}"
+            },
+            "talk_time": {
+                "name": "Durată maximă apel"
+            },
+            "max_ring_time": {
+                "name": "Durată maximă de sunare"
+            },
+            "message_time": {
+                "name": "Durată maximă mesaj"
+            },
+            "voip_ring_time": {
+                "name": "Durată de sunare SIP"
+            },
+            "motion_sensitivity": {
+                "name": "Sensibilitate mișcare"
+            },
+            "day_night_sensitivity": {
+                "name": "Sensibilitate zi/noapte"
+            },
+            "brightness": {
+                "name": "Luminozitate"
+            },
+            "contrast": {
+                "name": "Contrast"
+            },
+            "saturation": {
+                "name": "Saturație"
+            },
+            "sharpness": {
+                "name": "Claritate"
+            },
+            "wdr_level": {
+                "name": "Nivel WDR"
+            },
+            "screen_brightness": {
+                "name": "Luminozitate"
+            },
+            "call_button_number": {
+                "name": "Număr buton de apel"
+            },
+            "call_button_number_numbered": {
+                "name": "Număr buton de apel {button}"
+            },
+            "main_stream_keyframe_interval": {
+                "name": "Interval I-frame flux principal",
+                "unit_of_measurement": "cadre"
+            },
+            "sub_stream_keyframe_interval": {
+                "name": "Interval I-frame flux secundar",
+                "unit_of_measurement": "cadre"
+            },
+            "main_stream_max_bitrate": {
+                "name": "Bitrate maxim flux principal"
+            },
+            "sub_stream_max_bitrate": {
+                "name": "Bitrate maxim flux secundar"
+            }
+        },
+        "select": {
+            "day_night": {
+                "name": "Mod zi/noapte",
+                "state": {
+                    "day": "Zi",
+                    "night": "Noapte",
+                    "auto": "Automat",
+                    "schedule": "Program"
+                }
+            },
+            "wdr": {
+                "name": "WDR",
+                "state": {
+                    "close": "Oprit",
+                    "open": "Pornit",
+                    "auto": "Automat"
+                }
+            },
+            "blc_area": {
+                "name": "Zonă compensare contralumină",
+                "state": {
+                    "up": "Sus",
+                    "down": "Jos",
+                    "left": "Stânga",
+                    "right": "Dreapta",
+                    "center": "Centru"
+                }
+            },
+            "power_line_frequency": {
+                "name": "Frecvența rețelei electrice",
+                "state": {
+                    "50hz": "50 Hz",
+                    "60hz": "60 Hz"
+                }
+            },
+            "door_voice_prompt_type": {
+                "name": "Mesaj vocal al ușii",
+                "state": {
+                    "long": "Lung",
+                    "short": "Scurt",
+                    "doorisopen": "Ușa este deschisă"
+                }
+            },
+            "home_screen": {
+                "name": "Pagina principală",
+                "state": {
+                    "dial": "Formare număr",
+                    "contacts": "Contacte",
+                    "callbutton": "Buton de apel",
+                    "card": "Apropiați cardul"
+                }
+            },
+            "screen_theme": {
+                "name": "Temă",
+                "state": {
+                    "dark": "Întunecată",
+                    "light": "Luminoasă"
+                }
+            },
+            "main_stream_video_codec": {
+                "name": "Codec video flux principal"
+            },
+            "main_stream_resolution": {
+                "name": "Rezoluție flux principal"
+            },
+            "main_stream_frame_rate": {
+                "name": "Cadre pe secundă flux principal"
+            },
+            "main_stream_bitrate_control": {
+                "name": "Control bitrate flux principal",
+                "state": {
+                    "vbr": "Variabil",
+                    "cbr": "Constant"
+                }
+            },
+            "main_stream_video_quality": {
+                "name": "Calitate video flux principal",
+                "state": {
+                    "1": "Cea mai joasă",
+                    "20": "Mai joasă",
+                    "40": "Joasă",
+                    "60": "Medie",
+                    "80": "Mai înaltă",
+                    "100": "Cea mai înaltă"
+                }
+            },
+            "main_stream_audio_codec": {
+                "name": "Codec audio flux principal"
+            },
+            "sub_stream_video_codec": {
+                "name": "Codec video flux secundar"
+            },
+            "sub_stream_resolution": {
+                "name": "Rezoluție flux secundar"
+            },
+            "sub_stream_frame_rate": {
+                "name": "Cadre pe secundă flux secundar"
+            },
+            "sub_stream_bitrate_control": {
+                "name": "Control bitrate flux secundar",
+                "state": {
+                    "vbr": "Variabil",
+                    "cbr": "Constant"
+                }
+            },
+            "sub_stream_video_quality": {
+                "name": "Calitate video flux secundar",
+                "state": {
+                    "1": "Cea mai joasă",
+                    "20": "Mai joasă",
+                    "40": "Joasă",
+                    "60": "Medie",
+                    "80": "Mai înaltă",
+                    "100": "Cea mai înaltă"
+                }
+            },
+            "sub_stream_audio_codec": {
+                "name": "Codec audio flux secundar"
+            },
+            "screen_picture": {
+                "name": "Imagine afișată"
+            },
+            "button_backlight": {
+                "name": "Iluminare butoane",
+                "state": {
+                    "on": "Pornită",
+                    "off": "Oprită",
+                    "auto": "Automată",
+                    "custom": "Ore personalizate"
+                }
+            }
+        },
+        "sensor": {
+            "call": {
+                "name": "Apel",
+                "state": {
+                    "idle": "Inactiv",
+                    "ringing": "Sună",
+                    "answered": "Preluat",
+                    "voicemail": "Mesagerie vocală"
+                }
+            },
+            "visits": {
+                "name": "Vizite"
+            },
+            "missed_visits": {
+                "name": "Vizite ratate"
+            },
+            "motion_events": {
+                "name": "Evenimente de mișcare"
+            },
+            "output": {
+                "name": "Ieșire {output}",
+                "state": {
+                    "electric_lock": "Yală electrică",
+                    "doorbell": "Sonerie",
+                    "disabled": "Dezactivată",
+                    "other": "Altele"
+                }
+            },
+            "input": {
+                "name": "Intrare {input}",
+                "state": {
+                    "door_contact": "Contact ușă",
+                    "exit_button": "Buton de ieșire",
+                    "disabled": "Dezactivată",
+                    "other": "Altele"
+                }
+            },
+            "cpu_usage": {
+                "name": "Utilizare CPU"
+            },
+            "video_sessions": {
+                "name": "Sesiuni video"
+            },
+            "clock_offset": {
+                "name": "Decalaj ceas"
+            },
+            "persons": {
+                "name": "Persoane"
+            },
+            "persons_capacity": {
+                "name": "Capacitate persoane"
+            },
+            "cards": {
+                "name": "Carduri"
+            },
+            "cards_capacity": {
+                "name": "Capacitate carduri"
+            },
+            "fingerprints": {
+                "name": "Amprente"
+            },
+            "fingerprints_capacity": {
+                "name": "Capacitate amprente"
+            },
+            "access_log_entries": {
+                "name": "Intrări în jurnalul de acces"
+            },
+            "access_log_capacity": {
+                "name": "Capacitate jurnal de acces"
+            },
+            "linked_door_stations_online": {
+                "name": "Interfoane conectate online"
+            },
+            "linked_door_stations_offline": {
+                "name": "Interfoane conectate offline"
+            },
+            "linked_indoor_stations_online": {
+                "name": "Posturi interioare conectate online"
+            },
+            "linked_indoor_stations_offline": {
+                "name": "Posturi interioare conectate offline"
+            },
+            "model": {
+                "name": "Model"
+            },
+            "serial_number": {
+                "name": "Număr de serie"
+            },
+            "firmware": {
+                "name": "Firmware"
+            }
+        },
+        "switch": {
+            "door_voice_prompt": {
+                "name": "Mesaj vocal la deschiderea ușii"
+            },
+            "motion_detection": {
+                "name": "Detecție mișcare"
+            },
+            "blc": {
+                "name": "Compensare contralumină"
+            },
+            "keypad_tone": {
+                "name": "Ton taste"
+            },
+            "screen_text_shown": {
+                "name": "Afișează textul"
+            },
+            "hold_open": {
+                "name": "Ține ușa deschisă"
+            },
+            "hold_open_numbered": {
+                "name": "Ține ușa {door} deschisă"
+            },
+            "date_overlay": {
+                "name": "Data pe video"
+            },
+            "name_overlay": {
+                "name": "Numele pe video"
+            },
+            "do_not_disturb": {
+                "name": "Nu deranjați"
+            }
+        },
+        "text": {
+            "screen_text": {
+                "name": "Text"
+            }
+        }
+    },
+    "exceptions": {
+        "answer_failed": {
+            "message": "Nu s-a putut răspunde la apel: {error}"
+        },
+        "auth_failed": {
+            "message": "Interfonul a respins contul: {error}"
+        },
+        "call_gone": {
+            "message": "S-a răspuns la apel în altă parte sau apelul s-a încheiat."
+        },
+        "cannot_connect": {
+            "message": "Interfonul nu a răspuns: {error}"
+        },
+        "no_answered_call": {
+            "message": "Nu există niciun apel în curs."
+        },
+        "no_ringing_call": {
+            "message": "Nu sună niciun apel."
+        },
+        "no_sip": {
+            "message": "Serverul SIP nu rulează."
+        },
+        "not_door_station": {
+            "message": "Dispozitivul de la această adresă nu mai este un videointerfon."
+        },
+        "open_door_failed": {
+            "message": "Interfonul nu a deschis ușa {door}: {error}"
+        },
+        "sip_port_in_use": {
+            "message": "Portul SIP {port} este ocupat ({error}). Acolo ascultă alt server SIP sau integrarea Voice over IP: opriți-l, ca interfoanele să poată apela Home Assistant."
+        },
+        "wrong_device": {
+            "message": "La {host} răspunde acum alt interfon: reconfigurați intrarea cu adresa acestuia."
+        },
+        "not_a_lock": {
+            "message": "Ușa {door} nu se deschide: ieșirea ei nu comandă nicio yală ({use}). Setați-o pe Electric Lock în pagina web a interfonului (Access Control → I/O Settings)."
+        },
+        "setting_failed": {
+            "message": "Interfonul nu a acceptat modificarea: {error}"
+        },
+        "screen_failed": {
+            "message": "Ecranul tactil nu a acceptat modificarea: {error}"
+        },
+        "picture_refused": {
+            "message": "Interfonul a respins imaginea ({error})"
+        },
+        "no_screen": {
+            "message": "{name} nu are ecran tactil"
+        },
+        "screen_full": {
+            "message": "Ecranul tactil păstrează deja {max} imagini, câte poate ține: ștergeți mai întâi una"
+        },
+        "path_not_allowed": {
+            "message": "Home Assistant nu are voie să citească {path}: adăugați folderul în allowlist_external_dirs"
+        },
+        "picture_unreadable": {
+            "message": "{path} nu este o imagine pe care ecranul tactil o poate afișa: {error}"
+        },
+        "no_ringback": {
+            "message": "{name} nu acceptă un ton de apel"
+        },
+        "ringback_failed": {
+            "message": "Interfonul nu a acceptat tonul de apel: {error}"
+        },
+        "sound_unreadable": {
+            "message": "{path} nu este un sunet pe care interfonul îl poate reda: {error}"
+        },
+        "unknown_picture": {
+            "message": "Ecranul tactil nu are nicio imagine numită {picture}"
+        },
+        "hold_door_failed": {
+            "message": "Interfonul nu a modificat ușa {door}: {error}"
+        }
+    },
+    "issues": {
+        "door_unheard": {
+            "title": "{name} nu apelează Home Assistant",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Îndreptați linia VoIP a interfonului {name} către Home Assistant",
+                        "description": "Home Assistant nu a mai auzit linia VoIP a interfonului {name} de peste 11 minute, așa că butonul lui nu sună aici. Linia se înregistrează acum la {now}.\n\nSelectați **Trimite** ca prima lui linie să se înregistreze la `{address}`, portul `{port}`: linia este pornită, iar P2P oprit. Numărul, numele, parola și expirarea ei rămân neschimbate (o linie fără număr primește `100`). Senzorul de înregistrare SIP se aprinde după ce interfonul se înregistrează.\n\nCamerele interfonului apelează în continuare linia prin Number Settings, iar sunetul lui rămâne neschimbat: doar G.711 (vedeți Configuration în README)."
+                    }
+                },
+                "error": {
+                    "not_pointed": "Interfonul nu a acceptat modificarea. Încercați din nou sau setați linia din pagina lui web."
+                },
+                "abort": {
+                    "already_pointed": "Linia VoIP a interfonului {name} se înregistrează deja la `{address}`, portul `{port}`, și nu apelează prin P2P. Verificați că portul UDP {port} este deschis între ele și că linia este înregistrată în pagina web a interfonului.",
+                    "no_voip_line": "{name} nu are SIP standard: firmware-ul lui nu are o linie VoIP care să poată fi îndreptată către Home Assistant.",
+                    "cannot_connect": "{name} nu a răspuns. Încercați din nou când revine.",
+                    "not_loaded": "Interfonul nu este configurat. Încercați din nou după ce este."
+                }
+            }
+        },
+        "phone_gone": {
+            "title": "O aplicație mobilă a interfonului {name} a părăsit Home Assistant",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Eliminați {phone} de la {name}",
+                        "description": "Aplicația mobilă {phone}, o extensie a interfonului {name}, nu mai este un dispozitiv Home Assistant (aplicația a fost eliminată sau deconectată), așa că nu mai poate suna.\n\nSelectați **Trimite** pentru a o elimina de la {name}. Când aplicația revine, adăugați-o din nou cu **Adăugați aplicația mobilă**."
+                    }
+                }
+            }
+        },
+        "aiortc_not_installed": {
+            "title": "{name} citește apelurile fără aiortc",
+            "description": "Opțiunile interfonului {name} aleg aiortc, pe care Home Assistant nu l-a putut instala, așa că între timp apelurile sunt citite cu valorile implicite. Jurnalul spune de ce.\n\nReporniți Home Assistant pentru a încerca din nou sau alegeți valorile implicite în opțiunile interfonului {name} (**Configurare** pe pagina integrării); problema dispare apoi."
+        },
+        "clock_off": {
+            "title": "Ceasul interfonului {name} este greșit",
+            "description": "Ceasul interfonului {name} diferă cu {minutes} minute de cel al Home Assistant. Interfonul îl folosește pentru jurnalul de acces, instantanee și data afișată peste video.\n\nÎn pagina lui web, la setările de timp, setați-l prin NTP de la un server de timp pe care îl poate accesa (routerul dumneavoastră sau `pool.ntp.org`), în fusul dumneavoastră orar. Problema dispare în cel mult 5 minute după ce ceasul este corect."
+        },
+        "voip_not_first": {
+            "title": "{name} sună Home Assistant cu întârziere",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Sunați mai întâi Home Assistant pe {name}",
+                        "description": "Butonul interfonului {name} își apelează destinațiile după prioritate, iar linia lui VoIP, care sună Home Assistant, nu este în prima: sună doar după ce destinațiile dinaintea ei au rămas fără răspuns pe durata timpului lor de așteptare (implicit 60 de secunde), în timp ce vizitatorul așteaptă.\n\nSelectați **Trimite** pentru a pune linia VoIP în prima prioritate din Call Priority. Destinațiile deja prezente rămân și sună împreună cu Home Assistant; timpii de așteptare rămân neschimbați."
+                    }
+                },
+                "error": {
+                    "not_changed": "Interfonul nu a acceptat modificarea. Încercați din nou sau modificați Call Priority din pagina lui web."
+                },
+                "abort": {
+                    "already_first": "{name} își sună deja linia VoIP prima.",
+                    "no_voip_priority": "Nicio prioritate a interfonului {name} nu apelează linia VoIP: adăugați-o în Call Priority din pagina lui web.",
+                    "cannot_connect": "{name} nu a răspuns. Încercați din nou când revine.",
+                    "not_loaded": "Interfonul nu este configurat. Încercați din nou după ce este."
+                }
+            }
+        }
+    },
+    "device": {
+        "touch_screen": {
+            "name": "Ecran tactil {name}"
+        },
+        "phone": {
+            "name": "{phone} la {name}"
+        }
+    },
+    "services": {
+        "add_screen_picture": {
+            "name": "Adăugați o imagine pe ecranul tactil",
+            "description": "Trimite o imagine pe ecranul tactil al unui interfon, care o afișează cât timp nimeni nu folosește ecranul. Este transformată într-un JPG potrivit pentru ecran.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Interfon",
+                    "description": "Interfonul al cărui ecran tactil primește imaginea."
+                },
+                "file": {
+                    "name": "Fișier",
+                    "description": "Calea imaginii, într-un folder pe care Home Assistant îl poate citi (allowlist_external_dirs, care include /config/www)."
+                },
+                "name": {
+                    "name": "Nume",
+                    "description": "Numele sub care este păstrată imaginea, din litere și cifre. Dacă lipsește, numele fișierului."
+                },
+                "show": {
+                    "name": "Afișează",
+                    "description": "Afișează imediat imaginea pe ecran."
+                }
+            }
+        },
+        "remove_screen_picture": {
+            "name": "Eliminați o imagine de pe ecranul tactil",
+            "description": "Șterge o imagine păstrată de ecranul tactil al unui interfon.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Interfon",
+                    "description": "Interfonul al cărui ecran tactil păstrează imaginea."
+                },
+                "picture": {
+                    "name": "Imagine",
+                    "description": "Numele imaginii, așa cum apare în Imagine afișată a ecranului tactil."
+                }
+            }
+        },
+        "set_ringback_tone": {
+            "name": "Setați tonul de apel",
+            "description": "Face dintr-un fișier audio ceea ce aud vizitatorii cât timp sună interfonul, în locul tonului propriu. Este transformat într-un WAV pe care interfonul îl acceptă, tăiat la limita lui (circa 50 de secunde).",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Interfon",
+                    "description": "Interfonul al cărui ton de apel se schimbă."
+                },
+                "file": {
+                    "name": "Fișier",
+                    "description": "Calea sunetului (MP3, WAV, OGG...), într-un folder pe care Home Assistant îl poate citi (allowlist_external_dirs, care include /config/www)."
+                },
+                "name": {
+                    "name": "Nume",
+                    "description": "Numele sub care este păstrat tonul, din litere, cifre, - și _. Dacă lipsește, numele fișierului."
+                }
+            }
+        },
+        "remove_ringback_tone": {
+            "name": "Eliminați tonul de apel",
+            "description": "Elimină tonul de apel setat pe un interfon: acesta sună din nou cu tonul propriu.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Interfon",
+                    "description": "Interfonul al cărui ton de apel este eliminat."
+                }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Apeluri și mesagerie vocală",
+                "description": "Ce citește sunetul și video-ul apelurilor acestui interfon, și mesageria lui vocală. Valorile implicite folosesc ce include Home Assistant; alegerea aiortc îl instalează. O modificare se aplică de la următorul apel: un apel în curs continuă.",
+                "data": {
+                    "rtp_parser": "Sunetul apelului",
+                    "video_source": "Video-ul apelului",
+                    "voicemail": "Mesagerie vocală",
+                    "voicemail_delay": "Răspunde după",
+                    "voicemail_tts": "Vocea salutului",
+                    "voicemail_greeting": "Salut"
+                },
+                "data_description": {
+                    "rtp_parser": "Ce citește pachetele sunetului de la ușă în timpul unui apel.",
+                    "video_source": "Ce primește video-ul de la ușă în timpul unui apel, când un card îl cere la răspuns (`video: sip`).",
+                    "voicemail": "Home Assistant răspunde la o sonerie la care nu a răspuns nimeni, spune salutul, redă un ton și înregistrează mesajul vizitatorului (cel mult 30 s) în Media, păstrat 8 săptămâni. Înregistrarea vizitatorilor poate necesita acordul lor acolo unde locuiți: vedeți README.",
+                    "voicemail_delay": "Câte secunde sună ușa înainte ca Home Assistant să răspundă: mai puțin decât durata de sunare SIP a interfonului, după care renunță.",
+                    "voicemail_tts": "Entitatea text-în-vorbire care spune salutul.",
+                    "voicemail_greeting": "Ce aude vizitatorul înainte de ton. Gol: doar tonul."
+                }
+            }
+        },
+        "error": {
+            "aiortc_not_installed": "Home Assistant nu a putut instala aiortc (jurnalul spune de ce): păstrați valorile implicite.",
+            "voicemail_needs_tts": "Alegeți vocea care spune salutul.",
+            "voicemail_delay_too_long": "Mesageria vocală trebuie să răspundă cu cel puțin {margin} s înainte ca interfonul să nu mai sune Home Assistant, după {ring_time} s (durata lui de sunare SIP): micșorați întârzierea sau măriți durata de sunare SIP."
+        }
+    },
+    "selector": {
+        "rtp_parser": {
+            "options": {
+                "stdlib": "Biblioteca standard Python (implicit)",
+                "aiortc": "aiortc"
+            }
+        },
+        "video_source": {
+            "options": {
+                "pyav": "PyAV (implicit)",
+                "aiortc": "aiortc"
+            }
+        }
+    }
+}

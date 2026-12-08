@@ -1,0 +1,790 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "إضافة محطة باب",
+                "description": "عنوان محطة الباب وحساب عليها (حساب المسؤول admin يفي بالغرض). بعد ذلك وجّه خط VoIP الخاص بها إلى Home Assistant كما يشرح README، كي يتصل زرّها هنا.",
+                "data": {
+                    "host": "المضيف",
+                    "username": "اسم المستخدم",
+                    "password": "كلمة المرور"
+                },
+                "data_description": {
+                    "host": "عنوان IP لمحطة الباب أو اسمها على شبكتك.",
+                    "username": "حساب في صفحة الويب لمحطة الباب.",
+                    "password": "كلمة مرور هذا الحساب."
+                }
+            },
+            "reauth_confirm": {
+                "title": "تسجيل الدخول إلى محطة الباب مجددًا",
+                "description": "رفضت محطة الباب على {host} الحساب المحفوظ.",
+                "data": {
+                    "username": "اسم المستخدم",
+                    "password": "كلمة المرور"
+                },
+                "data_description": {
+                    "username": "حساب في صفحة الويب لمحطة الباب.",
+                    "password": "كلمة المرور الجديدة لهذا الحساب."
+                }
+            },
+            "reconfigure": {
+                "title": "تغيير محطة الباب",
+                "description": "عنوان أو حساب جديد لمحطة الباب. يجب أن تكون محطة الباب نفسها.",
+                "data": {
+                    "host": "المضيف",
+                    "username": "اسم المستخدم",
+                    "password": "كلمة المرور"
+                },
+                "data_description": {
+                    "host": "عنوان IP لمحطة الباب أو اسمها على شبكتك.",
+                    "username": "حساب في صفحة الويب لمحطة الباب.",
+                    "password": "كلمة مرور هذا الحساب."
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "لم تستجب محطة الباب. تحقق من عنوانها ومن أن Home Assistant يصل إليها.",
+            "invalid_auth": "رفضت محطة الباب اسم المستخدم أو كلمة المرور.",
+            "locked_out": "قفلت محطة الباب الحساب بعد محاولات دخول فاشلة. انتظر حتى يُفتح ثم حاول مرة أخرى.",
+            "not_door_station": "هذا الجهاز يستجيب، لكنه ليس محطة باب بالفيديو.",
+            "not_isapi": "هذا الجهاز لا يدعم Hikvision ISAPI.",
+            "unknown": "خطأ غير متوقع."
+        },
+        "abort": {
+            "already_configured": "محطة الباب هذه مضافة بالفعل.",
+            "reauth_successful": "تم تسجيل الدخول مجددًا.",
+            "wrong_device": "هذه محطة باب غير محطة الباب الخاصة بهذا الإدخال.",
+            "reconfigure_successful": "تم تغيير محطة الباب."
+        }
+    },
+    "config_subentries": {
+        "extension": {
+            "entry_type": "تطبيق الجوال",
+            "initiate_flow": {
+                "user": "إضافة تطبيق جوال",
+                "reconfigure": "تغيير تطبيق الجوال"
+            },
+            "step": {
+                "user": {
+                    "title": "إضافة تطبيق جوال",
+                    "description": "جهاز عليه تطبيق Home Assistant (Mobile App) يرن عندما ترن محطة الباب: يُظهر إشعاره الباب، ومنه يمكن الرد أو الرفض أو فتح الباب.",
+                    "data": {
+                        "device_id": "تطبيق الجوال",
+                        "do_not_disturb": "عدم الإزعاج",
+                        "open_door": "يمكنه فتح الباب"
+                    },
+                    "data_description": {
+                        "device_id": "جهاز عليه تطبيق Home Assistant (Mobile App).",
+                        "do_not_disturb": "لا يتلقى تطبيق الجوال إشعارًا عندما ترن محطة الباب هذه.",
+                        "open_door": "يحتوي الإشعار على زر يفتح الباب."
+                    }
+                },
+                "reconfigure": {
+                    "title": "تغيير تطبيق الجوال",
+                    "description": "ما يفعله تطبيق الجوال هذا عندما ترن محطة الباب.",
+                    "data": {
+                        "do_not_disturb": "عدم الإزعاج",
+                        "open_door": "يمكنه فتح الباب"
+                    },
+                    "data_description": {
+                        "do_not_disturb": "لا يتلقى تطبيق الجوال إشعارًا عندما ترن محطة الباب هذه.",
+                        "open_door": "يحتوي الإشعار على زر يفتح الباب."
+                    }
+                }
+            },
+            "abort": {
+                "already_configured": "تطبيق الجوال هذا يرن بالفعل مع محطة الباب هذه.",
+                "reconfigure_successful": "تم تغيير تطبيق الجوال."
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "sip_registered": {
+                "name": "VoIP"
+            },
+            "motion": {
+                "name": "الحركة"
+            },
+            "wired_network": {
+                "name": "الشبكة السلكية"
+            },
+            "hik_connect": {
+                "name": "Hik-Connect"
+            }
+        },
+        "button": {
+            "open_door": {
+                "name": "فتح الباب"
+            },
+            "open_door_numbered": {
+                "name": "فتح الباب {door}"
+            },
+            "answer": {
+                "name": "رد"
+            },
+            "hang_up": {
+                "name": "إنهاء المكالمة"
+            },
+            "reject": {
+                "name": "رفض"
+            }
+        },
+        "camera": {
+            "main_stream": {
+                "name": "البث الرئيسي"
+            },
+            "sub_stream": {
+                "name": "البث الفرعي"
+            },
+            "third_stream": {
+                "name": "البث الثالث"
+            },
+            "stream": {
+                "name": "البث {stream}"
+            }
+        },
+        "event": {
+            "doorbell": {
+                "name": "جرس الباب",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "ring": "يرن",
+                            "answered": "تم الرد",
+                            "rejected": "مرفوضة",
+                            "missed": "فائتة",
+                            "ended": "انتهت",
+                            "voicemail": "تُركت رسالة"
+                        }
+                    }
+                }
+            },
+            "access": {
+                "name": "الوصول",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "card": "فُتح بالبطاقة",
+                            "password": "فُتح بكلمة المرور",
+                            "exit_button": "زر الخروج",
+                            "remote": "فُتح عن بُعد",
+                            "indoor_station": "فُتح من محطة داخلية",
+                            "held_open": "مُبقى مفتوحًا",
+                            "forced_open": "فُتح بالقوة",
+                            "not_closed": "لم يُغلق",
+                            "open_too_long": "مفتوح لمدة طويلة",
+                            "tamper": "عبث"
+                        }
+                    },
+                    "door": {
+                        "name": "الباب"
+                    }
+                }
+            }
+        },
+        "image": {
+            "visits_by_hour": {
+                "name": "الزيارات حسب الساعة"
+            },
+            "visits_by_day": {
+                "name": "الزيارات حسب اليوم"
+            },
+            "motion_by_hour": {
+                "name": "الحركة حسب الساعة"
+            },
+            "motion_by_day": {
+                "name": "الحركة حسب اليوم"
+            },
+            "screen_picture": {
+                "name": "الصورة المعروضة"
+            }
+        },
+        "number": {
+            "microphone_volume": {
+                "name": "مستوى الميكروفون"
+            },
+            "speaker_volume": {
+                "name": "مستوى السماعة"
+            },
+            "talk_volume": {
+                "name": "مستوى صوت المكالمة"
+            },
+            "open_time": {
+                "name": "مدة فتح الباب"
+            },
+            "open_time_numbered": {
+                "name": "مدة فتح الباب {door}"
+            },
+            "talk_time": {
+                "name": "أقصى مدة للمكالمة"
+            },
+            "max_ring_time": {
+                "name": "أقصى مدة للرنين"
+            },
+            "message_time": {
+                "name": "أقصى مدة للرسالة"
+            },
+            "voip_ring_time": {
+                "name": "مدة رنين SIP"
+            },
+            "motion_sensitivity": {
+                "name": "حساسية الحركة"
+            },
+            "day_night_sensitivity": {
+                "name": "حساسية النهار/الليل"
+            },
+            "brightness": {
+                "name": "السطوع"
+            },
+            "contrast": {
+                "name": "التباين"
+            },
+            "saturation": {
+                "name": "التشبع"
+            },
+            "sharpness": {
+                "name": "الحدة"
+            },
+            "wdr_level": {
+                "name": "مستوى WDR"
+            },
+            "screen_brightness": {
+                "name": "السطوع"
+            },
+            "call_button_number": {
+                "name": "رقم زر الاتصال"
+            },
+            "call_button_number_numbered": {
+                "name": "رقم زر الاتصال {button}"
+            },
+            "main_stream_keyframe_interval": {
+                "name": "فاصل I-frame للبث الرئيسي",
+                "unit_of_measurement": "إطارات"
+            },
+            "sub_stream_keyframe_interval": {
+                "name": "فاصل I-frame للبث الفرعي",
+                "unit_of_measurement": "إطارات"
+            },
+            "main_stream_max_bitrate": {
+                "name": "أقصى معدل بت للبث الرئيسي"
+            },
+            "sub_stream_max_bitrate": {
+                "name": "أقصى معدل بت للبث الفرعي"
+            }
+        },
+        "select": {
+            "day_night": {
+                "name": "وضع النهار/الليل",
+                "state": {
+                    "day": "نهار",
+                    "night": "ليل",
+                    "auto": "تلقائي",
+                    "schedule": "جدول زمني"
+                }
+            },
+            "wdr": {
+                "name": "WDR",
+                "state": {
+                    "close": "إيقاف",
+                    "open": "تشغيل",
+                    "auto": "تلقائي"
+                }
+            },
+            "blc_area": {
+                "name": "منطقة تعويض الإضاءة الخلفية",
+                "state": {
+                    "up": "أعلى",
+                    "down": "أسفل",
+                    "left": "يسار",
+                    "right": "يمين",
+                    "center": "الوسط"
+                }
+            },
+            "power_line_frequency": {
+                "name": "تردد خط الكهرباء",
+                "state": {
+                    "50hz": "50 هرتز",
+                    "60hz": "60 هرتز"
+                }
+            },
+            "door_voice_prompt_type": {
+                "name": "التنبيه الصوتي للباب",
+                "state": {
+                    "long": "طويل",
+                    "short": "قصير",
+                    "doorisopen": "الباب مفتوح"
+                }
+            },
+            "home_screen": {
+                "name": "الصفحة الرئيسية",
+                "state": {
+                    "dial": "الاتصال برقم",
+                    "contacts": "جهات الاتصال",
+                    "callbutton": "زر الاتصال",
+                    "card": "تمرير البطاقة"
+                }
+            },
+            "screen_theme": {
+                "name": "السمة",
+                "state": {
+                    "dark": "داكنة",
+                    "light": "فاتحة"
+                }
+            },
+            "main_stream_video_codec": {
+                "name": "ترميز الفيديو للبث الرئيسي"
+            },
+            "main_stream_resolution": {
+                "name": "دقة البث الرئيسي"
+            },
+            "main_stream_frame_rate": {
+                "name": "معدل إطارات البث الرئيسي"
+            },
+            "main_stream_bitrate_control": {
+                "name": "التحكم في معدل بت البث الرئيسي",
+                "state": {
+                    "vbr": "متغير",
+                    "cbr": "ثابت"
+                }
+            },
+            "main_stream_video_quality": {
+                "name": "جودة فيديو البث الرئيسي",
+                "state": {
+                    "1": "الأدنى",
+                    "20": "أدنى",
+                    "40": "منخفضة",
+                    "60": "متوسطة",
+                    "80": "أعلى",
+                    "100": "الأعلى"
+                }
+            },
+            "main_stream_audio_codec": {
+                "name": "ترميز الصوت للبث الرئيسي"
+            },
+            "sub_stream_video_codec": {
+                "name": "ترميز الفيديو للبث الفرعي"
+            },
+            "sub_stream_resolution": {
+                "name": "دقة البث الفرعي"
+            },
+            "sub_stream_frame_rate": {
+                "name": "معدل إطارات البث الفرعي"
+            },
+            "sub_stream_bitrate_control": {
+                "name": "التحكم في معدل بت البث الفرعي",
+                "state": {
+                    "vbr": "متغير",
+                    "cbr": "ثابت"
+                }
+            },
+            "sub_stream_video_quality": {
+                "name": "جودة فيديو البث الفرعي",
+                "state": {
+                    "1": "الأدنى",
+                    "20": "أدنى",
+                    "40": "منخفضة",
+                    "60": "متوسطة",
+                    "80": "أعلى",
+                    "100": "الأعلى"
+                }
+            },
+            "sub_stream_audio_codec": {
+                "name": "ترميز الصوت للبث الفرعي"
+            },
+            "screen_picture": {
+                "name": "الصورة المعروضة"
+            },
+            "button_backlight": {
+                "name": "إضاءة الأزرار الخلفية",
+                "state": {
+                    "on": "تشغيل",
+                    "off": "إيقاف",
+                    "auto": "تلقائي",
+                    "custom": "ساعات مخصصة"
+                }
+            }
+        },
+        "sensor": {
+            "call": {
+                "name": "المكالمة",
+                "state": {
+                    "idle": "خاملة",
+                    "ringing": "يرن",
+                    "answered": "تم الرد",
+                    "voicemail": "البريد الصوتي"
+                }
+            },
+            "visits": {
+                "name": "الزيارات"
+            },
+            "missed_visits": {
+                "name": "الزيارات الفائتة"
+            },
+            "motion_events": {
+                "name": "أحداث الحركة"
+            },
+            "output": {
+                "name": "المخرج {output}",
+                "state": {
+                    "electric_lock": "قفل كهربائي",
+                    "doorbell": "جرس الباب",
+                    "disabled": "معطّل",
+                    "other": "آخر"
+                }
+            },
+            "input": {
+                "name": "المدخل {input}",
+                "state": {
+                    "door_contact": "مستشعر الباب",
+                    "exit_button": "زر الخروج",
+                    "disabled": "معطّل",
+                    "other": "آخر"
+                }
+            },
+            "cpu_usage": {
+                "name": "استخدام المعالج"
+            },
+            "video_sessions": {
+                "name": "جلسات الفيديو"
+            },
+            "clock_offset": {
+                "name": "فرق الساعة"
+            },
+            "persons": {
+                "name": "الأشخاص"
+            },
+            "persons_capacity": {
+                "name": "سعة الأشخاص"
+            },
+            "cards": {
+                "name": "البطاقات"
+            },
+            "cards_capacity": {
+                "name": "سعة البطاقات"
+            },
+            "fingerprints": {
+                "name": "بصمات الأصابع"
+            },
+            "fingerprints_capacity": {
+                "name": "سعة البصمات"
+            },
+            "access_log_entries": {
+                "name": "إدخالات سجل الوصول"
+            },
+            "access_log_capacity": {
+                "name": "سعة سجل الوصول"
+            },
+            "linked_door_stations_online": {
+                "name": "محطات الباب المرتبطة المتصلة"
+            },
+            "linked_door_stations_offline": {
+                "name": "محطات الباب المرتبطة غير المتصلة"
+            },
+            "linked_indoor_stations_online": {
+                "name": "المحطات الداخلية المرتبطة المتصلة"
+            },
+            "linked_indoor_stations_offline": {
+                "name": "المحطات الداخلية المرتبطة غير المتصلة"
+            },
+            "model": {
+                "name": "الطراز"
+            },
+            "serial_number": {
+                "name": "الرقم التسلسلي"
+            },
+            "firmware": {
+                "name": "البرنامج الثابت"
+            }
+        },
+        "switch": {
+            "door_voice_prompt": {
+                "name": "تنبيه صوتي عند فتح الباب"
+            },
+            "motion_detection": {
+                "name": "اكتشاف الحركة"
+            },
+            "blc": {
+                "name": "تعويض الإضاءة الخلفية"
+            },
+            "keypad_tone": {
+                "name": "نغمة المفاتيح"
+            },
+            "screen_text_shown": {
+                "name": "عرض النص"
+            },
+            "hold_open": {
+                "name": "إبقاء الباب مفتوحًا"
+            },
+            "hold_open_numbered": {
+                "name": "إبقاء الباب {door} مفتوحًا"
+            },
+            "date_overlay": {
+                "name": "التاريخ على الفيديو"
+            },
+            "name_overlay": {
+                "name": "الاسم على الفيديو"
+            },
+            "do_not_disturb": {
+                "name": "عدم الإزعاج"
+            }
+        },
+        "text": {
+            "screen_text": {
+                "name": "النص"
+            }
+        }
+    },
+    "exceptions": {
+        "answer_failed": {
+            "message": "تعذّر الرد على المكالمة: {error}"
+        },
+        "auth_failed": {
+            "message": "رفضت محطة الباب الحساب: {error}"
+        },
+        "call_gone": {
+            "message": "تم الرد على المكالمة من مكان آخر، أو أنها انتهت."
+        },
+        "cannot_connect": {
+            "message": "لم تستجب محطة الباب: {error}"
+        },
+        "no_answered_call": {
+            "message": "لا توجد مكالمة جارية."
+        },
+        "no_ringing_call": {
+            "message": "لا توجد مكالمة ترن."
+        },
+        "no_sip": {
+            "message": "خادم SIP لا يعمل."
+        },
+        "not_door_station": {
+            "message": "الجهاز على هذا العنوان لم يعد محطة باب بالفيديو."
+        },
+        "open_door_failed": {
+            "message": "لم تفتح محطة الباب الباب {door}: {error}"
+        },
+        "sip_port_in_use": {
+            "message": "منفذ SIP رقم {port} مشغول ({error}). يستمع عليه خادم SIP آخر أو تكامل Voice over IP: أوقفه كي تتمكن محطات الباب من الاتصال بـ Home Assistant."
+        },
+        "wrong_device": {
+            "message": "العنوان {host} يصل الآن إلى محطة باب أخرى: أعد تكوين الإدخال بعنوان هذه المحطة."
+        },
+        "not_a_lock": {
+            "message": "الباب {door} لا يُفتح: مخرجه لا يتحكم في أي قفل ({use}). اضبطه على Electric Lock في صفحة الويب لمحطة الباب (Access Control → I/O Settings)."
+        },
+        "setting_failed": {
+            "message": "لم تقبل محطة الباب التغيير: {error}"
+        },
+        "screen_failed": {
+            "message": "لم تقبل الشاشة اللمسية التغيير: {error}"
+        },
+        "picture_refused": {
+            "message": "رفضت محطة الباب الصورة ({error})"
+        },
+        "no_screen": {
+            "message": "لا توجد شاشة لمسية في {name}"
+        },
+        "screen_full": {
+            "message": "تحتفظ الشاشة اللمسية بالفعل بـ {max} صور، وهو أقصى ما تتسع له: احذف واحدة أولًا"
+        },
+        "path_not_allowed": {
+            "message": "لا يُسمح لـ Home Assistant بقراءة {path}: أضف مجلده إلى allowlist_external_dirs"
+        },
+        "picture_unreadable": {
+            "message": "{path} ليس صورة تستطيع الشاشة اللمسية عرضها: {error}"
+        },
+        "no_ringback": {
+            "message": "لا يقبل {name} نغمة رنين انتظار"
+        },
+        "ringback_failed": {
+            "message": "لم تقبل محطة الباب نغمة رنين الانتظار: {error}"
+        },
+        "sound_unreadable": {
+            "message": "{path} ليس صوتًا تستطيع محطة الباب تشغيله: {error}"
+        },
+        "unknown_picture": {
+            "message": "لا تحتفظ الشاشة اللمسية بصورة باسم {picture}"
+        },
+        "hold_door_failed": {
+            "message": "لم تغيّر محطة الباب حالة الباب {door}: {error}"
+        }
+    },
+    "issues": {
+        "door_unheard": {
+            "title": "{name} لا يتصل بـ Home Assistant",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "توجيه خط VoIP في {name} إلى Home Assistant",
+                        "description": "لم يسمع Home Assistant خط VoIP في {name} منذ أكثر من 11 دقيقة، لذا لا يرن زرّه هنا. يُسجَّل الخط حاليًا لدى {now}.\n\nاختر **إرسال** كي يُسجَّل خطه الأول لدى `{address}`، المنفذ `{port}`: يُفعَّل الخط ويُعطَّل P2P. يبقى رقمه واسمه وكلمة مروره ومدة صلاحيته كما هي (الخط الذي لا رقم له يأخذ `100`). يعمل مستشعر تسجيل SIP بمجرد أن تُسجَّل محطة الباب.\n\nتظل غرف محطة الباب تتصل بالخط عبر Number Settings الخاصة بها، ويبقى الصوت كما هو: G.711 فقط (راجع قسم الإعداد)."
+                    }
+                },
+                "error": {
+                    "not_pointed": "لم تقبل محطة الباب التغيير. حاول مرة أخرى، أو اضبط الخط في صفحة الويب الخاصة بها."
+                },
+                "abort": {
+                    "already_pointed": "خط VoIP في {name} مُسجَّل بالفعل لدى `{address}`، المنفذ `{port}`، ولا يتصل عبر P2P. تحقق من أن منفذ UDP رقم {port} مفتوح بينهما، ومن أن الخط مُسجَّل في صفحة الويب لمحطة الباب.",
+                    "no_voip_line": "لا يدعم {name} بروتوكول SIP القياسي: لا يحتوي برنامجه الثابت على خط VoIP يمكن توجيهه إلى Home Assistant.",
+                    "cannot_connect": "لم يستجب {name}. حاول مرة أخرى بعد عودته.",
+                    "not_loaded": "محطة الباب غير مُعدّة. حاول مرة أخرى بعد إعدادها."
+                }
+            }
+        },
+        "phone_gone": {
+            "title": "أحد تطبيقات الجوال في {name} غادر Home Assistant",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "إزالة {phone} من {name}",
+                        "description": "تطبيق الجوال {phone}، وهو امتداد لـ {name}، لم يعد جهازًا في Home Assistant (أُزيل التطبيق أو سُجّل الخروج منه)، لذا لا يمكنه أن يرن.\n\nاختر **إرسال** لإزالته من {name}. عند عودة التطبيق، أضفه مجددًا عبر **إضافة تطبيق جوال**."
+                    }
+                }
+            }
+        },
+        "aiortc_not_installed": {
+            "title": "{name} يقرأ مكالماته دون aiortc",
+            "description": "تختار خيارات {name} المكتبة aiortc، التي تعذّر على Home Assistant تثبيتها، لذا تُقرأ مكالماته بالإعدادات الافتراضية في الوقت الحالي. يوضح السجل السبب.\n\nأعد تشغيل Home Assistant للمحاولة مجددًا، أو اختر الإعدادات الافتراضية في خيارات {name} (**تكوين** في صفحة التكامل)؛ وعندها تختفي هذه المشكلة."
+        },
+        "clock_off": {
+            "title": "ساعة {name} غير صحيحة",
+            "description": "تختلف ساعة {name} عن ساعة Home Assistant بمقدار {minutes} دقيقة. تختم بها محطة الباب سجل الوصول واللقطات والتاريخ المعروض على الفيديو.\n\nفي صفحة الويب الخاصة بها، ضمن إعدادات الوقت، اجعلها تضبط الوقت عبر NTP من خادم وقت تصل إليه (جهاز التوجيه لديك، أو `pool.ntp.org`)، وفي منطقتك الزمنية. تختفي المشكلة خلال 5 دقائق من ضبط الساعة."
+        },
+        "voip_not_first": {
+            "title": "{name} يرن في Home Assistant متأخرًا",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "الرنين في Home Assistant أولًا على {name}",
+                        "description": "يتصل زر {name} بوجهاته حسب الأولوية، وخط VoIP الخاص به، الذي يرن في Home Assistant، ليس في الأولوية الأولى: فلا يرن إلا بعد أن تبقى الوجهات التي تسبقه بلا رد طوال مهلتها (60 ثانية افتراضيًا)، بينما ينتظر الزائر.\n\nاختر **إرسال** لوضع خط VoIP في الأولوية الأولى ضمن Call Priority. تبقى الوجهات الموجودة هناك وترن مع Home Assistant معًا؛ وتبقى المهل كما هي."
+                    }
+                },
+                "error": {
+                    "not_changed": "لم تقبل محطة الباب التغيير. حاول مرة أخرى، أو غيّر Call Priority في صفحة الويب الخاصة بها."
+                },
+                "abort": {
+                    "already_first": "{name} يرن بالفعل على خط VoIP أولًا.",
+                    "no_voip_priority": "لا توجد أولوية في {name} تتصل بخط VoIP: أضفه إلى Call Priority في صفحة الويب الخاصة به.",
+                    "cannot_connect": "لم يستجب {name}. حاول مرة أخرى بعد عودته.",
+                    "not_loaded": "محطة الباب غير مُعدّة. حاول مرة أخرى بعد إعدادها."
+                }
+            }
+        }
+    },
+    "device": {
+        "touch_screen": {
+            "name": "الشاشة اللمسية لـ {name}"
+        },
+        "phone": {
+            "name": "{phone} في {name}"
+        }
+    },
+    "services": {
+        "add_screen_picture": {
+            "name": "إضافة صورة إلى الشاشة اللمسية",
+            "description": "يرسل صورة إلى الشاشة اللمسية لمحطة باب، فتعرضها حين لا يستخدم أحد الشاشة. تُحوَّل إلى JPG بمقاس الشاشة.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "محطة الباب",
+                    "description": "محطة الباب التي تتلقى شاشتها اللمسية الصورة."
+                },
+                "file": {
+                    "name": "الملف",
+                    "description": "مسار الصورة، في مجلد يُسمح لـ Home Assistant بقراءته (allowlist_external_dirs، ويشمل /config/www)."
+                },
+                "name": {
+                    "name": "الاسم",
+                    "description": "الاسم الذي تُحفظ به الصورة، بحروف وأرقام. اسم الملف إن تُرك فارغًا."
+                },
+                "show": {
+                    "name": "عرض",
+                    "description": "عرض الصورة على الشاشة فورًا."
+                }
+            }
+        },
+        "remove_screen_picture": {
+            "name": "إزالة صورة من الشاشة اللمسية",
+            "description": "يحذف صورة تحتفظ بها الشاشة اللمسية لمحطة باب.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "محطة الباب",
+                    "description": "محطة الباب التي تحتفظ شاشتها اللمسية بالصورة."
+                },
+                "picture": {
+                    "name": "الصورة",
+                    "description": "اسم الصورة كما يظهر في «الصورة المعروضة» للشاشة اللمسية."
+                }
+            }
+        },
+        "set_ringback_tone": {
+            "name": "تعيين نغمة رنين الانتظار",
+            "description": "يجعل ملفًا صوتيًا ما يسمعه الزوار أثناء رنين محطة الباب، بدلًا من نغمتها الخاصة. يُحوَّل إلى WAV تقبله محطة الباب، ويُقص ليناسب حجمها (نحو 50 ثانية).",
+            "fields": {
+                "config_entry_id": {
+                    "name": "محطة الباب",
+                    "description": "محطة الباب التي تتغير نغمة رنين الانتظار الخاصة بها."
+                },
+                "file": {
+                    "name": "الملف",
+                    "description": "مسار الصوت (MP3 أو WAV أو OGG...)، في مجلد يُسمح لـ Home Assistant بقراءته (allowlist_external_dirs، ويشمل /config/www)."
+                },
+                "name": {
+                    "name": "الاسم",
+                    "description": "الاسم الذي تُحفظ به النغمة، بحروف وأرقام و- و_. اسم الملف إن تُرك فارغًا."
+                }
+            }
+        },
+        "remove_ringback_tone": {
+            "name": "إزالة نغمة رنين الانتظار",
+            "description": "يزيل نغمة رنين الانتظار المعيّنة على محطة باب: فتعود لترن بنغمتها الخاصة.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "محطة الباب",
+                    "description": "محطة الباب التي تُزال نغمة رنين الانتظار الخاصة بها."
+                }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "المكالمات والبريد الصوتي",
+                "description": "ما يقرأ صوت وفيديو مكالمات محطة الباب هذه، وبريدها الصوتي. تستخدم الإعدادات الافتراضية ما يأتي مع Home Assistant؛ واختيار aiortc يثبّته. يسري التغيير بدءًا من المكالمة التالية: المكالمة الجارية تستمر.",
+                "data": {
+                    "rtp_parser": "صوت المكالمة",
+                    "video_source": "فيديو المكالمة",
+                    "voicemail": "البريد الصوتي",
+                    "voicemail_delay": "الرد بعد",
+                    "voicemail_tts": "صوت التحية",
+                    "voicemail_greeting": "التحية"
+                },
+                "data_description": {
+                    "rtp_parser": "ما يقرأ حزم صوت الباب أثناء المكالمة.",
+                    "video_source": "ما يستقبل فيديو الباب في المكالمة، عندما تطلبه بطاقة عند الرد (`video: sip`).",
+                    "voicemail": "يرد Home Assistant على رنين لم يرد عليه أحد، ويقول التحية، ويشغّل نغمة، ويسجّل رسالة الزائر (30 ثانية كحد أقصى) في الوسائط، وتُحفظ 8 أسابيع. قد يتطلب تسجيل الزوار موافقتهم حيث تقيم: راجع README.",
+                    "voicemail_delay": "عدد الثواني التي يرن فيها الباب قبل أن يرد Home Assistant: أقل من مدة رنين SIP لمحطة الباب، التي تتوقف بعدها.",
+                    "voicemail_tts": "كيان تحويل النص إلى كلام الذي يقول التحية.",
+                    "voicemail_greeting": "ما يسمعه الزائر قبل النغمة. إن تُرك فارغًا: النغمة فقط."
+                }
+            }
+        },
+        "error": {
+            "aiortc_not_installed": "تعذّر على Home Assistant تثبيت aiortc (يوضح السجل السبب): أبقِ الإعدادات الافتراضية.",
+            "voicemail_needs_tts": "اختر الصوت الذي يقول التحية.",
+            "voicemail_delay_too_long": "يجب أن يرد البريد الصوتي قبل {margin} ث على الأقل من توقف محطة الباب عن الرنين في Home Assistant، بعد {ring_time} ث (مدة رنين SIP الخاصة بها): خفّض مدة الانتظار، أو ارفع مدة رنين SIP."
+        }
+    },
+    "selector": {
+        "rtp_parser": {
+            "options": {
+                "stdlib": "مكتبة Python القياسية (افتراضي)",
+                "aiortc": "aiortc"
+            }
+        },
+        "video_source": {
+            "options": {
+                "pyav": "PyAV (افتراضي)",
+                "aiortc": "aiortc"
+            }
+        }
+    }
+}

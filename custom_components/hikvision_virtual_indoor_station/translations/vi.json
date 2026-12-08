@@ -1,0 +1,790 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "Thêm trạm cửa",
+                "description": "Địa chỉ của trạm cửa và một tài khoản của nó (tài khoản admin cũng được). Sau đó trỏ đường VoIP của nó đến Home Assistant như README hướng dẫn, để nút bấm của nó gọi đến đây.",
+                "data": {
+                    "host": "Máy chủ",
+                    "username": "Tên người dùng",
+                    "password": "Mật khẩu"
+                },
+                "data_description": {
+                    "host": "Địa chỉ IP hoặc tên của trạm cửa trong mạng của bạn.",
+                    "username": "Một tài khoản của trang web trạm cửa.",
+                    "password": "Mật khẩu của tài khoản đó."
+                }
+            },
+            "reauth_confirm": {
+                "title": "Đăng nhập lại trạm cửa",
+                "description": "Trạm cửa tại {host} đã từ chối tài khoản đã lưu.",
+                "data": {
+                    "username": "Tên người dùng",
+                    "password": "Mật khẩu"
+                },
+                "data_description": {
+                    "username": "Một tài khoản của trang web trạm cửa.",
+                    "password": "Mật khẩu mới của tài khoản đó."
+                }
+            },
+            "reconfigure": {
+                "title": "Thay đổi trạm cửa",
+                "description": "Địa chỉ hoặc tài khoản mới của trạm cửa. Phải vẫn là cùng một trạm cửa.",
+                "data": {
+                    "host": "Máy chủ",
+                    "username": "Tên người dùng",
+                    "password": "Mật khẩu"
+                },
+                "data_description": {
+                    "host": "Địa chỉ IP hoặc tên của trạm cửa trong mạng của bạn.",
+                    "username": "Một tài khoản của trang web trạm cửa.",
+                    "password": "Mật khẩu của tài khoản đó."
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "Trạm cửa không phản hồi. Hãy kiểm tra địa chỉ của nó và xem Home Assistant có kết nối tới được không.",
+            "invalid_auth": "Trạm cửa đã từ chối tên người dùng hoặc mật khẩu.",
+            "locked_out": "Trạm cửa đã khóa tài khoản sau nhiều lần đăng nhập thất bại. Hãy chờ tài khoản được mở khóa rồi thử lại.",
+            "not_door_station": "Thiết bị này có phản hồi, nhưng không phải là trạm cửa có hình.",
+            "not_isapi": "Thiết bị này không hỗ trợ Hikvision ISAPI.",
+            "unknown": "Lỗi không mong muốn."
+        },
+        "abort": {
+            "already_configured": "Trạm cửa này đã được thêm.",
+            "reauth_successful": "Đã đăng nhập lại.",
+            "wrong_device": "Đây là một trạm cửa khác, không phải trạm cửa của mục này.",
+            "reconfigure_successful": "Đã thay đổi trạm cửa."
+        }
+    },
+    "config_subentries": {
+        "extension": {
+            "entry_type": "Ứng dụng di động",
+            "initiate_flow": {
+                "user": "Thêm ứng dụng di động",
+                "reconfigure": "Thay đổi ứng dụng di động"
+            },
+            "step": {
+                "user": {
+                    "title": "Thêm ứng dụng di động",
+                    "description": "Thiết bị có ứng dụng Home Assistant (Mobile App) sẽ đổ chuông cùng trạm cửa: thông báo của nó hiển thị cửa, và từ đó có thể trả lời, từ chối hoặc mở cửa.",
+                    "data": {
+                        "device_id": "Ứng dụng di động",
+                        "do_not_disturb": "Không làm phiền",
+                        "open_door": "Có thể mở cửa"
+                    },
+                    "data_description": {
+                        "device_id": "Một thiết bị của ứng dụng Home Assistant (Mobile App).",
+                        "do_not_disturb": "Ứng dụng di động không nhận thông báo khi trạm cửa này đổ chuông.",
+                        "open_door": "Thông báo có nút để mở cửa."
+                    }
+                },
+                "reconfigure": {
+                    "title": "Thay đổi ứng dụng di động",
+                    "description": "Ứng dụng di động này làm gì khi trạm cửa đổ chuông.",
+                    "data": {
+                        "do_not_disturb": "Không làm phiền",
+                        "open_door": "Có thể mở cửa"
+                    },
+                    "data_description": {
+                        "do_not_disturb": "Ứng dụng di động không nhận thông báo khi trạm cửa này đổ chuông.",
+                        "open_door": "Thông báo có nút để mở cửa."
+                    }
+                }
+            },
+            "abort": {
+                "already_configured": "Ứng dụng di động này đã đổ chuông cùng trạm cửa này.",
+                "reconfigure_successful": "Đã thay đổi ứng dụng di động."
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "sip_registered": {
+                "name": "VoIP"
+            },
+            "motion": {
+                "name": "Chuyển động"
+            },
+            "wired_network": {
+                "name": "Mạng có dây"
+            },
+            "hik_connect": {
+                "name": "Hik-Connect"
+            }
+        },
+        "button": {
+            "open_door": {
+                "name": "Mở cửa"
+            },
+            "open_door_numbered": {
+                "name": "Mở cửa {door}"
+            },
+            "answer": {
+                "name": "Trả lời"
+            },
+            "hang_up": {
+                "name": "Gác máy"
+            },
+            "reject": {
+                "name": "Từ chối"
+            }
+        },
+        "camera": {
+            "main_stream": {
+                "name": "Luồng chính"
+            },
+            "sub_stream": {
+                "name": "Luồng phụ"
+            },
+            "third_stream": {
+                "name": "Luồng thứ ba"
+            },
+            "stream": {
+                "name": "Luồng {stream}"
+            }
+        },
+        "event": {
+            "doorbell": {
+                "name": "Chuông cửa",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "ring": "Đang đổ chuông",
+                            "answered": "Đã trả lời",
+                            "rejected": "Đã từ chối",
+                            "missed": "Bị nhỡ",
+                            "ended": "Đã kết thúc",
+                            "voicemail": "Đã để lại lời nhắn"
+                        }
+                    }
+                }
+            },
+            "access": {
+                "name": "Ra vào",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "card": "Mở bằng thẻ",
+                            "password": "Mở bằng mật khẩu",
+                            "exit_button": "Nút mở cửa ra",
+                            "remote": "Mở từ xa",
+                            "indoor_station": "Mở từ màn hình trong nhà",
+                            "held_open": "Giữ mở",
+                            "forced_open": "Bị mở cưỡng bức",
+                            "not_closed": "Chưa đóng",
+                            "open_too_long": "Mở quá lâu",
+                            "tamper": "Bị phá hoại"
+                        }
+                    },
+                    "door": {
+                        "name": "Cửa"
+                    }
+                }
+            }
+        },
+        "image": {
+            "visits_by_hour": {
+                "name": "Lượt khách theo giờ"
+            },
+            "visits_by_day": {
+                "name": "Lượt khách theo ngày"
+            },
+            "motion_by_hour": {
+                "name": "Chuyển động theo giờ"
+            },
+            "motion_by_day": {
+                "name": "Chuyển động theo ngày"
+            },
+            "screen_picture": {
+                "name": "Ảnh đang hiển thị"
+            }
+        },
+        "number": {
+            "microphone_volume": {
+                "name": "Âm lượng micrô"
+            },
+            "speaker_volume": {
+                "name": "Âm lượng loa"
+            },
+            "talk_volume": {
+                "name": "Âm lượng cuộc gọi"
+            },
+            "open_time": {
+                "name": "Thời gian mở cửa"
+            },
+            "open_time_numbered": {
+                "name": "Thời gian mở cửa {door}"
+            },
+            "talk_time": {
+                "name": "Thời lượng cuộc gọi tối đa"
+            },
+            "max_ring_time": {
+                "name": "Thời lượng đổ chuông tối đa"
+            },
+            "message_time": {
+                "name": "Thời lượng lời nhắn tối đa"
+            },
+            "voip_ring_time": {
+                "name": "Thời lượng đổ chuông SIP"
+            },
+            "motion_sensitivity": {
+                "name": "Độ nhạy chuyển động"
+            },
+            "day_night_sensitivity": {
+                "name": "Độ nhạy ngày/đêm"
+            },
+            "brightness": {
+                "name": "Độ sáng"
+            },
+            "contrast": {
+                "name": "Độ tương phản"
+            },
+            "saturation": {
+                "name": "Độ bão hòa"
+            },
+            "sharpness": {
+                "name": "Độ sắc nét"
+            },
+            "wdr_level": {
+                "name": "Mức WDR"
+            },
+            "screen_brightness": {
+                "name": "Độ sáng"
+            },
+            "call_button_number": {
+                "name": "Số của nút gọi"
+            },
+            "call_button_number_numbered": {
+                "name": "Số của nút gọi {button}"
+            },
+            "main_stream_keyframe_interval": {
+                "name": "Khoảng I-frame luồng chính",
+                "unit_of_measurement": "khung hình"
+            },
+            "sub_stream_keyframe_interval": {
+                "name": "Khoảng I-frame luồng phụ",
+                "unit_of_measurement": "khung hình"
+            },
+            "main_stream_max_bitrate": {
+                "name": "Bitrate tối đa luồng chính"
+            },
+            "sub_stream_max_bitrate": {
+                "name": "Bitrate tối đa luồng phụ"
+            }
+        },
+        "select": {
+            "day_night": {
+                "name": "Chế độ ngày/đêm",
+                "state": {
+                    "day": "Ngày",
+                    "night": "Đêm",
+                    "auto": "Tự động",
+                    "schedule": "Theo lịch"
+                }
+            },
+            "wdr": {
+                "name": "WDR",
+                "state": {
+                    "close": "Tắt",
+                    "open": "Bật",
+                    "auto": "Tự động"
+                }
+            },
+            "blc_area": {
+                "name": "Vùng bù sáng ngược",
+                "state": {
+                    "up": "Trên",
+                    "down": "Dưới",
+                    "left": "Trái",
+                    "right": "Phải",
+                    "center": "Giữa"
+                }
+            },
+            "power_line_frequency": {
+                "name": "Tần số điện lưới",
+                "state": {
+                    "50hz": "50 Hz",
+                    "60hz": "60 Hz"
+                }
+            },
+            "door_voice_prompt_type": {
+                "name": "Thông báo giọng nói của cửa",
+                "state": {
+                    "long": "Dài",
+                    "short": "Ngắn",
+                    "doorisopen": "Cửa đã mở"
+                }
+            },
+            "home_screen": {
+                "name": "Trang chủ",
+                "state": {
+                    "dial": "Bàn phím số",
+                    "contacts": "Danh bạ",
+                    "callbutton": "Nút gọi",
+                    "card": "Quẹt thẻ"
+                }
+            },
+            "screen_theme": {
+                "name": "Giao diện",
+                "state": {
+                    "dark": "Tối",
+                    "light": "Sáng"
+                }
+            },
+            "main_stream_video_codec": {
+                "name": "Codec video luồng chính"
+            },
+            "main_stream_resolution": {
+                "name": "Độ phân giải luồng chính"
+            },
+            "main_stream_frame_rate": {
+                "name": "Tốc độ khung hình luồng chính"
+            },
+            "main_stream_bitrate_control": {
+                "name": "Kiểm soát bitrate luồng chính",
+                "state": {
+                    "vbr": "Thay đổi",
+                    "cbr": "Cố định"
+                }
+            },
+            "main_stream_video_quality": {
+                "name": "Chất lượng video luồng chính",
+                "state": {
+                    "1": "Thấp nhất",
+                    "20": "Thấp hơn",
+                    "40": "Thấp",
+                    "60": "Trung bình",
+                    "80": "Cao hơn",
+                    "100": "Cao nhất"
+                }
+            },
+            "main_stream_audio_codec": {
+                "name": "Codec âm thanh luồng chính"
+            },
+            "sub_stream_video_codec": {
+                "name": "Codec video luồng phụ"
+            },
+            "sub_stream_resolution": {
+                "name": "Độ phân giải luồng phụ"
+            },
+            "sub_stream_frame_rate": {
+                "name": "Tốc độ khung hình luồng phụ"
+            },
+            "sub_stream_bitrate_control": {
+                "name": "Kiểm soát bitrate luồng phụ",
+                "state": {
+                    "vbr": "Thay đổi",
+                    "cbr": "Cố định"
+                }
+            },
+            "sub_stream_video_quality": {
+                "name": "Chất lượng video luồng phụ",
+                "state": {
+                    "1": "Thấp nhất",
+                    "20": "Thấp hơn",
+                    "40": "Thấp",
+                    "60": "Trung bình",
+                    "80": "Cao hơn",
+                    "100": "Cao nhất"
+                }
+            },
+            "sub_stream_audio_codec": {
+                "name": "Codec âm thanh luồng phụ"
+            },
+            "screen_picture": {
+                "name": "Ảnh đang hiển thị"
+            },
+            "button_backlight": {
+                "name": "Đèn nền nút bấm",
+                "state": {
+                    "on": "Bật",
+                    "off": "Tắt",
+                    "auto": "Tự động",
+                    "custom": "Theo khung giờ"
+                }
+            }
+        },
+        "sensor": {
+            "call": {
+                "name": "Cuộc gọi",
+                "state": {
+                    "idle": "Rảnh",
+                    "ringing": "Đang đổ chuông",
+                    "answered": "Đã trả lời",
+                    "voicemail": "Hộp thư thoại"
+                }
+            },
+            "visits": {
+                "name": "Lượt khách"
+            },
+            "missed_visits": {
+                "name": "Lượt khách bị nhỡ"
+            },
+            "motion_events": {
+                "name": "Sự kiện chuyển động"
+            },
+            "output": {
+                "name": "Đầu ra {output}",
+                "state": {
+                    "electric_lock": "Khóa điện",
+                    "doorbell": "Chuông cửa",
+                    "disabled": "Đã tắt",
+                    "other": "Khác"
+                }
+            },
+            "input": {
+                "name": "Đầu vào {input}",
+                "state": {
+                    "door_contact": "Cảm biến cửa",
+                    "exit_button": "Nút mở cửa ra",
+                    "disabled": "Đã tắt",
+                    "other": "Khác"
+                }
+            },
+            "cpu_usage": {
+                "name": "Mức dùng CPU"
+            },
+            "video_sessions": {
+                "name": "Phiên video"
+            },
+            "clock_offset": {
+                "name": "Độ lệch đồng hồ"
+            },
+            "persons": {
+                "name": "Người"
+            },
+            "persons_capacity": {
+                "name": "Sức chứa người"
+            },
+            "cards": {
+                "name": "Thẻ"
+            },
+            "cards_capacity": {
+                "name": "Sức chứa thẻ"
+            },
+            "fingerprints": {
+                "name": "Vân tay"
+            },
+            "fingerprints_capacity": {
+                "name": "Sức chứa vân tay"
+            },
+            "access_log_entries": {
+                "name": "Mục nhật ký ra vào"
+            },
+            "access_log_capacity": {
+                "name": "Sức chứa nhật ký ra vào"
+            },
+            "linked_door_stations_online": {
+                "name": "Trạm cửa liên kết trực tuyến"
+            },
+            "linked_door_stations_offline": {
+                "name": "Trạm cửa liên kết ngoại tuyến"
+            },
+            "linked_indoor_stations_online": {
+                "name": "Màn hình trong nhà liên kết trực tuyến"
+            },
+            "linked_indoor_stations_offline": {
+                "name": "Màn hình trong nhà liên kết ngoại tuyến"
+            },
+            "model": {
+                "name": "Kiểu máy"
+            },
+            "serial_number": {
+                "name": "Số sê-ri"
+            },
+            "firmware": {
+                "name": "Firmware"
+            }
+        },
+        "switch": {
+            "door_voice_prompt": {
+                "name": "Thông báo giọng nói khi cửa mở"
+            },
+            "motion_detection": {
+                "name": "Phát hiện chuyển động"
+            },
+            "blc": {
+                "name": "Bù sáng ngược"
+            },
+            "keypad_tone": {
+                "name": "Âm phím"
+            },
+            "screen_text_shown": {
+                "name": "Hiển thị văn bản"
+            },
+            "hold_open": {
+                "name": "Giữ cửa mở"
+            },
+            "hold_open_numbered": {
+                "name": "Giữ cửa {door} mở"
+            },
+            "date_overlay": {
+                "name": "Ngày trên video"
+            },
+            "name_overlay": {
+                "name": "Tên trên video"
+            },
+            "do_not_disturb": {
+                "name": "Không làm phiền"
+            }
+        },
+        "text": {
+            "screen_text": {
+                "name": "Văn bản"
+            }
+        }
+    },
+    "exceptions": {
+        "answer_failed": {
+            "message": "Không thể trả lời cuộc gọi: {error}"
+        },
+        "auth_failed": {
+            "message": "Trạm cửa đã từ chối tài khoản: {error}"
+        },
+        "call_gone": {
+            "message": "Cuộc gọi đã được trả lời ở nơi khác, hoặc đã kết thúc."
+        },
+        "cannot_connect": {
+            "message": "Trạm cửa không phản hồi: {error}"
+        },
+        "no_answered_call": {
+            "message": "Không có cuộc gọi nào đang diễn ra."
+        },
+        "no_ringing_call": {
+            "message": "Không có cuộc gọi nào đang đổ chuông."
+        },
+        "no_sip": {
+            "message": "Máy chủ SIP không chạy."
+        },
+        "not_door_station": {
+            "message": "Thiết bị ở địa chỉ này không còn là trạm cửa có hình."
+        },
+        "open_door_failed": {
+            "message": "Trạm cửa không mở cửa {door}: {error}"
+        },
+        "sip_port_in_use": {
+            "message": "Cổng SIP {port} đã bị chiếm ({error}). Một máy chủ SIP khác, hoặc tích hợp Voice over IP, đang lắng nghe ở đó: hãy dừng nó để các trạm cửa có thể gọi Home Assistant."
+        },
+        "wrong_device": {
+            "message": "{host} giờ dẫn đến một trạm cửa khác: hãy cấu hình lại mục này bằng địa chỉ của trạm cửa này."
+        },
+        "not_a_lock": {
+            "message": "Cửa {door} không mở: đầu ra của nó không điều khiển khóa nào ({use}). Hãy đặt nó thành Electric Lock trên trang web của trạm cửa (Access Control → I/O Settings)."
+        },
+        "setting_failed": {
+            "message": "Trạm cửa không nhận thay đổi: {error}"
+        },
+        "screen_failed": {
+            "message": "Màn hình cảm ứng không nhận thay đổi: {error}"
+        },
+        "picture_refused": {
+            "message": "Trạm cửa đã từ chối ảnh ({error})"
+        },
+        "no_screen": {
+            "message": "{name} không có màn hình cảm ứng"
+        },
+        "screen_full": {
+            "message": "Màn hình cảm ứng đã lưu {max} ảnh, mức tối đa nó nhận: hãy xóa bớt một ảnh trước"
+        },
+        "path_not_allowed": {
+            "message": "Home Assistant không được phép đọc {path}: hãy thêm thư mục của nó vào allowlist_external_dirs"
+        },
+        "picture_unreadable": {
+            "message": "{path} không phải là ảnh mà màn hình cảm ứng hiển thị được: {error}"
+        },
+        "no_ringback": {
+            "message": "{name} không hỗ trợ nhạc chờ"
+        },
+        "ringback_failed": {
+            "message": "Trạm cửa không nhận nhạc chờ: {error}"
+        },
+        "sound_unreadable": {
+            "message": "{path} không phải là âm thanh mà trạm cửa phát được: {error}"
+        },
+        "unknown_picture": {
+            "message": "Màn hình cảm ứng không lưu ảnh nào tên {picture}"
+        },
+        "hold_door_failed": {
+            "message": "Trạm cửa không thay đổi cửa {door}: {error}"
+        }
+    },
+    "issues": {
+        "door_unheard": {
+            "title": "{name} không gọi Home Assistant",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Trỏ đường VoIP của {name} đến Home Assistant",
+                        "description": "Home Assistant đã không nghe thấy đường VoIP của {name} hơn 11 phút, nên nút bấm của nó không đổ chuông ở đây. Hiện đường dây đang đăng ký với {now}.\n\nChọn **Gửi** để đường dây đầu tiên của nó đăng ký với `{address}`, cổng `{port}`: đường dây được bật và P2P được tắt. Số, tên, mật khẩu và thời hạn của nó giữ nguyên (đường dây chưa có số sẽ nhận `100`). Cảm biến đăng ký SIP sẽ bật khi trạm cửa đăng ký xong.\n\nCác phòng của trạm cửa vẫn gọi đường dây này qua Number Settings của nó, và âm thanh của nó giữ nguyên: chỉ G.711 (xem phần Configuration trong README)."
+                    }
+                },
+                "error": {
+                    "not_pointed": "Trạm cửa không nhận thay đổi. Hãy thử lại, hoặc đặt đường dây trên trang web của nó."
+                },
+                "abort": {
+                    "already_pointed": "Đường VoIP của {name} đã đăng ký với `{address}`, cổng `{port}`, và không gọi qua P2P. Hãy kiểm tra cổng UDP {port} có mở giữa hai bên không, và đường dây đã được đăng ký trên trang web của trạm cửa chưa.",
+                    "no_voip_line": "{name} không có SIP tiêu chuẩn: firmware của nó không có đường VoIP nào để trỏ đến Home Assistant.",
+                    "cannot_connect": "{name} không phản hồi. Hãy thử lại khi nó hoạt động trở lại.",
+                    "not_loaded": "Trạm cửa chưa được thiết lập. Hãy thử lại khi đã xong."
+                }
+            }
+        },
+        "phone_gone": {
+            "title": "Một ứng dụng di động của {name} đã rời Home Assistant",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Gỡ {phone} khỏi {name}",
+                        "description": "Ứng dụng di động {phone}, một máy nhánh của {name}, không còn là thiết bị của Home Assistant (ứng dụng đã bị gỡ hoặc đã đăng xuất), nên nó không thể đổ chuông.\n\nChọn **Gửi** để gỡ nó khỏi {name}. Khi ứng dụng quay lại, hãy thêm lại bằng **Thêm ứng dụng di động**."
+                    }
+                }
+            }
+        },
+        "aiortc_not_installed": {
+            "title": "{name} đọc cuộc gọi mà không có aiortc",
+            "description": "Tùy chọn của {name} chọn aiortc, nhưng Home Assistant không cài được nó, nên tạm thời cuộc gọi được đọc bằng mặc định. Nhật ký cho biết lý do.\n\nKhởi động lại Home Assistant để thử lại, hoặc chọn mặc định trong tùy chọn của {name} (**Cấu hình** trên trang của tích hợp); khi đó sự cố này sẽ biến mất."
+        },
+        "clock_off": {
+            "title": "Đồng hồ của {name} bị sai",
+            "description": "Đồng hồ của {name} lệch {minutes} phút so với Home Assistant. Trạm cửa dùng nó để ghi thời gian cho nhật ký ra vào, ảnh chụp nhanh và ngày hiển thị trên video.\n\nTrên trang web của nó, trong cài đặt thời gian, hãy cho nó lấy giờ qua NTP từ một máy chủ thời gian mà nó kết nối được (bộ định tuyến của bạn, hoặc `pool.ntp.org`), theo múi giờ của bạn. Sự cố sẽ biến mất trong vòng 5 phút sau khi đồng hồ đúng."
+        },
+        "voip_not_first": {
+            "title": "{name} gọi Home Assistant muộn",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Gọi Home Assistant trước tiên trên {name}",
+                        "description": "Nút bấm của {name} gọi các đích theo mức ưu tiên, và đường VoIP của nó, dùng để gọi Home Assistant, không nằm ở mức đầu tiên: nó chỉ đổ chuông sau khi các đích trước nó không trả lời hết thời gian chờ (mặc định 60 giây), trong khi khách phải đợi.\n\nChọn **Gửi** để đưa đường VoIP vào mức ưu tiên đầu tiên trong Call Priority của nó. Các đích đã có ở đó vẫn giữ nguyên và đổ chuông cùng Home Assistant; thời gian chờ giữ nguyên."
+                    }
+                },
+                "error": {
+                    "not_changed": "Trạm cửa không nhận thay đổi. Hãy thử lại, hoặc thay đổi Call Priority trên trang web của nó."
+                },
+                "abort": {
+                    "already_first": "{name} đã gọi đường VoIP của nó trước tiên.",
+                    "no_voip_priority": "Không có mức ưu tiên nào của {name} gọi đường VoIP của nó: hãy thêm đường này vào Call Priority trên trang web của nó.",
+                    "cannot_connect": "{name} không phản hồi. Hãy thử lại khi nó hoạt động trở lại.",
+                    "not_loaded": "Trạm cửa chưa được thiết lập. Hãy thử lại khi đã xong."
+                }
+            }
+        }
+    },
+    "device": {
+        "touch_screen": {
+            "name": "Màn hình cảm ứng {name}"
+        },
+        "phone": {
+            "name": "{phone} tại {name}"
+        }
+    },
+    "services": {
+        "add_screen_picture": {
+            "name": "Thêm ảnh vào màn hình cảm ứng",
+            "description": "Gửi một ảnh đến màn hình cảm ứng của trạm cửa, ảnh sẽ hiển thị khi không ai dùng màn hình. Ảnh được chuyển thành JPG vừa với màn hình.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Trạm cửa",
+                    "description": "Trạm cửa có màn hình cảm ứng nhận ảnh."
+                },
+                "file": {
+                    "name": "Tệp",
+                    "description": "Đường dẫn của ảnh, trong một thư mục Home Assistant được phép đọc (allowlist_external_dirs, gồm cả /config/www)."
+                },
+                "name": {
+                    "name": "Tên",
+                    "description": "Tên dùng để lưu ảnh, gồm chữ cái và chữ số. Nếu bỏ trống thì dùng tên tệp."
+                },
+                "show": {
+                    "name": "Hiển thị",
+                    "description": "Hiển thị ảnh trên màn hình ngay lập tức."
+                }
+            }
+        },
+        "remove_screen_picture": {
+            "name": "Xóa ảnh khỏi màn hình cảm ứng",
+            "description": "Xóa một ảnh mà màn hình cảm ứng của trạm cửa đang lưu.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Trạm cửa",
+                    "description": "Trạm cửa có màn hình cảm ứng đang lưu ảnh."
+                },
+                "picture": {
+                    "name": "Ảnh",
+                    "description": "Tên của ảnh, như trong danh sách \"Ảnh đang hiển thị\" của màn hình cảm ứng."
+                }
+            }
+        },
+        "set_ringback_tone": {
+            "name": "Đặt nhạc chờ",
+            "description": "Dùng một tệp âm thanh làm thứ khách nghe khi trạm cửa đổ chuông, thay cho âm báo của chính nó. Tệp được chuyển thành WAV mà trạm cửa nhận, cắt cho vừa dung lượng của nó (khoảng 50 giây).",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Trạm cửa",
+                    "description": "Trạm cửa được thay đổi nhạc chờ."
+                },
+                "file": {
+                    "name": "Tệp",
+                    "description": "Đường dẫn của âm thanh (MP3, WAV, OGG...), trong một thư mục Home Assistant được phép đọc (allowlist_external_dirs, gồm cả /config/www)."
+                },
+                "name": {
+                    "name": "Tên",
+                    "description": "Tên dùng để lưu nhạc chờ, gồm chữ cái, chữ số, - và _. Nếu bỏ trống thì dùng tên tệp."
+                }
+            }
+        },
+        "remove_ringback_tone": {
+            "name": "Xóa nhạc chờ",
+            "description": "Xóa nhạc chờ đã đặt trên trạm cửa: nó lại đổ chuông bằng âm báo của chính nó.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Trạm cửa",
+                    "description": "Trạm cửa bị xóa nhạc chờ."
+                }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Cuộc gọi và hộp thư thoại",
+                "description": "Thành phần đọc âm thanh và video trong cuộc gọi của trạm cửa này, và hộp thư thoại của nó. Mặc định dùng những gì có sẵn trong Home Assistant; chọn aiortc sẽ cài đặt nó. Thay đổi áp dụng từ cuộc gọi tiếp theo: cuộc gọi đang diễn ra vẫn tiếp tục.",
+                "data": {
+                    "rtp_parser": "Âm thanh cuộc gọi",
+                    "video_source": "Video cuộc gọi",
+                    "voicemail": "Hộp thư thoại",
+                    "voicemail_delay": "Trả lời sau",
+                    "voicemail_tts": "Giọng đọc lời chào",
+                    "voicemail_greeting": "Lời chào"
+                },
+                "data_description": {
+                    "rtp_parser": "Thành phần đọc các gói âm thanh của cửa trong cuộc gọi.",
+                    "video_source": "Thành phần nhận video của cửa trong cuộc gọi, khi một thẻ yêu cầu lúc trả lời (`video: sip`).",
+                    "voicemail": "Home Assistant trả lời cuộc gọi không ai nghe máy, đọc lời chào, phát một tiếng bíp và ghi lại lời nhắn của khách (tối đa 30 s) vào Phương tiện, lưu 8 tuần. Ở nơi bạn sống, việc ghi âm khách có thể cần sự đồng ý của họ: xem README.",
+                    "voicemail_delay": "Số giây cửa đổ chuông trước khi Home Assistant trả lời: ít hơn thời lượng đổ chuông SIP của trạm cửa, sau đó trạm cửa sẽ bỏ cuộc.",
+                    "voicemail_tts": "Thực thể chuyển văn bản thành giọng nói dùng để đọc lời chào.",
+                    "voicemail_greeting": "Những gì khách nghe trước tiếng bíp. Để trống: chỉ có tiếng bíp."
+                }
+            }
+        },
+        "error": {
+            "aiortc_not_installed": "Home Assistant không cài được aiortc (nhật ký cho biết lý do): hãy giữ mặc định.",
+            "voicemail_needs_tts": "Hãy chọn giọng đọc lời chào.",
+            "voicemail_delay_too_long": "Hộp thư thoại phải trả lời ít nhất {margin} s trước khi trạm cửa ngừng gọi Home Assistant, tức sau {ring_time} s (thời lượng đổ chuông SIP của nó): hãy giảm độ trễ, hoặc tăng thời lượng đổ chuông SIP."
+        }
+    },
+    "selector": {
+        "rtp_parser": {
+            "options": {
+                "stdlib": "Thư viện chuẩn của Python (mặc định)",
+                "aiortc": "aiortc"
+            }
+        },
+        "video_source": {
+            "options": {
+                "pyav": "PyAV (mặc định)",
+                "aiortc": "aiortc"
+            }
+        }
+    }
+}

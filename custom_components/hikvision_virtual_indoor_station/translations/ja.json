@@ -1,0 +1,790 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "ドアステーションを追加",
+                "description": "ドアステーションのアドレスとアカウント（管理者アカウントで構いません）を入力します。その後、README の説明に従ってドアステーションの VoIP 回線を Home Assistant に向けると、ボタンを押したときにここが呼び出されます。",
+                "data": {
+                    "host": "ホスト",
+                    "username": "ユーザー名",
+                    "password": "パスワード"
+                },
+                "data_description": {
+                    "host": "ネットワーク上のドアステーションの IP アドレスまたはホスト名。",
+                    "username": "ドアステーションの Web ページのアカウント。",
+                    "password": "そのアカウントのパスワード。"
+                }
+            },
+            "reauth_confirm": {
+                "title": "ドアステーションに再ログイン",
+                "description": "{host} のドアステーションが保存済みのアカウントを拒否しました。",
+                "data": {
+                    "username": "ユーザー名",
+                    "password": "パスワード"
+                },
+                "data_description": {
+                    "username": "ドアステーションの Web ページのアカウント。",
+                    "password": "そのアカウントの新しいパスワード。"
+                }
+            },
+            "reconfigure": {
+                "title": "ドアステーションを変更",
+                "description": "ドアステーションの新しいアドレスまたはアカウント。同じドアステーションである必要があります。",
+                "data": {
+                    "host": "ホスト",
+                    "username": "ユーザー名",
+                    "password": "パスワード"
+                },
+                "data_description": {
+                    "host": "ネットワーク上のドアステーションの IP アドレスまたはホスト名。",
+                    "username": "ドアステーションの Web ページのアカウント。",
+                    "password": "そのアカウントのパスワード。"
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "ドアステーションが応答しませんでした。アドレスと、Home Assistant から接続できるかを確認してください。",
+            "invalid_auth": "ドアステーションがユーザー名またはパスワードを拒否しました。",
+            "locked_out": "ログインの失敗が続いたため、ドアステーションがアカウントをロックしました。ロックが解除されるまで待ってから、もう一度お試しください。",
+            "not_door_station": "このデバイスは応答しますが、ビデオドアステーションではありません。",
+            "not_isapi": "このデバイスは Hikvision ISAPI に対応していません。",
+            "unknown": "予期しないエラーです。"
+        },
+        "abort": {
+            "already_configured": "このドアステーションはすでに追加されています。",
+            "reauth_successful": "再ログインしました。",
+            "wrong_device": "このエントリーのドアステーションとは別のドアステーションです。",
+            "reconfigure_successful": "ドアステーションを変更しました。"
+        }
+    },
+    "config_subentries": {
+        "extension": {
+            "entry_type": "モバイルアプリ",
+            "initiate_flow": {
+                "user": "モバイルアプリを追加",
+                "reconfigure": "モバイルアプリを変更"
+            },
+            "step": {
+                "user": {
+                    "title": "モバイルアプリを追加",
+                    "description": "Home Assistant アプリ（Mobile App）を入れたデバイスが、ドアステーションと一緒に鳴ります。通知には玄関の様子が表示され、応答、拒否、ドアの解錠ができます。",
+                    "data": {
+                        "device_id": "モバイルアプリ",
+                        "do_not_disturb": "おやすみモード",
+                        "open_door": "ドアの解錠を許可"
+                    },
+                    "data_description": {
+                        "device_id": "Home Assistant アプリ（Mobile App）のデバイス。",
+                        "do_not_disturb": "このドアステーションが鳴っても、モバイルアプリに通知しません。",
+                        "open_door": "通知にドアを開けるボタンを表示します。"
+                    }
+                },
+                "reconfigure": {
+                    "title": "モバイルアプリを変更",
+                    "description": "ドアステーションが鳴ったときに、このモバイルアプリがどう動作するか。",
+                    "data": {
+                        "do_not_disturb": "おやすみモード",
+                        "open_door": "ドアの解錠を許可"
+                    },
+                    "data_description": {
+                        "do_not_disturb": "このドアステーションが鳴っても、モバイルアプリに通知しません。",
+                        "open_door": "通知にドアを開けるボタンを表示します。"
+                    }
+                }
+            },
+            "abort": {
+                "already_configured": "このモバイルアプリはすでにこのドアステーションと一緒に鳴ります。",
+                "reconfigure_successful": "モバイルアプリを変更しました。"
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "sip_registered": {
+                "name": "VoIP"
+            },
+            "motion": {
+                "name": "動き"
+            },
+            "wired_network": {
+                "name": "有線ネットワーク"
+            },
+            "hik_connect": {
+                "name": "Hik-Connect"
+            }
+        },
+        "button": {
+            "open_door": {
+                "name": "ドアを開ける"
+            },
+            "open_door_numbered": {
+                "name": "ドア{door}を開ける"
+            },
+            "answer": {
+                "name": "応答"
+            },
+            "hang_up": {
+                "name": "終話"
+            },
+            "reject": {
+                "name": "拒否"
+            }
+        },
+        "camera": {
+            "main_stream": {
+                "name": "メインストリーム"
+            },
+            "sub_stream": {
+                "name": "サブストリーム"
+            },
+            "third_stream": {
+                "name": "第 3 ストリーム"
+            },
+            "stream": {
+                "name": "ストリーム {stream}"
+            }
+        },
+        "event": {
+            "doorbell": {
+                "name": "ドアホン",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "ring": "呼び出し中",
+                            "answered": "応答済み",
+                            "rejected": "拒否",
+                            "missed": "不在",
+                            "ended": "終了",
+                            "voicemail": "伝言あり"
+                        }
+                    }
+                }
+            },
+            "access": {
+                "name": "入退室",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "card": "カードで解錠",
+                            "password": "パスワードで解錠",
+                            "exit_button": "退出ボタン",
+                            "remote": "遠隔で解錠",
+                            "indoor_station": "室内機から解錠",
+                            "held_open": "開放保持",
+                            "forced_open": "こじ開け",
+                            "not_closed": "閉め忘れ",
+                            "open_too_long": "長時間開放",
+                            "tamper": "いたずら"
+                        }
+                    },
+                    "door": {
+                        "name": "ドア"
+                    }
+                }
+            }
+        },
+        "image": {
+            "visits_by_hour": {
+                "name": "時間帯別の来訪"
+            },
+            "visits_by_day": {
+                "name": "日別の来訪"
+            },
+            "motion_by_hour": {
+                "name": "時間帯別の動き"
+            },
+            "motion_by_day": {
+                "name": "日別の動き"
+            },
+            "screen_picture": {
+                "name": "表示中の画像"
+            }
+        },
+        "number": {
+            "microphone_volume": {
+                "name": "マイク音量"
+            },
+            "speaker_volume": {
+                "name": "スピーカー音量"
+            },
+            "talk_volume": {
+                "name": "通話音量"
+            },
+            "open_time": {
+                "name": "ドア開放時間"
+            },
+            "open_time_numbered": {
+                "name": "ドア{door}の開放時間"
+            },
+            "talk_time": {
+                "name": "最大通話時間"
+            },
+            "max_ring_time": {
+                "name": "最大呼び出し時間"
+            },
+            "message_time": {
+                "name": "最大伝言時間"
+            },
+            "voip_ring_time": {
+                "name": "SIP 呼び出し時間"
+            },
+            "motion_sensitivity": {
+                "name": "動体検知の感度"
+            },
+            "day_night_sensitivity": {
+                "name": "昼夜切替の感度"
+            },
+            "brightness": {
+                "name": "明るさ"
+            },
+            "contrast": {
+                "name": "コントラスト"
+            },
+            "saturation": {
+                "name": "彩度"
+            },
+            "sharpness": {
+                "name": "シャープネス"
+            },
+            "wdr_level": {
+                "name": "WDR レベル"
+            },
+            "screen_brightness": {
+                "name": "明るさ"
+            },
+            "call_button_number": {
+                "name": "呼び出しボタンの番号"
+            },
+            "call_button_number_numbered": {
+                "name": "呼び出しボタン{button}の番号"
+            },
+            "main_stream_keyframe_interval": {
+                "name": "メインストリームの I-frame 間隔",
+                "unit_of_measurement": "フレーム"
+            },
+            "sub_stream_keyframe_interval": {
+                "name": "サブストリームの I-frame 間隔",
+                "unit_of_measurement": "フレーム"
+            },
+            "main_stream_max_bitrate": {
+                "name": "メインストリームの最大ビットレート"
+            },
+            "sub_stream_max_bitrate": {
+                "name": "サブストリームの最大ビットレート"
+            }
+        },
+        "select": {
+            "day_night": {
+                "name": "昼夜モード",
+                "state": {
+                    "day": "昼",
+                    "night": "夜",
+                    "auto": "自動",
+                    "schedule": "スケジュール"
+                }
+            },
+            "wdr": {
+                "name": "WDR",
+                "state": {
+                    "close": "オフ",
+                    "open": "オン",
+                    "auto": "自動"
+                }
+            },
+            "blc_area": {
+                "name": "逆光補正エリア",
+                "state": {
+                    "up": "上",
+                    "down": "下",
+                    "left": "左",
+                    "right": "右",
+                    "center": "中央"
+                }
+            },
+            "power_line_frequency": {
+                "name": "電源周波数",
+                "state": {
+                    "50hz": "50 Hz",
+                    "60hz": "60 Hz"
+                }
+            },
+            "door_voice_prompt_type": {
+                "name": "ドアの音声ガイダンス",
+                "state": {
+                    "long": "長い",
+                    "short": "短い",
+                    "doorisopen": "「ドアが開いています」"
+                }
+            },
+            "home_screen": {
+                "name": "ホーム画面",
+                "state": {
+                    "dial": "ダイヤル",
+                    "contacts": "連絡先",
+                    "callbutton": "呼び出しボタン",
+                    "card": "カードをかざす"
+                }
+            },
+            "screen_theme": {
+                "name": "テーマ",
+                "state": {
+                    "dark": "ダーク",
+                    "light": "ライト"
+                }
+            },
+            "main_stream_video_codec": {
+                "name": "メインストリームの映像コーデック"
+            },
+            "main_stream_resolution": {
+                "name": "メインストリームの解像度"
+            },
+            "main_stream_frame_rate": {
+                "name": "メインストリームのフレームレート"
+            },
+            "main_stream_bitrate_control": {
+                "name": "メインストリームのビットレート制御",
+                "state": {
+                    "vbr": "可変",
+                    "cbr": "固定"
+                }
+            },
+            "main_stream_video_quality": {
+                "name": "メインストリームの画質",
+                "state": {
+                    "1": "最低",
+                    "20": "より低い",
+                    "40": "低い",
+                    "60": "中",
+                    "80": "より高い",
+                    "100": "最高"
+                }
+            },
+            "main_stream_audio_codec": {
+                "name": "メインストリームの音声コーデック"
+            },
+            "sub_stream_video_codec": {
+                "name": "サブストリームの映像コーデック"
+            },
+            "sub_stream_resolution": {
+                "name": "サブストリームの解像度"
+            },
+            "sub_stream_frame_rate": {
+                "name": "サブストリームのフレームレート"
+            },
+            "sub_stream_bitrate_control": {
+                "name": "サブストリームのビットレート制御",
+                "state": {
+                    "vbr": "可変",
+                    "cbr": "固定"
+                }
+            },
+            "sub_stream_video_quality": {
+                "name": "サブストリームの画質",
+                "state": {
+                    "1": "最低",
+                    "20": "より低い",
+                    "40": "低い",
+                    "60": "中",
+                    "80": "より高い",
+                    "100": "最高"
+                }
+            },
+            "sub_stream_audio_codec": {
+                "name": "サブストリームの音声コーデック"
+            },
+            "screen_picture": {
+                "name": "表示中の画像"
+            },
+            "button_backlight": {
+                "name": "ボタンのバックライト",
+                "state": {
+                    "on": "オン",
+                    "off": "オフ",
+                    "auto": "自動",
+                    "custom": "時間指定"
+                }
+            }
+        },
+        "sensor": {
+            "call": {
+                "name": "通話",
+                "state": {
+                    "idle": "待機中",
+                    "ringing": "呼び出し中",
+                    "answered": "通話中",
+                    "voicemail": "留守録中"
+                }
+            },
+            "visits": {
+                "name": "来訪"
+            },
+            "missed_visits": {
+                "name": "不在時の来訪"
+            },
+            "motion_events": {
+                "name": "動きの検知"
+            },
+            "output": {
+                "name": "出力 {output}",
+                "state": {
+                    "electric_lock": "電気錠",
+                    "doorbell": "ドアベル",
+                    "disabled": "無効",
+                    "other": "その他"
+                }
+            },
+            "input": {
+                "name": "入力 {input}",
+                "state": {
+                    "door_contact": "ドア接点",
+                    "exit_button": "退出ボタン",
+                    "disabled": "無効",
+                    "other": "その他"
+                }
+            },
+            "cpu_usage": {
+                "name": "CPU 使用率"
+            },
+            "video_sessions": {
+                "name": "映像セッション"
+            },
+            "clock_offset": {
+                "name": "時計のずれ"
+            },
+            "persons": {
+                "name": "人物"
+            },
+            "persons_capacity": {
+                "name": "人物の上限"
+            },
+            "cards": {
+                "name": "カード"
+            },
+            "cards_capacity": {
+                "name": "カードの上限"
+            },
+            "fingerprints": {
+                "name": "指紋"
+            },
+            "fingerprints_capacity": {
+                "name": "指紋の上限"
+            },
+            "access_log_entries": {
+                "name": "アクセスログ件数"
+            },
+            "access_log_capacity": {
+                "name": "アクセスログの上限"
+            },
+            "linked_door_stations_online": {
+                "name": "オンラインの連携ドアステーション"
+            },
+            "linked_door_stations_offline": {
+                "name": "オフラインの連携ドアステーション"
+            },
+            "linked_indoor_stations_online": {
+                "name": "オンラインの連携室内機"
+            },
+            "linked_indoor_stations_offline": {
+                "name": "オフラインの連携室内機"
+            },
+            "model": {
+                "name": "モデル"
+            },
+            "serial_number": {
+                "name": "シリアル番号"
+            },
+            "firmware": {
+                "name": "ファームウェア"
+            }
+        },
+        "switch": {
+            "door_voice_prompt": {
+                "name": "解錠時の音声ガイダンス"
+            },
+            "motion_detection": {
+                "name": "動体検知"
+            },
+            "blc": {
+                "name": "逆光補正"
+            },
+            "keypad_tone": {
+                "name": "キー操作音"
+            },
+            "screen_text_shown": {
+                "name": "テキストを表示"
+            },
+            "hold_open": {
+                "name": "ドアを開放保持"
+            },
+            "hold_open_numbered": {
+                "name": "ドア{door}を開放保持"
+            },
+            "date_overlay": {
+                "name": "映像に日付を表示"
+            },
+            "name_overlay": {
+                "name": "映像に名前を表示"
+            },
+            "do_not_disturb": {
+                "name": "おやすみモード"
+            }
+        },
+        "text": {
+            "screen_text": {
+                "name": "テキスト"
+            }
+        }
+    },
+    "exceptions": {
+        "answer_failed": {
+            "message": "通話に応答できませんでした: {error}"
+        },
+        "auth_failed": {
+            "message": "ドアステーションがアカウントを拒否しました: {error}"
+        },
+        "call_gone": {
+            "message": "通話は別の場所で応答されたか、すでに終了しています。"
+        },
+        "cannot_connect": {
+            "message": "ドアステーションが応答しませんでした: {error}"
+        },
+        "no_answered_call": {
+            "message": "通話中の呼び出しはありません。"
+        },
+        "no_ringing_call": {
+            "message": "呼び出し中の通話はありません。"
+        },
+        "no_sip": {
+            "message": "SIP サーバーが動作していません。"
+        },
+        "not_door_station": {
+            "message": "このアドレスのデバイスは、もうビデオドアステーションではありません。"
+        },
+        "open_door_failed": {
+            "message": "ドアステーションがドア{door}を開けませんでした: {error}"
+        },
+        "sip_port_in_use": {
+            "message": "SIP ポート {port} は使用中です（{error}）。別の SIP サーバー、または Voice over IP 統合がそこで待ち受けています。ドアステーションが Home Assistant を呼び出せるよう、それを停止してください。"
+        },
+        "wrong_device": {
+            "message": "{host} は現在別のドアステーションにつながっています。このドアステーションのアドレスでエントリーを再設定してください。"
+        },
+        "not_a_lock": {
+            "message": "ドア{door}は開きません。その出力は錠を制御していません（{use}）。ドアステーションの Web ページ（Access Control → I/O Settings）で Electric Lock に設定してください。"
+        },
+        "setting_failed": {
+            "message": "ドアステーションが変更を受け付けませんでした: {error}"
+        },
+        "screen_failed": {
+            "message": "タッチスクリーンが変更を受け付けませんでした: {error}"
+        },
+        "picture_refused": {
+            "message": "ドアステーションが画像を拒否しました（{error}）"
+        },
+        "no_screen": {
+            "message": "{name} にはタッチスクリーンがありません"
+        },
+        "screen_full": {
+            "message": "タッチスクリーンにはすでに上限の {max} 枚の画像があります。先に 1 枚削除してください"
+        },
+        "path_not_allowed": {
+            "message": "Home Assistant は {path} を読み取れません。そのフォルダーを allowlist_external_dirs に追加してください"
+        },
+        "picture_unreadable": {
+            "message": "{path} はタッチスクリーンで表示できる画像ではありません: {error}"
+        },
+        "no_ringback": {
+            "message": "{name} は呼び出し音を設定できません"
+        },
+        "ringback_failed": {
+            "message": "ドアステーションが呼び出し音を受け付けませんでした: {error}"
+        },
+        "sound_unreadable": {
+            "message": "{path} はドアステーションで再生できる音声ではありません: {error}"
+        },
+        "unknown_picture": {
+            "message": "タッチスクリーンに {picture} という名前の画像はありません"
+        },
+        "hold_door_failed": {
+            "message": "ドアステーションがドア{door}を変更できませんでした: {error}"
+        }
+    },
+    "issues": {
+        "door_unheard": {
+            "title": "{name} が Home Assistant を呼び出しません",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "{name} の VoIP 回線を Home Assistant に向ける",
+                        "description": "Home Assistant は 11 分以上 {name} の VoIP 回線から何も受信していないため、ボタンを押してもここは鳴りません。現在、回線は {now} に登録されています。\n\n**送信** を選択すると、1 番目の回線が `{address}`、ポート `{port}` に登録されるようになります。回線は有効になり、P2P はオフになります。番号、名前、パスワード、有効期限はそのままです（番号のない回線は `100` になります）。ドアステーションが登録されると、SIP 登録センサーがオンになります。\n\nドアステーションの各部屋は引き続き Number Settings からこの回線を呼び出し、音声もそのままです（G.711 のみ。README の Configuration を参照）。"
+                    }
+                },
+                "error": {
+                    "not_pointed": "ドアステーションが変更を受け付けませんでした。もう一度試すか、Web ページで回線を設定してください。"
+                },
+                "abort": {
+                    "already_pointed": "{name} の VoIP 回線はすでに `{address}`、ポート `{port}` に登録されており、P2P では呼び出しません。両者の間で UDP ポート {port} が開いていること、ドアステーションの Web ページで回線が登録済みになっていることを確認してください。",
+                    "no_voip_line": "{name} は標準の SIP に対応していません。そのファームウェアには、Home Assistant に向けられる VoIP 回線がありません。",
+                    "cannot_connect": "{name} が応答しませんでした。復帰してからもう一度お試しください。",
+                    "not_loaded": "ドアステーションがセットアップされていません。セットアップ後にもう一度お試しください。"
+                }
+            }
+        },
+        "phone_gone": {
+            "title": "{name} のモバイルアプリが Home Assistant から外れました",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "{name} から {phone} を削除",
+                        "description": "{name} の内線であるモバイルアプリ {phone} は、Home Assistant のデバイスではなくなりました（アプリが削除されたか、ログアウトしました）。そのため鳴らすことができません。\n\n**送信** を選択すると、{name} から削除します。アプリが戻ったら、**モバイルアプリを追加** でもう一度追加してください。"
+                    }
+                }
+            }
+        },
+        "aiortc_not_installed": {
+            "title": "{name} は aiortc なしで通話を処理しています",
+            "description": "{name} のオプションでは aiortc が選ばれていますが、Home Assistant がインストールできなかったため、当面は通話をデフォルトで処理しています。理由はログに記録されています。\n\nHome Assistant を再起動してもう一度試すか、{name} のオプション（統合ページの **設定**）でデフォルトを選んでください。そうすればこの問題は消えます。"
+        },
+        "clock_off": {
+            "title": "{name} の時計がずれています",
+            "description": "{name} の時計は Home Assistant の時計と {minutes} 分ずれています。ドアステーションはこの時計で、アクセスログ、スナップショット、映像に重ねる日付を記録します。\n\nWeb ページの時刻設定で、到達できるタイムサーバー（ルーター、または `pool.ntp.org`）から NTP で時刻を合わせ、お住まいのタイムゾーンを設定してください。時計が正しくなってから 5 分以内に、この問題は消えます。"
+        },
+        "voip_not_first": {
+            "title": "{name} が Home Assistant を呼び出すのが遅れます",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "{name} で Home Assistant を最初に呼び出す",
+                        "description": "{name} のボタンは優先順位に従って呼び出し先を呼び出しますが、Home Assistant を呼び出す VoIP 回線は最初の優先順位に入っていません。そのため、前の呼び出し先がタイムアウト（デフォルトは 60 秒）まで応答されなかった後にしか鳴らず、その間来訪者は待たされます。\n\n**送信** を選択すると、VoIP 回線を Call Priority の最初の優先順位に追加します。すでにそこにある呼び出し先は残り、Home Assistant と同時に鳴ります。タイムアウトはそのままです。"
+                    }
+                },
+                "error": {
+                    "not_changed": "ドアステーションが変更を受け付けませんでした。もう一度試すか、Web ページで Call Priority を変更してください。"
+                },
+                "abort": {
+                    "already_first": "{name} はすでに VoIP 回線を最初に呼び出しています。",
+                    "no_voip_priority": "{name} のどの優先順位も VoIP 回線を呼び出しません。Web ページで Call Priority に追加してください。",
+                    "cannot_connect": "{name} が応答しませんでした。復帰してからもう一度お試しください。",
+                    "not_loaded": "ドアステーションがセットアップされていません。セットアップ後にもう一度お試しください。"
+                }
+            }
+        }
+    },
+    "device": {
+        "touch_screen": {
+            "name": "{name} タッチスクリーン"
+        },
+        "phone": {
+            "name": "{name} の {phone}"
+        }
+    },
+    "services": {
+        "add_screen_picture": {
+            "name": "タッチスクリーンに画像を追加",
+            "description": "ドアステーションのタッチスクリーンに画像を送ります。画面が使われていない間に表示されます。画面に合う JPG に変換されます。",
+            "fields": {
+                "config_entry_id": {
+                    "name": "ドアステーション",
+                    "description": "画像を受け取るタッチスクリーンのドアステーション。"
+                },
+                "file": {
+                    "name": "ファイル",
+                    "description": "画像のパス。Home Assistant が読み取れるフォルダー（/config/www を含む allowlist_external_dirs）内にある必要があります。"
+                },
+                "name": {
+                    "name": "名前",
+                    "description": "画像を保存する名前（英字と数字）。省略するとファイル名になります。"
+                },
+                "show": {
+                    "name": "表示",
+                    "description": "画像をすぐに画面に表示します。"
+                }
+            }
+        },
+        "remove_screen_picture": {
+            "name": "タッチスクリーンから画像を削除",
+            "description": "ドアステーションのタッチスクリーンに保存されている画像を削除します。",
+            "fields": {
+                "config_entry_id": {
+                    "name": "ドアステーション",
+                    "description": "画像を保存しているタッチスクリーンのドアステーション。"
+                },
+                "picture": {
+                    "name": "画像",
+                    "description": "画像の名前。タッチスクリーンの「表示中の画像」に表示される名前です。"
+                }
+            }
+        },
+        "set_ringback_tone": {
+            "name": "呼び出し音を設定",
+            "description": "ドアステーションが鳴っている間に来訪者が聞く音を、標準の音の代わりに音声ファイルにします。ドアステーションが受け付ける WAV に変換され、サイズに収まるよう（約 50 秒）カットされます。",
+            "fields": {
+                "config_entry_id": {
+                    "name": "ドアステーション",
+                    "description": "呼び出し音を変更するドアステーション。"
+                },
+                "file": {
+                    "name": "ファイル",
+                    "description": "音声のパス（MP3、WAV、OGG など）。Home Assistant が読み取れるフォルダー（/config/www を含む allowlist_external_dirs）内にある必要があります。"
+                },
+                "name": {
+                    "name": "名前",
+                    "description": "呼び出し音を保存する名前（英字、数字、-、_）。省略するとファイル名になります。"
+                }
+            }
+        },
+        "remove_ringback_tone": {
+            "name": "呼び出し音を削除",
+            "description": "ドアステーションに設定した呼び出し音を削除し、標準の音に戻します。",
+            "fields": {
+                "config_entry_id": {
+                    "name": "ドアステーション",
+                    "description": "呼び出し音を削除するドアステーション。"
+                }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "通話と留守録",
+                "description": "このドアステーションの通話の音声と映像を何で受け取るか、そして留守録の設定です。デフォルトは Home Assistant に含まれているものを使います。aiortc を選ぶとインストールされます。変更は次の通話から反映され、通話中の通話はそのまま続きます。",
+                "data": {
+                    "rtp_parser": "通話の音声",
+                    "video_source": "通話の映像",
+                    "voicemail": "留守録",
+                    "voicemail_delay": "応答までの時間",
+                    "voicemail_tts": "あいさつの音声",
+                    "voicemail_greeting": "あいさつ"
+                },
+                "data_description": {
+                    "rtp_parser": "通話中に玄関の音声パケットを読み取るもの。",
+                    "video_source": "カードが応答時に映像を求めたとき（`video: sip`）、通話の玄関映像を受け取るもの。",
+                    "voicemail": "誰も応答しなかった呼び出しに Home Assistant が応答し、あいさつを流してトーンを鳴らし、来訪者の伝言（最大 30 秒）をメディアに録音して 8 週間保存します。お住まいの地域では、来訪者の録音に本人の同意が必要な場合があります。README を参照してください。",
+                    "voicemail_delay": "Home Assistant が応答するまでにドアが鳴る秒数。ドアステーションの SIP 呼び出し時間より短くしてください。それを過ぎるとドアステーションは呼び出しをやめます。",
+                    "voicemail_tts": "あいさつを読み上げる音声合成エンティティ。",
+                    "voicemail_greeting": "トーンの前に来訪者が聞く内容。空欄にするとトーンのみです。"
+                }
+            }
+        },
+        "error": {
+            "aiortc_not_installed": "Home Assistant は aiortc をインストールできませんでした（理由はログを参照）。デフォルトのままにしてください。",
+            "voicemail_needs_tts": "あいさつを読み上げる音声を選んでください。",
+            "voicemail_delay_too_long": "留守録は、ドアステーションが Home Assistant の呼び出しをやめる {ring_time} 秒後（SIP 呼び出し時間）より、少なくとも {margin} 秒前に応答する必要があります。待ち時間を短くするか、SIP 呼び出し時間を長くしてください。"
+        }
+    },
+    "selector": {
+        "rtp_parser": {
+            "options": {
+                "stdlib": "Python の標準ライブラリ（デフォルト）",
+                "aiortc": "aiortc"
+            }
+        },
+        "video_source": {
+            "options": {
+                "pyav": "PyAV（デフォルト）",
+                "aiortc": "aiortc"
+            }
+        }
+    }
+}

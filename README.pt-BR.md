@@ -16,7 +16,7 @@
   <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/LICENSE"><img alt="Licença" src="https://img.shields.io/github/license/webysther/ha-hikvision-virtual-indoor-station?color=41BDF5"></a>
 </p>
 
-<p align="center"><a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.md">English</a> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.it.md">Italiano</a> · <b>Português (Brasil)</b></p>
+<p align="center"><a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.md">English</a> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.zh-CN.md">中文</a> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.es.md">Español</a> · <b>Português (Brasil)</b> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.fr.md">Français</a> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.ar.md">العربية</a> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.ru.md">Русский</a> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.de.md">Deutsch</a> · <a href="https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/README.it.md">Italiano</a></p>
 
 Faça do Home Assistant o monitor interno do seu porteiro eletrônico Hikvision. O
 botão do porteiro toca no Home Assistant, nos seus dashboards e celulares: você
@@ -378,7 +378,7 @@ nas opções do porteiro (**Configurar**):
 | Saudação | O que o visitante ouve antes do bipe. Vazia: só o bipe |
 
 O recado, de no máximo 30 segundos, é um WAV na mídia do Home Assistant
-(**Mídia** > **Minha mídia** > `hikvision_virtual_indoor_station` > `voicemail`,
+(**Mídia** > **My media** > `hikvision_virtual_indoor_station` > `voicemail`,
 com o nome de quando foi gravado), guardado por 8 semanas como as visitas e
 depois apagado. A campainha o informa com o evento `voicemail`, cujo `recording`
 é o id da fonte de mídia do recado (`media-source://media_source/local/...`,
@@ -386,6 +386,20 @@ que um media player toca); os celulares recebem uma notificação que abre a
 mídia. Enquanto a caixa postal segura a chamada, o sensor Call fica em
 `voicemail`, e a visita é contada como um recado deixado (um visitante que vai
 embora antes do bipe é uma chamada perdida).
+
+O Home Assistant precisa poder escrever na pasta de mídia dele. Num contêiner
+(Docker) essa pasta é `/media` por padrão, onde o Home Assistant pode não ter
+permissão de escrever e que um contêiner novo recomeça vazia: crie uma pasta
+`media` na pasta da configuração e aponte o Home Assistant para ela, depois
+reinicie:
+
+```yaml
+homeassistant:
+  media_dirs:
+    local: /config/media
+```
+
+Quando o recado não pode ser gravado, o log diz por quê, e ele se perde.
 
 Atender de um card enquanto isso (Atender, ou Aperte para falar depois de
 entrar) assume a chamada: a saudação ou a gravação para, e nada é guardado. Uma
@@ -561,11 +575,6 @@ Como cada parte do porteiro chega ao Home Assistant:
   usage** vem desativado: ative-o para acompanhar, veja a tabela abaixo). Transmita
   de menos lugares, ou toque a câmera **Fluxo secundário** (ative-a antes): uma
   imagem menor, mais leve para o porteiro e para o celular.
-- **O sensor Motion fica indisponível.** O porteiro dá o seu fluxo de alarmes a um
-  cliente por vez, e outro sistema o segura: um gravador, ou outra integração. O
-  Synology Surveillance Station pode segurá-lo enquanto a câmera do porteiro
-  estiver ativada nele, mesmo com a detecção de movimento desligada; nesse caso,
-  desative a câmera lá, ou pare de pegar os eventos do porteiro no outro sistema.
 - **Para ver o que o card faz.** Abra o console do navegador (no computador, F12;
   no celular, pela depuração remota) e filtre por `hikvision-indoor-station`. O
   card conta ali, uma linha por mudança: como toca o vídeo e por quê (WebCodecs

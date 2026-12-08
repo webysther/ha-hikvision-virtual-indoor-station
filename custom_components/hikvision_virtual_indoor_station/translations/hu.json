@@ -1,0 +1,790 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "Kaputelefon hozzáadása",
+                "description": "A kaputelefon címe és egy fiókja (az admin fiók is megfelel). Ezután irányítsa a VoIP-vonalát a Home Assistantra a README leírása szerint, hogy a gombja ide hívjon.",
+                "data": {
+                    "host": "Gazdagép",
+                    "username": "Felhasználónév",
+                    "password": "Jelszó"
+                },
+                "data_description": {
+                    "host": "A kaputelefon IP-címe vagy neve a hálózaton.",
+                    "username": "Egy fiók a kaputelefon weboldalán.",
+                    "password": "A fiók jelszava."
+                }
+            },
+            "reauth_confirm": {
+                "title": "Bejelentkezés újra a kaputelefonra",
+                "description": "A(z) {host} címen lévő kaputelefon elutasította a tárolt fiókot.",
+                "data": {
+                    "username": "Felhasználónév",
+                    "password": "Jelszó"
+                },
+                "data_description": {
+                    "username": "Egy fiók a kaputelefon weboldalán.",
+                    "password": "A fiók új jelszava."
+                }
+            },
+            "reconfigure": {
+                "title": "Kaputelefon módosítása",
+                "description": "A kaputelefon új címe vagy fiókja. Ugyanannak a kaputelefonnak kell lennie.",
+                "data": {
+                    "host": "Gazdagép",
+                    "username": "Felhasználónév",
+                    "password": "Jelszó"
+                },
+                "data_description": {
+                    "host": "A kaputelefon IP-címe vagy neve a hálózaton.",
+                    "username": "Egy fiók a kaputelefon weboldalán.",
+                    "password": "A fiók jelszava."
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "A kaputelefon nem válaszolt. Ellenőrizze a címét, és hogy a Home Assistant eléri-e.",
+            "invalid_auth": "A kaputelefon elutasította a felhasználónevet vagy a jelszót.",
+            "locked_out": "A kaputelefon sikertelen bejelentkezések után zárolta a fiókot. Várja meg a feloldást, és próbálja újra.",
+            "not_door_station": "Ez az eszköz válaszol, de nem videó kaputelefon.",
+            "not_isapi": "Ez az eszköz nem támogatja a Hikvision ISAPI-t.",
+            "unknown": "Váratlan hiba."
+        },
+        "abort": {
+            "already_configured": "Ez a kaputelefon már hozzá van adva.",
+            "reauth_successful": "Sikeres újbóli bejelentkezés.",
+            "wrong_device": "Ez egy másik kaputelefon, nem az, amelyikhez ez a bejegyzés tartozik.",
+            "reconfigure_successful": "A kaputelefon módosítva."
+        }
+    },
+    "config_subentries": {
+        "extension": {
+            "entry_type": "Mobilalkalmazás",
+            "initiate_flow": {
+                "user": "Mobilalkalmazás hozzáadása",
+                "reconfigure": "Mobilalkalmazás módosítása"
+            },
+            "step": {
+                "user": {
+                    "title": "Mobilalkalmazás hozzáadása",
+                    "description": "A Home Assistant alkalmazással (Mobile App) rendelkező eszköz csörög, amikor a kaputelefon csenget: az értesítése megmutatja az ajtót, és onnan fogadhatja, elutasíthatja a hívást vagy kinyithatja az ajtót.",
+                    "data": {
+                        "device_id": "Mobilalkalmazás",
+                        "do_not_disturb": "Ne zavarjanak",
+                        "open_door": "Ajtót nyithat"
+                    },
+                    "data_description": {
+                        "device_id": "Egy eszköz a Home Assistant alkalmazással (Mobile App).",
+                        "do_not_disturb": "A mobilalkalmazás nem kap értesítést, amikor ez a kaputelefon csenget.",
+                        "open_door": "Az értesítésben van egy gomb, amely kinyitja az ajtót."
+                    }
+                },
+                "reconfigure": {
+                    "title": "Mobilalkalmazás módosítása",
+                    "description": "Mit tegyen ez a mobilalkalmazás, amikor a kaputelefon csenget.",
+                    "data": {
+                        "do_not_disturb": "Ne zavarjanak",
+                        "open_door": "Ajtót nyithat"
+                    },
+                    "data_description": {
+                        "do_not_disturb": "A mobilalkalmazás nem kap értesítést, amikor ez a kaputelefon csenget.",
+                        "open_door": "Az értesítésben van egy gomb, amely kinyitja az ajtót."
+                    }
+                }
+            },
+            "abort": {
+                "already_configured": "Ez a mobilalkalmazás már csörög ezzel a kaputelefonnal.",
+                "reconfigure_successful": "A mobilalkalmazás módosítva."
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "sip_registered": {
+                "name": "VoIP"
+            },
+            "motion": {
+                "name": "Mozgás"
+            },
+            "wired_network": {
+                "name": "Vezetékes hálózat"
+            },
+            "hik_connect": {
+                "name": "Hik-Connect"
+            }
+        },
+        "button": {
+            "open_door": {
+                "name": "Ajtó nyitása"
+            },
+            "open_door_numbered": {
+                "name": "Ajtó {door} nyitása"
+            },
+            "answer": {
+                "name": "Fogadás"
+            },
+            "hang_up": {
+                "name": "Bontás"
+            },
+            "reject": {
+                "name": "Elutasítás"
+            }
+        },
+        "camera": {
+            "main_stream": {
+                "name": "Fő stream"
+            },
+            "sub_stream": {
+                "name": "Mellék stream"
+            },
+            "third_stream": {
+                "name": "Harmadik stream"
+            },
+            "stream": {
+                "name": "Stream {stream}"
+            }
+        },
+        "event": {
+            "doorbell": {
+                "name": "Csengő",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "ring": "Cseng",
+                            "answered": "Fogadva",
+                            "rejected": "Elutasítva",
+                            "missed": "Nem fogadott",
+                            "ended": "Befejezve",
+                            "voicemail": "Üzenet hagyva"
+                        }
+                    }
+                }
+            },
+            "access": {
+                "name": "Belépés",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "card": "Kártyával nyitva",
+                            "password": "Jelszóval nyitva",
+                            "exit_button": "Kilépőgomb",
+                            "remote": "Távolról nyitva",
+                            "indoor_station": "Beltéri egységről nyitva",
+                            "held_open": "Nyitva tartva",
+                            "forced_open": "Erőszakkal nyitva",
+                            "not_closed": "Nincs bezárva",
+                            "open_too_long": "Túl sokáig nyitva",
+                            "tamper": "Szabotázs"
+                        }
+                    },
+                    "door": {
+                        "name": "Ajtó"
+                    }
+                }
+            }
+        },
+        "image": {
+            "visits_by_hour": {
+                "name": "Látogatások óránként"
+            },
+            "visits_by_day": {
+                "name": "Látogatások naponként"
+            },
+            "motion_by_hour": {
+                "name": "Mozgás óránként"
+            },
+            "motion_by_day": {
+                "name": "Mozgás naponként"
+            },
+            "screen_picture": {
+                "name": "Megjelenített kép"
+            }
+        },
+        "number": {
+            "microphone_volume": {
+                "name": "Mikrofon hangereje"
+            },
+            "speaker_volume": {
+                "name": "Hangszóró hangereje"
+            },
+            "talk_volume": {
+                "name": "Hívás hangereje"
+            },
+            "open_time": {
+                "name": "Ajtónyitási idő"
+            },
+            "open_time_numbered": {
+                "name": "Ajtó {door} nyitási ideje"
+            },
+            "talk_time": {
+                "name": "Hívás maximális hossza"
+            },
+            "max_ring_time": {
+                "name": "Csengetés maximális hossza"
+            },
+            "message_time": {
+                "name": "Üzenet maximális hossza"
+            },
+            "voip_ring_time": {
+                "name": "SIP-csengetés hossza"
+            },
+            "motion_sensitivity": {
+                "name": "Mozgásérzékenység"
+            },
+            "day_night_sensitivity": {
+                "name": "Nappali/éjszakai érzékenység"
+            },
+            "brightness": {
+                "name": "Fényerő"
+            },
+            "contrast": {
+                "name": "Kontraszt"
+            },
+            "saturation": {
+                "name": "Telítettség"
+            },
+            "sharpness": {
+                "name": "Élesség"
+            },
+            "wdr_level": {
+                "name": "WDR-szint"
+            },
+            "screen_brightness": {
+                "name": "Fényerő"
+            },
+            "call_button_number": {
+                "name": "Hívógomb száma"
+            },
+            "call_button_number_numbered": {
+                "name": "Hívógomb {button} száma"
+            },
+            "main_stream_keyframe_interval": {
+                "name": "Fő stream I-frame intervalluma",
+                "unit_of_measurement": "képkocka"
+            },
+            "sub_stream_keyframe_interval": {
+                "name": "Mellék stream I-frame intervalluma",
+                "unit_of_measurement": "képkocka"
+            },
+            "main_stream_max_bitrate": {
+                "name": "Fő stream maximális bitrátája"
+            },
+            "sub_stream_max_bitrate": {
+                "name": "Mellék stream maximális bitrátája"
+            }
+        },
+        "select": {
+            "day_night": {
+                "name": "Nappali/éjszakai mód",
+                "state": {
+                    "day": "Nappali",
+                    "night": "Éjszakai",
+                    "auto": "Automatikus",
+                    "schedule": "Ütemezés"
+                }
+            },
+            "wdr": {
+                "name": "WDR",
+                "state": {
+                    "close": "Ki",
+                    "open": "Be",
+                    "auto": "Automatikus"
+                }
+            },
+            "blc_area": {
+                "name": "Ellenfény-kompenzáció területe",
+                "state": {
+                    "up": "Fent",
+                    "down": "Lent",
+                    "left": "Balra",
+                    "right": "Jobbra",
+                    "center": "Középen"
+                }
+            },
+            "power_line_frequency": {
+                "name": "Hálózati frekvencia",
+                "state": {
+                    "50hz": "50 Hz",
+                    "60hz": "60 Hz"
+                }
+            },
+            "door_voice_prompt_type": {
+                "name": "Ajtó hangüzenete",
+                "state": {
+                    "long": "Hosszú",
+                    "short": "Rövid",
+                    "doorisopen": "Az ajtó nyitva"
+                }
+            },
+            "home_screen": {
+                "name": "Kezdőlap",
+                "state": {
+                    "dial": "Tárcsázás",
+                    "contacts": "Névjegyek",
+                    "callbutton": "Hívógomb",
+                    "card": "Kártyaolvasás"
+                }
+            },
+            "screen_theme": {
+                "name": "Téma",
+                "state": {
+                    "dark": "Sötét",
+                    "light": "Világos"
+                }
+            },
+            "main_stream_video_codec": {
+                "name": "Fő stream videokodekje"
+            },
+            "main_stream_resolution": {
+                "name": "Fő stream felbontása"
+            },
+            "main_stream_frame_rate": {
+                "name": "Fő stream képkockasebessége"
+            },
+            "main_stream_bitrate_control": {
+                "name": "Fő stream bitrátaszabályozása",
+                "state": {
+                    "vbr": "Változó",
+                    "cbr": "Állandó"
+                }
+            },
+            "main_stream_video_quality": {
+                "name": "Fő stream videominősége",
+                "state": {
+                    "1": "Legalacsonyabb",
+                    "20": "Alacsonyabb",
+                    "40": "Alacsony",
+                    "60": "Közepes",
+                    "80": "Magasabb",
+                    "100": "Legmagasabb"
+                }
+            },
+            "main_stream_audio_codec": {
+                "name": "Fő stream hangkodekje"
+            },
+            "sub_stream_video_codec": {
+                "name": "Mellék stream videokodekje"
+            },
+            "sub_stream_resolution": {
+                "name": "Mellék stream felbontása"
+            },
+            "sub_stream_frame_rate": {
+                "name": "Mellék stream képkockasebessége"
+            },
+            "sub_stream_bitrate_control": {
+                "name": "Mellék stream bitrátaszabályozása",
+                "state": {
+                    "vbr": "Változó",
+                    "cbr": "Állandó"
+                }
+            },
+            "sub_stream_video_quality": {
+                "name": "Mellék stream videominősége",
+                "state": {
+                    "1": "Legalacsonyabb",
+                    "20": "Alacsonyabb",
+                    "40": "Alacsony",
+                    "60": "Közepes",
+                    "80": "Magasabb",
+                    "100": "Legmagasabb"
+                }
+            },
+            "sub_stream_audio_codec": {
+                "name": "Mellék stream hangkodekje"
+            },
+            "screen_picture": {
+                "name": "Megjelenített kép"
+            },
+            "button_backlight": {
+                "name": "Gombok háttérvilágítása",
+                "state": {
+                    "on": "Be",
+                    "off": "Ki",
+                    "auto": "Automatikus",
+                    "custom": "Egyéni időszak"
+                }
+            }
+        },
+        "sensor": {
+            "call": {
+                "name": "Hívás",
+                "state": {
+                    "idle": "Tétlen",
+                    "ringing": "Cseng",
+                    "answered": "Fogadva",
+                    "voicemail": "Hangposta"
+                }
+            },
+            "visits": {
+                "name": "Látogatások"
+            },
+            "missed_visits": {
+                "name": "Nem fogadott látogatások"
+            },
+            "motion_events": {
+                "name": "Mozgásesemények"
+            },
+            "output": {
+                "name": "Kimenet {output}",
+                "state": {
+                    "electric_lock": "Elektromos zár",
+                    "doorbell": "Csengő",
+                    "disabled": "Letiltva",
+                    "other": "Egyéb"
+                }
+            },
+            "input": {
+                "name": "Bemenet {input}",
+                "state": {
+                    "door_contact": "Ajtónyitás-érzékelő",
+                    "exit_button": "Kilépőgomb",
+                    "disabled": "Letiltva",
+                    "other": "Egyéb"
+                }
+            },
+            "cpu_usage": {
+                "name": "CPU-használat"
+            },
+            "video_sessions": {
+                "name": "Videomunkamenetek"
+            },
+            "clock_offset": {
+                "name": "Óraeltérés"
+            },
+            "persons": {
+                "name": "Személyek"
+            },
+            "persons_capacity": {
+                "name": "Személykapacitás"
+            },
+            "cards": {
+                "name": "Kártyák"
+            },
+            "cards_capacity": {
+                "name": "Kártyakapacitás"
+            },
+            "fingerprints": {
+                "name": "Ujjlenyomatok"
+            },
+            "fingerprints_capacity": {
+                "name": "Ujjlenyomat-kapacitás"
+            },
+            "access_log_entries": {
+                "name": "Belépési napló bejegyzései"
+            },
+            "access_log_capacity": {
+                "name": "Belépési napló kapacitása"
+            },
+            "linked_door_stations_online": {
+                "name": "Csatolt kaputelefonok online"
+            },
+            "linked_door_stations_offline": {
+                "name": "Csatolt kaputelefonok offline"
+            },
+            "linked_indoor_stations_online": {
+                "name": "Csatolt beltéri egységek online"
+            },
+            "linked_indoor_stations_offline": {
+                "name": "Csatolt beltéri egységek offline"
+            },
+            "model": {
+                "name": "Modell"
+            },
+            "serial_number": {
+                "name": "Sorozatszám"
+            },
+            "firmware": {
+                "name": "Firmware"
+            }
+        },
+        "switch": {
+            "door_voice_prompt": {
+                "name": "Hangüzenet ajtónyitáskor"
+            },
+            "motion_detection": {
+                "name": "Mozgásérzékelés"
+            },
+            "blc": {
+                "name": "Ellenfény-kompenzáció"
+            },
+            "keypad_tone": {
+                "name": "Billentyűhang"
+            },
+            "screen_text_shown": {
+                "name": "Szöveg megjelenítése"
+            },
+            "hold_open": {
+                "name": "Ajtó nyitva tartása"
+            },
+            "hold_open_numbered": {
+                "name": "Ajtó {door} nyitva tartása"
+            },
+            "date_overlay": {
+                "name": "Dátum a videón"
+            },
+            "name_overlay": {
+                "name": "Név a videón"
+            },
+            "do_not_disturb": {
+                "name": "Ne zavarjanak"
+            }
+        },
+        "text": {
+            "screen_text": {
+                "name": "Szöveg"
+            }
+        }
+    },
+    "exceptions": {
+        "answer_failed": {
+            "message": "A hívást nem sikerült fogadni: {error}"
+        },
+        "auth_failed": {
+            "message": "A kaputelefon elutasította a fiókot: {error}"
+        },
+        "call_gone": {
+            "message": "A hívást máshol fogadták, vagy már véget ért."
+        },
+        "cannot_connect": {
+            "message": "A kaputelefon nem válaszolt: {error}"
+        },
+        "no_answered_call": {
+            "message": "Nincs folyamatban lévő hívás."
+        },
+        "no_ringing_call": {
+            "message": "Nincs csengő hívás."
+        },
+        "no_sip": {
+            "message": "A SIP-szerver nem fut."
+        },
+        "not_door_station": {
+            "message": "Az ezen a címen lévő eszköz már nem videó kaputelefon."
+        },
+        "open_door_failed": {
+            "message": "A kaputelefon nem nyitotta ki a(z) {door}. ajtót: {error}"
+        },
+        "sip_port_in_use": {
+            "message": "A(z) {port} SIP-port foglalt ({error}). Egy másik SIP-szerver vagy a Voice over IP integráció figyel rajta: állítsa le, hogy a kaputelefonok hívhassák a Home Assistantot."
+        },
+        "wrong_device": {
+            "message": "A(z) {host} címen most egy másik kaputelefon érhető el: konfigurálja újra a bejegyzést ennek a kaputelefonnak a címével."
+        },
+        "not_a_lock": {
+            "message": "A(z) {door}. ajtó nem nyílik: a kimenete nem vezérel zárat ({use}). Állítsa Electric Lock értékre a kaputelefon weboldalán (Access Control → I/O Settings)."
+        },
+        "setting_failed": {
+            "message": "A kaputelefon nem fogadta el a módosítást: {error}"
+        },
+        "screen_failed": {
+            "message": "Az érintőképernyő nem fogadta el a módosítást: {error}"
+        },
+        "picture_refused": {
+            "message": "A kaputelefon elutasította a képet ({error})"
+        },
+        "no_screen": {
+            "message": "A(z) {name} eszköznek nincs érintőképernyője"
+        },
+        "screen_full": {
+            "message": "Az érintőképernyőn már {max} kép van, ennél többet nem tárol: előbb töröljön egyet"
+        },
+        "path_not_allowed": {
+            "message": "A Home Assistant nem olvashatja ezt: {path}. Adja hozzá a mappáját az allowlist_external_dirs beállításhoz"
+        },
+        "picture_unreadable": {
+            "message": "{path} nem olyan kép, amelyet az érintőképernyő meg tud jeleníteni: {error}"
+        },
+        "no_ringback": {
+            "message": "A(z) {name} nem támogat visszacsengetési hangot"
+        },
+        "ringback_failed": {
+            "message": "A kaputelefon nem fogadta el a visszacsengetési hangot: {error}"
+        },
+        "sound_unreadable": {
+            "message": "{path} nem olyan hang, amelyet a kaputelefon le tud játszani: {error}"
+        },
+        "unknown_picture": {
+            "message": "Az érintőképernyőn nincs {picture} nevű kép"
+        },
+        "hold_door_failed": {
+            "message": "A kaputelefon nem módosította a(z) {door}. ajtót: {error}"
+        }
+    },
+    "issues": {
+        "door_unheard": {
+            "title": "A(z) {name} nem hívja a Home Assistantot",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "A(z) {name} VoIP-vonalának irányítása a Home Assistantra",
+                        "description": "A Home Assistant több mint 11 perce nem hallotta a(z) {name} VoIP-vonalát, ezért a gombja itt nem csenget. A vonal most ide regisztrál: {now}.\n\nVálassza a **Mehet** gombot, hogy az első vonala a(z) `{address}` címre, `{port}` portra regisztráljon: a vonal bekapcsol, a P2P kikapcsol. A száma, neve, jelszava és lejárata változatlan marad (a szám nélküli vonal a `100`-at kapja). A SIP-regisztráció érzékelő bekapcsol, amint a kaputelefon regisztrált.\n\nA kaputelefon szobái továbbra is a Number Settings beállításon keresztül hívják a vonalat, és a hangja változatlan marad: csak G.711 (lásd a README Configuration részét)."
+                    }
+                },
+                "error": {
+                    "not_pointed": "A kaputelefon nem fogadta el a módosítást. Próbálja újra, vagy állítsa be a vonalat a weboldalán."
+                },
+                "abort": {
+                    "already_pointed": "A(z) {name} VoIP-vonala már a(z) `{address}` címre, `{port}` portra regisztrál, és nem P2P-n hív. Ellenőrizze, hogy a(z) {port} UDP-port nyitva van-e közöttük, és hogy a vonal regisztrálva van-e a kaputelefon weboldalán.",
+                    "no_voip_line": "A(z) {name} nem támogatja a szabványos SIP-et: a firmware-ében nincs VoIP-vonal, amelyet a Home Assistantra lehetne irányítani.",
+                    "cannot_connect": "A(z) {name} nem válaszolt. Próbálja újra, ha ismét elérhető.",
+                    "not_loaded": "A kaputelefon nincs beállítva. Próbálja újra, ha már be van."
+                }
+            }
+        },
+        "phone_gone": {
+            "title": "A(z) {name} egyik mobilalkalmazása elhagyta a Home Assistantot",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "{phone} eltávolítása innen: {name}",
+                        "description": "A(z) {phone} mobilalkalmazás, a(z) {name} egyik mellékállomása, már nem a Home Assistant eszköze (az alkalmazást eltávolították vagy kijelentkezett), ezért nem tud csörögni.\n\nVálassza a **Mehet** gombot az eltávolításához innen: {name}. Ha az alkalmazás visszatér, adja hozzá újra a **Mobilalkalmazás hozzáadása** gombbal."
+                    }
+                }
+            }
+        },
+        "aiortc_not_installed": {
+            "title": "A(z) {name} aiortc nélkül olvassa a hívásait",
+            "description": "A(z) {name} beállításai az aiortc-t választják, amelyet a Home Assistant nem tudott telepíteni, ezért a hívásait addig az alapértelmezésekkel olvassa. Az okot a naplója tartalmazza.\n\nIndítsa újra a Home Assistantot az újrapróbáláshoz, vagy válassza az alapértelmezéseket a(z) {name} beállításaiban (**Konfigurálás** az integráció oldalán); ez a probléma ezután eltűnik."
+        },
+        "clock_off": {
+            "title": "A(z) {name} órája rosszul jár",
+            "description": "A(z) {name} órája {minutes} perccel eltér a Home Assistant órájától. A kaputelefon ezzel látja el időbélyeggel a belépési naplóját, a pillanatképeit és a videóra írt dátumot.\n\nA weboldalán, az időbeállításokban, állítsa be NTP-szinkronizálásra egy általa elérhető időszerverrel (az útválasztója vagy `pool.ntp.org`), az Ön időzónájában. A probléma az óra helyreállása után 5 percen belül eltűnik."
+        },
+        "voip_not_first": {
+            "title": "A(z) {name} későn csengeti a Home Assistantot",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "A Home Assistant csengetése elsőként a(z) {name} eszközön",
+                        "description": "A(z) {name} gombja prioritás szerint hívja a célpontjait, és a VoIP-vonala, amely a Home Assistantot csengeti, nincs az elsőben: csak akkor csenget, ha az előtte lévő célpontok az időkorlátjukig (alapértelmezés szerint 60 másodperc) nem válaszoltak, miközben a látogató vár.\n\nVálassza a **Mehet** gombot, hogy a VoIP-vonal a Call Priority első prioritásába kerüljön. Az ott lévő célpontok maradnak, és a Home Assistanttal együtt csengetnek; az időkorlátok változatlanok maradnak."
+                    }
+                },
+                "error": {
+                    "not_changed": "A kaputelefon nem fogadta el a módosítást. Próbálja újra, vagy módosítsa a Call Priority beállítást a weboldalán."
+                },
+                "abort": {
+                    "already_first": "A(z) {name} már elsőként csengeti a VoIP-vonalát.",
+                    "no_voip_priority": "A(z) {name} egyik prioritása sem hívja a VoIP-vonalát: adja hozzá a Call Priority beállításhoz a weboldalán.",
+                    "cannot_connect": "A(z) {name} nem válaszolt. Próbálja újra, ha ismét elérhető.",
+                    "not_loaded": "A kaputelefon nincs beállítva. Próbálja újra, ha már be van."
+                }
+            }
+        }
+    },
+    "device": {
+        "touch_screen": {
+            "name": "{name} érintőképernyője"
+        },
+        "phone": {
+            "name": "{phone} – {name}"
+        }
+    },
+    "services": {
+        "add_screen_picture": {
+            "name": "Kép hozzáadása az érintőképernyőhöz",
+            "description": "Képet küld egy kaputelefon érintőképernyőjére, amely akkor jeleníti meg, amikor senki sem használja a képernyőt. A kép a képernyőhöz illő JPG-vé alakul.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Kaputelefon",
+                    "description": "A kaputelefon, amelynek érintőképernyője megkapja a képet."
+                },
+                "file": {
+                    "name": "Fájl",
+                    "description": "A kép elérési útja egy olyan mappában, amelyet a Home Assistant olvashat (allowlist_external_dirs, amely tartalmazza a /config/www mappát)."
+                },
+                "name": {
+                    "name": "Név",
+                    "description": "A név, amelyen a kép tárolódik, betűkből és számjegyekből. Ha üres, a fájl neve."
+                },
+                "show": {
+                    "name": "Megjelenítés",
+                    "description": "A kép azonnali megjelenítése a képernyőn."
+                }
+            }
+        },
+        "remove_screen_picture": {
+            "name": "Kép eltávolítása az érintőképernyőről",
+            "description": "Töröl egy képet, amelyet egy kaputelefon érintőképernyője tárol.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Kaputelefon",
+                    "description": "A kaputelefon, amelynek érintőképernyője a képet tárolja."
+                },
+                "picture": {
+                    "name": "Kép",
+                    "description": "A kép neve, ahogy az érintőképernyő Megjelenített kép listája mutatja."
+                }
+            }
+        },
+        "set_ringback_tone": {
+            "name": "Visszacsengetési hang beállítása",
+            "description": "Egy hangfájlt tesz meg annak, amit a látogatók hallanak, amíg a kaputelefon csenget, a saját hangja helyett. A hang a kaputelefon által elfogadott WAV-vá alakul, a méretkorlátjára vágva (kb. 50 másodperc).",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Kaputelefon",
+                    "description": "A kaputelefon, amelynek visszacsengetési hangja megváltozik."
+                },
+                "file": {
+                    "name": "Fájl",
+                    "description": "A hang elérési útja (MP3, WAV, OGG...) egy olyan mappában, amelyet a Home Assistant olvashat (allowlist_external_dirs, amely tartalmazza a /config/www mappát)."
+                },
+                "name": {
+                    "name": "Név",
+                    "description": "A név, amelyen a hang tárolódik, betűkből, számjegyekből, - és _ jelekből. Ha üres, a fájl neve."
+                }
+            }
+        },
+        "remove_ringback_tone": {
+            "name": "Visszacsengetési hang eltávolítása",
+            "description": "Eltávolítja a kaputelefonon beállított visszacsengetési hangot: ismét a saját hangjával csenget.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Kaputelefon",
+                    "description": "A kaputelefon, amelynek visszacsengetési hangja törlődik."
+                }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Hívások és hangposta",
+                "description": "Mi olvassa a kaputelefon hívásainak hangját és videóját, valamint a hangposta. Az alapértelmezések azt használják, ami a Home Assistantban megvan; az aiortc választása telepíti azt. A módosítás a következő hívástól érvényes: a folyamatban lévő hívás folytatódik.",
+                "data": {
+                    "rtp_parser": "Hívás hangja",
+                    "video_source": "Hívás videója",
+                    "voicemail": "Hangposta",
+                    "voicemail_delay": "Fogadás ennyi idő után",
+                    "voicemail_tts": "Az üdvözlés hangja",
+                    "voicemail_greeting": "Üdvözlés"
+                },
+                "data_description": {
+                    "rtp_parser": "Mi olvassa az ajtó hangjának csomagjait hívás közben.",
+                    "video_source": "Mi fogadja az ajtó videóját hívás közben, ha egy kártya fogadáskor kéri (`video: sip`).",
+                    "voicemail": "A Home Assistant fogadja a csengetést, amelyre senki sem válaszolt, elmondja az üdvözlést, lejátszik egy hangjelzést, és rögzíti a látogató üzenetét (legfeljebb 30 mp) a Média mappába, ahol 8 hétig megmarad. A látogatók rögzítéséhez a lakóhelyén szükség lehet a beleegyezésükre: lásd a README-t.",
+                    "voicemail_delay": "Hány másodpercig csenget az ajtó, mielőtt a Home Assistant fogadja: kevesebb, mint a kaputelefon SIP-csengetési ideje, amely után feladja.",
+                    "voicemail_tts": "A szövegfelolvasó entitás, amely elmondja az üdvözlést.",
+                    "voicemail_greeting": "Amit a látogató a hangjelzés előtt hall. Üresen: csak a hangjelzés."
+                }
+            }
+        },
+        "error": {
+            "aiortc_not_installed": "A Home Assistant nem tudta telepíteni az aiortc-t (az okot a naplója tartalmazza): maradjon az alapértelmezéseknél.",
+            "voicemail_needs_tts": "Válassza ki a hangot, amely elmondja az üdvözlést.",
+            "voicemail_delay_too_long": "A hangpostának legalább {margin} mp-cel azelőtt kell fogadnia, hogy a kaputelefon {ring_time} mp után (a SIP-csengetési ideje) abbahagyja a Home Assistant csengetését: csökkentse a késleltetést, vagy növelje a SIP-csengetési időt."
+        }
+    },
+    "selector": {
+        "rtp_parser": {
+            "options": {
+                "stdlib": "A Python szabványos könyvtára (alapértelmezett)",
+                "aiortc": "aiortc"
+            }
+        },
+        "video_source": {
+            "options": {
+                "pyav": "PyAV (alapértelmezett)",
+                "aiortc": "aiortc"
+            }
+        }
+    }
+}

@@ -1,0 +1,790 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "Ajouter une platine de rue",
+                "description": "L'adresse de la platine de rue et un de ses comptes (son compte admin convient). Dirigez ensuite sa ligne VoIP vers Home Assistant, comme l'explique le README, pour que son bouton appelle ici.",
+                "data": {
+                    "host": "Hôte",
+                    "username": "Nom d'utilisateur",
+                    "password": "Mot de passe"
+                },
+                "data_description": {
+                    "host": "L'adresse IP ou le nom de la platine de rue sur votre réseau.",
+                    "username": "Un compte de la page web de la platine de rue.",
+                    "password": "Le mot de passe de ce compte."
+                }
+            },
+            "reauth_confirm": {
+                "title": "Se reconnecter à la platine de rue",
+                "description": "La platine de rue à l'adresse {host} a refusé le compte enregistré.",
+                "data": {
+                    "username": "Nom d'utilisateur",
+                    "password": "Mot de passe"
+                },
+                "data_description": {
+                    "username": "Un compte de la page web de la platine de rue.",
+                    "password": "Le nouveau mot de passe de ce compte."
+                }
+            },
+            "reconfigure": {
+                "title": "Modifier la platine de rue",
+                "description": "Une nouvelle adresse ou un nouveau compte de la platine de rue. Ce doit être la même platine.",
+                "data": {
+                    "host": "Hôte",
+                    "username": "Nom d'utilisateur",
+                    "password": "Mot de passe"
+                },
+                "data_description": {
+                    "host": "L'adresse IP ou le nom de la platine de rue sur votre réseau.",
+                    "username": "Un compte de la page web de la platine de rue.",
+                    "password": "Le mot de passe de ce compte."
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "La platine de rue n'a pas répondu. Vérifiez son adresse et que Home Assistant peut la joindre.",
+            "invalid_auth": "La platine de rue a refusé le nom d'utilisateur ou le mot de passe.",
+            "locked_out": "La platine de rue a bloqué le compte après des échecs de connexion. Attendez qu'il soit débloqué et réessayez.",
+            "not_door_station": "Cet appareil répond, mais ce n'est pas une platine de rue vidéo.",
+            "not_isapi": "Cet appareil ne parle pas Hikvision ISAPI.",
+            "unknown": "Erreur inattendue."
+        },
+        "abort": {
+            "already_configured": "Cette platine de rue est déjà ajoutée.",
+            "reauth_successful": "Reconnecté.",
+            "wrong_device": "Ce n'est pas la platine de rue de cette entrée.",
+            "reconfigure_successful": "La platine de rue a été modifiée."
+        }
+    },
+    "config_subentries": {
+        "extension": {
+            "entry_type": "Application mobile",
+            "initiate_flow": {
+                "user": "Ajouter une application mobile",
+                "reconfigure": "Modifier l'application mobile"
+            },
+            "step": {
+                "user": {
+                    "title": "Ajouter une application mobile",
+                    "description": "Un appareil avec l'application Home Assistant (Mobile App) sonne quand la platine de rue sonne : sa notification montre la porte et permet de répondre, de refuser ou d'ouvrir la porte.",
+                    "data": {
+                        "device_id": "Application mobile",
+                        "do_not_disturb": "Ne pas déranger",
+                        "open_door": "Peut ouvrir la porte"
+                    },
+                    "data_description": {
+                        "device_id": "Un appareil de l'application Home Assistant (Mobile App).",
+                        "do_not_disturb": "L'application mobile n'est pas avertie quand cette platine de rue sonne.",
+                        "open_door": "La notification a un bouton qui ouvre la porte."
+                    }
+                },
+                "reconfigure": {
+                    "title": "Modifier l'application mobile",
+                    "description": "Ce que fait cette application mobile quand la platine de rue sonne.",
+                    "data": {
+                        "do_not_disturb": "Ne pas déranger",
+                        "open_door": "Peut ouvrir la porte"
+                    },
+                    "data_description": {
+                        "do_not_disturb": "L'application mobile n'est pas avertie quand cette platine de rue sonne.",
+                        "open_door": "La notification a un bouton qui ouvre la porte."
+                    }
+                }
+            },
+            "abort": {
+                "already_configured": "Cette application mobile sonne déjà avec cette platine de rue.",
+                "reconfigure_successful": "L'application mobile a été modifiée."
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "sip_registered": {
+                "name": "VoIP"
+            },
+            "motion": {
+                "name": "Mouvement"
+            },
+            "wired_network": {
+                "name": "Réseau filaire"
+            },
+            "hik_connect": {
+                "name": "Hik-Connect"
+            }
+        },
+        "button": {
+            "open_door": {
+                "name": "Ouvrir la porte"
+            },
+            "open_door_numbered": {
+                "name": "Ouvrir la porte {door}"
+            },
+            "answer": {
+                "name": "Répondre"
+            },
+            "hang_up": {
+                "name": "Raccrocher"
+            },
+            "reject": {
+                "name": "Refuser"
+            }
+        },
+        "camera": {
+            "main_stream": {
+                "name": "Flux principal"
+            },
+            "sub_stream": {
+                "name": "Flux secondaire"
+            },
+            "third_stream": {
+                "name": "Troisième flux"
+            },
+            "stream": {
+                "name": "Flux {stream}"
+            }
+        },
+        "event": {
+            "doorbell": {
+                "name": "Sonnette",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "ring": "Sonne",
+                            "answered": "Répondu",
+                            "rejected": "Refusé",
+                            "missed": "Manqué",
+                            "ended": "Terminé",
+                            "voicemail": "Message laissé"
+                        }
+                    }
+                }
+            },
+            "access": {
+                "name": "Accès",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "card": "Ouverte par badge",
+                            "password": "Ouverte avec le mot de passe",
+                            "exit_button": "Bouton de sortie",
+                            "remote": "Ouverte à distance",
+                            "indoor_station": "Ouverte depuis un moniteur intérieur",
+                            "held_open": "Maintenue ouverte",
+                            "forced_open": "Forcée",
+                            "not_closed": "Non fermée",
+                            "open_too_long": "Ouverte trop longtemps",
+                            "tamper": "Sabotage"
+                        }
+                    },
+                    "door": {
+                        "name": "Porte"
+                    }
+                }
+            }
+        },
+        "image": {
+            "visits_by_hour": {
+                "name": "Visites par heure"
+            },
+            "visits_by_day": {
+                "name": "Visites par jour"
+            },
+            "motion_by_hour": {
+                "name": "Mouvements par heure"
+            },
+            "motion_by_day": {
+                "name": "Mouvements par jour"
+            },
+            "screen_picture": {
+                "name": "Image affichée"
+            }
+        },
+        "number": {
+            "microphone_volume": {
+                "name": "Volume du microphone"
+            },
+            "speaker_volume": {
+                "name": "Volume du haut-parleur"
+            },
+            "talk_volume": {
+                "name": "Volume d'appel"
+            },
+            "open_time": {
+                "name": "Durée d'ouverture de la porte"
+            },
+            "open_time_numbered": {
+                "name": "Durée d'ouverture de la porte {door}"
+            },
+            "talk_time": {
+                "name": "Durée maximale d'appel"
+            },
+            "max_ring_time": {
+                "name": "Durée maximale de sonnerie"
+            },
+            "message_time": {
+                "name": "Durée maximale de message"
+            },
+            "voip_ring_time": {
+                "name": "Durée de sonnerie SIP"
+            },
+            "motion_sensitivity": {
+                "name": "Sensibilité de détection de mouvement"
+            },
+            "day_night_sensitivity": {
+                "name": "Sensibilité jour/nuit"
+            },
+            "brightness": {
+                "name": "Luminosité"
+            },
+            "contrast": {
+                "name": "Contraste"
+            },
+            "saturation": {
+                "name": "Saturation"
+            },
+            "sharpness": {
+                "name": "Netteté"
+            },
+            "wdr_level": {
+                "name": "Niveau WDR"
+            },
+            "screen_brightness": {
+                "name": "Luminosité"
+            },
+            "call_button_number": {
+                "name": "Numéro du bouton d'appel"
+            },
+            "call_button_number_numbered": {
+                "name": "Numéro du bouton d'appel {button}"
+            },
+            "main_stream_keyframe_interval": {
+                "name": "Intervalle des I-frames du flux principal",
+                "unit_of_measurement": "images"
+            },
+            "sub_stream_keyframe_interval": {
+                "name": "Intervalle des I-frames du flux secondaire",
+                "unit_of_measurement": "images"
+            },
+            "main_stream_max_bitrate": {
+                "name": "Débit maximal du flux principal"
+            },
+            "sub_stream_max_bitrate": {
+                "name": "Débit maximal du flux secondaire"
+            }
+        },
+        "select": {
+            "day_night": {
+                "name": "Mode jour/nuit",
+                "state": {
+                    "day": "Jour",
+                    "night": "Nuit",
+                    "auto": "Auto",
+                    "schedule": "Planning"
+                }
+            },
+            "wdr": {
+                "name": "WDR",
+                "state": {
+                    "close": "Désactivé",
+                    "open": "Activé",
+                    "auto": "Auto"
+                }
+            },
+            "blc_area": {
+                "name": "Zone de compensation de contre-jour",
+                "state": {
+                    "up": "Haut",
+                    "down": "Bas",
+                    "left": "Gauche",
+                    "right": "Droite",
+                    "center": "Centre"
+                }
+            },
+            "power_line_frequency": {
+                "name": "Fréquence du secteur",
+                "state": {
+                    "50hz": "50 Hz",
+                    "60hz": "60 Hz"
+                }
+            },
+            "door_voice_prompt_type": {
+                "name": "Annonce vocale de la porte",
+                "state": {
+                    "long": "Longue",
+                    "short": "Courte",
+                    "doorisopen": "La porte est ouverte"
+                }
+            },
+            "home_screen": {
+                "name": "Page d'accueil",
+                "state": {
+                    "dial": "Clavier",
+                    "contacts": "Contacts",
+                    "callbutton": "Bouton d'appel",
+                    "card": "Badge"
+                }
+            },
+            "screen_theme": {
+                "name": "Thème",
+                "state": {
+                    "dark": "Sombre",
+                    "light": "Clair"
+                }
+            },
+            "main_stream_video_codec": {
+                "name": "Codec vidéo du flux principal"
+            },
+            "main_stream_resolution": {
+                "name": "Résolution du flux principal"
+            },
+            "main_stream_frame_rate": {
+                "name": "Fréquence d'images du flux principal"
+            },
+            "main_stream_bitrate_control": {
+                "name": "Contrôle du débit du flux principal",
+                "state": {
+                    "vbr": "Variable",
+                    "cbr": "Constant"
+                }
+            },
+            "main_stream_video_quality": {
+                "name": "Qualité vidéo du flux principal",
+                "state": {
+                    "1": "Minimale",
+                    "20": "Très basse",
+                    "40": "Basse",
+                    "60": "Moyenne",
+                    "80": "Très haute",
+                    "100": "Maximale"
+                }
+            },
+            "main_stream_audio_codec": {
+                "name": "Codec audio du flux principal"
+            },
+            "sub_stream_video_codec": {
+                "name": "Codec vidéo du flux secondaire"
+            },
+            "sub_stream_resolution": {
+                "name": "Résolution du flux secondaire"
+            },
+            "sub_stream_frame_rate": {
+                "name": "Fréquence d'images du flux secondaire"
+            },
+            "sub_stream_bitrate_control": {
+                "name": "Contrôle du débit du flux secondaire",
+                "state": {
+                    "vbr": "Variable",
+                    "cbr": "Constant"
+                }
+            },
+            "sub_stream_video_quality": {
+                "name": "Qualité vidéo du flux secondaire",
+                "state": {
+                    "1": "Minimale",
+                    "20": "Très basse",
+                    "40": "Basse",
+                    "60": "Moyenne",
+                    "80": "Très haute",
+                    "100": "Maximale"
+                }
+            },
+            "sub_stream_audio_codec": {
+                "name": "Codec audio du flux secondaire"
+            },
+            "screen_picture": {
+                "name": "Image affichée"
+            },
+            "button_backlight": {
+                "name": "Rétroéclairage des boutons",
+                "state": {
+                    "on": "Activé",
+                    "off": "Désactivé",
+                    "auto": "Automatique",
+                    "custom": "Horaires personnalisés"
+                }
+            }
+        },
+        "sensor": {
+            "call": {
+                "name": "Appel",
+                "state": {
+                    "idle": "Inactif",
+                    "ringing": "Sonnerie",
+                    "answered": "En communication",
+                    "voicemail": "Répondeur"
+                }
+            },
+            "visits": {
+                "name": "Visites"
+            },
+            "missed_visits": {
+                "name": "Visites manquées"
+            },
+            "motion_events": {
+                "name": "Événements de mouvement"
+            },
+            "output": {
+                "name": "Sortie {output}",
+                "state": {
+                    "electric_lock": "Gâche électrique",
+                    "doorbell": "Sonnette",
+                    "disabled": "Désactivée",
+                    "other": "Autre"
+                }
+            },
+            "input": {
+                "name": "Entrée {input}",
+                "state": {
+                    "door_contact": "Contact de porte",
+                    "exit_button": "Bouton de sortie",
+                    "disabled": "Désactivée",
+                    "other": "Autre"
+                }
+            },
+            "cpu_usage": {
+                "name": "Utilisation du processeur"
+            },
+            "video_sessions": {
+                "name": "Sessions vidéo"
+            },
+            "clock_offset": {
+                "name": "Décalage d'horloge"
+            },
+            "persons": {
+                "name": "Personnes"
+            },
+            "persons_capacity": {
+                "name": "Capacité de personnes"
+            },
+            "cards": {
+                "name": "Badges"
+            },
+            "cards_capacity": {
+                "name": "Capacité de badges"
+            },
+            "fingerprints": {
+                "name": "Empreintes digitales"
+            },
+            "fingerprints_capacity": {
+                "name": "Capacité d'empreintes digitales"
+            },
+            "access_log_entries": {
+                "name": "Entrées du journal d'accès"
+            },
+            "access_log_capacity": {
+                "name": "Capacité du journal d'accès"
+            },
+            "linked_door_stations_online": {
+                "name": "Platines de rue liées en ligne"
+            },
+            "linked_door_stations_offline": {
+                "name": "Platines de rue liées hors ligne"
+            },
+            "linked_indoor_stations_online": {
+                "name": "Moniteurs intérieurs liés en ligne"
+            },
+            "linked_indoor_stations_offline": {
+                "name": "Moniteurs intérieurs liés hors ligne"
+            },
+            "model": {
+                "name": "Modèle"
+            },
+            "serial_number": {
+                "name": "Numéro de série"
+            },
+            "firmware": {
+                "name": "Firmware"
+            }
+        },
+        "switch": {
+            "door_voice_prompt": {
+                "name": "Annonce vocale à l'ouverture d'une porte"
+            },
+            "motion_detection": {
+                "name": "Détection de mouvement"
+            },
+            "blc": {
+                "name": "Compensation de contre-jour"
+            },
+            "keypad_tone": {
+                "name": "Bip des touches"
+            },
+            "screen_text_shown": {
+                "name": "Afficher le texte"
+            },
+            "hold_open": {
+                "name": "Maintenir la porte ouverte"
+            },
+            "hold_open_numbered": {
+                "name": "Maintenir la porte {door} ouverte"
+            },
+            "date_overlay": {
+                "name": "Date sur la vidéo"
+            },
+            "name_overlay": {
+                "name": "Nom sur la vidéo"
+            },
+            "do_not_disturb": {
+                "name": "Ne pas déranger"
+            }
+        },
+        "text": {
+            "screen_text": {
+                "name": "Texte"
+            }
+        }
+    },
+    "exceptions": {
+        "answer_failed": {
+            "message": "Impossible de répondre à l'appel : {error}"
+        },
+        "auth_failed": {
+            "message": "La platine de rue a refusé le compte : {error}"
+        },
+        "call_gone": {
+            "message": "L'appel a été pris ailleurs, ou il est terminé."
+        },
+        "cannot_connect": {
+            "message": "La platine de rue n'a pas répondu : {error}"
+        },
+        "no_answered_call": {
+            "message": "Aucun appel en cours."
+        },
+        "no_ringing_call": {
+            "message": "Aucun appel ne sonne."
+        },
+        "no_sip": {
+            "message": "Le serveur SIP n'est pas démarré."
+        },
+        "not_door_station": {
+            "message": "L'appareil à cette adresse n'est plus une platine de rue vidéo."
+        },
+        "open_door_failed": {
+            "message": "La platine de rue n'a pas ouvert la porte {door} : {error}"
+        },
+        "sip_port_in_use": {
+            "message": "Le port SIP {port} est occupé ({error}). Un autre serveur SIP, ou l'intégration Voice over IP, y écoute : arrêtez-le pour que les platines de rue puissent appeler Home Assistant."
+        },
+        "wrong_device": {
+            "message": "{host} mène maintenant à une autre platine de rue : reconfigurez l'entrée avec l'adresse de celle-ci."
+        },
+        "not_a_lock": {
+            "message": "La porte {door} ne s'ouvre pas : sa sortie ne commande aucune gâche ({use}). Réglez-la sur Electric Lock dans la page web de la platine de rue (Access Control → I/O Settings)."
+        },
+        "setting_failed": {
+            "message": "La platine de rue n'a pas accepté la modification : {error}"
+        },
+        "screen_failed": {
+            "message": "L'écran tactile n'a pas accepté la modification : {error}"
+        },
+        "picture_refused": {
+            "message": "La platine de rue a refusé l'image ({error})"
+        },
+        "no_screen": {
+            "message": "{name} n'a pas d'écran tactile"
+        },
+        "screen_full": {
+            "message": "L'écran tactile contient déjà {max} images, son maximum : supprimez-en une d'abord"
+        },
+        "path_not_allowed": {
+            "message": "Home Assistant n'a pas le droit de lire {path} : ajoutez son dossier à allowlist_external_dirs"
+        },
+        "picture_unreadable": {
+            "message": "{path} n'est pas une image que l'écran tactile peut afficher : {error}"
+        },
+        "no_ringback": {
+            "message": "{name} n'accepte pas de tonalité de retour d'appel"
+        },
+        "ringback_failed": {
+            "message": "La platine de rue n'a pas accepté la tonalité de retour d'appel : {error}"
+        },
+        "sound_unreadable": {
+            "message": "{path} n'est pas un son que la platine de rue peut lire : {error}"
+        },
+        "unknown_picture": {
+            "message": "L'écran tactile ne contient aucune image nommée {picture}"
+        },
+        "hold_door_failed": {
+            "message": "La platine de rue n'a pas modifié la porte {door} : {error}"
+        }
+    },
+    "issues": {
+        "door_unheard": {
+            "title": "{name} n'appelle pas Home Assistant",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Diriger la ligne VoIP de {name} vers Home Assistant",
+                        "description": "Home Assistant n'a pas entendu la ligne VoIP de {name} depuis plus de 11 minutes : son bouton ne sonne donc pas ici. La ligne s'enregistre actuellement auprès de {now}.\n\nSélectionnez **Valider** pour que sa première ligne s'enregistre auprès de `{address}`, port `{port}` : la ligne est activée et le P2P désactivé. Son numéro, son nom, son mot de passe et son expiration restent inchangés (une ligne sans numéro prend `100`). Le capteur d'enregistrement SIP s'active dès que la platine de rue s'enregistre.\n\nLes logements de la platine de rue appellent toujours la ligne via ses Number Settings, et son audio reste inchangé : G.711 uniquement (voir Configuration)."
+                    }
+                },
+                "error": {
+                    "not_pointed": "La platine de rue n'a pas accepté la modification. Réessayez, ou réglez la ligne dans sa page web."
+                },
+                "abort": {
+                    "already_pointed": "La ligne VoIP de {name} s'enregistre déjà auprès de `{address}`, port `{port}`, et n'appelle pas en P2P. Vérifiez que le port UDP {port} est ouvert entre eux, et que la ligne apparaît enregistrée dans la page web de la platine de rue.",
+                    "no_voip_line": "{name} n'a pas de SIP standard : son firmware n'a pas de ligne VoIP à diriger vers Home Assistant.",
+                    "cannot_connect": "{name} n'a pas répondu. Réessayez quand elle sera de retour.",
+                    "not_loaded": "La platine de rue n'est pas configurée. Réessayez quand elle le sera."
+                }
+            }
+        },
+        "phone_gone": {
+            "title": "Une application mobile de {name} a quitté Home Assistant",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Retirer {phone} de {name}",
+                        "description": "L'application mobile {phone}, un poste de {name}, n'est plus un appareil de Home Assistant (l'application a été supprimée ou déconnectée) : elle ne peut donc plus sonner.\n\nSélectionnez **Valider** pour la retirer de {name}. Quand l'application sera de retour, ajoutez-la à nouveau avec **Ajouter une application mobile**."
+                    }
+                }
+            }
+        },
+        "aiortc_not_installed": {
+            "title": "{name} lit ses appels sans aiortc",
+            "description": "Les options de {name} choisissent aiortc, que Home Assistant n'a pas pu installer : ses appels sont donc lus avec les choix par défaut en attendant. Son journal indique pourquoi.\n\nRedémarrez Home Assistant pour réessayer, ou choisissez les valeurs par défaut dans les options de {name} (**Configurer** sur la page de l'intégration) ; ce problème disparaît alors."
+        },
+        "clock_off": {
+            "title": "L'horloge de {name} n'est pas à l'heure",
+            "description": "L'horloge de {name} a {minutes} minutes d'écart avec celle de Home Assistant. La platine de rue s'en sert pour horodater son journal d'accès, ses instantanés et la date affichée sur sa vidéo.\n\nDans sa page web, dans ses réglages d'heure, faites-la régler par NTP depuis un serveur de temps qu'elle peut joindre (votre routeur, ou `pool.ntp.org`), dans votre fuseau horaire. Le problème disparaît dans les 5 minutes qui suivent la mise à l'heure."
+        },
+        "voip_not_first": {
+            "title": "{name} sonne en retard dans Home Assistant",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Faire sonner Home Assistant en premier sur {name}",
+                        "description": "Le bouton de {name} appelle ses destinataires par priorité, et sa ligne VoIP, qui fait sonner Home Assistant, n'est pas dans la première : elle ne sonne qu'une fois que les destinataires précédents sont restés sans réponse pendant leur délai (60 secondes par défaut), pendant que le visiteur attend.\n\nSélectionnez **Valider** pour placer la ligne VoIP dans la première priorité de sa Call Priority. Les destinataires déjà présents restent et sonnent en même temps que Home Assistant ; les délais restent inchangés."
+                    }
+                },
+                "error": {
+                    "not_changed": "La platine de rue n'a pas accepté la modification. Réessayez, ou modifiez sa Call Priority dans sa page web."
+                },
+                "abort": {
+                    "already_first": "{name} fait déjà sonner sa ligne VoIP en premier.",
+                    "no_voip_priority": "Aucune priorité de {name} n'appelle sa ligne VoIP : ajoutez-la à sa Call Priority dans sa page web.",
+                    "cannot_connect": "{name} n'a pas répondu. Réessayez quand elle sera de retour.",
+                    "not_loaded": "La platine de rue n'est pas configurée. Réessayez quand elle le sera."
+                }
+            }
+        }
+    },
+    "device": {
+        "touch_screen": {
+            "name": "Écran tactile de {name}"
+        },
+        "phone": {
+            "name": "{phone} sur {name}"
+        }
+    },
+    "services": {
+        "add_screen_picture": {
+            "name": "Ajouter une image à l'écran tactile",
+            "description": "Envoie une image à l'écran tactile d'une platine de rue, qui l'affiche quand personne n'utilise l'écran. Elle est convertie en JPG à la taille de l'écran.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Platine de rue",
+                    "description": "La platine de rue dont l'écran tactile reçoit l'image."
+                },
+                "file": {
+                    "name": "Fichier",
+                    "description": "Le chemin de l'image, dans un dossier que Home Assistant a le droit de lire (allowlist_external_dirs, qui contient /config/www)."
+                },
+                "name": {
+                    "name": "Nom",
+                    "description": "Le nom sous lequel l'image est enregistrée, en lettres et chiffres. Le nom du fichier s'il est omis."
+                },
+                "show": {
+                    "name": "Afficher",
+                    "description": "Afficher l'image à l'écran tout de suite."
+                }
+            }
+        },
+        "remove_screen_picture": {
+            "name": "Supprimer une image de l'écran tactile",
+            "description": "Supprime une image enregistrée sur l'écran tactile d'une platine de rue.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Platine de rue",
+                    "description": "La platine de rue dont l'écran tactile contient l'image."
+                },
+                "picture": {
+                    "name": "Image",
+                    "description": "Le nom de l'image, tel que l'indique l'entité Image affichée de l'écran tactile."
+                }
+            }
+        },
+        "set_ringback_tone": {
+            "name": "Définir la tonalité de retour d'appel",
+            "description": "Fait d'un fichier son ce que les visiteurs entendent pendant qu'une platine de rue sonne, à la place de sa propre tonalité. Il est converti en un WAV que la platine accepte, coupé à sa taille (environ 50 secondes).",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Platine de rue",
+                    "description": "La platine de rue dont la tonalité de retour d'appel change."
+                },
+                "file": {
+                    "name": "Fichier",
+                    "description": "Le chemin du son (MP3, WAV, OGG...), dans un dossier que Home Assistant a le droit de lire (allowlist_external_dirs, qui contient /config/www)."
+                },
+                "name": {
+                    "name": "Nom",
+                    "description": "Le nom sous lequel la tonalité est enregistrée, en lettres, chiffres, - et _. Le nom du fichier s'il est omis."
+                }
+            }
+        },
+        "remove_ringback_tone": {
+            "name": "Supprimer la tonalité de retour d'appel",
+            "description": "Supprime la tonalité de retour d'appel définie sur une platine de rue : elle sonne de nouveau avec sa propre tonalité.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Platine de rue",
+                    "description": "La platine de rue dont la tonalité de retour d'appel est supprimée."
+                }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Appels et répondeur",
+                "description": "Ce qui lit le son et la vidéo des appels de cette platine de rue, et son répondeur. Les choix par défaut utilisent ce que fournit Home Assistant ; choisir aiortc l'installe. Une modification s'applique dès l'appel suivant : un appel en cours continue.",
+                "data": {
+                    "rtp_parser": "Son de l'appel",
+                    "video_source": "Vidéo de l'appel",
+                    "voicemail": "Répondeur",
+                    "voicemail_delay": "Répondre après",
+                    "voicemail_tts": "Voix du message d'accueil",
+                    "voicemail_greeting": "Message d'accueil"
+                },
+                "data_description": {
+                    "rtp_parser": "Ce qui lit les paquets du son de la porte pendant un appel.",
+                    "video_source": "Ce qui reçoit la vidéo de la porte pendant un appel, quand une carte la demande en répondant (`video: sip`).",
+                    "voicemail": "Home Assistant répond à une sonnerie restée sans réponse, dit le message d'accueil, émet un bip et enregistre le message du visiteur (30 s au maximum) dans Médias, conservé 8 semaines. Enregistrer les visiteurs peut exiger leur consentement là où vous habitez : voir le README.",
+                    "voicemail_delay": "Secondes de sonnerie avant que Home Assistant réponde : moins que la durée de sonnerie SIP de la platine de rue, après laquelle elle abandonne.",
+                    "voicemail_tts": "L'entité de synthèse vocale qui dit le message d'accueil.",
+                    "voicemail_greeting": "Ce que le visiteur entend avant le bip. Vide : le bip seul."
+                }
+            }
+        },
+        "error": {
+            "aiortc_not_installed": "Home Assistant n'a pas pu installer aiortc (son journal indique pourquoi) : gardez les valeurs par défaut.",
+            "voicemail_needs_tts": "Choisissez la voix qui dit le message d'accueil.",
+            "voicemail_delay_too_long": "Le répondeur doit répondre au moins {margin} s avant que la platine de rue cesse de faire sonner Home Assistant, après {ring_time} s (sa durée de sonnerie SIP) : réduisez le délai, ou augmentez la durée de sonnerie SIP."
+        }
+    },
+    "selector": {
+        "rtp_parser": {
+            "options": {
+                "stdlib": "Bibliothèque standard de Python (par défaut)",
+                "aiortc": "aiortc"
+            }
+        },
+        "video_source": {
+            "options": {
+                "pyav": "PyAV (par défaut)",
+                "aiortc": "aiortc"
+            }
+        }
+    }
+}

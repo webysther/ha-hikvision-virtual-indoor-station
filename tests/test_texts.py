@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import re
 from typing import Any
 
 import pytest
@@ -31,6 +32,25 @@ INTEGRATION = (
 STRINGS = json.loads((INTEGRATION / "strings.json").read_text(encoding="utf-8"))
 ICONS = json.loads((INTEGRATION / "icons.json").read_text(encoding="utf-8"))
 LANGUAGES = sorted(path.stem for path in (INTEGRATION / "translations").glob("*.json"))
+# The languages of Hikvision Bridge, which the integration speaks too.
+BRIDGE_LANGUAGES = (
+    "ar", "bn", "cs", "da", "de", "el", "en", "es", "fa", "fi",
+    "fr", "hi", "hu", "id", "it", "ja", "ko", "nb", "nl", "pl",
+    "pt", "pt-BR", "ro", "ru", "sv", "tr", "uk", "ur", "vi", "zh-Hans",
+)  # fmt: skip
+# A placeholder of a text, filled in by Home Assistant: {name}, {door}.
+PLACEHOLDER = re.compile(r"\{[a-z_]+\}")
+
+
+def texts(data: Any, prefix: str = "") -> dict[str, str]:
+    """Return the texts of a translation, by their path."""
+    if isinstance(data, dict):
+        return {
+            path: text
+            for key, value in data.items()
+            for path, text in texts(value, f"{prefix}/{key}").items()
+        }
+    return {prefix: data}
 
 
 def paths(data: Any, prefix: str = "") -> set[str]:
@@ -49,7 +69,7 @@ def test_english_is_the_strings() -> None:
     english = json.loads((INTEGRATION / "translations" / "en.json").read_text("utf-8"))
 
     assert english == STRINGS
-    assert LANGUAGES == ["en", "it", "pt-BR"]
+    assert sorted(BRIDGE_LANGUAGES) == LANGUAGES
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
@@ -60,6 +80,12 @@ def test_every_text_in_every_language(language: str) -> None:
     )
 
     assert paths(translation) == paths(STRINGS)
+    english = texts(STRINGS)
+    for path, text in texts(translation).items():
+        assert text.strip(), path
+        assert sorted(PLACEHOLDER.findall(text)) == sorted(
+            PLACEHOLDER.findall(english[path])
+        ), path
 
 
 def test_every_entity_has_a_name_and_an_icon() -> None:
