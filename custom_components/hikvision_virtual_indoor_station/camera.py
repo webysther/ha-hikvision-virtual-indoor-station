@@ -69,8 +69,8 @@ async def async_setup_entry(
 ) -> None:
     """Add a camera for each stream of the door station."""
     station = entry.runtime_data
-    if station.streaming is None:
-        return
+    # A door station has a camera, even when its capabilities show none (__init__.py)
+    assert station.streaming is not None
     # A door station that does not list its streams still has its main stream
     streams = station.streams or (Stream(MAIN),)
     async_add_entities(

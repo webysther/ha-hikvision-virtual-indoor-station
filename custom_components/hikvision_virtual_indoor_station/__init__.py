@@ -24,6 +24,7 @@ from aiohikvision import (
     HikvisionError,
     NotADoorStation,
     Setting,
+    Streaming,
     connect,
 )
 from aiohikvision.isapi.wire.faults import BadCredentials, LockedOut, Unsupported
@@ -116,7 +117,10 @@ async def async_setup_entry(
         if door is None:
             raise NotADoorStation(f"{hik.model} is no video intercom")
         info, device = door.info, hik.device
-        streams = hik.camera.streams if hik.camera else ()
+        # Capabilities that show no video (no isSupportSnapshot, no VideoCap) leave the
+        # library without streaming, yet a door station has a camera: ask it directly
+        streaming = device.streaming or Streaming(device.link)
+        streams = hik.camera.streams if hik.camera else await streaming.streams()
         load = await door.read_health()
         # What it offers is read once (its capabilities); their values are followed
         settings = await door.read_settings()
@@ -151,7 +155,7 @@ async def async_setup_entry(
         )
 
     station = IndoorStation(hass, entry, door, info, await _address(host))
-    station.device, station.streaming = device, device.streaming
+    station.device, station.streaming = device, streaming
     station.streams = streams
     await station.visits.async_load()
     await station.motion_log.async_load()

@@ -45,13 +45,13 @@ async def async_get_config_entry_diagnostics(
         report = (await station.device.report()).as_dict()
     except HikvisionError as err:
         report = {"error": type(err).__name__}
-    rtsp_port: int | str | None = None
-    if station.streaming is not None:
-        # Asked of the door station the first time: it may not answer, when it matters
-        try:
-            rtsp_port = await station.streaming.rtsp_port()
-        except HikvisionError as err:
-            rtsp_port = type(err).__name__
+    assert station.streaming is not None  # set with the entry (__init__.py)
+    # Asked of the door station the first time: it may not answer, when it matters
+    rtsp_port: int | str
+    try:
+        rtsp_port = await station.streaming.rtsp_port()
+    except HikvisionError as err:
+        rtsp_port = type(err).__name__
     return {
         "version": __version__,
         "entry": async_redact_data(dict(entry.data), TO_REDACT),

@@ -36,6 +36,7 @@ from .conftest import (
     HA_IP,
     IDENTITY,
     INFO,
+    PACKAGE,
     UNIQUE_ID,
     FakeCallServer,
 )
@@ -127,19 +128,24 @@ async def test_a_door_station_that_does_not_list_its_streams(
     assert image.content == b"\xff\xd8jpeg\xff\xd9"
 
 
-async def test_a_door_station_without_video(
-    hass: HomeAssistant, entry: MockConfigEntry, door: MagicMock
+async def test_capabilities_that_show_no_video(
+    hass: HomeAssistant, entry: MockConfigEntry, door: MagicMock, streaming: MagicMock
 ) -> None:
-    """A door station whose capabilities show no video has no camera."""
+    """Capabilities that show no video leave the library without streaming: asked."""
     door.hik.device.streaming = None
     door.hik.camera = None
     entry.add_to_hass(hass)
-    assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
-    assert hass.states.get("camera.door_station_main_stream") is None
-    assert hass.states.get("sensor.door_station_call") is not None
+    with patch(f"{PACKAGE}.Streaming", return_value=streaming) as made:
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    made.assert_called_once_with(door.hik.device.link)
+    assert hass.states.get("camera.door_station_main_stream") is not None
+    # Its sub stream too, off by default as the other streams
+    assert er.async_get(hass).async_get("camera.door_station_sub_stream") is not None
+    image = await async_get_image(hass, "camera.door_station_main_stream")
+    assert image.content == b"\xff\xd8jpeg\xff\xd9"
     data = await async_get_config_entry_diagnostics(hass, entry)
-    assert data["rtsp_port"] is None
+    assert data["rtsp_port"] == 554
 
 
 async def test_a_device_that_is_no_door_station(

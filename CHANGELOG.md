@@ -56,6 +56,10 @@ are `YEAR.MONTH.PATCH`.
 
 ### Fixed
 
+- A door station whose capabilities do not show its video (no snapshot, no video
+  section) has its cameras again, and the card its live picture: it was left
+  without a camera, the camera entity unavailable and the card's monitor black.
+  Its streams are now asked of it directly (#4).
 - A door station that refuses one of the reads behind its web page's home page
   (persons, cards, access log entries, linked devices) loads again: since 2026.12.7b1
   it was left unloaded, its camera and every entity unavailable. Only the
