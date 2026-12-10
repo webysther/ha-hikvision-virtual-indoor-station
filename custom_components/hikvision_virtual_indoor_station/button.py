@@ -77,7 +77,11 @@ class OpenDoorButton(IndoorStationEntity, ButtonEntity):
         """Create the button of one door; with several doors, each is numbered."""
         super().__init__(station, f"{OPEN_DOOR}_{door}")
         self.door = door
-        if numbered:
+        if (name := station.door_station_names().get(door)) is not None:
+            # The name the door station gives it ("Open Gate"), read as it is set up
+            self._attr_translation_key = "open_door_named"
+            self._attr_translation_placeholders = {"name": name}
+        elif numbered:
             self._attr_translation_key = "open_door_numbered"
             self._attr_translation_placeholders = {"door": str(door)}
         else:

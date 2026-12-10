@@ -120,6 +120,9 @@
             "open_door_numbered": {
                 "name": "Mở cửa {door}"
             },
+            "open_door_named": {
+                "name": "Mở {name}"
+            },
             "answer": {
                 "name": "Trả lời"
             },

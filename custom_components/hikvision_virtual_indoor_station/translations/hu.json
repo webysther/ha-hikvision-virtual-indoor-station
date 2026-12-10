@@ -120,6 +120,9 @@
             "open_door_numbered": {
                 "name": "Ajtó {door} nyitása"
             },
+            "open_door_named": {
+                "name": "Nyitás: {name}"
+            },
             "answer": {
                 "name": "Fogadás"
             },

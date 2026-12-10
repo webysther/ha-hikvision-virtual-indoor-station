@@ -120,6 +120,9 @@
             "open_door_numbered": {
                 "name": "Άνοιγμα πόρτας {door}"
             },
+            "open_door_named": {
+                "name": "Άνοιγμα: {name}"
+            },
             "answer": {
                 "name": "Απάντηση"
             },

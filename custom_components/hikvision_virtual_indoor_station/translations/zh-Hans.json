@@ -120,6 +120,9 @@
             "open_door_numbered": {
                 "name": "开门 {door}"
             },
+            "open_door_named": {
+                "name": "打开{name}"
+            },
             "answer": {
                 "name": "接听"
             },

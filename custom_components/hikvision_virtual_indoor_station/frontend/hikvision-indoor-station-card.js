@@ -56,9 +56,11 @@ export { CARD };
  *   video comes with the call, asked for on answering; `voicemail`: voicemail answered
  *   it, and answering takes it over).
  * @typedef {{ registered: boolean, doors: number[], locks?: number[], speaker: boolean,
- *   door_names?: Record<string, string>, call: Call | null }} Snapshot
+ *   door_names?: Record<string, string>, door_station_names?: Record<string, string>,
+ *   call: Call | null }} Snapshot
  *   The state of a door station, as `subscribe` gives it (IndoorStation.snapshot;
- *   `door_names`: the names a person gave the doors' buttons, by door number).
+ *   `door_names`: the names a person gave the doors' buttons, by door number;
+ *   `door_station_names`: the names the door station gives its doors, "Gate").
  * @typedef {"idle" | "ringing" | "answered"} CallState The states of the call sensor.
  * @typedef {"answer" | "reject" | "hang_up" | "monitor" | "talk" | "ring"} KeyName
  * @typedef {{ key: KeyName, icon: string, tone: "accept" | "decline" | "plain", enabled: boolean,
@@ -794,8 +796,8 @@ export function locksOf(snapshot) {
 
 /**
  * Return the name of the key of a door: the name a person gave its button ("Open
- * gate"), else as the integration names its buttons, numbered when the door station has
- * several doors.
+ * gate"), else as the integration names its buttons: by the name the door station gives
+ * the door ("Open Gate"), else numbered when the door station has several doors.
  *
  * @param {Hass} hass
  * @param {number} door
@@ -805,6 +807,10 @@ export function locksOf(snapshot) {
 export function doorName(hass, door, count, snapshot = null) {
   const named = snapshot?.door_names?.[String(door)];
   if (named) return named;
+  const name = snapshot?.door_station_names?.[String(door)];
+  if (name) {
+    return translated(hass, "entity.button.open_door_named.name", { name }) ?? `Open ${name}`;
+  }
   return count > 1
     ? (translated(hass, "entity.button.open_door_numbered.name", { door }) ?? `Open door ${door}`)
     : (translated(hass, "entity.button.open_door.name") ?? "Open door");

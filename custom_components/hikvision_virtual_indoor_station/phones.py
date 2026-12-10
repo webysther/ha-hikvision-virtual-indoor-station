@@ -299,6 +299,16 @@ class Phones:
             "data": data,
         }
 
+    def _open_door(self, door: int) -> str:
+        """Name a door's button as the integration does: by the door station's name."""
+        if (name := self.station.door_station_names().get(door)) is not None:
+            return self._text("button.open_door_named.name", "Open {name}", name=name)
+        if len(self.station.info.doors) > 1:
+            return self._text(
+                "button.open_door_numbered.name", "Open door {door}", door=door
+            )
+        return self._text("button.open_door.name", "Open door")
+
     def _actions(self, token: str, extension: Extension) -> list[dict[str, Any]]:
         """Return the buttons of a ring: answer, open the door, refuse (Android: 3)."""
         actions: list[dict[str, Any]] = [
@@ -312,13 +322,7 @@ class Phones:
         if extension.open_door and locks:
             door = locks[0]
             # As a person named its button ("Open gate"), else as the integration does
-            name = self.station.door_names().get(str(door)) or (
-                self._text(
-                    "button.open_door_numbered.name", "Open door {door}", door=door
-                )
-                if len(self.station.info.doors) > 1
-                else self._text("button.open_door.name", "Open door")
-            )
+            name = self.station.door_names().get(str(door)) or self._open_door(door)
             actions.append(
                 {
                     "action": f"{ACTION_PREFIX}_{ACTION_OPEN_DOOR}_{door}_{token}",

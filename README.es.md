@@ -729,7 +729,7 @@ con su modelo y su firmware, haya funcionado o no, y se añadirá a la tabla.
 | Llamada (sensor) | `idle`, `ringing`, `answered`, `voicemail` |
 | VoIP (diagnóstico) | Activado mientras la estación de puerta puede llamar a Home Assistant |
 | Movimiento (sensor binario) | Activado mientras la cámara de la estación de puerta ve movimiento; solo cuando la estación de puerta lo notifica |
-| Abrir puerta (botón) | Uno por cada puerta cuya salida acciona una cerradura, numerado cuando la estación de puerta tiene varias puertas; una puerta cuya salida hace sonar un timbre, o no acciona nada, no tiene |
+| Abrir puerta (botón) | Uno por cada puerta cuya salida acciona una cerradura, con el nombre de la puerta cuando la página web de la estación de puerta se lo da (**Abrir Gate**), si no numerado cuando la estación de puerta tiene varias puertas; una puerta cuya salida hace sonar un timbre, o no acciona nada, no tiene |
 | Mantener la puerta abierta (interruptor, desactivado por defecto; uno por cada puerta con cerradura, numerado cuando hay varias) | Mantiene la puerta abierta: su cerradura sigue abierta hasta que se apaga el interruptor; solo cuando el control remoto de la estación de puerta lo hace |
 | Accesos (evento) | Lo que cuenta el registro de accesos de la estación de puerta, con la puerta: `card`, `password`, `exit_button`, `remote`, `indoor_station` (cómo se abrió una puerta), `held_open`, `forced_open`, `not_closed`, `open_too_long`, `tamper`; quién llevaba la tarjeta queda fuera |
 | Salida (diagnóstico) | Qué acciona una salida configurable: `electric_lock`, `doorbell`, `disabled` |

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from types import MappingProxyType
 from unittest.mock import MagicMock
 
@@ -171,6 +172,37 @@ async def test_a_door_a_person_named(
     (ring,) = pixel
     titles = [action["title"] for action in ring.data["data"]["actions"]]
     assert titles == ["Answer", "Open gate", "Reject"]
+
+
+@pytest.mark.parametrize(
+    ("names", "title"),
+    [
+        (((1, "Gate"), (2, "Door2")), "Open Gate"),
+        (((1, "Door1"), (2, "Door2")), "Open door 1"),
+        (((1, "Door1"),), "Open door"),
+    ],
+)
+async def test_a_door_the_door_station_names(
+    hass: HomeAssistant,
+    loaded: MockConfigEntry,
+    server: FakeCallServer,
+    names: tuple[tuple[int, str], ...],
+    title: str,
+) -> None:
+    """The notification's key opens the door by the name the door station gives it.
+
+    Its factory name says no more than its number: the door is numbered, among several.
+    """
+    pixel = async_mock_service(hass, "notify", "mobile_app_pixel")
+    extension(hass, loaded, phone(hass, "Pixel"))
+    station = loaded.runtime_data
+    doors = tuple(door for door, _ in names)
+    station.info = replace(station.info, doors=doors, door_names=names)
+    server.ring()
+    await hass.async_block_till_done()
+    (ring,) = pixel
+    titles = [action["title"] for action in ring.data["data"]["actions"]]
+    assert titles == ["Answer", title, "Reject"]
 
 
 async def test_what_a_phone_may_do(

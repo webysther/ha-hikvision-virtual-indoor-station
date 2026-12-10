@@ -688,7 +688,7 @@ com o modelo e o firmware, tendo funcionado ou não, e ele entra na tabela.
 | Call (sensor) | `idle`, `ringing`, `answered`, `voicemail` |
 | VoIP (diagnóstico) | Ligado enquanto o porteiro consegue chamar o Home Assistant |
 | Motion (sensor binário) | Ligado enquanto a câmera do porteiro vê movimento; só quando o porteiro avisa o movimento |
-| Open door (botão) | Um por porta cuja saída aciona uma fechadura, numerado quando o porteiro tem mais de uma porta; uma porta cuja saída toca uma campainha, ou não aciona nada, não tem |
+| Open door (botão) | Um por porta cuja saída aciona uma fechadura, com o nome da porta quando a página web do porteiro dá um a ela (**Open Gate**), senão numerado quando o porteiro tem mais de uma porta; uma porta cuja saída toca uma campainha, ou não aciona nada, não tem |
 | Hold door open (interruptor, desativado por padrão; um por porta com fechadura, numerado quando há mais de uma) | Mantém a porta aberta: a fechadura dela fica aberta até o interruptor ser desligado; só quando o controle remoto do porteiro faz isso |
 | Access (evento) | O que o log de acesso do porteiro diz, com a porta: `card`, `password`, `exit_button`, `remote`, `indoor_station` (como uma porta abriu), `held_open`, `forced_open`, `not_closed`, `open_too_long`, `tamper`; quem estava com o cartão fica de fora |
 | Output (diagnóstico) | O que uma saída configurável aciona: `electric_lock`, `doorbell`, `disabled` |

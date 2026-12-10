@@ -120,6 +120,9 @@
             "open_door_numbered": {
                 "name": "{door}. kapıyı aç"
             },
+            "open_door_named": {
+                "name": "Aç: {name}"
+            },
             "answer": {
                 "name": "Yanıtla"
             },

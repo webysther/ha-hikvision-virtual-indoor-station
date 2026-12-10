@@ -120,6 +120,9 @@
             "open_door_numbered": {
                 "name": "Avaa ovi {door}"
             },
+            "open_door_named": {
+                "name": "Avaa: {name}"
+            },
             "answer": {
                 "name": "Vastaa"
             },

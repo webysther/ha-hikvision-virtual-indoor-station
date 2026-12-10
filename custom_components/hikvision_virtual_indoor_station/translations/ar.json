@@ -120,6 +120,9 @@
             "open_door_numbered": {
                 "name": "فتح الباب {door}"
             },
+            "open_door_named": {
+                "name": "فتح {name}"
+            },
             "answer": {
                 "name": "رد"
             },

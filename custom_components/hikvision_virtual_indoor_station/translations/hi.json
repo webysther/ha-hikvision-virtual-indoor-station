@@ -120,6 +120,9 @@
             "open_door_numbered": {
                 "name": "दरवाज़ा {door} खोलें"
             },
+            "open_door_named": {
+                "name": "{name} खोलें"
+            },
             "answer": {
                 "name": "उत्तर दें"
             },

@@ -672,7 +672,7 @@ with its model and firmware, whether it worked or not, and it joins the table.
 | Call (sensor) | `idle`, `ringing`, `answered`, `voicemail` |
 | VoIP (diagnostic) | On while the door station can call Home Assistant |
 | Motion (binary sensor) | On while the door station's camera sees motion; only when the door station notifies it |
-| Open door (button) | One per door whose output drives a lock, numbered when the door station has several doors; a door whose output rings a doorbell, or drives nothing, has none |
+| Open door (button) | One per door whose output drives a lock, named after the door when the door station's web page names it (**Open Gate**), else numbered when the door station has several doors; a door whose output rings a doorbell, or drives nothing, has none |
 | Hold door open (switch, disabled by default; one per door with a lock, numbered when there are several) | Holds the door open: its lock stays open until the switch is turned off; only when the door station's remote control does it |
 | Access (event) | What the door station's access log tells, with the door: `card`, `password`, `exit_button`, `remote`, `indoor_station` (how a door opened), `held_open`, `forced_open`, `not_closed`, `open_too_long`, `tamper`; who held the card stays out |
 | Output (diagnostic) | What a changeable output drives: `electric_lock`, `doorbell`, `disabled` |

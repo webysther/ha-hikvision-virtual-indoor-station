@@ -742,7 +742,7 @@ le tableau.
 | Appel (capteur) | `idle`, `ringing`, `answered`, `voicemail` |
 | VoIP (diagnostic) | Activé tant que la platine de rue peut appeler Home Assistant |
 | Mouvement (capteur binaire) | Activé tant que la caméra de la platine de rue voit du mouvement ; seulement quand la platine de rue le signale |
-| Ouvrir la porte (bouton) | Un par porte dont la sortie commande une gâche, numéroté quand la platine de rue a plusieurs portes ; une porte dont la sortie fait sonner une sonnette, ou ne commande rien, n'en a pas |
+| Ouvrir la porte (bouton) | Un par porte dont la sortie commande une gâche, au nom de la porte quand la page web de la platine de rue lui en donne un (**Ouvrir Gate**), sinon numéroté quand la platine de rue a plusieurs portes ; une porte dont la sortie fait sonner une sonnette, ou ne commande rien, n'en a pas |
 | Maintenir la porte ouverte (interrupteur, désactivé par défaut ; un par porte munie d'une gâche, numéroté quand il y en a plusieurs) | Maintient la porte ouverte : sa gâche reste ouverte jusqu'à ce que l'interrupteur soit désactivé ; seulement quand la commande à distance de la platine de rue le permet |
 | Accès (événement) | Ce que dit le journal d'accès de la platine de rue, avec la porte : `card`, `password`, `exit_button`, `remote`, `indoor_station` (comment une porte s'est ouverte), `held_open`, `forced_open`, `not_closed`, `open_too_long`, `tamper` ; qui tenait le badge reste en dehors |
 | Sortie (diagnostic) | Ce que commande une sortie configurable : `electric_lock`, `doorbell`, `disabled` |

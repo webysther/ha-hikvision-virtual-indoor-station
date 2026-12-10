@@ -120,6 +120,9 @@
             "open_door_numbered": {
                 "name": "Otwórz drzwi {door}"
             },
+            "open_door_named": {
+                "name": "Otwórz: {name}"
+            },
             "answer": {
                 "name": "Odbierz"
             },

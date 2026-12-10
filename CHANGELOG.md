@@ -50,6 +50,11 @@ are `YEAR.MONTH.PATCH`.
   names its line. A sensor already added keeps its entity ID.
 - A door's key on the card, and on the notifications of the phones, takes the name you
   gave its **Open door** button ("Open gate", say), as soon as you rename it (#3).
+- A door the door station's web page names opens by that name: its **Open door**
+  button, the card's key and the phones' notifications say **Open Gate** for a door
+  named Gate (its factory names, Door1 and Door2, keep **Open door 1** and **Open
+  door 2**). A name you give the button comes first; a door renamed in the web page
+  takes its new name when the integration is reloaded.
 
 ### Removed
 

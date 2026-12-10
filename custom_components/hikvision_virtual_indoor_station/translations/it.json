@@ -120,6 +120,9 @@
             "open_door_numbered": {
                 "name": "Apri porta {door}"
             },
+            "open_door_named": {
+                "name": "Apri {name}"
+            },
             "answer": {
                 "name": "Rispondi"
             },

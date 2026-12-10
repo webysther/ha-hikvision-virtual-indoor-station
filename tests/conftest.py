@@ -76,6 +76,8 @@ INFO = DoorStationInfo(
         Input(3, "AI3", InputUse.EXIT_BUTTON, (InputUse.EXIT_BUTTON,)),
         Input(4, "AI4", InputUse.DISABLED, (InputUse.DISABLED, InputUse.EXIT_BUTTON)),
     ),
+    # As a DS-KD8003 names its doors until someone changes them in its web page
+    door_names=((1, "Door1"), (2, "Door2")),
     call_buttons=(1,),
 )
 # The streams of a DS-KD8003 (V3.7.3): 1080p and 720p H.264, key frames 2 s apart

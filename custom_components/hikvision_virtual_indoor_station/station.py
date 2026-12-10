@@ -13,6 +13,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from datetime import datetime, timedelta
 import hashlib
+import re
 import time
 from typing import TYPE_CHECKING, Final, TypedDict, overload
 
@@ -88,6 +89,9 @@ TOKEN_LENGTH: Final = 16
 SUB_MODULES_PAGE: Final = "/doc/index.html#/config/door/subModuleConfig"
 # aiohikvision's setting of how long the door station rings its VoIP line (seconds)
 RING_TIME_SETTING: Final = "voip_ring_time"
+# The names a door station gives its doors until someone changes them in its web page:
+# "Door1" and "Door2" on a DS-KD8003 (aiohikvision's DoorStationInfo.door_names)
+FACTORY_DOOR_NAME: Final = re.compile(r"door\s*\d+", re.IGNORECASE)
 
 
 def call_token(call_id: str) -> str:
@@ -376,6 +380,18 @@ class IndoorStation:
                 buttons[door] = entity_id
         return buttons
 
+    def door_station_names(self) -> dict[int, str]:
+        """Return the names the door station gives its doors, by door ("Gate").
+
+        Set in its web page; its factory names ("Door1", "Door2") are left out, as they
+        say no more than the door's number. Read as the entry is set up.
+        """
+        return {
+            door: name
+            for door, name in self.info.door_names
+            if not FACTORY_DOOR_NAME.fullmatch(name)
+        }
+
     def door_names(self) -> dict[str, str]:
         """Return the names a person gave the doors' buttons ("Open gate"), by door.
 
@@ -407,6 +423,9 @@ class IndoorStation:
             "locks": list(self.info.locks),
             "speaker": self.info.talk is not None,
             "door_names": self.door_names(),
+            "door_station_names": {
+                str(door): name for door, name in self.door_station_names().items()
+            },
             "call": None
             if call is None
             else {

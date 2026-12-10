@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+from dataclasses import replace
 import logging
 from typing import Any
 from unittest.mock import MagicMock
@@ -16,7 +17,7 @@ from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 
 from custom_components.hikvision_virtual_indoor_station.const import DOMAIN
 
-from .conftest import FakeCallServer, FakeTalkback
+from .conftest import INFO, FakeCallServer, FakeTalkback
 
 FRAME = bytes(range(160))
 
@@ -73,6 +74,7 @@ async def test_the_state_and_its_changes(
         "locks": [1, 2],
         "speaker": True,
         "door_names": {},
+        "door_station_names": {},
         "call": None,
     }
     server.ring()
@@ -110,6 +112,32 @@ async def test_a_door_a_person_named(
     await hass.async_block_till_done()
     await client.send_json_auto_id({"type": "ping"})
     assert (await client.receive_json())["type"] == "pong"
+
+
+async def test_a_door_the_door_station_names(
+    hass: HomeAssistant,
+    hass_ws_client: WebSocketGenerator,
+    entry: MockConfigEntry,
+    door: MagicMock,
+) -> None:
+    """A door its web page named opens by that name; its factory name says nothing."""
+    door.read_info.return_value = replace(INFO, door_names=((1, "Door1"), (2, "Gate")))
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    gate = hass.states.get("button.door_station_open_gate")
+    assert gate is not None
+    assert gate.attributes["friendly_name"] == "Door Station Open Gate"
+    assert hass.states.get("button.door_station_open_door_1") is not None
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(
+        {"type": f"{DOMAIN}/subscribe", "entry_id": entry.entry_id}
+    )
+    assert (await client.receive_json())["success"]
+    snapshot = (await client.receive_json())["event"]
+    assert snapshot["door_station_names"] == {"2": "Gate"}
+    assert snapshot["door_names"] == {}
 
 
 async def test_unknown_entries(

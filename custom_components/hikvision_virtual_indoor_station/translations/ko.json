@@ -120,6 +120,9 @@
             "open_door_numbered": {
                 "name": "문 {door} 열기"
             },
+            "open_door_named": {
+                "name": "{name} 열기"
+            },
             "answer": {
                 "name": "응답"
             },

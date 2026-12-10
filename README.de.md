@@ -744,7 +744,7 @@ kommt in die Tabelle.
 | Anruf (Sensor) | `idle`, `ringing`, `answered`, `voicemail` |
 | VoIP (Diagnose) | An, solange die Türstation Home Assistant anrufen kann |
 | Bewegung (Binärsensor) | An, solange die Kamera der Türstation Bewegung sieht; nur wenn die Türstation sie meldet |
-| Tür öffnen (Taste) | Eine pro Tür, deren Ausgang ein Schloss steuert, nummeriert, wenn die Türstation mehrere Türen hat; eine Tür, deren Ausgang eine Türklingel läuten lässt oder nichts steuert, hat keine |
+| Tür öffnen (Taste) | Eine pro Tür, deren Ausgang ein Schloss steuert, nach der Tür benannt, wenn die Weboberfläche der Türstation ihr einen Namen gibt (**Gate öffnen**), sonst nummeriert, wenn die Türstation mehrere Türen hat; eine Tür, deren Ausgang eine Türklingel läuten lässt oder nichts steuert, hat keine |
 | Tür offen halten (Schalter, standardmäßig deaktiviert; einer pro Tür mit Schloss, nummeriert, wenn es mehrere gibt) | Hält die Tür offen: Ihr Schloss bleibt offen, bis der Schalter ausgeschaltet wird; nur wenn die Fernsteuerung der Türstation das kann |
 | Zutritt (Ereignis) | Was das Zutrittsprotokoll der Türstation meldet, mit der Tür: `card`, `password`, `exit_button`, `remote`, `indoor_station` (wie eine Tür geöffnet wurde), `held_open`, `forced_open`, `not_closed`, `open_too_long`, `tamper`; wer die Karte hielt, bleibt außen vor |
 | Ausgang (Diagnose) | Was ein änderbarer Ausgang steuert: `electric_lock`, `doorbell`, `disabled` |

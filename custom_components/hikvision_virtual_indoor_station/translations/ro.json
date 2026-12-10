@@ -120,6 +120,9 @@
             "open_door_numbered": {
                 "name": "Deschide ușa {door}"
             },
+            "open_door_named": {
+                "name": "Deschide {name}"
+            },
             "answer": {
                 "name": "Răspunde"
             },

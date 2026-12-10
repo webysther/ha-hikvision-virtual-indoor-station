@@ -114,9 +114,11 @@ def test_every_entity_has_a_name_and_an_icon() -> None:
     assert set(entities["button"]) == {
         "open_door",
         "open_door_numbered",
+        "open_door_named",
         *(button.translation_key for button in CALL_BUTTONS),
     }
     assert "{door}" in entities["button"]["open_door_numbered"]["name"]
+    assert "{name}" in entities["button"]["open_door_named"]["name"]
     event_types = entities["event"]["doorbell"]["state_attributes"]["event_type"]
     assert list(event_types["state"]) == EVENT_TYPES
     event_icons = icons["event"]["doorbell"]["state_attributes"]["event_type"]

@@ -711,7 +711,7 @@ con il modello e il firmware, che abbia funzionato o no, ed entra nella tabella.
 | Call (sensore) | `idle`, `ringing`, `answered`, `voicemail` |
 | VoIP (diagnostica) | Acceso finché il citofono può chiamare Home Assistant |
 | Motion (sensore binario) | Acceso finché la telecamera del citofono vede movimento; solo quando il citofono segnala il movimento |
-| Open door (pulsante) | Uno per porta la cui uscita comanda una serratura, numerati quando il citofono ha più porte; una porta la cui uscita suona un campanello, o non comanda nulla, non ne ha |
+| Open door (pulsante) | Uno per porta la cui uscita comanda una serratura, con il nome della porta quando la pagina web del citofono gliene dà uno (**Open Gate**), altrimenti numerati quando il citofono ha più porte; una porta la cui uscita suona un campanello, o non comanda nulla, non ne ha |
 | Hold door open (interruttore, disattivato di default; uno per porta con serratura, numerati quando sono più d'una) | Tiene aperta la porta: la sua serratura resta aperta finché l'interruttore non viene spento; solo quando il controllo remoto del citofono lo fa |
 | Access (evento) | Ciò che dice il registro degli accessi del citofono, con la porta: `card`, `password`, `exit_button`, `remote`, `indoor_station` (come si è aperta una porta), `held_open`, `forced_open`, `not_closed`, `open_too_long`, `tamper`; chi aveva la tessera resta fuori |
 | Output (diagnostica) | Cosa comanda un'uscita configurabile: `electric_lock`, `doorbell`, `disabled` |

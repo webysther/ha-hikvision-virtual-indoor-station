@@ -120,6 +120,9 @@
             "open_door_numbered": {
                 "name": "Otevřít dveře {door}"
             },
+            "open_door_named": {
+                "name": "Otevřít: {name}"
+            },
             "answer": {
                 "name": "Přijmout"
             },

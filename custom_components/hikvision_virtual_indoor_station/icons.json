@@ -39,6 +39,9 @@
             "open_door_numbered": {
                 "default": "mdi:door-open"
             },
+            "open_door_named": {
+                "default": "mdi:door-open"
+            },
             "reject": {
                 "default": "mdi:phone-cancel"
             }

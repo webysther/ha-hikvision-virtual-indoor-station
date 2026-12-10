@@ -193,6 +193,23 @@ describe("the doors", () => {
     assert.equal(doorName(homeAssistant(["front"]), 2, 2, named), "Open door 2");
   });
 
+  it("take the name the door station gives them", () => {
+    const named = {
+      ...snapshot(null),
+      doors: [1, 2],
+      door_names: { 1: "Open gate" },
+      door_station_names: { 1: "Garage", 2: "Gate" },
+    };
+    const hass = homeAssistant(["front"]);
+    hass.localize = (key, values) =>
+      key.endsWith("open_door_named.name") ? `Abrir ${values.name}` : "";
+    assert.equal(doorName(hass, 2, 2, named), "Abrir Gate");
+    // The name a person gave its button comes first
+    assert.equal(doorName(hass, 1, 2, named), "Open gate");
+    // Without the integration's texts yet, in English
+    assert.equal(doorName(homeAssistant(["front"]), 2, 2, named), "Open Gate");
+  });
+
   it("open only when their output drives a lock", () => {
     assert.deepEqual(locksOf({ ...snapshot(null), doors: [1, 2], locks: [1] }), [1]);
     // A door station that does not say: every door is tried

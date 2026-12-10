@@ -120,6 +120,9 @@
             "open_door_numbered": {
                 "name": "Открыть дверь {door}"
             },
+            "open_door_named": {
+                "name": "Открыть: {name}"
+            },
             "answer": {
                 "name": "Ответить"
             },

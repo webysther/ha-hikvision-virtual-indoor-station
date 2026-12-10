@@ -120,6 +120,9 @@
             "open_door_numbered": {
                 "name": "Buka pintu {door}"
             },
+            "open_door_named": {
+                "name": "Buka {name}"
+            },
             "answer": {
                 "name": "Jawab"
             },
