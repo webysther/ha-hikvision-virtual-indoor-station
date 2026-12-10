@@ -92,7 +92,11 @@ custom_components/hikvision_virtual_indoor_station/
                    voicemail's (voicemail, voicemail_delay, voicemail_tts,
                    voicemail_greeting), read at each ring; the charts' section
                    (motion_period: the hours of the motion's busiest periods,
-                   saved flat), read at each drawing
+                   saved flat), read at each drawing; the cards' section (card:
+                   the defaults of the door station's cards, the keys of a
+                   card's configuration but device_id, saved as a dict), sent
+                   to the cards at once in the snapshot (`card`), which a
+                   card's own configuration overrides
   coordinator.py   HealthCoordinator: asks the door station what its outputs
                    drive and how loaded it is once a minute; the entities are
                    unavailable while it does not answer, and the station checks
@@ -153,7 +157,9 @@ custom_components/hikvision_virtual_indoor_station/
                    each door; answer, hang up, reject), switch.py (the settings;
                    hold each door open; each phone's do not disturb),
                    camera.py (RTSP)
-  websocket.py     the commands of the cards: subscribe, call, open_door, talk
+  websocket.py     the commands of the cards: subscribe, call, open_door,
+                   card_options (the defaults of a door station's cards, for
+                   the editor, loaded or not), talk
                    (binary frames routed to the call or to the speaker), listen
                    (the door's sound of an answered call, base64 G.711), log
                    (the card's console lines into Home Assistant's log, at
@@ -269,7 +275,7 @@ Users' automations and dashboards depend on what the integration exposes.
 - Changing the shape of entry data needs a migration and a new `MINOR_VERSION`,
   and so does the data of the phones (subentry `extension`) and the options
   (`rtp_parser`, `video_source`, whose values are aiohikvision's `RtpParser` and
-  `VideoSource`).
+  `VideoSource`; `card`, whose keys are those of the card's configuration).
 - Never change the panel's path (`/hikvision-indoor-station`) nor its query
   (`entry`, `call`, `answer`): notifications already on phones open it.
 - Supported Home Assistant: from the `homeassistant` version in `hacs.json`

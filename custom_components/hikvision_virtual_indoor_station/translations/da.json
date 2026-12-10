@@ -789,6 +789,25 @@
                         "data_description": {
                             "motion_period": "Bevægelsesdiagrammet viser sine travleste perioder på så mange timer, regnet fra midnat."
                         }
+                    },
+                    "card": {
+                        "name": "Kort",
+                        "description": "Standardindstillingerne for denne dørstations kort; et korts egne indstillinger går forud.",
+                        "data": {
+                            "talk_mode": "Tasten Tal",
+                            "mute_while_talking": "Gør døren lydløs, mens du taler",
+                            "video": "Video, mens det ringer og under et opkald",
+                            "shortcuts": "Genveje (lys, scener, andre døre…)",
+                            "show_name": "Vis navn",
+                            "show_state": "Vis tilstand",
+                            "show_answer": "Vis tasten Besvar",
+                            "show_hang_up": "Vis tasten Læg på / Afvis",
+                            "show_monitor": "Vis tasten Overvåg",
+                            "show_talk": "Vis tasten Tal",
+                            "show_ringer": "Vis ringetonetasten",
+                            "columns": "Kolonner",
+                            "rows": "Rækker"
+                        }
                     }
                 }
             }
@@ -810,6 +829,44 @@
             "options": {
                 "pyav": "PyAV (standard)",
                 "aiortc": "aiortc"
+            }
+        },
+        "talk_mode": {
+            "options": {
+                "hold": "Hold nede for at tale",
+                "toggle": "Tryk for at tale, tryk igen for at stoppe"
+            }
+        },
+        "video": {
+            "options": {
+                "webcodecs": "Afkodet i browseren (starter hurtigst)",
+                "player": "Kameraafspiller (WebRTC eller HLS)",
+                "sip": "Opkaldets egen video (SIP), når det er besvaret"
+            }
+        },
+        "columns": {
+            "options": {
+                "auto": "Automatisk",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "10": "10",
+                "11": "11",
+                "12": "12"
+            }
+        },
+        "rows": {
+            "options": {
+                "auto": "Automatisk",
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4"
             }
         }
     }

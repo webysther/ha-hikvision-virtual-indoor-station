@@ -789,6 +789,25 @@
                         "data_description": {
                             "motion_period": "Grafik gerakan menyebut periode tersibuknya sepanjang jam ini, dihitung dari tengah malam."
                         }
+                    },
+                    "card": {
+                        "name": "Kartu",
+                        "description": "Bawaan kartu-kartu stasiun pintu ini; pengaturan kartu itu sendiri yang berlaku lebih dulu.",
+                        "data": {
+                            "talk_mode": "Tombol Bicara",
+                            "mute_while_talking": "Bisukan pintu saat Anda berbicara",
+                            "video": "Video saat berdering dan dalam panggilan",
+                            "shortcuts": "Pintasan (lampu, adegan, pintu lain…)",
+                            "show_name": "Tampilkan nama",
+                            "show_state": "Tampilkan status",
+                            "show_answer": "Tampilkan tombol Jawab",
+                            "show_hang_up": "Tampilkan tombol Tutup panggilan / Tolak",
+                            "show_monitor": "Tampilkan tombol Pantau",
+                            "show_talk": "Tampilkan tombol Bicara",
+                            "show_ringer": "Tampilkan tombol dering",
+                            "columns": "Kolom",
+                            "rows": "Baris"
+                        }
                     }
                 }
             }
@@ -810,6 +829,44 @@
             "options": {
                 "pyav": "PyAV (bawaan)",
                 "aiortc": "aiortc"
+            }
+        },
+        "talk_mode": {
+            "options": {
+                "hold": "Tahan untuk bicara",
+                "toggle": "Tekan untuk bicara, tekan lagi untuk berhenti"
+            }
+        },
+        "video": {
+            "options": {
+                "webcodecs": "Didekode di browser (paling cepat dimulai)",
+                "player": "Pemutar kamera (WebRTC atau HLS)",
+                "sip": "Video panggilan itu sendiri (SIP), setelah dijawab"
+            }
+        },
+        "columns": {
+            "options": {
+                "auto": "Otomatis",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "10": "10",
+                "11": "11",
+                "12": "12"
+            }
+        },
+        "rows": {
+            "options": {
+                "auto": "Otomatis",
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4"
             }
         }
     }

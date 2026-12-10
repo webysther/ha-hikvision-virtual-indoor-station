@@ -789,6 +789,25 @@
                         "data_description": {
                             "motion_period": "O gráfico do movimento indica os períodos com mais movimento, destas horas, contadas a partir da meia-noite."
                         }
+                    },
+                    "card": {
+                        "name": "Cards",
+                        "description": "Os padrões dos cards deste porteiro; a configuração própria de um card prevalece.",
+                        "data": {
+                            "talk_mode": "Tecla Falar",
+                            "mute_while_talking": "Silenciar o porteiro enquanto você fala",
+                            "video": "Vídeo tocando e na chamada",
+                            "shortcuts": "Atalhos (luzes, cenas, outras portas…)",
+                            "show_name": "Mostrar nome",
+                            "show_state": "Mostrar estado",
+                            "show_answer": "Mostrar a tecla Atender",
+                            "show_hang_up": "Mostrar a tecla Desligar / Recusar",
+                            "show_monitor": "Mostrar a tecla Monitorar",
+                            "show_talk": "Mostrar a tecla Falar",
+                            "show_ringer": "Mostrar a tecla da campainha",
+                            "columns": "Colunas",
+                            "rows": "Linhas"
+                        }
                     }
                 }
             }
@@ -810,6 +829,44 @@
             "options": {
                 "pyav": "PyAV (padrão)",
                 "aiortc": "aiortc"
+            }
+        },
+        "talk_mode": {
+            "options": {
+                "hold": "Segurar para falar",
+                "toggle": "Apertar para falar, apertar de novo para parar"
+            }
+        },
+        "video": {
+            "options": {
+                "webcodecs": "Decodificado no navegador (começa mais rápido)",
+                "player": "Player da câmera (WebRTC ou HLS)",
+                "sip": "O vídeo da própria chamada (SIP), depois de atender"
+            }
+        },
+        "columns": {
+            "options": {
+                "auto": "Automático",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "10": "10",
+                "11": "11",
+                "12": "12"
+            }
+        },
+        "rows": {
+            "options": {
+                "auto": "Automático",
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4"
             }
         }
     }

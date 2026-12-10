@@ -789,6 +789,25 @@
                         "data_description": {
                             "motion_period": "Das Bewegungsdiagramm nennt seine bewegungsreichsten Zeiträume mit so vielen Stunden, ab Mitternacht gezählt."
                         }
+                    },
+                    "card": {
+                        "name": "Karten",
+                        "description": "Die Voreinstellungen der Karten dieser Türstation; die eigenen Einstellungen einer Karte haben Vorrang.",
+                        "data": {
+                            "talk_mode": "Taste „Sprechen“",
+                            "mute_while_talking": "Tür stummschalten, während du sprichst",
+                            "video": "Video beim Klingeln und während des Anrufs",
+                            "shortcuts": "Verknüpfungen (Licht, Szenen, andere Türen…)",
+                            "show_name": "Name anzeigen",
+                            "show_state": "Zustand anzeigen",
+                            "show_answer": "Taste „Annehmen“ anzeigen",
+                            "show_hang_up": "Taste „Auflegen / Ablehnen“ anzeigen",
+                            "show_monitor": "Taste „Überwachen“ anzeigen",
+                            "show_talk": "Taste „Sprechen“ anzeigen",
+                            "show_ringer": "Klingeltaste anzeigen",
+                            "columns": "Spalten",
+                            "rows": "Zeilen"
+                        }
                     }
                 }
             }
@@ -810,6 +829,44 @@
             "options": {
                 "pyav": "PyAV (Standard)",
                 "aiortc": "aiortc"
+            }
+        },
+        "talk_mode": {
+            "options": {
+                "hold": "Zum Sprechen gedrückt halten",
+                "toggle": "Zum Sprechen drücken, zum Beenden erneut drücken"
+            }
+        },
+        "video": {
+            "options": {
+                "webcodecs": "Im Browser dekodiert (startet am schnellsten)",
+                "player": "Kamera-Player (WebRTC oder HLS)",
+                "sip": "Das eigene Video des Anrufs (SIP), nach dem Annehmen"
+            }
+        },
+        "columns": {
+            "options": {
+                "auto": "Automatisch",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "10": "10",
+                "11": "11",
+                "12": "12"
+            }
+        },
+        "rows": {
+            "options": {
+                "auto": "Automatisch",
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4"
             }
         }
     }

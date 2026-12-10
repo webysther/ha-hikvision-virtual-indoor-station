@@ -789,6 +789,25 @@
                         "data_description": {
                             "motion_period": "Hareket grafiği, gece yarısından sayılan bu kadar saatlik en yoğun dönemlerini gösterir."
                         }
+                    },
+                    "card": {
+                        "name": "Kartlar",
+                        "description": "Bu kapı istasyonunun kartları için varsayılanlar; bir kartın kendi ayarları önceliklidir.",
+                        "data": {
+                            "talk_mode": "Konuş tuşu",
+                            "mute_while_talking": "Siz konuşurken kapının sesini kapat",
+                            "video": "Çalarken ve çağrı sırasında video",
+                            "shortcuts": "Kısayollar (ışıklar, sahneler, diğer kapılar…)",
+                            "show_name": "Adı göster",
+                            "show_state": "Durumu göster",
+                            "show_answer": "Yanıtla tuşunu göster",
+                            "show_hang_up": "Kapat / Reddet tuşunu göster",
+                            "show_monitor": "İzle tuşunu göster",
+                            "show_talk": "Konuş tuşunu göster",
+                            "show_ringer": "Zil tuşunu göster",
+                            "columns": "Sütunlar",
+                            "rows": "Satırlar"
+                        }
                     }
                 }
             }
@@ -810,6 +829,44 @@
             "options": {
                 "pyav": "PyAV (varsayılan)",
                 "aiortc": "aiortc"
+            }
+        },
+        "talk_mode": {
+            "options": {
+                "hold": "Konuşmak için basılı tutun",
+                "toggle": "Konuşmak için basın, durdurmak için yeniden basın"
+            }
+        },
+        "video": {
+            "options": {
+                "webcodecs": "Tarayıcıda çözülür (en hızlı başlayan)",
+                "player": "Kamera oynatıcısı (WebRTC veya HLS)",
+                "sip": "Çağrının kendi videosu (SIP), yanıtlandıktan sonra"
+            }
+        },
+        "columns": {
+            "options": {
+                "auto": "Otomatik",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "10": "10",
+                "11": "11",
+                "12": "12"
+            }
+        },
+        "rows": {
+            "options": {
+                "auto": "Otomatik",
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4"
             }
         }
     }

@@ -135,6 +135,26 @@ CONF_VOICEMAIL_GREETING: Final = "voicemail_greeting"
 CONF_MOTION_PERIOD: Final = "motion_period"
 MOTION_PERIODS: Final = (1, 4, 6, 8)
 DEFAULT_MOTION_PERIOD: Final = 6
+# The defaults of the cards of a door station, in its options (their section "card",
+# saved as one mapping the cards get): a card's own configuration overrides each. The
+# keys and values of the card's configuration (the card's TalkMode, VIDEO_CHOICES,
+# SHOW_OPTIONS, MIN_LISTED_COLUMNS, MAX_COLUMNS and MAX_ROWS); columns and rows saved
+# only when chosen, "auto" in the form.
+CONF_CARD: Final = "card"
+CARD_TALK_MODES: Final = ("hold", "toggle")
+CARD_VIDEO: Final = ("webcodecs", "player", "sip")
+CARD_SHOW: Final = (
+    "show_name",
+    "show_state",
+    "show_answer",
+    "show_hang_up",
+    "show_monitor",
+    "show_talk",
+    "show_ringer",
+)
+CARD_COLUMNS: Final = range(2, 13)
+CARD_ROWS: Final = range(1, 5)
+CARD_AUTO: Final = "auto"
 # The integration of the Home Assistant app on phones, whose devices are extensions.
 MOBILE_APP: Final = "mobile_app"
 # The path of the indoor station panel: a door station's card on a page of its own,

@@ -789,6 +789,25 @@
                         "data_description": {
                             "motion_period": "Graficul mișcării numește perioadele cu cea mai multă mișcare, de atâtea ore, numărate de la miezul nopții."
                         }
+                    },
+                    "card": {
+                        "name": "Carduri",
+                        "description": "Valorile implicite ale cardurilor acestei stații de ușă; setările proprii ale unui card au prioritate.",
+                        "data": {
+                            "talk_mode": "Tasta Vorbește",
+                            "mute_while_talking": "Opriți sunetul ușii cât vorbiți",
+                            "video": "Video când sună și în timpul apelului",
+                            "shortcuts": "Scurtături (lumini, scene, alte uși…)",
+                            "show_name": "Afișează numele",
+                            "show_state": "Afișează starea",
+                            "show_answer": "Afișează tasta Răspunde",
+                            "show_hang_up": "Afișează tasta Închide / Respinge",
+                            "show_monitor": "Afișează tasta Monitorizare",
+                            "show_talk": "Afișează tasta Vorbește",
+                            "show_ringer": "Afișează tasta soneriei",
+                            "columns": "Coloane",
+                            "rows": "Rânduri"
+                        }
                     }
                 }
             }
@@ -810,6 +829,44 @@
             "options": {
                 "pyav": "PyAV (implicit)",
                 "aiortc": "aiortc"
+            }
+        },
+        "talk_mode": {
+            "options": {
+                "hold": "Țineți apăsat pentru a vorbi",
+                "toggle": "Apăsați pentru a vorbi, apăsați din nou pentru a opri"
+            }
+        },
+        "video": {
+            "options": {
+                "webcodecs": "Decodat în browser (pornește cel mai repede)",
+                "player": "Playerul camerei (WebRTC sau HLS)",
+                "sip": "Video-ul propriu al apelului (SIP), după răspuns"
+            }
+        },
+        "columns": {
+            "options": {
+                "auto": "Automat",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "10": "10",
+                "11": "11",
+                "12": "12"
+            }
+        },
+        "rows": {
+            "options": {
+                "auto": "Automat",
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4"
             }
         }
     }

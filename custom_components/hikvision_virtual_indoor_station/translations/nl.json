@@ -789,6 +789,25 @@
                         "data_description": {
                             "motion_period": "De bewegingsgrafiek noemt de drukste perioden van zoveel uur, geteld vanaf middernacht."
                         }
+                    },
+                    "card": {
+                        "name": "Kaarten",
+                        "description": "De standaardwaarden van de kaarten van dit deurstation; de eigen instellingen van een kaart gaan voor.",
+                        "data": {
+                            "talk_mode": "Toets Spreken",
+                            "mute_while_talking": "De deur dempen terwijl je spreekt",
+                            "video": "Video tijdens het overgaan en in een oproep",
+                            "shortcuts": "Snelkoppelingen (lampen, scènes, andere deuren…)",
+                            "show_name": "Naam tonen",
+                            "show_state": "Status tonen",
+                            "show_answer": "Toets Opnemen tonen",
+                            "show_hang_up": "Toets Ophangen / Weigeren tonen",
+                            "show_monitor": "Toets Meekijken tonen",
+                            "show_talk": "Toets Spreken tonen",
+                            "show_ringer": "Beltoontoets tonen",
+                            "columns": "Kolommen",
+                            "rows": "Rijen"
+                        }
                     }
                 }
             }
@@ -810,6 +829,44 @@
             "options": {
                 "pyav": "PyAV (standaard)",
                 "aiortc": "aiortc"
+            }
+        },
+        "talk_mode": {
+            "options": {
+                "hold": "Ingedrukt houden om te spreken",
+                "toggle": "Druk om te spreken, druk nogmaals om te stoppen"
+            }
+        },
+        "video": {
+            "options": {
+                "webcodecs": "Gedecodeerd in de browser (start het snelst)",
+                "player": "Cameraspeler (WebRTC of HLS)",
+                "sip": "De eigen video van de oproep (SIP), na het opnemen"
+            }
+        },
+        "columns": {
+            "options": {
+                "auto": "Automatisch",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "10": "10",
+                "11": "11",
+                "12": "12"
+            }
+        },
+        "rows": {
+            "options": {
+                "auto": "Automatisch",
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4"
             }
         }
     }

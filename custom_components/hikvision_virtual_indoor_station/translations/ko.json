@@ -789,6 +789,25 @@
                         "data_description": {
                             "motion_period": "동작 차트는 자정부터 이 시간 단위로 나눈 가장 바쁜 시간대를 표시합니다."
                         }
+                    },
+                    "card": {
+                        "name": "카드",
+                        "description": "이 도어 스테이션 카드의 기본값입니다. 각 카드 자체 설정이 우선합니다.",
+                        "data": {
+                            "talk_mode": "말하기 키",
+                            "mute_while_talking": "말하는 동안 현관 소리 음소거",
+                            "video": "호출 중 및 통화 중 영상",
+                            "shortcuts": "바로 가기(조명, 장면, 다른 문…)",
+                            "show_name": "이름 표시",
+                            "show_state": "상태 표시",
+                            "show_answer": "응답 키 표시",
+                            "show_hang_up": "끊기/거절 키 표시",
+                            "show_monitor": "모니터 키 표시",
+                            "show_talk": "말하기 키 표시",
+                            "show_ringer": "벨소리 키 표시",
+                            "columns": "열",
+                            "rows": "행"
+                        }
                     }
                 }
             }
@@ -810,6 +829,44 @@
             "options": {
                 "pyav": "PyAV(기본값)",
                 "aiortc": "aiortc"
+            }
+        },
+        "talk_mode": {
+            "options": {
+                "hold": "누르고 있는 동안 말하기",
+                "toggle": "눌러서 말하고, 다시 눌러서 멈추기"
+            }
+        },
+        "video": {
+            "options": {
+                "webcodecs": "브라우저에서 디코딩(가장 빠른 시작)",
+                "player": "카메라 플레이어(WebRTC 또는 HLS)",
+                "sip": "통화 자체 영상(SIP), 응답 후"
+            }
+        },
+        "columns": {
+            "options": {
+                "auto": "자동",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "10": "10",
+                "11": "11",
+                "12": "12"
+            }
+        },
+        "rows": {
+            "options": {
+                "auto": "자동",
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4"
             }
         }
     }

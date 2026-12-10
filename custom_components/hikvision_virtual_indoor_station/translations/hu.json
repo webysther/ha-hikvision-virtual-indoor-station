@@ -789,6 +789,25 @@
                         "data_description": {
                             "motion_period": "A mozgásdiagram ennyi órás legforgalmasabb időszakait nevezi meg, éjféltől számolva."
                         }
+                    },
+                    "card": {
+                        "name": "Kártyák",
+                        "description": "Ennek a kaputelefonnak a kártyáira vonatkozó alapértékek; egy kártya saját beállításai felülírják őket.",
+                        "data": {
+                            "talk_mode": "Beszéd gomb",
+                            "mute_while_talking": "Ajtó némítása, amíg beszél",
+                            "video": "Videó csengetéskor és hívás közben",
+                            "shortcuts": "Gyorsgombok (lámpák, jelenetek, más ajtók…)",
+                            "show_name": "Név megjelenítése",
+                            "show_state": "Állapot megjelenítése",
+                            "show_answer": "A Fogadás gomb megjelenítése",
+                            "show_hang_up": "A Bontás / Elutasítás gomb megjelenítése",
+                            "show_monitor": "A Figyelés gomb megjelenítése",
+                            "show_talk": "A Beszéd gomb megjelenítése",
+                            "show_ringer": "A csengőhang gomb megjelenítése",
+                            "columns": "Oszlopok",
+                            "rows": "Sorok"
+                        }
                     }
                 }
             }
@@ -810,6 +829,44 @@
             "options": {
                 "pyav": "PyAV (alapértelmezett)",
                 "aiortc": "aiortc"
+            }
+        },
+        "talk_mode": {
+            "options": {
+                "hold": "Tartsa lenyomva a beszédhez",
+                "toggle": "Nyomja meg a beszédhez, majd újra a befejezéshez"
+            }
+        },
+        "video": {
+            "options": {
+                "webcodecs": "Dekódolás a böngészőben (leggyorsabb indulás)",
+                "player": "Kameralejátszó (WebRTC vagy HLS)",
+                "sip": "A hívás saját videója (SIP), fogadás után"
+            }
+        },
+        "columns": {
+            "options": {
+                "auto": "Automatikus",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "10": "10",
+                "11": "11",
+                "12": "12"
+            }
+        },
+        "rows": {
+            "options": {
+                "auto": "Automatikus",
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4"
             }
         }
     }

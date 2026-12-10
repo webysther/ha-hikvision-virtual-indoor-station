@@ -185,6 +185,7 @@ chamada, e uma chamada em andamento continua.
 | Som da chamada | O que lê o som da porta durante uma chamada: a biblioteca padrão do Python (padrão) ou o aiortc |
 | Vídeo da chamada | O que recebe o vídeo da porta numa chamada, quando um card o pede ao atender (`video: sip`): PyAV (padrão) ou aiortc |
 | Períodos com mais movimento | Quanto dura cada período de mais movimento do gráfico, contado a partir da meia-noite: 1, 4, 6 (padrão) ou 8 horas |
+| Cards | Os padrões dos cards do porteiro, aplicados na hora: cada card os segue no que a sua própria configuração deixa de fora |
 
 O aiortc não vem instalado com o Home Assistant: escolhê-lo o instala, como o
 Home Assistant instala os requisitos de uma integração, e as opções o recusam
@@ -220,11 +221,12 @@ instalar.
   - **Atender** e **Recusar** enquanto a porta toca, **Desligar** depois de
     atender, **Monitorar** com a porta livre, e **Silenciar campainha** neste
     navegador;
-  - **Aperte para falar**: segure o botão (ou a barra de espaço com ele em
+  - **Falar**: segure o botão (ou a barra de espaço com ele em
     foco). A sua voz vai com a chamada, ou pelo alto-falante da porta quando ela
     está livre, e o som da porta fica mudo enquanto você fala, a menos que o
     card esteja configurado para falar por cima dele;
-  - à direita, na mesma linha, uma chave para cada porta que abre, e os seus
+  - à direita, na mesma linha, uma chave para cada porta que abre, com o nome
+    da porta (o que o porteiro dá a ela, ou o dado ao botão dela), e os seus
     atalhos;
   - a tela fica acesa enquanto o porteiro toca, durante uma chamada e enquanto
     você monitora (em HTTPS, onde o navegador permite).
@@ -275,6 +277,13 @@ show_ringer: true
 # columns: 3
 # rows: 2
 ```
+
+As opções do porteiro (**Configurar → Cards**) definem os padrões de todos os
+cards dele: tudo acima, menos `device_id`. Um card os segue no que a sua
+configuração deixa de fora, então vários cards compartilham uma configuração, e
+um card trocado num dashboard a mantém. O editor visual os mostra e grava só o
+que difere. `columns` e `rows` andam juntos: um card que define um deles não
+pega nenhum dos dois dos padrões (`columns: auto` mantém o layout automático).
 
 Os navegadores seguram o som de uma página até alguém tocar nela: o card pede um
 toque quando a porta toca antes disso. Os celulares também só tocam o som da porta
@@ -407,7 +416,7 @@ da configuração (`local: /config/media`).
 
 Quando o recado não pode ser gravado, o log diz por quê, e ele se perde.
 
-Atender de um card enquanto isso (Atender, ou Aperte para falar depois de
+Atender de um card enquanto isso (Atender, ou Falar depois de
 entrar) assume a chamada: a saudação ou a gravação para, e nada é guardado. Uma
 chamada atendida, recusada ou encerrada antes do atraso fica como está.
 

@@ -191,6 +191,7 @@ dalla prossima chiamata, e una chiamata in corso continua.
 | Audio della chiamata | Cosa legge l'audio della porta durante una chiamata: la libreria standard di Python (predefinita) o aiortc |
 | Video della chiamata | Cosa riceve il video della porta in una chiamata, quando una scheda lo chiede rispondendo (`video: sip`): PyAV (predefinito) o aiortc |
 | Periodi con più movimento | Quanto dura ciascun periodo di maggior movimento del grafico, contato dalla mezzanotte: 1, 4, 6 (predefinito) o 8 ore |
+| Schede | I valori predefiniti delle schede del citofono, applicati subito: ogni scheda li segue per ciò che la sua configurazione tralascia |
 
 aiortc non è installato con Home Assistant: sceglierlo lo installa, come Home
 Assistant installa i requisiti di un'integrazione, e le opzioni lo rifiutano
@@ -227,12 +228,13 @@ installare.
     nome del citofono e lo stato della chiamata, quando ce n'è una;
   - **Rispondi** e **Rifiuta** mentre la porta suona, **Riaggancia** dopo aver
     risposto, **Monitora** a riposo, e **Silenzia suoneria** per questo browser;
-  - **Premi per parlare**: tienilo premuto (o la barra spaziatrice con il
+  - **Parla**: tienilo premuto (o la barra spaziatrice con il
     pulsante selezionato). La tua voce va con la chiamata, o dall'altoparlante
     della porta a riposo, e il suono della porta si spegne mentre parli, a meno
     che la scheda sia impostata per parlarci sopra;
-  - a destra, sulla stessa riga, una chiave per ogni porta che si apre, e le tue
-    scorciatoie;
+  - a destra, sulla stessa riga, una chiave per ogni porta che si apre, con il
+    nome della porta (quello che le dà il citofono, o quello dato al suo
+    pulsante), e le tue scorciatoie;
   - lo schermo resta acceso mentre la porta suona, durante una chiamata e mentre
     monitori (in HTTPS, dove il browser lo permette).
 
@@ -283,6 +285,14 @@ show_ringer: true
 # columns: 3
 # rows: 2
 ```
+
+Le opzioni del citofono (**Configura → Schede**) fissano i valori predefiniti di
+tutte le sue schede: tutto quanto sopra tranne `device_id`. Una scheda li segue
+per ciò che la sua configurazione tralascia, così più schede condividono una
+configurazione, e una scheda sostituita in una dashboard la conserva. L'editor
+visivo li mostra e scrive solo ciò che differisce. `columns` e `rows` vanno
+insieme: una scheda che ne fissa uno non prende nessuno dei due dai predefiniti
+(`columns: auto` mantiene la disposizione automatica).
 
 I browser trattengono il suono di una pagina finché non la si tocca: la scheda
 chiede un tocco se la porta suona prima. Anche i telefoni riproducono il suono
@@ -419,7 +429,7 @@ cartella della configurazione (`local: /config/media`).
 
 Quando il messaggio non può essere scritto, il registro dice perché, e va perso.
 
-Rispondere da una scheda nel frattempo (Rispondi, o Premi per parlare dopo
+Rispondere da una scheda nel frattempo (Rispondi, o Parla dopo
 essersi uniti) prende la chiamata: il saluto o la registrazione si ferma, e non
 si conserva nulla. Una chiamata a cui si risponde, rifiutata o finita prima del
 ritardo non viene toccata.

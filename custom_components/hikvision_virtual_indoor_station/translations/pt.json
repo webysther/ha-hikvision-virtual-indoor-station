@@ -789,6 +789,25 @@
                         "data_description": {
                             "motion_period": "O gráfico do movimento indica os períodos com mais movimento, destas horas, contadas a partir da meia-noite."
                         }
+                    },
+                    "card": {
+                        "name": "Cartões",
+                        "description": "As predefinições dos cartões desta estação de porta; as definições próprias de um cartão prevalecem.",
+                        "data": {
+                            "talk_mode": "Tecla Falar",
+                            "mute_while_talking": "Silenciar a porta enquanto fala",
+                            "video": "Vídeo a tocar e em chamada",
+                            "shortcuts": "Atalhos (luzes, cenas, outras portas…)",
+                            "show_name": "Mostrar nome",
+                            "show_state": "Mostrar estado",
+                            "show_answer": "Mostrar a tecla Atender",
+                            "show_hang_up": "Mostrar a tecla Desligar / Recusar",
+                            "show_monitor": "Mostrar a tecla Monitorizar",
+                            "show_talk": "Mostrar a tecla Falar",
+                            "show_ringer": "Mostrar a tecla da campainha",
+                            "columns": "Colunas",
+                            "rows": "Linhas"
+                        }
                     }
                 }
             }
@@ -810,6 +829,44 @@
             "options": {
                 "pyav": "PyAV (predefinição)",
                 "aiortc": "aiortc"
+            }
+        },
+        "talk_mode": {
+            "options": {
+                "hold": "Manter premido para falar",
+                "toggle": "Premir para falar, premir de novo para parar"
+            }
+        },
+        "video": {
+            "options": {
+                "webcodecs": "Descodificado no navegador (arranca mais depressa)",
+                "player": "Leitor da câmara (WebRTC ou HLS)",
+                "sip": "O vídeo da própria chamada (SIP), depois de atender"
+            }
+        },
+        "columns": {
+            "options": {
+                "auto": "Automático",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "10": "10",
+                "11": "11",
+                "12": "12"
+            }
+        },
+        "rows": {
+            "options": {
+                "auto": "Automático",
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4"
             }
         }
     }

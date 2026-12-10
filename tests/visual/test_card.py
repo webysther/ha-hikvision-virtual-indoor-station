@@ -26,9 +26,13 @@ def picture(streaming: MagicMock) -> None:
     streaming.snapshot.return_value = jpeg.getvalue()
 
 
-async def _set_up(hass: HomeAssistant, entry: MockConfigEntry) -> None:
-    """Set the door station up, after the frontend."""
+async def _set_up(
+    hass: HomeAssistant, entry: MockConfigEntry, options: dict[str, Any] | None = None
+) -> None:
+    """Set the door station up, after the frontend, with these options."""
     entry.add_to_hass(hass)
+    if options is not None:
+        hass.config_entries.async_update_entry(entry, options=options)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
@@ -74,8 +78,8 @@ async def test_a_door_a_person_named(
         browser, frontend_url, "/lovelace/door", hass_access_token, PHONE
     ) as page:
         await page.get_by_role("button", name="Open gate").wait_for()
-        # The other door keeps the name the integration gives it
-        await page.get_by_role("button", name="Open door 2").wait_for()
+        # The other door is named as a door: its key opens it
+        await page.get_by_role("button", name="Door 2").wait_for()
 
 
 ONLY_OPEN_AND_TALK: dict[str, Any] = {
@@ -120,6 +124,29 @@ async def test_a_card_without_the_call_keys(
         assert not await page.get_by_role("button", name="Answer").is_visible()
         assert not await page.get_by_role("button", name="Hang up").is_visible()
         await page.get_by_role("button", name="Monitor").wait_for()
+        problem = differs(
+            f"card-without-call-keys-{PHONE}", await card_screenshot(page)
+        )
+
+    assert problem is None, problem
+
+
+async def test_the_defaults_of_the_cards(
+    hass: HomeAssistant,
+    frontend_url: str,
+    browser: Browser,
+    hass_access_token: str,
+    entry: MockConfigEntry,
+    door: MagicMock,
+) -> None:
+    """A card that sets nothing takes the door station's options for its cards."""
+    await _set_up(hass, entry, {"card": {"show_answer": False, "show_hang_up": False}})
+
+    async with opened(
+        browser, frontend_url, "/lovelace/door", hass_access_token, PHONE
+    ) as page:
+        await page.get_by_role("button", name="Monitor").wait_for()
+        assert not await page.get_by_role("button", name="Answer").is_visible()
         problem = differs(
             f"card-without-call-keys-{PHONE}", await card_screenshot(page)
         )

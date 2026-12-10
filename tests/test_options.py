@@ -31,9 +31,29 @@ AIORTC = {CONF_RTP_PARSER: "aiortc", CONF_VIDEO_SOURCE: "aiortc"}
 DEFAULTS = {CONF_RTP_PARSER: "stdlib", CONF_VIDEO_SOURCE: "pyav"}
 # The voicemail, off, as the form suggests it
 VOICEMAIL_OFF = {"voicemail": False, "voicemail_delay": 30}
-# The motion's busiest periods, of 6 hours: as the form suggests them, and as saved
-CHARTS_FORM = {"charts": {"motion_period": "6"}}
-CHARTS_SAVED = {"motion_period": 6}
+# The defaults of the cards, as the form suggests them and as saved
+CARD_SAVED = {
+    "talk_mode": "hold",
+    "mute_while_talking": True,
+    "video": "webcodecs",
+    **dict.fromkeys(
+        (
+            "show_name",
+            "show_state",
+            "show_answer",
+            "show_hang_up",
+            "show_monitor",
+            "show_talk",
+            "show_ringer",
+        ),
+        True,
+    ),
+}
+CARD_FORM = {**CARD_SAVED, "columns": "auto", "rows": "auto"}
+# The sections, as the frontend sends them with their defaults (the motion's busiest
+# periods of 6 hours, the cards'), and as saved
+SECTIONS_FORM = {"charts": {"motion_period": "6"}, "card": CARD_FORM}
+SECTIONS_SAVED = {"motion_period": 6, "card": CARD_SAVED}
 
 FIND_SPEC = importlib.util.find_spec
 
@@ -152,16 +172,16 @@ async def test_choosing_how_the_calls_are_read(
     assert schema_values(result["data_schema"].schema) == {
         **DEFAULTS,
         **VOICEMAIL_OFF,
-        **CHARTS_FORM,
+        **SECTIONS_FORM,
     }
 
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], user_input={**AIORTC, **CHARTS_FORM}
+        result["flow_id"], user_input={**AIORTC, **SECTIONS_FORM}
     )
     await hass.async_block_till_done()
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert loaded.options == {**AIORTC, **VOICEMAIL_OFF, **CHARTS_SAVED}
+    assert loaded.options == {**AIORTC, **VOICEMAIL_OFF, **SECTIONS_SAVED}
     profile = server.profiles[DOOR_IP]
     assert (profile.rtp_parser, profile.video_source) == (
         RtpParser.AIORTC,
@@ -174,7 +194,7 @@ async def test_choosing_how_the_calls_are_read(
     assert schema_values(result["data_schema"].schema) == {
         **AIORTC,
         **VOICEMAIL_OFF,
-        **CHARTS_FORM,
+        **SECTIONS_FORM,
     }
 
 
@@ -185,16 +205,50 @@ async def test_choosing_the_periods_of_the_motion(
     result = await hass.config_entries.options.async_init(loaded.entry_id)
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
-        user_input={**DEFAULTS, "charts": {"motion_period": "4"}},
+        user_input={**DEFAULTS, **SECTIONS_FORM, "charts": {"motion_period": "4"}},
     )
     await hass.async_block_till_done()
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert loaded.options == {**DEFAULTS, **VOICEMAIL_OFF, "motion_period": 4}
+    assert loaded.options == {
+        **DEFAULTS,
+        **VOICEMAIL_OFF,
+        **SECTIONS_SAVED,
+        "motion_period": 4,
+    }
     result = await hass.config_entries.options.async_init(loaded.entry_id)
     assert schema_values(result["data_schema"].schema)["charts"] == {
         "motion_period": "4"
     }
+
+
+async def test_choosing_the_defaults_of_the_cards(
+    hass: HomeAssistant, loaded: MockConfigEntry
+) -> None:
+    """The cards' defaults are saved as a card's configuration, and suggested back."""
+    chosen = {
+        **CARD_FORM,
+        "talk_mode": "toggle",
+        "show_monitor": False,
+        "shortcuts": ["light.porch"],
+        "columns": "4",
+    }
+    result = await hass.config_entries.options.async_init(loaded.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], user_input={**DEFAULTS, **SECTIONS_FORM, "card": chosen}
+    )
+    await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert loaded.options["card"] == {
+        **CARD_SAVED,
+        "talk_mode": "toggle",
+        "show_monitor": False,
+        "shortcuts": ["light.porch"],
+        "columns": 4,
+    }
+    result = await hass.config_entries.options.async_init(loaded.entry_id)
+    assert schema_values(result["data_schema"].schema)["card"] == chosen
 
 
 async def test_the_frontend_fills_the_charts(
@@ -222,7 +276,7 @@ async def test_a_choice_that_is_not_installed_is_refused(
     result = await hass.config_entries.options.async_init(loaded.entry_id)
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
-        user_input={**DEFAULTS, CONF_VIDEO_SOURCE: "aiortc", **CHARTS_FORM},
+        user_input={**DEFAULTS, CONF_VIDEO_SOURCE: "aiortc", **SECTIONS_FORM},
     )
 
     assert result["type"] is FlowResultType.FORM
@@ -237,7 +291,7 @@ async def test_choosing_aiortc_installs_it(
     """Choosing aiortc where it is missing installs it, at the library's version."""
     result = await hass.config_entries.options.async_init(loaded.entry_id)
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], user_input={**AIORTC, **CHARTS_FORM}
+        result["flow_id"], user_input={**AIORTC, **SECTIONS_FORM}
     )
     await hass.async_block_till_done()
 
@@ -259,7 +313,7 @@ async def test_aiortc_that_cannot_be_installed_is_refused(
     pip.fails, pip.installs = fails, installs
     result = await hass.config_entries.options.async_init(loaded.entry_id)
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], user_input={**AIORTC, **CHARTS_FORM}
+        result["flow_id"], user_input={**AIORTC, **SECTIONS_FORM}
     )
 
     assert result["errors"] == {"base": "aiortc_not_installed"}
@@ -321,7 +375,7 @@ async def test_options_without_aiortc_are_a_repair_issue(
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
     await hass.config_entries.options.async_configure(
-        result["flow_id"], user_input={**DEFAULTS, **CHARTS_FORM}
+        result["flow_id"], user_input={**DEFAULTS, **SECTIONS_FORM}
     )
     await hass.async_block_till_done()
     assert _issue(hass, entry) is None

@@ -183,6 +183,7 @@ and a call in progress goes on.
 | Call sound | What reads the door's sound during a call: Python's standard library (default) or aiortc |
 | Call video | What receives the door's video of a call, when a card asks for it on answering (`video: sip`): PyAV (default) or aiortc |
 | Busiest motion periods | How long each of the motion chart's busiest periods is, counted from midnight: 1, 4, 6 (default) or 8 hours |
+| Cards | The defaults of the door station's [cards](#dashboard-and-card), applied at once: each card follows them for what its own configuration leaves out |
 
 aiortc is not installed with Home Assistant: choosing it installs it, as Home
 Assistant installs an integration's requirements, and the options refuse it when
@@ -216,11 +217,12 @@ install.
     station and the state of the call while there is one;
   - **Answer** and **Reject** while the door rings, **Hang up** once answered,
     **Monitor** while idle, and **Mute ringer** for this browser;
-  - **Push to talk**: hold it (or the space bar on it). Your voice goes with the
+  - **Talk**: hold it (or the space bar on it). Your voice goes with the
     call, or through the door's speaker while idle, and the door's sound is
     muted while you talk, unless the card is set to talk over it;
-  - on the right of the same row, a key for each door that opens, and your
-    shortcuts;
+  - on the right of the same row, a key for each door that opens, named as the
+    door (the name the door station gives it, or the one given to its button),
+    and your shortcuts;
   - the screen stays on while the door rings, during a call and while you
     monitor (over HTTPS, where the browser allows it).
 
@@ -269,6 +271,13 @@ show_ringer: true
 # columns: 3
 # rows: 2
 ```
+
+The door station's options (**Configure → Cards**) set the defaults of all its
+cards: everything above but `device_id`. A card follows them for what its
+configuration leaves out, so several cards share one setup, and a card replaced
+on a dashboard keeps it. The visual editor shows them and writes only what
+differs. `columns` and `rows` go together: a card that sets either takes neither
+from the defaults (`columns: auto` keeps the automatic layout).
 
 Browsers hold the sound of a page until it is tapped: the card asks for a tap
 when the door rings before that. Phones also play the door's sound only from a
@@ -399,7 +408,7 @@ the configuration instead (`local: /config/media`).
 
 When the message cannot be written, the log says why, and it is lost.
 
-Answering from a card meanwhile (Answer, or Push to talk once joined) takes the
+Answering from a card meanwhile (Answer, or Talk once joined) takes the
 call over: the greeting or the recording stops, and nothing is kept. A call
 answered, refused or over before the delay is left alone.
 

@@ -193,6 +193,7 @@ siguiente llamada, y una llamada en curso continúa.
 | Sonido de la llamada | Qué lee el sonido de la puerta durante una llamada: la biblioteca estándar de Python (predeterminado) o aiortc |
 | Vídeo de la llamada | Qué recibe el vídeo de la puerta en una llamada, cuando una tarjeta lo pide al contestar (`video: sip`): PyAV (predeterminado) o aiortc |
 | Periodos con más movimiento | Cuánto dura cada periodo de más movimiento del gráfico de movimiento, contado desde medianoche: 1, 4, 6 (predeterminado) u 8 horas |
+| Tarjetas | Los valores predeterminados de las tarjetas de la estación de puerta, aplicados al momento: cada tarjeta los sigue en lo que su propia configuración omite |
 
 aiortc no se instala con Home Assistant: elegirlo lo instala, como Home Assistant
 instala los requisitos de una integración, y las opciones lo rechazan cuando no
@@ -230,12 +231,13 @@ instalar.
   - **Contestar** y **Rechazar** mientras suena la puerta, **Colgar** una vez
     contestada, **Monitorizar** en reposo, y **Silenciar timbre** para este
     navegador;
-  - **Pulsar para hablar**: mantenlo pulsado (o la barra espaciadora con él
+  - **Hablar**: mantenlo pulsado (o la barra espaciadora con él
     seleccionado). Tu voz va con la llamada, o por el altavoz de la puerta en
     reposo, y el sonido de la puerta se silencia mientras hablas, salvo que la
     tarjeta esté configurada para hablar por encima;
-  - a la derecha de la misma fila, una tecla por cada puerta que se abre, y tus
-    atajos;
+  - a la derecha de la misma fila, una tecla por cada puerta que se abre, con el
+    nombre de la puerta (el que le da la estación de puerta, o el dado a su
+    botón), y tus atajos;
   - la pantalla se mantiene encendida mientras suena la puerta, durante una
     llamada y mientras monitorizas (por HTTPS, donde el navegador lo permite).
 
@@ -286,6 +288,14 @@ show_ringer: true
 # columns: 3
 # rows: 2
 ```
+
+Las opciones de la estación de puerta (**Configurar → Tarjetas**) fijan los
+valores predeterminados de todas sus tarjetas: todo lo anterior salvo
+`device_id`. Una tarjeta los sigue en lo que su configuración omite, así varias
+tarjetas comparten una configuración, y una tarjeta sustituida en un panel la
+conserva. El editor visual los muestra y escribe solo lo que difiere. `columns` y
+`rows` van juntos: una tarjeta que fija uno no toma ninguno de los
+predeterminados (`columns: auto` mantiene la disposición automática).
 
 Los navegadores retienen el sonido de una página hasta que se toca: la tarjeta
 pide un toque cuando la puerta suena antes de eso. Los teléfonos, además, solo
@@ -426,7 +436,7 @@ una carpeta de la configuración (`local: /config/media`).
 
 Cuando el mensaje no se puede escribir, el registro indica por qué, y se pierde.
 
-Contestar desde una tarjeta mientras tanto (Contestar, o Pulsar para hablar una
+Contestar desde una tarjeta mientras tanto (Contestar, o Hablar una
 vez unido) toma la llamada: el saludo o la grabación se detiene, y no se guarda
 nada. Una llamada contestada, rechazada o terminada antes del retardo no se toca.
 

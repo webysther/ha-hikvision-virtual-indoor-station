@@ -33,7 +33,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 import probatio
 
-from .const import DOMAIN
+from .const import CONF_CARD, DOMAIN
 from .station import IndoorStation
 
 ACTIONS = ("answer", "hangup", "reject")
@@ -52,6 +52,7 @@ _LOGGER = logging.getLogger(__name__)
 def async_register_commands(hass: HomeAssistant) -> None:
     """Register the commands."""
     websocket_api.async_register_command(hass, ws_subscribe)
+    websocket_api.async_register_command(hass, ws_card_options)
     websocket_api.async_register_command(hass, ws_call)
     websocket_api.async_register_command(hass, ws_open_door)
     websocket_api.async_register_command(hass, ws_talk)
@@ -101,6 +102,29 @@ def ws_subscribe(
     connection.subscriptions[msg["id"]] = station.async_add_listener(send)
     connection.send_result(msg["id"])
     send()
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): f"{DOMAIN}/card_options",
+        probatio.Required("entry_id"): str,
+    }
+)
+@callback
+def ws_card_options(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Send the defaults of a door station's cards: the editor of a card shows them.
+
+    From its options, loaded or not; a card's own configuration overrides each.
+    """
+    entry = hass.config_entries.async_get_entry(msg["entry_id"])
+    if entry is None or entry.domain != DOMAIN:
+        connection.send_error(
+            msg["id"], websocket_api.ERR_NOT_FOUND, "No such door station"
+        )
+        return
+    connection.send_result(msg["id"], dict(entry.options.get(CONF_CARD, {})))
 
 
 def _one_line(text: str) -> str:

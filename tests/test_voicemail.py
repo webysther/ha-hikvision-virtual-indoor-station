@@ -52,7 +52,7 @@ from custom_components.hikvision_virtual_indoor_station.voicemail import (
 )
 
 from .conftest import DOOR_IP, ENTRY_DATA, UNIQUE_ID, FakeCallServer, FakeTalkback
-from .test_options import CHARTS_FORM
+from .test_options import SECTIONS_FORM, SECTIONS_SAVED
 from .test_phones import extension, phone
 from .test_websocket import start_talk
 
@@ -638,17 +638,17 @@ async def test_turning_voicemail_on(
     form = await options_form(hass, loaded)
     result = await hass.config_entries.options.async_configure(
         form["flow_id"],
-        user_input={**choices, **WITHOUT_VOICE, **CHARTS_FORM},
+        user_input={**choices, **WITHOUT_VOICE, **SECTIONS_FORM},
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {CONF_VOICEMAIL_TTS: "voicemail_needs_tts"}
 
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], user_input={**choices, **OPTIONS, **CHARTS_FORM}
+        result["flow_id"], user_input={**choices, **OPTIONS, **SECTIONS_FORM}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    # The motion's periods, 6 hours by default, saved with them
-    assert loaded.options == {**choices, **OPTIONS, "motion_period": 6}
+    # The sections' defaults, saved with them
+    assert loaded.options == {**choices, **OPTIONS, **SECTIONS_SAVED}
     # The form shows the voicemail as it is
     form = await options_form(hass, loaded)
     suggested = {
@@ -679,12 +679,12 @@ async def test_a_delay_longer_than_the_ring(
     assert form["description_placeholders"] == {"ring_time": "40", "margin": "2"}
     result = await hass.config_entries.options.async_configure(
         form["flow_id"],
-        user_input={**choices, **OPTIONS, CONF_VOICEMAIL_DELAY: 39, **CHARTS_FORM},
+        user_input={**choices, **OPTIONS, CONF_VOICEMAIL_DELAY: 39, **SECTIONS_FORM},
     )
     assert result["errors"] == {CONF_VOICEMAIL_DELAY: "voicemail_delay_too_long"}
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
-        user_input={**choices, **OPTIONS, CONF_VOICEMAIL_DELAY: 38, **CHARTS_FORM},
+        user_input={**choices, **OPTIONS, CONF_VOICEMAIL_DELAY: 38, **SECTIONS_FORM},
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
 
@@ -703,7 +703,7 @@ async def test_the_options_of_a_door_station_not_loaded(
             CONF_VIDEO_SOURCE: "pyav",
             **OPTIONS,
             CONF_VOICEMAIL_DELAY: 118,
-            **CHARTS_FORM,
+            **SECTIONS_FORM,
         },
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY

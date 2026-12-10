@@ -789,6 +789,25 @@
                         "data_description": {
                             "motion_period": "Bevegelsesdiagrammet viser de travleste periodene på så mange timer, regnet fra midnatt."
                         }
+                    },
+                    "card": {
+                        "name": "Kort",
+                        "description": "Standardinnstillingene for denne dørstasjonens kort; et korts egne innstillinger går foran.",
+                        "data": {
+                            "talk_mode": "Snakk-knappen",
+                            "mute_while_talking": "Demp døren mens du snakker",
+                            "video": "Video når det ringer og under samtaler",
+                            "shortcuts": "Snarveier (lys, scener, andre dører…)",
+                            "show_name": "Vis navn",
+                            "show_state": "Vis tilstand",
+                            "show_answer": "Vis Svar-knappen",
+                            "show_hang_up": "Vis Legg på / Avvis-knappen",
+                            "show_monitor": "Vis Overvåk-knappen",
+                            "show_talk": "Vis Snakk-knappen",
+                            "show_ringer": "Vis knappen for ringelyd",
+                            "columns": "Kolonner",
+                            "rows": "Rader"
+                        }
                     }
                 }
             }
@@ -810,6 +829,44 @@
             "options": {
                 "pyav": "PyAV (standard)",
                 "aiortc": "aiortc"
+            }
+        },
+        "talk_mode": {
+            "options": {
+                "hold": "Hold inne for å snakke",
+                "toggle": "Trykk for å snakke, trykk igjen for å stoppe"
+            }
+        },
+        "video": {
+            "options": {
+                "webcodecs": "Dekodet i nettleseren (raskest å starte)",
+                "player": "Kameraets avspiller (WebRTC eller HLS)",
+                "sip": "Samtalens egen video (SIP), når den er besvart"
+            }
+        },
+        "columns": {
+            "options": {
+                "auto": "Automatisk",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "10": "10",
+                "11": "11",
+                "12": "12"
+            }
+        },
+        "rows": {
+            "options": {
+                "auto": "Automatisk",
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4"
             }
         }
     }

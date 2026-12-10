@@ -789,6 +789,25 @@
                         "data_description": {
                             "motion_period": "Le graphique des mouvements nomme ses périodes les plus actives, de ce nombre d’heures, comptées depuis minuit."
                         }
+                    },
+                    "card": {
+                        "name": "Cartes",
+                        "description": "Les valeurs par défaut des cartes de cette platine de rue ; les réglages propres d'une carte priment.",
+                        "data": {
+                            "talk_mode": "Touche Parler",
+                            "mute_while_talking": "Couper le son de la porte pendant que vous parlez",
+                            "video": "Vidéo pendant la sonnerie et l'appel",
+                            "shortcuts": "Raccourcis (lumières, scènes, autres portes…)",
+                            "show_name": "Afficher le nom",
+                            "show_state": "Afficher l'état",
+                            "show_answer": "Afficher la touche Répondre",
+                            "show_hang_up": "Afficher la touche Raccrocher / Refuser",
+                            "show_monitor": "Afficher la touche Surveiller",
+                            "show_talk": "Afficher la touche Parler",
+                            "show_ringer": "Afficher la touche de la sonnerie",
+                            "columns": "Colonnes",
+                            "rows": "Lignes"
+                        }
                     }
                 }
             }
@@ -810,6 +829,44 @@
             "options": {
                 "pyav": "PyAV (par défaut)",
                 "aiortc": "aiortc"
+            }
+        },
+        "talk_mode": {
+            "options": {
+                "hold": "Maintenir pour parler",
+                "toggle": "Appuyer pour parler, appuyer de nouveau pour arrêter"
+            }
+        },
+        "video": {
+            "options": {
+                "webcodecs": "Décodée dans le navigateur (démarrage le plus rapide)",
+                "player": "Lecteur de la caméra (WebRTC ou HLS)",
+                "sip": "La vidéo de l'appel lui-même (SIP), une fois répondu"
+            }
+        },
+        "columns": {
+            "options": {
+                "auto": "Automatique",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "10": "10",
+                "11": "11",
+                "12": "12"
+            }
+        },
+        "rows": {
+            "options": {
+                "auto": "Automatique",
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4"
             }
         }
     }

@@ -5,7 +5,7 @@ Hik-Connect app through the cloud. This tutorial makes Home Assistant that indoo
 station instead, on your own network:
 
 - the door's button rings in Home Assistant, on a wall tablet and on your phones;
-- you see and hear the visitor, answer, talk (push-to-talk) and hang up;
+- you see and hear the visitor, answer, talk (hold the Talk key) and hang up;
 - the door opens from a dashboard, an automation or the phone's notification.
 
 It takes about fifteen minutes: install the integration, add the door station, point
@@ -111,7 +111,7 @@ On the card:
   **Monitor**; otherwise it shows the door's picture;
 - **Answer** (green) and **Reject** while it rings, **Hang up** (red) once
   answered;
-- **Push to talk**: hold it while you speak. During a call your voice goes with
+- **Talk**: hold it while you speak. During a call your voice goes with
   the call; outside a call, through the door's speaker. The door station hears and
   speaks by turns, so the card mutes the door while you talk (unless set with
   `mute_while_talking: false`);

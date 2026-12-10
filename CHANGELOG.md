@@ -19,6 +19,13 @@ are `YEAR.MONTH.PATCH`.
 - The chart of the visits by hour names each outcome under its count (answered,
   message left, missed, rejected), as the doorbell names its events, in Home
   Assistant's language: the colours alone said nothing.
+- A door station's options (**Cards** section) give all its cards their defaults:
+  the way to talk, muting the door while talking, the video, the shortcuts, the
+  keys and names shown, and the layout. A card follows them for what its own
+  configuration leaves out, so several cards share one setup and a card replaced on
+  a dashboard keeps it; a change reaches open cards at once. The card's editor shows
+  them and writes only what differs; `columns: auto` (or `rows: auto`) keeps the
+  automatic layout over the defaults'.
 - The card can hide its **Answer** and **Hang up** keys (**Hang up** is **Reject**
   while the door rings), for a card that only monitors, talks and opens:
   `show_answer: false` and `show_hang_up: false`, or in its editor (#3).
@@ -51,10 +58,15 @@ are `YEAR.MONTH.PATCH`.
 - A door's key on the card, and on the notifications of the phones, takes the name you
   gave its **Open door** button ("Open gate", say), as soon as you rename it (#3).
 - A door the door station's web page names opens by that name: its **Open door**
-  button, the card's key and the phones' notifications say **Open Gate** for a door
-  named Gate (its factory names, Door1 and Door2, keep **Open door 1** and **Open
-  door 2**). A name you give the button comes first; a door renamed in the web page
+  button and the phones' notifications say **Open Gate** for a door named Gate, and
+  the card's key **Gate** (its factory names, Door1 and Door2, keep **Open door 1**
+  and **Open door 2**). A name you give the button comes first; a door renamed in the web page
   takes its new name when the integration is reloaded.
+
+- The card's **Push to talk** key is **Talk**, in every language.
+- A door's key on the card shows the door's name alone: it opens it, so **Door 1**,
+  **Door 2** (or **Door** for a door station with one) instead of **Open door 1**.
+  The button entities and the phones' notifications keep **Open door 1**.
 
 ### Removed
 

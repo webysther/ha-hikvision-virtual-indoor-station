@@ -197,6 +197,7 @@ suivant, et un appel en cours continue.
 | Son de l'appel | Ce qui lit le son de la porte pendant un appel : la bibliothèque standard de Python (par défaut) ou aiortc |
 | Vidéo de l'appel | Ce qui reçoit la vidéo de la porte pendant un appel, quand une carte la demande en répondant (`video: sip`) : PyAV (par défaut) ou aiortc |
 | Périodes les plus actives | La durée de chaque période la plus chargée du graphique des mouvements, comptée depuis minuit : 1, 4, 6 (par défaut) ou 8 heures |
+| Cartes | Les valeurs par défaut des cartes de la platine de rue, appliquées aussitôt : chaque carte les suit pour ce que sa propre configuration omet |
 
 aiortc n'est pas installé avec Home Assistant : le choisir l'installe, comme Home
 Assistant installe les dépendances d'une intégration, et les options le refusent
@@ -233,12 +234,13 @@ rien d'autre à installer.
   - **Répondre** et **Refuser** pendant que la porte sonne, **Raccrocher** une
     fois l'appel pris, **Surveiller** au repos, et **Couper la sonnerie** pour ce
     navigateur ;
-  - **Appuyer pour parler** : maintenez-la (ou la barre d'espace dessus). Votre
+  - **Parler** : maintenez-la (ou la barre d'espace dessus). Votre
     voix part avec l'appel, ou par le haut-parleur de la porte au repos, et le son
     de la porte est coupé pendant que vous parlez, sauf si la carte est réglée
     pour parler par-dessus ;
-  - à droite sur la même rangée, une touche par porte qui s'ouvre, et vos
-    raccourcis ;
+  - à droite sur la même rangée, une touche par porte qui s'ouvre, au nom de la
+    porte (celui que lui donne la platine de rue, ou celui donné à son bouton),
+    et vos raccourcis ;
   - l'écran reste allumé pendant que la porte sonne, pendant un appel et pendant
     que vous surveillez (en HTTPS, là où le navigateur le permet).
 
@@ -290,6 +292,14 @@ show_ringer: true
 # columns: 3
 # rows: 2
 ```
+
+Les options de la platine de rue (**Configurer → Cartes**) fixent les valeurs
+par défaut de toutes ses cartes : tout ce qui précède sauf `device_id`. Une carte
+les suit pour ce que sa configuration omet : plusieurs cartes partagent ainsi un
+réglage, et une carte remplacée sur un tableau de bord le garde. L'éditeur
+visuel les montre et n'écrit que ce qui diffère. `columns` et `rows` vont
+ensemble : une carte qui fixe l'un ne prend aucun des deux aux valeurs par défaut
+(`columns: auto` garde la disposition automatique).
 
 Les navigateurs retiennent le son d'une page jusqu'à ce qu'on la touche : la
 carte demande un appui si la porte sonne avant. Les téléphones ne jouent eux
@@ -428,7 +438,7 @@ dossier de la configuration (`local: /config/media`).
 
 Quand le message ne peut pas être écrit, le journal dit pourquoi, et il est perdu.
 
-Répondre depuis une carte entre-temps (Répondre, ou Appuyer pour parler une fois
+Répondre depuis une carte entre-temps (Répondre, ou Parler une fois
 l'appel rejoint) reprend l'appel : le message d'accueil ou l'enregistrement
 s'arrête, et rien n'est conservé. Un appel pris, refusé ou terminé avant le délai
 n'est pas touché.

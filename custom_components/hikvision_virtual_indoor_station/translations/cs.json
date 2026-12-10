@@ -789,6 +789,25 @@
                         "data_description": {
                             "motion_period": "Graf pohybu uvádí svá nejrušnější období o tolika hodinách, počítáno od půlnoci."
                         }
+                    },
+                    "card": {
+                        "name": "Karty",
+                        "description": "Výchozí nastavení karet této dveřní stanice; vlastní nastavení karty má přednost.",
+                        "data": {
+                            "talk_mode": "Tlačítko Mluvit",
+                            "mute_while_talking": "Ztlumit dveře, když mluvíte",
+                            "video": "Video při zvonění a během hovoru",
+                            "shortcuts": "Zkratky (světla, scény, další dveře…)",
+                            "show_name": "Zobrazit název",
+                            "show_state": "Zobrazit stav",
+                            "show_answer": "Zobrazit tlačítko Přijmout",
+                            "show_hang_up": "Zobrazit tlačítko Zavěsit / Odmítnout",
+                            "show_monitor": "Zobrazit tlačítko Sledovat",
+                            "show_talk": "Zobrazit tlačítko Mluvit",
+                            "show_ringer": "Zobrazit tlačítko vyzvánění",
+                            "columns": "Sloupce",
+                            "rows": "Řádky"
+                        }
                     }
                 }
             }
@@ -810,6 +829,44 @@
             "options": {
                 "pyav": "PyAV (výchozí)",
                 "aiortc": "aiortc"
+            }
+        },
+        "talk_mode": {
+            "options": {
+                "hold": "Podržte a mluvte",
+                "toggle": "Stiskněte pro mluvení, dalším stiskem ukončíte"
+            }
+        },
+        "video": {
+            "options": {
+                "webcodecs": "Dekódované v prohlížeči (nejrychlejší start)",
+                "player": "Přehrávač kamery (WebRTC nebo HLS)",
+                "sip": "Vlastní video hovoru (SIP), po přijetí"
+            }
+        },
+        "columns": {
+            "options": {
+                "auto": "Automaticky",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "10": "10",
+                "11": "11",
+                "12": "12"
+            }
+        },
+        "rows": {
+            "options": {
+                "auto": "Automaticky",
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4"
             }
         }
     }

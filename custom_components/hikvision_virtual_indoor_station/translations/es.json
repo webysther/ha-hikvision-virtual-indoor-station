@@ -789,6 +789,25 @@
                         "data_description": {
                             "motion_period": "El gráfico de movimiento nombra sus periodos con más movimiento de estas horas, contadas desde medianoche."
                         }
+                    },
+                    "card": {
+                        "name": "Tarjetas",
+                        "description": "Los valores predeterminados de las tarjetas de esta estación de puerta; los ajustes propios de una tarjeta prevalecen.",
+                        "data": {
+                            "talk_mode": "Tecla Hablar",
+                            "mute_while_talking": "Silenciar la puerta mientras hablas",
+                            "video": "Vídeo mientras suena y en llamada",
+                            "shortcuts": "Atajos (luces, escenas, otras puertas…)",
+                            "show_name": "Mostrar nombre",
+                            "show_state": "Mostrar estado",
+                            "show_answer": "Mostrar la tecla Contestar",
+                            "show_hang_up": "Mostrar la tecla Colgar / Rechazar",
+                            "show_monitor": "Mostrar la tecla Monitorizar",
+                            "show_talk": "Mostrar la tecla Hablar",
+                            "show_ringer": "Mostrar la tecla del timbre",
+                            "columns": "Columnas",
+                            "rows": "Filas"
+                        }
                     }
                 }
             }
@@ -810,6 +829,44 @@
             "options": {
                 "pyav": "PyAV (predeterminado)",
                 "aiortc": "aiortc"
+            }
+        },
+        "talk_mode": {
+            "options": {
+                "hold": "Mantener pulsado para hablar",
+                "toggle": "Pulsar para hablar, volver a pulsar para parar"
+            }
+        },
+        "video": {
+            "options": {
+                "webcodecs": "Decodificado en el navegador (arranca más rápido)",
+                "player": "Reproductor de la cámara (WebRTC o HLS)",
+                "sip": "El vídeo de la propia llamada (SIP), una vez contestada"
+            }
+        },
+        "columns": {
+            "options": {
+                "auto": "Automático",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "10": "10",
+                "11": "11",
+                "12": "12"
+            }
+        },
+        "rows": {
+            "options": {
+                "auto": "Automático",
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4"
             }
         }
     }

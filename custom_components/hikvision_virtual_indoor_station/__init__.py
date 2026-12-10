@@ -283,10 +283,15 @@ def _renamed(data: er.EventEntityRegistryUpdatedData) -> bool:
 async def _async_entry_updated(
     hass: HomeAssistant, entry: IndoorStationConfigEntry
 ) -> None:
-    """Answer the next calls as the options now say (a phone changed too: harmless)."""
+    """Answer the next calls, and show the cards, as the options now say.
+
+    A phone changed too: harmless.
+    """
     station = entry.runtime_data
     if station.sip is not None:  # pragma: no branch  # attached before this listener
         station.sip.update(station)
+    # The cards take the defaults of the cards at once
+    station.async_options_changed()
     await sip.async_check_choices(hass, entry)
 
 

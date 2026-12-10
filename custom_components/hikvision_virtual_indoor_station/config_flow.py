@@ -59,6 +59,13 @@ from homeassistant.helpers.selector import (
 import probatio
 
 from .const import (
+    CARD_AUTO,
+    CARD_COLUMNS,
+    CARD_ROWS,
+    CARD_SHOW,
+    CARD_TALK_MODES,
+    CARD_VIDEO,
+    CONF_CARD,
     CONF_DO_NOT_DISTURB,
     CONF_MOTION_PERIOD,
     CONF_OPEN_DOOR,
@@ -132,6 +139,61 @@ EXTENSION_SETTINGS_SCHEMA = probatio.Schema(EXTENSION_SETTINGS)
 # The section of the options about the charts
 CHARTS = "charts"
 
+
+def _numbers(numbers: range, translation_key: str) -> SelectSelector:
+    """Return a list of the card's form: automatic, then the numbers."""
+    return SelectSelector(
+        SelectSelectorConfig(
+            options=[CARD_AUTO, *(str(number) for number in numbers)],
+            translation_key=translation_key,
+            mode=SelectSelectorMode.DROPDOWN,
+        )
+    )
+
+
+# What a card does unless told otherwise (the card's own defaults)
+CARD_DEFAULTS: dict[str, Any] = {
+    "talk_mode": CARD_TALK_MODES[0],
+    "mute_while_talking": True,
+    "video": CARD_VIDEO[0],
+    **dict.fromkeys(CARD_SHOW, True),
+}
+
+# The defaults of the door station's cards: the fields of the card's editor, but the
+# door station; a card's own configuration overrides each
+CARD_SCHEMA = probatio.Schema(
+    {
+        probatio.Required(
+            "talk_mode", default=CARD_DEFAULTS["talk_mode"]
+        ): SelectSelector(
+            SelectSelectorConfig(
+                options=list(CARD_TALK_MODES),
+                translation_key="talk_mode",
+                mode=SelectSelectorMode.LIST,
+            )
+        ),
+        probatio.Required("mute_while_talking", default=True): BooleanSelector(),
+        probatio.Required("video", default=CARD_DEFAULTS["video"]): SelectSelector(
+            SelectSelectorConfig(
+                options=list(CARD_VIDEO),
+                translation_key="video",
+                mode=SelectSelectorMode.DROPDOWN,
+            )
+        ),
+        probatio.Optional("shortcuts"): EntitySelector(
+            EntitySelectorConfig(multiple=True)
+        ),
+        **{
+            probatio.Required(show, default=True): BooleanSelector()
+            for show in CARD_SHOW
+        },
+        probatio.Required("columns", default=CARD_AUTO): _numbers(
+            CARD_COLUMNS, "columns"
+        ),
+        probatio.Required("rows", default=CARD_AUTO): _numbers(CARD_ROWS, "rows"),
+    }
+)
+
 # How the door station's calls are read: aiohikvision's choices, by their strings
 OPTIONS_SCHEMA = probatio.Schema(
     {
@@ -188,6 +250,8 @@ OPTIONS_SCHEMA = probatio.Schema(
                 }
             )
         ),
+        # The defaults of its cards: saved as one mapping, the cards get it
+        probatio.Required(CONF_CARD): section(CARD_SCHEMA),
     }
 )
 
@@ -417,6 +481,7 @@ class IndoorStationOptionsFlow(OptionsFlow):
                             )
                         )
                     },
+                    CONF_CARD: card_form(self.config_entry.options.get(CONF_CARD, {})),
                     # Unset, the fields stay empty
                     **({CONF_VOICEMAIL_TTS: voicemail.tts} if voicemail.tts else {}),
                     **(
@@ -437,9 +502,41 @@ class IndoorStationOptionsFlow(OptionsFlow):
 def _flat(user_input: Mapping[str, Any]) -> dict[str, Any]:
     """Return the options as they are saved: the charts' out of their section.
 
+    The cards' defaults stay in theirs, as the cards get them.
+
     The hours of the motion's periods as a number (the section always has them: the
     frontend sends it, and its schema gives the default).
     """
     options = {key: value for key, value in user_input.items() if key != CHARTS}
     options[CONF_MOTION_PERIOD] = int(user_input[CHARTS][CONF_MOTION_PERIOD])
+    options[CONF_CARD] = card_saved(user_input[CONF_CARD])
     return options
+
+
+def card_saved(form: Mapping[str, Any]) -> dict[str, Any]:
+    """Return the cards' defaults as the cards read them: as a card's configuration.
+
+    Columns and rows as numbers, and only when chosen; the shortcuts only when any.
+    """
+    card = {
+        key: value
+        for key, value in form.items()
+        if key not in ("columns", "rows", "shortcuts")
+    }
+    for key in ("columns", "rows"):
+        if form[key] != CARD_AUTO:
+            card[key] = int(form[key])
+    if shortcuts := form.get("shortcuts"):
+        card["shortcuts"] = list(shortcuts)
+    return card
+
+
+def card_form(card: Mapping[str, Any]) -> dict[str, Any]:
+    """Return the cards' defaults as the form shows them: columns and rows as text.
+
+    Those never saved as a card does without them.
+    """
+    form = {**CARD_DEFAULTS, **card}
+    for key in ("columns", "rows"):
+        form[key] = str(card[key]) if key in card else CARD_AUTO
+    return form

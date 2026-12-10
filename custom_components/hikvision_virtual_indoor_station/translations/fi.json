@@ -789,6 +789,25 @@
                         "data_description": {
                             "motion_period": "Liikekaavio nimeää vilkkaimmat jaksonsa näin monen tunnin jaksoina keskiyöstä laskien."
                         }
+                    },
+                    "card": {
+                        "name": "Kortit",
+                        "description": "Tämän oviaseman korttien oletukset; kortin omat asetukset ohittavat ne.",
+                        "data": {
+                            "talk_mode": "Puhu-painike",
+                            "mute_while_talking": "Mykistä ovi puhuessasi",
+                            "video": "Video soiton ja puhelun aikana",
+                            "shortcuts": "Pikavalinnat (valot, tilanteet, muut ovet…)",
+                            "show_name": "Näytä nimi",
+                            "show_state": "Näytä tila",
+                            "show_answer": "Näytä Vastaa-painike",
+                            "show_hang_up": "Näytä Lopeta puhelu / Hylkää -painike",
+                            "show_monitor": "Näytä Valvo-painike",
+                            "show_talk": "Näytä Puhu-painike",
+                            "show_ringer": "Näytä soittoäänen painike",
+                            "columns": "Sarakkeet",
+                            "rows": "Rivit"
+                        }
                     }
                 }
             }
@@ -810,6 +829,44 @@
             "options": {
                 "pyav": "PyAV (oletus)",
                 "aiortc": "aiortc"
+            }
+        },
+        "talk_mode": {
+            "options": {
+                "hold": "Pidä painettuna puhuaksesi",
+                "toggle": "Paina puhuaksesi, paina uudelleen lopettaaksesi"
+            }
+        },
+        "video": {
+            "options": {
+                "webcodecs": "Purettu selaimessa (nopein käynnistyä)",
+                "player": "Kameran soitin (WebRTC tai HLS)",
+                "sip": "Puhelun oma video (SIP), kun puheluun on vastattu"
+            }
+        },
+        "columns": {
+            "options": {
+                "auto": "Automaattinen",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "10": "10",
+                "11": "11",
+                "12": "12"
+            }
+        },
+        "rows": {
+            "options": {
+                "auto": "Automaattinen",
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4"
             }
         }
     }

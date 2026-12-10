@@ -36,6 +36,7 @@ import {
   pageAway,
   soundHeld,
   streamVideo,
+  withDefaults,
   shortcutService,
   shortcutView,
   shortcutsOf,
@@ -172,42 +173,33 @@ describe("the screen", () => {
 
 describe("the doors", () => {
   it("are those of the door station, numbered when there are several", () => {
-    const texts = {
-      "component.hikvision_virtual_indoor_station.entity.button.open_door.name": "Abrir porta",
-    };
-    const hass = homeAssistant(["front"], texts);
-    hass.localize = (key, values) =>
-      key.endsWith("open_door_numbered.name") ? `Abrir porta ${values.door}` : (texts[key] ?? "");
     assert.deepEqual(doorsOf(null), []);
     assert.deepEqual(doorsOf({ ...snapshot(null), doors: [1, 2] }), [1, 2]);
-    assert.equal(doorName(hass, 1, 1), "Abrir porta");
-    assert.equal(doorName(hass, 2, 2), "Abrir porta 2");
-    assert.equal(doorName(homeAssistant(["front"]), 2, 2), "Open door 2");
-    assert.equal(doorName(homeAssistant(["front"]), 1, 1), "Open door");
+    // The key opens the door: named as the door, without "Open", in the person's language
+    const hass = { ...homeAssistant(["front"]), language: "pt-BR" };
+    assert.equal(doorName(hass, 1, 1), "Porta");
+    assert.equal(doorName(hass, 2, 2), "Porta 2");
+    assert.equal(doorName(homeAssistant(["front"]), 2, 2), "Door 2");
+    assert.equal(doorName(homeAssistant(["front"]), 1, 1), "Door");
   });
 
   it("take the name a person gave their button", () => {
-    const named = { ...snapshot(null), doors: [1, 2], door_names: { 1: "Open gate" } };
-    assert.equal(doorName(homeAssistant(["front"]), 1, 2, named), "Open gate");
+    const named = { ...snapshot(null), doors: [1, 2], door_names: { 1: "Gate" } };
+    assert.equal(doorName(homeAssistant(["front"]), 1, 2, named), "Gate");
     // The other door keeps the integration's name
-    assert.equal(doorName(homeAssistant(["front"]), 2, 2, named), "Open door 2");
+    assert.equal(doorName(homeAssistant(["front"]), 2, 2, named), "Door 2");
   });
 
   it("take the name the door station gives them", () => {
     const named = {
       ...snapshot(null),
       doors: [1, 2],
-      door_names: { 1: "Open gate" },
+      door_names: { 1: "Garage door" },
       door_station_names: { 1: "Garage", 2: "Gate" },
     };
-    const hass = homeAssistant(["front"]);
-    hass.localize = (key, values) =>
-      key.endsWith("open_door_named.name") ? `Abrir ${values.name}` : "";
-    assert.equal(doorName(hass, 2, 2, named), "Abrir Gate");
+    assert.equal(doorName(homeAssistant(["front"]), 2, 2, named), "Gate");
     // The name a person gave its button comes first
-    assert.equal(doorName(hass, 1, 2, named), "Open gate");
-    // Without the integration's texts yet, in English
-    assert.equal(doorName(homeAssistant(["front"]), 2, 2, named), "Open Gate");
+    assert.equal(doorName(homeAssistant(["front"]), 1, 2, named), "Garage door");
   });
 
   it("open only when their output drives a lock", () => {
@@ -418,6 +410,45 @@ describe("the shortcuts", () => {
   });
 });
 
+describe("the defaults of a door station's cards", () => {
+  it("fill what the card does not set", () => {
+    const defaults = { talk_mode: "toggle", video: "sip", show_name: false, rows: 2 };
+    assert.deepEqual(withDefaults({ type: CARD, video: "player" }, defaults), {
+      type: CARD,
+      talk_mode: "toggle",
+      video: "player",
+      show_name: false,
+      rows: 2,
+    });
+    // The layout is taken whole: a card laid out by columns keeps its columns alone
+    assert.deepEqual(withDefaults({ type: CARD, columns: 3 }, { columns: 5, rows: 2 }), {
+      type: CARD,
+      columns: 3,
+    });
+    assert.deepEqual(withDefaults({ type: CARD }, { columns: 5 }), { type: CARD, columns: 5 });
+    // A card set to the automatic layout keeps it
+    const automatic = { type: CARD, columns: AUTO };
+    assert.deepEqual(withDefaults(automatic, { rows: 2 }), automatic);
+    assert.equal(keyColumns(automatic, 6), null);
+    // None, or defaults that are not a card's configuration, change nothing
+    const card = { type: CARD, device_id: "d" };
+    assert.equal(withDefaults(card, null), card);
+    assert.equal(withDefaults(card, undefined), card);
+    assert.equal(withDefaults(card, { talk_mode: "shout" }), card);
+    // An empty list of shortcuts is the card's own
+    assert.deepEqual(withDefaults({ type: CARD, shortcuts: [] }, { shortcuts: ["light.porch"] }), {
+      type: CARD,
+      shortcuts: [],
+    });
+  });
+
+  it("accept the automatic layout in a card's configuration", () => {
+    assert.deepEqual(checkConfig({ type: CARD, columns: AUTO }), { type: CARD, columns: AUTO });
+    assert.deepEqual(checkConfig({ type: CARD, rows: AUTO }), { type: CARD, rows: AUTO });
+    assert.throws(() => checkConfig({ type: CARD, rows: "many" }), /rows must be auto/);
+  });
+});
+
 describe("the editor", () => {
   it("edits the door station, the way to talk and the shortcuts", () => {
     const config = {
@@ -524,6 +555,52 @@ describe("the editor", () => {
     });
     assert.deepEqual(configFromEditor(byRows, { columns: AUTO, rows: "2" }), byRows);
     assert.equal(editorData(byRows).rows, "2");
+  });
+
+  it("shows and leaves out what the door station's defaults say", () => {
+    const defaults = {
+      talk_mode: "toggle",
+      show_answer: false,
+      shortcuts: ["light.porch"],
+      columns: 4,
+    };
+    // A card without a configuration of its own shows them
+    const data = editorData({ type: CARD }, defaults);
+    assert.equal(data.talk_mode, "toggle");
+    assert.equal(data.show_answer, false);
+    assert.deepEqual(data.shortcuts, ["light.porch"]);
+    assert.equal(data.columns, "4");
+    // and keeps none of them when saved untouched
+    assert.deepEqual(configFromEditor({ type: CARD }, data, defaults), { type: CARD });
+    // What differs from them is written, the built-in defaults included
+    assert.deepEqual(
+      configFromEditor(
+        { type: CARD },
+        { ...data, talk_mode: "hold", show_answer: true, shortcuts: [], columns: AUTO },
+        defaults,
+      ),
+      {
+        type: CARD,
+        talk_mode: "hold",
+        show_answer: true,
+        shortcuts: [],
+        columns: AUTO,
+      },
+    );
+    // A shortcut named in YAML is the card's own, even among the defaults' entities
+    assert.deepEqual(
+      configFromEditor(
+        { type: CARD, shortcuts: [{ entity: "light.porch", name: "Porch" }] },
+        data,
+        defaults,
+      ),
+      { type: CARD, shortcuts: [{ entity: "light.porch", name: "Porch" }] },
+    );
+    // A layout the defaults set, chosen by rows instead
+    assert.deepEqual(configFromEditor({ type: CARD }, { ...data, rows: "2" }, defaults), {
+      type: CARD,
+      rows: 2,
+    });
   });
 
   it("chooses the video, leaving out the default", () => {
@@ -684,7 +761,7 @@ describe("the keys under the screen", () => {
     assert.equal(keyName(hass, answer), "Atender");
     assert.equal(keyName(hass, reject), "Recusar");
     assert.equal(keyName(hass, monitor), "Monitorar");
-    assert.equal(keyName(hass, talk), "Aperte para falar");
+    assert.equal(keyName(hass, talk), "Falar");
     assert.equal(keyName(hass, ring), "Silenciar campainha");
     const on = deviceKeys({ state: "idle", monitoring: true, talking: true, ringMuted: true });
     assert.deepEqual(

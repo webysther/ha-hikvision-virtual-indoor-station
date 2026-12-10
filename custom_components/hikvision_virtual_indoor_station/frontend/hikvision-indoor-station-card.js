@@ -3,7 +3,7 @@
  * The Hikvision Virtual Indoor Station card: a standard card of the theme, laid out like
  * an indoor station. On top the door's camera with the state of the call; under it the
  * keys (answer and refuse while it rings, hang up while it is answered, monitor while
- * idle, push-to-talk, mute the ringer); then a key for each door and the shortcuts.
+ * idle, talk, mute the ringer); then a key for each door and the shortcuts.
  *
  * The card follows its door station through the websocket command
  * `hikvision_virtual_indoor_station/subscribe` (the latest call and its id), and every
@@ -57,15 +57,16 @@ export { CARD };
  *   it, and answering takes it over).
  * @typedef {{ registered: boolean, doors: number[], locks?: number[], speaker: boolean,
  *   door_names?: Record<string, string>, door_station_names?: Record<string, string>,
- *   call: Call | null }} Snapshot
+ *   card?: Partial<CardConfig>, call: Call | null }} Snapshot
  *   The state of a door station, as `subscribe` gives it (IndoorStation.snapshot;
  *   `door_names`: the names a person gave the doors' buttons, by door number;
- *   `door_station_names`: the names the door station gives its doors, "Gate").
+ *   `door_station_names`: the names the door station gives its doors, "Gate";
+ *   `card`: the defaults of its cards, its options, which a card's configuration overrides).
  * @typedef {"idle" | "ringing" | "answered"} CallState The states of the call sensor.
  * @typedef {"answer" | "reject" | "hang_up" | "monitor" | "talk" | "ring"} KeyName
  * @typedef {{ key: KeyName, icon: string, tone: "accept" | "decline" | "plain", enabled: boolean,
  *   active: boolean }} Key A key under the screen.
- * @typedef {"hold" | "toggle"} TalkMode Push-to-talk: talk while the button is held, or
+ * @typedef {"hold" | "toggle"} TalkMode The Talk key: talk while the button is held, or
  *   from one press to the next.
  * @typedef {{ entity: string, name?: string, icon?: string }} Shortcut A button of the card
  *   for another entity: a light, a scene, another door.
@@ -77,7 +78,8 @@ export { CARD };
  * @typedef {{ type: string, device_id?: string, talk_mode?: TalkMode,
  *   mute_while_talking?: boolean, video?: VideoChoice, shortcuts?: Array<string | Shortcut>, show_name?: boolean, show_state?: boolean,
  *   show_answer?: boolean, show_hang_up?: boolean, show_monitor?: boolean,
- *   show_talk?: boolean, show_ringer?: boolean, columns?: number, rows?: number }} CardConfig
+ *   show_talk?: boolean, show_ringer?: boolean, columns?: number | "auto",
+ *   rows?: number | "auto" }} CardConfig
  * @typedef {{ media: HTMLElement, overlay: HTMLElement, name: HTMLElement, state: HTMLElement,
  *   warning: HTMLElement, keys: HTMLElement, extra: HTMLElement,
  *   buttons: Map<KeyName, HTMLButtonElement> }} Parts
@@ -220,6 +222,17 @@ export const HIDDEN_KEYS = /** @type {const} */ ({
   show_talk: "talk",
   show_ringer: "ring",
 });
+/**
+ * The options of a card a door station's options give all its cards, unless a card sets
+ * them: its layout (`columns` or `rows`) is one more, taken whole.
+ */
+export const CARD_OPTIONS = /** @type {const} */ ([
+  "talk_mode",
+  "mute_while_talking",
+  "video",
+  "shortcuts",
+  ...SHOW_OPTIONS,
+]);
 /** The most keys a row can take (`columns`): beyond, a key is narrower than its icon. */
 export const MAX_COLUMNS = 12;
 /**
@@ -795,9 +808,9 @@ export function locksOf(snapshot) {
 }
 
 /**
- * Return the name of the key of a door: the name a person gave its button ("Open
- * gate"), else as the integration names its buttons: by the name the door station gives
- * the door ("Open Gate"), else numbered when the door station has several doors.
+ * Return the name of the key of a door: the name a person gave its button ("Gate"),
+ * else the name the door station gives the door, else the door, numbered when the door
+ * station has several doors. The key opens the door: its name needs no "Open".
  *
  * @param {Hass} hass
  * @param {number} door
@@ -805,15 +818,11 @@ export function locksOf(snapshot) {
  * @param {Snapshot | null} [snapshot]
  */
 export function doorName(hass, door, count, snapshot = null) {
-  const named = snapshot?.door_names?.[String(door)];
+  const named =
+    snapshot?.door_names?.[String(door)] ?? snapshot?.door_station_names?.[String(door)];
   if (named) return named;
-  const name = snapshot?.door_station_names?.[String(door)];
-  if (name) {
-    return translated(hass, "entity.button.open_door_named.name", { name }) ?? `Open ${name}`;
-  }
-  return count > 1
-    ? (translated(hass, "entity.button.open_door_numbered.name", { door }) ?? `Open door ${door}`)
-    : (translated(hass, "entity.button.open_door.name") ?? "Open door");
+  const texts = textsIn(hass.language);
+  return count > 1 ? texts.door_numbered.replace("{door}", String(door)) : texts.door;
 }
 
 /**
@@ -850,15 +859,17 @@ export function checkConfig(config) {
   }
   if (
     config.columns !== undefined &&
+    config.columns !== AUTO &&
     !(Number.isInteger(config.columns) && config.columns >= 1 && config.columns <= MAX_COLUMNS)
   ) {
-    throw new Error(`columns must be a whole number from 1 to ${MAX_COLUMNS}`);
+    throw new Error(`columns must be auto or a whole number from 1 to ${MAX_COLUMNS}`);
   }
   if (
     config.rows !== undefined &&
+    config.rows !== AUTO &&
     !(Number.isInteger(config.rows) && config.rows >= 1 && config.rows <= MAX_ROWS)
   ) {
-    throw new Error(`rows must be a whole number from 1 to ${MAX_ROWS}`);
+    throw new Error(`rows must be auto or a whole number from 1 to ${MAX_ROWS}`);
   }
   if (config.shortcuts !== undefined) {
     const valid = (/** @type {any} */ item) =>
@@ -880,8 +891,8 @@ export function checkConfig(config) {
  */
 export function keyColumns(config, count) {
   if (count < 1) return null;
-  if (config.columns) return Math.min(config.columns, count);
-  if (config.rows) return Math.ceil(count / config.rows);
+  if (typeof config.columns === "number") return Math.min(config.columns, count);
+  if (typeof config.rows === "number") return Math.ceil(count / config.rows);
   return null;
 }
 
@@ -953,11 +964,44 @@ export function shortcutView(hass, shortcut) {
 }
 
 /**
- * Return the values of the editor of a card: the shortcuts as their entities.
+ * Return a card's configuration with the defaults of its door station (its options) for
+ * what the card does not set; its layout, `columns` or `rows`, is taken whole. Defaults
+ * that are not a card's configuration are left out.
  *
  * @param {CardConfig} config
+ * @param {Partial<CardConfig> | null | undefined} defaults
+ * @returns {CardConfig}
  */
-export function editorData(config) {
+export function withDefaults(config, defaults) {
+  if (!defaults) return config;
+  /** @type {CardConfig} */
+  let given;
+  try {
+    given = checkConfig({ ...defaults, type: config.type });
+  } catch {
+    return config;
+  }
+  /** @type {Record<string, unknown>} */
+  const result = { ...config };
+  for (const option of CARD_OPTIONS) {
+    if (result[option] === undefined && given[option] !== undefined) result[option] = given[option];
+  }
+  if (config.columns === undefined && config.rows === undefined) {
+    if (given.columns !== undefined) result.columns = given.columns;
+    else if (given.rows !== undefined) result.rows = given.rows;
+  }
+  return /** @type {CardConfig} */ (result);
+}
+
+/**
+ * Return the values of the editor of a card: the shortcuts as their entities, and what
+ * the card does not set as its door station's defaults say.
+ *
+ * @param {CardConfig} given
+ * @param {Partial<CardConfig> | null} [defaults]
+ */
+export function editorData(given, defaults = null) {
+  const config = withDefaults(given, defaults);
   return {
     device_id: config.device_id,
     talk_mode: config.talk_mode ?? "hold",
@@ -965,8 +1009,8 @@ export function editorData(config) {
     video: config.video ?? "webcodecs",
     shortcuts: shortcutsOf(config).map((shortcut) => shortcut.entity),
     ...Object.fromEntries(SHOW_OPTIONS.map((option) => [option, config[option] ?? true])),
-    columns: config.columns ? String(config.columns) : AUTO,
-    rows: config.rows ? String(config.rows) : AUTO,
+    columns: typeof config.columns === "number" ? String(config.columns) : AUTO,
+    rows: typeof config.rows === "number" ? String(config.rows) : AUTO,
   };
 }
 
@@ -981,7 +1025,8 @@ function chosenNumber(choice) {
 
 /**
  * Return the configuration the editor makes: the shortcuts keep the names and icons
- * given in YAML, and the defaults are left out.
+ * given in YAML, and what the door station's defaults (or the card's own) already say
+ * is left out.
  *
  * @param {CardConfig} config
  * @param {{ device_id?: string, talk_mode?: TalkMode, mute_while_talking?: boolean,
@@ -989,27 +1034,62 @@ function chosenNumber(choice) {
  *   show_name?: boolean, show_state?: boolean, show_answer?: boolean,
  *   show_hang_up?: boolean, show_monitor?: boolean, show_talk?: boolean,
  *   show_ringer?: boolean, columns?: string, rows?: string }} value
+ * @param {Partial<CardConfig> | null} [defaults]
  * @returns {CardConfig}
  */
-export function configFromEditor(config, value) {
+export function configFromEditor(config, value, defaults = null) {
   const given = new Map(shortcutsOf(config).map((shortcut) => [shortcut.entity, shortcut]));
+  // What the card would do without a configuration of its own
+  const base = withDefaults({ type: config.type }, defaults);
   /** @type {CardConfig} */
   const result = { type: config.type };
   if (value.device_id) result.device_id = value.device_id;
-  if (value.talk_mode && value.talk_mode !== "hold") result.talk_mode = value.talk_mode;
-  if (value.mute_while_talking === false) result.mute_while_talking = false;
-  if (value.video && value.video !== "webcodecs") result.video = value.video;
-  const shortcuts = (value.shortcuts ?? []).map((entity) => {
+  if (value.talk_mode && value.talk_mode !== (base.talk_mode ?? "hold")) {
+    result.talk_mode = value.talk_mode;
+  }
+  if (
+    value.mute_while_talking !== undefined &&
+    value.mute_while_talking !== (base.mute_while_talking ?? true)
+  ) {
+    result.mute_while_talking = value.mute_while_talking;
+  }
+  if (value.video && value.video !== (base.video ?? "webcodecs")) result.video = value.video;
+  const listed = value.shortcuts ?? [];
+  const inherited = shortcutsOf(base).map((shortcut) => shortcut.entity);
+  const shortcuts = listed.map((entity) => {
     const shortcut = given.get(entity);
     return shortcut && (shortcut.name || shortcut.icon) ? shortcut : entity;
   });
-  if (shortcuts.length) result.shortcuts = shortcuts;
-  for (const option of SHOW_OPTIONS) if (value[option] === false) result[option] = false;
+  const asInherited =
+    listed.length === inherited.length &&
+    listed.every((entity, index) => entity === inherited[index]) &&
+    shortcuts.every((shortcut) => typeof shortcut === "string");
+  // None, when its door station gives some, is written: an empty list
+  if (!asInherited) result.shortcuts = shortcuts;
+  for (const option of SHOW_OPTIONS) {
+    if (value[option] !== undefined && value[option] !== (base[option] ?? true)) {
+      result[option] = value[option];
+    }
+  }
   // The keys are laid out by columns or by rows: the one just chosen wins
   const columns = chosenNumber(value.columns);
   const rows = chosenNumber(value.rows);
-  if (rows && (!columns || rows !== config.rows)) result.rows = rows;
-  else if (columns) result.columns = columns;
+  const before = withDefaults(config, defaults);
+  /** @type {{ columns?: number | "auto", rows?: number | "auto" }} */
+  let layout = {};
+  if (rows && (!columns || rows !== before.rows)) layout = { rows };
+  else if (columns) layout = { columns };
+  /** @type {{ columns?: number | "auto", rows?: number | "auto" }} */
+  const inheritedLayout =
+    typeof base.columns === "number"
+      ? { columns: base.columns }
+      : typeof base.rows === "number"
+        ? { rows: base.rows }
+        : {};
+  if (layout.columns !== inheritedLayout.columns || layout.rows !== inheritedLayout.rows) {
+    // Automatic, when its door station sets a layout, is written
+    Object.assign(result, layout.columns || layout.rows ? layout : { columns: AUTO });
+  }
   return result;
 }
 
@@ -1512,6 +1592,14 @@ if (typeof customElements !== "undefined") {
       this.addEventListener("click", unlock);
     }
 
+    /**
+     * The card's configuration with its door station's defaults (its options) for what
+     * it does not set.
+     */
+    #options() {
+      return this.#config && withDefaults(this.#config, this.#snapshot?.card);
+    }
+
     /** What the screen shows now (see `screenOf`). */
     #screen() {
       const state = callStateOf(this.#snapshot);
@@ -1519,7 +1607,7 @@ if (typeof customElements !== "undefined") {
         talking: this.#microphone !== null,
         away: pageAway(),
         elsewhere: this.#elsewhere(),
-        muteWhileTalking: this.#config?.mute_while_talking !== false,
+        muteWhileTalking: this.#options()?.mute_while_talking !== false,
       });
     }
 
@@ -1540,7 +1628,7 @@ if (typeof customElements !== "undefined") {
      * @param {{ live: boolean, source: "call" | "camera" | null }} screen
      */
     #liveSourceFor(screen) {
-      return liveSourceOf(this.#config?.video ?? "webcodecs", screen, this.#liveState());
+      return liveSourceOf(this.#options()?.video ?? "webcodecs", screen, this.#liveState());
     }
 
     /** What decides the live video besides the screen: the browser, the call, the failures. */
@@ -1875,7 +1963,8 @@ if (typeof customElements !== "undefined") {
           log("call", "joined here: its sound plays on this device too");
           this.#hearDoor("call");
           // A call voicemail holds is taken from it: its greeting or recording stops
-          if (call.voicemail) this.#send(key, callMessage(entry, call, key, this.#config?.video));
+          if (call.voicemail)
+            this.#send(key, callMessage(entry, call, key, this.#options()?.video));
           this.#render();
           return;
         }
@@ -1891,7 +1980,7 @@ if (typeof customElements !== "undefined") {
         rememberRingMuted(this.#ringMuted);
         this.#render();
       } else if ((key === "answer" || key === "reject" || key === "hang_up") && entry && call) {
-        this.#send(key, callMessage(entry, call, key, this.#config?.video));
+        this.#send(key, callMessage(entry, call, key, this.#options()?.video));
       }
     }
 
@@ -1983,10 +2072,10 @@ if (typeof customElements !== "undefined") {
       return parts;
     }
 
-    /** The key of push-to-talk: held to talk, or pressed once to talk and once to stop. */
+    /** The Talk key: held to talk, or pressed once to talk and once to stop. */
     #talkKey() {
       const button = keyElement("key talk");
-      const hold = () => (this.#config?.talk_mode ?? "hold") === "hold";
+      const hold = () => (this.#options()?.talk_mode ?? "hold") === "hold";
       button.addEventListener("pointerdown", (event) => {
         if (!hold() || button.disabled) return;
         button.setPointerCapture?.(event.pointerId);
@@ -2047,8 +2136,9 @@ if (typeof customElements !== "undefined") {
       // A talk the state no longer allows stops; one the door ends ends by itself
       if (talking && !talkable) this.#stopTalk();
       parts.keys.hidden = false;
-      parts.keys.classList.toggle("no-names", this.#config.show_name === false);
-      parts.overlay.hidden = this.#config.show_state === false;
+      const options = /** @type {CardConfig} */ (this.#options());
+      parts.keys.classList.toggle("no-names", options.show_name === false);
+      parts.overlay.hidden = options.show_state === false;
       parts.name.textContent = station.name;
       const label = screenLabel(hass, state, {
         monitoring: this.#monitoring,
@@ -2090,7 +2180,7 @@ if (typeof customElements !== "undefined") {
       this.#renderExtra(hass, station);
       // A grid of keys: full rows line up, and a last row with fewer keys is centred
       const shown = parts.keys.querySelectorAll(".key:not([hidden])").length;
-      const columns = keyColumns(this.#config, shown);
+      const columns = keyColumns(/** @type {CardConfig} */ (this.#options()), shown);
       parts.keys.classList.toggle("columned", columns !== null);
       if (columns !== null) parts.keys.style.setProperty("--columns", String(columns));
     }
@@ -2127,7 +2217,7 @@ if (typeof customElements !== "undefined") {
       if (!screen.live) this.#liveFailed.clear();
       // While ringing and in a call the sound comes by SIP, so the video can be decoded
       // here: the door's stream, which every card shares, or the call's own video
-      const video = this.#config?.video ?? "webcodecs";
+      const video = this.#options()?.video ?? "webcodecs";
       const live = this.#liveState();
       const source = liveSourceOf(video, screen, live);
       const choice = videoChoiceOf(video, screen, source, live);
@@ -2277,7 +2367,7 @@ if (typeof customElements !== "undefined") {
         });
       });
       // The keys the card was set to hide
-      const config = /** @type {CardConfig} */ (this.#config);
+      const config = /** @type {CardConfig} */ (this.#options());
       for (const [option, name] of Object.entries(HIDDEN_KEYS)) {
         /** @type {HTMLButtonElement} */ (buttons.get(name)).hidden =
           config[/** @type {keyof typeof HIDDEN_KEYS} */ (option)] === false;
@@ -2309,7 +2399,7 @@ if (typeof customElements !== "undefined") {
         );
         return button;
       });
-      const shortcuts = shortcutsOf(/** @type {CardConfig} */ (this.#config)).map((shortcut) => {
+      const shortcuts = shortcutsOf(/** @type {CardConfig} */ (this.#options())).map((shortcut) => {
         const view = shortcutView(hass, shortcut);
         const button = keyElement("key");
         showKey(button, {
@@ -2373,17 +2463,47 @@ if (typeof customElements !== "undefined") {
     #hass;
     /** @type {any} */
     #form;
+    /** The defaults of the chosen door station's cards (its options), once read. */
+    /** @type {Partial<CardConfig> | null} */
+    #defaults = null;
+    /** The entry whose defaults were asked for. */
+    /** @type {string | undefined} */
+    #defaultsOf;
 
     /** @param {CardConfig} config */
     setConfig(config) {
       this.#config = config;
+      this.#readDefaults();
       this.#render();
     }
 
     /** @param {Hass} hass */
     set hass(hass) {
       this.#hass = hass;
+      this.#readDefaults();
       this.#render();
+    }
+
+    /** Ask for the defaults of the chosen door station's cards, when it changes. */
+    #readDefaults() {
+      if (!this.#hass || !this.#config) return;
+      const entry = stationOf(findStations(this.#hass), this.#config)?.entry_id;
+      if (entry === this.#defaultsOf) return;
+      this.#defaultsOf = entry;
+      this.#defaults = null;
+      if (!entry || !this.#hass.callWS) return;
+      this.#hass
+        .callWS({ type: `${PLATFORM}/card_options`, entry_id: entry })
+        .then(
+          (defaults) => /** @type {Partial<CardConfig>} */ (defaults),
+          // Without them the editor still works, as if the door station gave none
+          () => ({}),
+        )
+        .then((defaults) => {
+          if (entry !== this.#defaultsOf) return;
+          this.#defaults = defaults;
+          this.#render();
+        });
     }
 
     #render() {
@@ -2397,6 +2517,7 @@ if (typeof customElements !== "undefined") {
           const config = configFromEditor(
             /** @type {CardConfig} */ (this.#config),
             event.detail.value,
+            this.#defaults,
           );
           this.dispatchEvent(
             new CustomEvent("config-changed", {
@@ -2410,7 +2531,7 @@ if (typeof customElements !== "undefined") {
       }
       this.#form.hass = this.#hass;
       this.#form.schema = editorSchema(this.#hass);
-      this.#form.data = editorData(this.#config);
+      this.#form.data = editorData(this.#config, this.#defaults);
     }
   }
 

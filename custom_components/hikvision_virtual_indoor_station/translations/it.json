@@ -789,6 +789,25 @@
                         "data_description": {
                             "motion_period": "Il grafico del movimento indica i periodi con più movimento, di queste ore, contate dalla mezzanotte."
                         }
+                    },
+                    "card": {
+                        "name": "Schede",
+                        "description": "I valori predefiniti delle schede di questo citofono; le impostazioni proprie di una scheda prevalgono.",
+                        "data": {
+                            "talk_mode": "Tasto Parla",
+                            "mute_while_talking": "Silenzia il citofono mentre parli",
+                            "video": "Video durante lo squillo e la chiamata",
+                            "shortcuts": "Scorciatoie (luci, scene, altre porte…)",
+                            "show_name": "Mostra il nome",
+                            "show_state": "Mostra lo stato",
+                            "show_answer": "Mostra il tasto Rispondi",
+                            "show_hang_up": "Mostra il tasto Riaggancia / Rifiuta",
+                            "show_monitor": "Mostra il tasto Monitora",
+                            "show_talk": "Mostra il tasto Parla",
+                            "show_ringer": "Mostra il tasto della suoneria",
+                            "columns": "Colonne",
+                            "rows": "Righe"
+                        }
                     }
                 }
             }
@@ -810,6 +829,44 @@
             "options": {
                 "pyav": "PyAV (predefinito)",
                 "aiortc": "aiortc"
+            }
+        },
+        "talk_mode": {
+            "options": {
+                "hold": "Tieni premuto per parlare",
+                "toggle": "Premi per parlare, premi di nuovo per smettere"
+            }
+        },
+        "video": {
+            "options": {
+                "webcodecs": "Decodificato nel browser (parte prima)",
+                "player": "Lettore della telecamera (WebRTC o HLS)",
+                "sip": "Il video della chiamata stessa (SIP), dopo la risposta"
+            }
+        },
+        "columns": {
+            "options": {
+                "auto": "Automatico",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "10": "10",
+                "11": "11",
+                "12": "12"
+            }
+        },
+        "rows": {
+            "options": {
+                "auto": "Automatico",
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4"
             }
         }
     }

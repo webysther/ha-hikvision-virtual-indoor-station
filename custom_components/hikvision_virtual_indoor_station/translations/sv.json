@@ -789,6 +789,25 @@
                         "data_description": {
                             "motion_period": "Rörelsediagrammet visar sina mest rörliga perioder på så många timmar, räknat från midnatt."
                         }
+                    },
+                    "card": {
+                        "name": "Kort",
+                        "description": "Standardvärden för den här dörrstationens kort; ett korts egna inställningar går före.",
+                        "data": {
+                            "talk_mode": "Knappen Prata",
+                            "mute_while_talking": "Tysta dörren medan du pratar",
+                            "video": "Video när det ringer och under samtal",
+                            "shortcuts": "Genvägar (lampor, scener, andra dörrar…)",
+                            "show_name": "Visa namn",
+                            "show_state": "Visa tillstånd",
+                            "show_answer": "Visa knappen Svara",
+                            "show_hang_up": "Visa knappen Lägg på / Avvisa",
+                            "show_monitor": "Visa knappen Övervaka",
+                            "show_talk": "Visa knappen Prata",
+                            "show_ringer": "Visa ringsignalknappen",
+                            "columns": "Kolumner",
+                            "rows": "Rader"
+                        }
                     }
                 }
             }
@@ -810,6 +829,44 @@
             "options": {
                 "pyav": "PyAV (standard)",
                 "aiortc": "aiortc"
+            }
+        },
+        "talk_mode": {
+            "options": {
+                "hold": "Håll in för att prata",
+                "toggle": "Tryck för att prata, tryck igen för att sluta"
+            }
+        },
+        "video": {
+            "options": {
+                "webcodecs": "Avkodad i webbläsaren (startar snabbast)",
+                "player": "Kamerans spelare (WebRTC eller HLS)",
+                "sip": "Samtalets egen video (SIP), när det har besvarats"
+            }
+        },
+        "columns": {
+            "options": {
+                "auto": "Automatiskt",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "10": "10",
+                "11": "11",
+                "12": "12"
+            }
+        },
+        "rows": {
+            "options": {
+                "auto": "Automatiskt",
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4"
             }
         }
     }

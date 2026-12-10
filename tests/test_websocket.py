@@ -75,6 +75,7 @@ async def test_the_state_and_its_changes(
         "speaker": True,
         "door_names": {},
         "door_station_names": {},
+        "card": {},
         "call": None,
     }
     server.ring()
@@ -138,6 +139,40 @@ async def test_a_door_the_door_station_names(
     snapshot = (await client.receive_json())["event"]
     assert snapshot["door_station_names"] == {"2": "Gate"}
     assert snapshot["door_names"] == {}
+
+
+async def test_the_defaults_of_the_cards(
+    hass: HomeAssistant,
+    hass_ws_client: WebSocketGenerator,
+    loaded: MockConfigEntry,
+) -> None:
+    """The cards get the defaults the options set, at once; the editor asks for them."""
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(
+        {"type": f"{DOMAIN}/subscribe", "entry_id": loaded.entry_id}
+    )
+    assert (await client.receive_json())["success"]
+    assert (await client.receive_json())["event"]["card"] == {}
+
+    card = {"talk_mode": "toggle", "show_monitor": False, "columns": 4}
+    hass.config_entries.async_update_entry(loaded, options={"card": card})
+    await hass.async_block_till_done()
+    assert (await client.receive_json())["event"]["card"] == card
+
+    await client.send_json_auto_id(
+        {"type": f"{DOMAIN}/card_options", "entry_id": loaded.entry_id}
+    )
+    assert (await client.receive_json())["result"] == card
+    # A door station that is not loaded still has its options; another entry has none
+    assert await hass.config_entries.async_unload(loaded.entry_id)
+    await client.send_json_auto_id(
+        {"type": f"{DOMAIN}/card_options", "entry_id": loaded.entry_id}
+    )
+    assert (await client.receive_json())["result"] == card
+    await client.send_json_auto_id(
+        {"type": f"{DOMAIN}/card_options", "entry_id": "unknown"}
+    )
+    assert (await client.receive_json())["error"]["code"] == "not_found"
 
 
 async def test_unknown_entries(

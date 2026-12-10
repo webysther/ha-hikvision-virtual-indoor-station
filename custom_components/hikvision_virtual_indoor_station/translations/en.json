@@ -789,6 +789,25 @@
                         "data_description": {
                             "motion_period": "The motion chart names its busiest periods of this many hours, counted from midnight."
                         }
+                    },
+                    "card": {
+                        "name": "Cards",
+                        "description": "The defaults of this door station's cards; a card's own settings override each.",
+                        "data": {
+                            "talk_mode": "Talk key",
+                            "mute_while_talking": "Mute the door while you talk",
+                            "video": "Video while ringing and in a call",
+                            "shortcuts": "Shortcuts (lights, scenes, other doors…)",
+                            "show_name": "Show name",
+                            "show_state": "Show state",
+                            "show_answer": "Show the Answer key",
+                            "show_hang_up": "Show the Hang up / Reject key",
+                            "show_monitor": "Show the Monitor key",
+                            "show_talk": "Show the Talk key",
+                            "show_ringer": "Show the ringer key",
+                            "columns": "Columns",
+                            "rows": "Rows"
+                        }
                     }
                 }
             }
@@ -810,6 +829,44 @@
             "options": {
                 "pyav": "PyAV (default)",
                 "aiortc": "aiortc"
+            }
+        },
+        "talk_mode": {
+            "options": {
+                "hold": "Hold to talk",
+                "toggle": "Press to talk, press again to stop"
+            }
+        },
+        "video": {
+            "options": {
+                "webcodecs": "Decoded in the browser (fastest to start)",
+                "player": "Camera player (WebRTC or HLS)",
+                "sip": "The call's own video (SIP), once answered"
+            }
+        },
+        "columns": {
+            "options": {
+                "auto": "Automatic",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "10": "10",
+                "11": "11",
+                "12": "12"
+            }
+        },
+        "rows": {
+            "options": {
+                "auto": "Automatic",
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4"
             }
         }
     }

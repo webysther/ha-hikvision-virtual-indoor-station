@@ -197,6 +197,7 @@ nächsten Anruf, und ein laufender Anruf geht weiter.
 | Ton des Anrufs | Was den Ton der Tür während eines Anrufs liest: die Python-Standardbibliothek (Standard) oder aiortc |
 | Video des Anrufs | Was das Video der Tür bei einem Anruf empfängt, wenn eine Karte es beim Annehmen anfordert (`video: sip`): PyAV (Standard) oder aiortc |
 | Bewegungsreichste Zeiträume | Wie lang jeder der bewegtesten Zeiträume des Bewegungsdiagramms ist, ab Mitternacht gezählt: 1, 4, 6 (Standard) oder 8 Stunden |
+| Karten | Die Standards der Karten der Türstation, sofort angewendet: Jede Karte folgt ihnen für das, was ihre eigene Konfiguration auslässt |
 
 aiortc wird nicht mit Home Assistant installiert: Wählst du es, wird es
 installiert, so wie Home Assistant die Abhängigkeiten einer Integration
@@ -234,13 +235,14 @@ nichts weiter zu installieren.
   - **Annehmen** und **Ablehnen**, während die Tür klingelt, **Auflegen** nach
     dem Annehmen, **Überwachen** im Ruhezustand und **Klingelton stumm** für
     diesen Browser;
-  - **Zum Sprechen drücken**: halte sie gedrückt (oder die Leertaste, wenn sie
+  - **Sprechen**: halte sie gedrückt (oder die Leertaste, wenn sie
     ausgewählt ist). Deine Stimme geht mit dem Anruf, oder im Ruhezustand über
     den Lautsprecher der Tür, und der Ton der Tür ist stumm, während du
     sprichst, es sei denn, die Karte ist so eingestellt, dass du darüber
     sprichst;
-  - rechts in derselben Reihe eine Taste für jede Tür, die sich öffnet, und deine
-    Verknüpfungen;
+  - rechts in derselben Reihe eine Taste für jede Tür, die sich öffnet, nach der
+    Tür benannt (dem Namen, den die Türstation ihr gibt, oder dem ihrer
+    Schaltfläche), und deine Verknüpfungen;
   - der Bildschirm bleibt an, während die Tür klingelt, während eines Anrufs und
     während du überwachst (über HTTPS, wo der Browser es erlaubt).
 
@@ -292,6 +294,14 @@ show_ringer: true
 # columns: 3
 # rows: 2
 ```
+
+Die Optionen der Türstation (**Konfigurieren → Karten**) legen die Standards
+aller ihrer Karten fest: alles oben außer `device_id`. Eine Karte folgt ihnen für
+das, was ihre Konfiguration auslässt, so teilen sich mehrere Karten eine
+Einrichtung, und eine auf einem Dashboard ersetzte Karte behält sie. Der visuelle
+Editor zeigt sie und schreibt nur, was abweicht. `columns` und `rows` gehören
+zusammen: Eine Karte, die eines davon setzt, übernimmt keines aus den Standards
+(`columns: auto` behält die automatische Anordnung).
 
 Browser halten den Ton einer Seite zurück, bis auf sie getippt wurde: Die Karte
 bittet um ein Tippen, wenn die Tür vorher klingelt. Auch Handys spielen den Ton
@@ -434,7 +444,7 @@ einen Ordner der Konfiguration zeigen (`local: /config/media`).
 Kann die Nachricht nicht geschrieben werden, sagt das Protokoll, warum, und sie
 geht verloren.
 
-Nimmt in der Zwischenzeit eine Karte an (Annehmen, oder Zum Sprechen drücken
+Nimmt in der Zwischenzeit eine Karte an (Annehmen, oder Sprechen
 nach dem Beitreten), übernimmt sie den Anruf: Die Ansage oder die Aufnahme
 stoppt, und nichts wird aufbewahrt. Ein Anruf, der vor Ablauf der Verzögerung
 angenommen, abgelehnt oder beendet wird, bleibt unberührt.

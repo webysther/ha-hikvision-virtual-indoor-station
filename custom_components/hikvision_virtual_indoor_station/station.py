@@ -53,6 +53,7 @@ from .const import (
     CALL_RINGING,
     CALL_VOICEMAIL,
     CLOCK_TOLERANCE,
+    CONF_CARD,
     DOMAIN,
     OPEN_DOOR,
     SIP_KEEPALIVE_TIMEOUT,
@@ -426,6 +427,8 @@ class IndoorStation:
             "door_station_names": {
                 str(door): name for door, name in self.door_station_names().items()
             },
+            # The defaults of its cards (its options): a card's configuration overrides
+            "card": dict(self.entry.options.get(CONF_CARD, {})),
             "call": None
             if call is None
             else {
@@ -660,6 +663,11 @@ class IndoorStation:
             self._notify()
 
     @callback
+    @callback
+    def async_options_changed(self) -> None:
+        """Tell the cards: the defaults of the cards may have changed."""
+        self._notify()
+
     def _notify(self) -> None:
         for listener in list(self._listeners):
             listener()

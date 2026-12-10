@@ -789,6 +789,25 @@
                         "data_description": {
                             "motion_period": "Wykres ruchu podaje okresy największego ruchu o tylu godzinach, liczone od północy."
                         }
+                    },
+                    "card": {
+                        "name": "Karty",
+                        "description": "Domyślne ustawienia kart tej stacji bramowej; własne ustawienia karty mają pierwszeństwo.",
+                        "data": {
+                            "talk_mode": "Przycisk Mów",
+                            "mute_while_talking": "Wyciszaj drzwi, gdy mówisz",
+                            "video": "Wideo podczas dzwonienia i rozmowy",
+                            "shortcuts": "Skróty (światła, sceny, inne drzwi…)",
+                            "show_name": "Pokaż nazwę",
+                            "show_state": "Pokaż stan",
+                            "show_answer": "Pokaż przycisk Odbierz",
+                            "show_hang_up": "Pokaż przycisk Rozłącz / Odrzuć",
+                            "show_monitor": "Pokaż przycisk Podgląd",
+                            "show_talk": "Pokaż przycisk Mów",
+                            "show_ringer": "Pokaż przycisk dzwonka",
+                            "columns": "Kolumny",
+                            "rows": "Wiersze"
+                        }
                     }
                 }
             }
@@ -810,6 +829,44 @@
             "options": {
                 "pyav": "PyAV (domyślnie)",
                 "aiortc": "aiortc"
+            }
+        },
+        "talk_mode": {
+            "options": {
+                "hold": "Przytrzymaj, aby mówić",
+                "toggle": "Naciśnij, aby mówić, i ponownie, aby skończyć"
+            }
+        },
+        "video": {
+            "options": {
+                "webcodecs": "Dekodowane w przeglądarce (startuje najszybciej)",
+                "player": "Odtwarzacz kamery (WebRTC lub HLS)",
+                "sip": "Wideo samego połączenia (SIP) po odebraniu"
+            }
+        },
+        "columns": {
+            "options": {
+                "auto": "Automatycznie",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "10": "10",
+                "11": "11",
+                "12": "12"
+            }
+        },
+        "rows": {
+            "options": {
+                "auto": "Automatycznie",
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "4": "4"
             }
         }
     }
