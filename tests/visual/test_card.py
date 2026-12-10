@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from io import BytesIO
+from typing import Any
 from unittest.mock import MagicMock
 
 from homeassistant.core import HomeAssistant
@@ -75,3 +76,52 @@ async def test_a_door_a_person_named(
         await page.get_by_role("button", name="Open gate").wait_for()
         # The other door keeps the name the integration gives it
         await page.get_by_role("button", name="Open door 2").wait_for()
+
+
+ONLY_OPEN_AND_TALK: dict[str, Any] = {
+    "views": [
+        {
+            "title": "Door",
+            "path": "door",
+            "type": "sections",
+            "sections": [
+                {
+                    "type": "grid",
+                    "cards": [
+                        {
+                            "type": "custom:hikvision-indoor-station-card",
+                            "show_answer": False,
+                            "show_hang_up": False,
+                        }
+                    ],
+                }
+            ],
+        }
+    ]
+}
+"""A card without the keys of a call: it monitors, talks and opens (issue #3)."""
+
+
+@pytest.mark.parametrize("dashboard", [ONLY_OPEN_AND_TALK])
+async def test_a_card_without_the_call_keys(
+    hass: HomeAssistant,
+    frontend_url: str,
+    browser: Browser,
+    hass_access_token: str,
+    entry: MockConfigEntry,
+    door: MagicMock,
+) -> None:
+    """Answer and Hang up are hidden; the other keys take their room."""
+    await _set_up(hass, entry)
+
+    async with opened(
+        browser, frontend_url, "/lovelace/door", hass_access_token, PHONE
+    ) as page:
+        assert not await page.get_by_role("button", name="Answer").is_visible()
+        assert not await page.get_by_role("button", name="Hang up").is_visible()
+        await page.get_by_role("button", name="Monitor").wait_for()
+        problem = differs(
+            f"card-without-call-keys-{PHONE}", await card_screenshot(page)
+        )
+
+    assert problem is None, problem

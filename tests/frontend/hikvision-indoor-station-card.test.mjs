@@ -5,6 +5,7 @@ import { describe, it } from "node:test";
 import {
   AUTO,
   CARD,
+  HIDDEN_KEYS,
   MAX_COLUMNS,
   MAX_ROWS,
   PANEL,
@@ -415,6 +416,8 @@ describe("the editor", () => {
       shortcuts: ["light.porch", "scene.welcome"],
       show_name: true,
       show_state: true,
+      show_answer: true,
+      show_hang_up: true,
       show_monitor: true,
       show_talk: true,
       show_ringer: true,
@@ -469,6 +472,18 @@ describe("the editor", () => {
       ),
       { type: CARD, show_monitor: false, show_talk: false, show_ringer: false, columns: 4 },
     );
+    // Answer, and Hang up (Reject while it rings), for a card that only opens and talks
+    assert.deepEqual(
+      configFromEditor({ type: CARD }, { show_answer: false, show_hang_up: false }),
+      { type: CARD, show_answer: false, show_hang_up: false },
+    );
+    assert.deepEqual(HIDDEN_KEYS, {
+      show_answer: "answer",
+      show_hang_up: "hang_up",
+      show_monitor: "monitor",
+      show_talk: "talk",
+      show_ringer: "ring",
+    });
     assert.equal(editorData({ type: CARD, columns: 4 }).columns, "4");
     assert.equal(editorData({ type: CARD }).columns, AUTO);
     assert.equal(editorData({ type: CARD }).rows, AUTO);
@@ -536,6 +551,8 @@ describe("the editor", () => {
         "shortcuts",
         "show_name",
         "show_state",
+        "show_answer",
+        "show_hang_up",
         "show_monitor",
         "show_talk",
         "show_ringer",

@@ -232,6 +232,8 @@ show_name: true
 # false：摄像机画面上方不显示名称和通话状态
 show_state: true
 # false：隐藏该按键
+show_answer: true
+show_hang_up: true
 show_monitor: true
 show_talk: true
 show_ringer: true

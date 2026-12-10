@@ -264,6 +264,8 @@ show_name: true
 # false: sem o nome e o estado da chamada em cima da câmera
 show_state: true
 # false: esconde essa tecla
+show_answer: true
+show_hang_up: true
 show_monitor: true
 show_talk: true
 show_ringer: true

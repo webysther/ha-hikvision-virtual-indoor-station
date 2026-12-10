@@ -8,6 +8,9 @@ are `YEAR.MONTH.PATCH`.
 
 ### Added
 
+- The card can hide its **Answer** and **Hang up** keys (**Hang up** is **Reject**
+  while the door rings), for a card that only monitors, talks and opens:
+  `show_answer: false` and `show_hang_up: false`, or in its editor (#3).
 - How the data is updated, in the README, starts with a drawing of how each part of
   the door station reaches Home Assistant: SIP, RTSP, its alert stream and what is
   read over ISAPI.

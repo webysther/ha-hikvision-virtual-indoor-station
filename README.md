@@ -258,6 +258,8 @@ show_name: true
 # false: no name and no call state on top of the camera
 show_state: true
 # false: hides that key
+show_answer: true
+show_hang_up: true
 show_monitor: true
 show_talk: true
 show_ringer: true

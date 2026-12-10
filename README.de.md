@@ -280,6 +280,8 @@ show_name: true
 # false: kein Name und kein Anrufzustand über der Kamera
 show_state: true
 # false: blendet diese Taste aus
+show_answer: true
+show_hang_up: true
 show_monitor: true
 show_talk: true
 show_ringer: true

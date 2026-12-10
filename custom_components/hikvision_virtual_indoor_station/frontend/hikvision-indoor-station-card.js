@@ -74,8 +74,8 @@ export { CARD };
  *   its sound (monitoring).
  * @typedef {{ type: string, device_id?: string, talk_mode?: TalkMode,
  *   mute_while_talking?: boolean, video?: VideoChoice, shortcuts?: Array<string | Shortcut>, show_name?: boolean, show_state?: boolean,
- *   show_monitor?: boolean, show_talk?: boolean, show_ringer?: boolean,
- *   columns?: number, rows?: number }} CardConfig
+ *   show_answer?: boolean, show_hang_up?: boolean, show_monitor?: boolean,
+ *   show_talk?: boolean, show_ringer?: boolean, columns?: number, rows?: number }} CardConfig
  * @typedef {{ media: HTMLElement, overlay: HTMLElement, name: HTMLElement, state: HTMLElement,
  *   warning: HTMLElement, keys: HTMLElement, extra: HTMLElement,
  *   buttons: Map<KeyName, HTMLButtonElement> }} Parts
@@ -203,12 +203,17 @@ export function playerKind(stream) {
 export const SHOW_OPTIONS = /** @type {const} */ ([
   "show_name",
   "show_state",
+  "show_answer",
+  "show_hang_up",
   "show_monitor",
   "show_talk",
   "show_ringer",
 ]);
 /** The keys each option hides. */
 export const HIDDEN_KEYS = /** @type {const} */ ({
+  show_answer: "answer",
+  // Hang up refuses a call that rings: hidden, neither is shown
+  show_hang_up: "hang_up",
   show_monitor: "monitor",
   show_talk: "talk",
   show_ringer: "ring",
@@ -975,8 +980,9 @@ function chosenNumber(choice) {
  * @param {CardConfig} config
  * @param {{ device_id?: string, talk_mode?: TalkMode, mute_while_talking?: boolean,
  *   video?: VideoChoice, shortcuts?: string[],
- *   show_name?: boolean, show_state?: boolean, show_monitor?: boolean,
- *   show_talk?: boolean, show_ringer?: boolean, columns?: string, rows?: string }} value
+ *   show_name?: boolean, show_state?: boolean, show_answer?: boolean,
+ *   show_hang_up?: boolean, show_monitor?: boolean, show_talk?: boolean,
+ *   show_ringer?: boolean, columns?: string, rows?: string }} value
  * @returns {CardConfig}
  */
 export function configFromEditor(config, value) {
@@ -1064,6 +1070,8 @@ export function editorSchema(hass) {
     { name: "shortcuts", label: texts.editor_shortcuts, selector: { entity: { multiple: true } } },
     { name: "show_name", label: texts.editor_show_name, selector: { boolean: {} } },
     { name: "show_state", label: texts.editor_show_state, selector: { boolean: {} } },
+    { name: "show_answer", label: texts.editor_show_answer, selector: { boolean: {} } },
+    { name: "show_hang_up", label: texts.editor_show_hang_up, selector: { boolean: {} } },
     { name: "show_monitor", label: texts.editor_show_monitor, selector: { boolean: {} } },
     { name: "show_talk", label: texts.editor_show_talk, selector: { boolean: {} } },
     { name: "show_ringer", label: texts.editor_show_ringer, selector: { boolean: {} } },

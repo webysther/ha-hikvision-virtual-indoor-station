@@ -242,6 +242,8 @@ show_name: true
 # false: لا اسم ولا حالة مكالمة فوق الكاميرا
 show_state: true
 # false: يُخفي ذلك المفتاح
+show_answer: true
+show_hang_up: true
 show_monitor: true
 show_talk: true
 show_ringer: true

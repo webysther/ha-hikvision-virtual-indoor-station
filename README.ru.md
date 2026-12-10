@@ -271,6 +271,8 @@ show_name: true
 # false: без имени и состояния вызова поверх камеры
 show_state: true
 # false: скрывает эту кнопку
+show_answer: true
+show_hang_up: true
 show_monitor: true
 show_talk: true
 show_ringer: true
