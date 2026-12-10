@@ -56,8 +56,9 @@ export { CARD };
  *   video comes with the call, asked for on answering; `voicemail`: voicemail answered
  *   it, and answering takes it over).
  * @typedef {{ registered: boolean, doors: number[], locks?: number[], speaker: boolean,
- *   call: Call | null }} Snapshot
- *   The state of a door station, as `subscribe` gives it (IndoorStation.snapshot).
+ *   door_names?: Record<string, string>, call: Call | null }} Snapshot
+ *   The state of a door station, as `subscribe` gives it (IndoorStation.snapshot;
+ *   `door_names`: the names a person gave the doors' buttons, by door number).
  * @typedef {"idle" | "ringing" | "answered"} CallState The states of the call sensor.
  * @typedef {"answer" | "reject" | "hang_up" | "monitor" | "talk" | "ring"} KeyName
  * @typedef {{ key: KeyName, icon: string, tone: "accept" | "decline" | "plain", enabled: boolean,
@@ -787,14 +788,18 @@ export function locksOf(snapshot) {
 }
 
 /**
- * Return the name of the key of a door, as the integration names its buttons: numbered
- * when the door station has several doors.
+ * Return the name of the key of a door: the name a person gave its button ("Open
+ * gate"), else as the integration names its buttons, numbered when the door station has
+ * several doors.
  *
  * @param {Hass} hass
  * @param {number} door
  * @param {number} count
+ * @param {Snapshot | null} [snapshot]
  */
-export function doorName(hass, door, count) {
+export function doorName(hass, door, count, snapshot = null) {
+  const named = snapshot?.door_names?.[String(door)];
+  if (named) return named;
   return count > 1
     ? (translated(hass, "entity.button.open_door_numbered.name", { door }) ?? `Open door ${door}`)
     : (translated(hass, "entity.button.open_door.name") ?? "Open door");
@@ -2280,7 +2285,7 @@ if (typeof customElements !== "undefined") {
         const button = keyElement("key");
         showKey(button, {
           icon: "mdi:key-variant",
-          name: doorName(hass, door, count),
+          name: doorName(hass, door, count, this.#snapshot),
           className: "key",
           enabled: Boolean(entry) && this.#busy === null,
         });

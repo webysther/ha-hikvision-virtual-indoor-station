@@ -7,7 +7,9 @@ from datetime import timedelta
 from unittest.mock import MagicMock
 
 from aiohikvision import Capacity, Firmware, HikvisionError, LinkedDevices, Overview
+from aiohikvision.isapi.wire.faults import BadCredentials
 from freezegun.api import FrozenDateTimeFactory
+from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
@@ -16,7 +18,10 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
-from custom_components.hikvision_virtual_indoor_station.const import SETTINGS_INTERVAL
+from custom_components.hikvision_virtual_indoor_station.const import (
+    DOMAIN,
+    SETTINGS_INTERVAL,
+)
 
 from .conftest import INFO
 
@@ -32,6 +37,9 @@ OVERVIEW = Overview(
     door_stations=LinkedDevices(1, 0),
     indoor_stations=LinkedDevices(0, 2),
 )
+# What reads with the settings (its inputs), and what does not read them at all
+INPUT = "sensor.door_station_input_2"
+CAMERA = "camera.door_station_main_stream"
 STATES = {
     "sensor.door_station_persons": "3",
     "sensor.door_station_person_capacity": "2000",
@@ -89,13 +97,46 @@ async def test_the_home_page(
     assert hass.states.get("sensor.door_station_persons").state == "4"
     assert hass.states.get("binary_sensor.door_station_hik_connect").state == STATE_ON
 
-    # While it does not answer, its home page is unavailable
+    # While its home page cannot be read, it is unavailable; its settings are not
     door.read_overview.side_effect = HikvisionError("gone")
     freezer.tick(SETTINGS_INTERVAL + timedelta(seconds=1))
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     for entity_id in STATES:
         assert hass.states.get(entity_id).state == STATE_UNAVAILABLE, entity_id
+    assert hass.states.get(INPUT).state != STATE_UNAVAILABLE
+
+    # Read again, it is back
+    door.read_overview.side_effect = None
+    freezer.tick(SETTINGS_INTERVAL + timedelta(seconds=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.door_station_persons").state == "4"
+
+    # A refused account asks to sign in again, as every other read
+    door.read_overview.side_effect = BadCredentials("refused")
+    freezer.tick(SETTINGS_INTERVAL + timedelta(seconds=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+    assert [flow["context"]["source"] for flow in flows] == [SOURCE_REAUTH]
+
+
+async def test_a_home_page_it_cannot_read(
+    hass: HomeAssistant, entry: MockConfigEntry, door: MagicMock
+) -> None:
+    """A home page it cannot read at setup leaves the door station loaded.
+
+    Only its diagnostic entities are missing: a door station that refuses one of the
+    searches behind its home page still rings, streams and opens its doors.
+    """
+    door.read_overview.side_effect = HikvisionError("search failed")
+    await _set_up(hass, entry)
+    assert entry.state is ConfigEntryState.LOADED
+    for entity_id in STATES:
+        assert not hass.states.async_entity_ids(entity_id), entity_id
+    assert hass.states.get(CAMERA).state != STATE_UNAVAILABLE
+    assert hass.states.get(INPUT).state != STATE_UNAVAILABLE
 
 
 async def test_a_home_page_that_says_nothing(

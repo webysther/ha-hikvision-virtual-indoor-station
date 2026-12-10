@@ -31,6 +31,8 @@ are `YEAR.MONTH.PATCH`.
 
 - The **SIP registration** sensor is named **VoIP**, as the door station's web page
   names its line. A sensor already added keeps its entity ID.
+- A door's key on the card, and on the notifications of the phones, takes the name you
+  gave its **Open door** button ("Open gate", say), as soon as you rename it (#3).
 
 ### Removed
 
@@ -42,6 +44,11 @@ are `YEAR.MONTH.PATCH`.
 
 ### Fixed
 
+- A door station that refuses one of the reads behind its web page's home page
+  (persons, cards, access log entries, linked devices) loads again: since 2026.12.7b1
+  it was left unloaded, its camera and every entity unavailable. Only the
+  entities of that home page are missing then, or unavailable while it cannot be
+  read; its settings stay available.
 - When another integration has loaded another release of aiohikvision first
   (Hikvision Bridge 0.9.26 and older load 0.1.6), the log says which release is
   loaded, which one this integration needs and what to do, instead of "cannot

@@ -69,7 +69,7 @@ class Settings:
     many seconds its clock is ahead of Home Assistant's (behind when negative), when it
     tells its time; whether its VoIP line rings first, when a priority calls it; and
     what the home page of its web page shows (its capacity, network and linked devices),
-    none of which goes into its access log.
+    none of which goes into its access log; None when it could not be read.
     """
 
     values: dict[tuple[str, str], SettingValue]
@@ -77,7 +77,7 @@ class Settings:
     door_modes: dict[int, DoorMode] = field(default_factory=dict)
     clock_ahead: int | None = None
     voip_first: bool | None = None
-    overview: Overview = field(default_factory=Overview)
+    overview: Overview | None = field(default_factory=Overview)
 
 
 @contextmanager
@@ -167,8 +167,24 @@ async def read_settings(
         await read_door_modes(door),
         await read_clock_ahead(door),
         await door.read_voip_first(),
-        await door.read_overview(),
+        await read_overview(door),
     )
+
+
+async def read_overview(door: DoorStation) -> Overview | None:
+    """Read what the home page of its web page shows; None when it cannot be read.
+
+    Only diagnostic entities show it: a door station that refuses one of its many reads
+    (a search it fails on, an answer that is no JSON) still loads, and so do its
+    settings. Only a refused account stops them, as it stops every other read.
+    """
+    try:
+        return await door.read_overview()
+    except (BadCredentials, LockedOut):
+        raise
+    except HikvisionError as err:
+        _LOGGER.debug("Cannot read the home page of the door station: %s", err)
+        return None
 
 
 async def read_door_modes(door: DoorStation) -> dict[int, DoorMode]:

@@ -154,6 +154,25 @@ async def test_a_ring_notifies_the_phones(
     assert len(pixel) == 2
 
 
+async def test_a_door_a_person_named(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    loaded: MockConfigEntry,
+    server: FakeCallServer,
+) -> None:
+    """The notification's key opens the door by the name a person gave its button."""
+    pixel = async_mock_service(hass, "notify", "mobile_app_pixel")
+    extension(hass, loaded, phone(hass, "Pixel"))
+    entity_registry.async_update_entity(
+        "button.door_station_open_door_1", name="Open gate"
+    )
+    server.ring()
+    await hass.async_block_till_done()
+    (ring,) = pixel
+    titles = [action["title"] for action in ring.data["data"]["actions"]]
+    assert titles == ["Answer", "Open gate", "Reject"]
+
+
 async def test_what_a_phone_may_do(
     hass: HomeAssistant, loaded: MockConfigEntry, server: FakeCallServer
 ) -> None:

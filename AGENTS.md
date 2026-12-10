@@ -191,6 +191,10 @@ tests/             pytest-homeassistant-custom-component; aiohikvision mocked
                    at its boundary (connect, CallServer)
 tests/frontend/    node --test of the card and the strategy (fixtures.mjs: door
                    stations as the frontend has them)
+tests/visual/      the card on Home Assistant's frontend, in Chromium (Playwright):
+                   screenshots compared with screenshots/ (pytest -m visual, CI);
+                   device/ the same with the real door station of .env, read only
+                   (pytest -m device, local only)
 release.sh         releases, run by the maintainer
 docs/images/media_flow.py  draws media-flow*.svg, the README figure of the
                    video and sound, in each README's language
@@ -209,9 +213,19 @@ mypy                                   # strict, configured in pyproject.toml
 pytest --cov --cov-report=term-missing
 node --test "tests/frontend/*.test.mjs" # the card and the dashboard
 npx prettier --check .                 # the YAML and the JavaScript
+playwright install chromium            # once, for the visual and device tests
+pytest -m visual                       # the card in Chromium, against its screenshots
+UPDATE_SCREENSHOTS=1 pytest -m visual  # write the references again, then look at them
+pytest -m device -s                    # the card with the real door station of .env
 ```
 
-CI runs them (`tests.yaml`), with hassfest and the checks of the Marketplace
+The device tests need a `.env` (copy `.env.example`, ignored by git): its door
+station is only read (a guard refuses any ISAPI request but a GET or the searches
+the integration reads with), and only it and 127.0.0.1 are reached. The screenshots
+of its picture go to `DEVICE_RESULTS`, out of the repository. On a machine where
+Chromium's libraries cannot be installed, `CHROMIUM_LIBRARIES` points at them.
+
+CI runs them (`tests.yaml`; the visual tests in `visual.yaml`), with hassfest and the checks of the Marketplace
 (`validate.yaml`). Keep the coverage of
 the integration at 100% (the gate is 95%).
 

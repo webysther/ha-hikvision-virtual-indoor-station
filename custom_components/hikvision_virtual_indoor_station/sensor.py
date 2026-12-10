@@ -97,7 +97,8 @@ async def async_setup_entry(
     assert station.settings is not None  # created before the platforms
     if station.settings.data.clock_ahead is not None:
         entities.append(ClockOffsetSensor(station))
-    overview = station.settings.data.overview
+    # A home page it could not read at setup gives none
+    overview = station.settings.data.overview or Overview()
     entities.extend(
         OverviewSensor(station, key, value, counts=True)
         for key, value in COUNTS.items()

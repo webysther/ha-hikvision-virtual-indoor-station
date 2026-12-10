@@ -36,6 +36,11 @@ ignore = [
   "PLR2004", # magic values in the assertions of the tests
 ]
 
+[tool.ruff.lint.per-file-ignores]
+# A browser test asks for the frontend, the browser, a token and the door station: its
+# fixtures are its arguments
+"tests/visual/**" = ["PLR0913"]
+
 [tool.ruff.lint.isort]
 # As Home Assistant sorts its imports
 force-sort-within-sections = true
@@ -59,6 +64,13 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 pythonpath = ["."]
+# The visual tests need Chromium (playwright install chromium): pytest -m visual; the
+# device tests, the door station of .env too: pytest -m device, never in CI
+addopts = "-m 'not visual and not device'"
+markers = [
+  "visual: the card in a browser, compared with its screenshots",
+  "device: the card in a browser, with the real door station of .env (read-only)",
+]
 
 [tool.coverage.run]
 source = ["custom_components/hikvision_virtual_indoor_station"]

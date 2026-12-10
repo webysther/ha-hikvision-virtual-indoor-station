@@ -16,14 +16,12 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import IndoorStationConfigEntry
-from .const import DOMAIN
+from .const import DOMAIN, OPEN_DOOR
 from .entity import IndoorStationEntity
 from .station import IndoorStation
 
 # The station orders its commands itself (one call, one door relay at a time)
 PARALLEL_UPDATES = 0
-# The key of a door's button, before its number
-OPEN_DOOR = "open_door"
 
 
 @dataclass(frozen=True, kw_only=True)

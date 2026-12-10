@@ -36,9 +36,13 @@ from aiohikvision import (
     VideoAnswer,
 )
 from homeassistant.const import CONF_HOST
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers import device_registry as dr, issue_registry as ir
+from homeassistant.helpers import (
+    device_registry as dr,
+    entity_registry as er,
+    issue_registry as ir,
+)
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
 from homeassistant.util import dt as dt_util
 
@@ -49,6 +53,7 @@ from .const import (
     CALL_VOICEMAIL,
     CLOCK_TOLERANCE,
     DOMAIN,
+    OPEN_DOOR,
     SIP_KEEPALIVE_TIMEOUT,
     SIP_UNHEARD_GRACE,
 )
@@ -361,6 +366,38 @@ class IndoorStation:
             f"SIP server at {sip}, hearing {self.door_ip}; phones: {phones}",
         ]
 
+    def door_buttons(self) -> dict[int, str]:
+        """Return the entity ID of each door's button, by door number."""
+        registry = er.async_get(self.hass)
+        buttons: dict[int, str] = {}
+        for door in self.info.doors or (1,):
+            unique_id = f"{self.unique_id}_{OPEN_DOOR}_{door}"
+            if entity_id := registry.async_get_entity_id("button", DOMAIN, unique_id):
+                buttons[door] = entity_id
+        return buttons
+
+    def door_names(self) -> dict[str, str]:
+        """Return the names a person gave the doors' buttons ("Open gate"), by door.
+
+        The cards and the phones' notifications name a door's key so; the others as
+        the integration names its buttons, in the language of each person. Keys are
+        strings, as JSON's.
+        """
+        registry = er.async_get(self.hass)
+        return {
+            str(door): entity.name
+            for door, entity_id in self.door_buttons().items()
+            if (entity := registry.async_get(entity_id)) is not None and entity.name
+        }
+
+    @callback
+    def async_door_renamed(
+        self, event: Event[er.EventEntityRegistryUpdatedData]
+    ) -> None:
+        """Tell the cards when a person renames a door's button."""
+        if event.data["entity_id"] in self.door_buttons().values():
+            self._notify()
+
     def snapshot(self) -> dict[str, object]:
         """Return the state the cards are given."""
         call = self.call
@@ -369,6 +406,7 @@ class IndoorStation:
             "doors": list(self.info.doors),
             "locks": list(self.info.locks),
             "speaker": self.info.talk is not None,
+            "door_names": self.door_names(),
             "call": None
             if call is None
             else {

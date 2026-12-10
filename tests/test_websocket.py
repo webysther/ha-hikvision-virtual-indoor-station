@@ -9,6 +9,7 @@ from unittest.mock import MagicMock
 
 from aiohikvision import CallState, EndReason, TalkEnd, TalkError
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.typing import WebSocketGenerator
@@ -71,6 +72,7 @@ async def test_the_state_and_its_changes(
         "doors": [1, 2],
         "locks": [1, 2],
         "speaker": True,
+        "door_names": {},
         "call": None,
     }
     server.ring()
@@ -79,6 +81,35 @@ async def test_the_state_and_its_changes(
     assert ringing["state"] == "ringing"
     assert ringing["started_at"] is not None
     assert ringing["answered_at"] is None
+
+
+async def test_a_door_a_person_named(
+    hass: HomeAssistant,
+    hass_ws_client: WebSocketGenerator,
+    entity_registry: er.EntityRegistry,
+    loaded: MockConfigEntry,
+) -> None:
+    """A door's key takes the name a person gives its button, at once (issue #3)."""
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(
+        {"type": f"{DOMAIN}/subscribe", "entry_id": loaded.entry_id}
+    )
+    assert (await client.receive_json())["success"]
+    assert (await client.receive_json())["event"]["door_names"] == {}
+
+    entity_registry.async_update_entity(
+        "button.door_station_open_door_2", name="Open gate"
+    )
+    await hass.async_block_till_done()
+    assert (await client.receive_json())["event"]["door_names"] == {"2": "Open gate"}
+    # Another entity renamed, or a door's button changed otherwise, tells nothing
+    entity_registry.async_update_entity("sensor.door_station_visits", name="Visitors")
+    entity_registry.async_update_entity(
+        "button.door_station_open_door_2", icon="mdi:gate"
+    )
+    await hass.async_block_till_done()
+    await client.send_json_auto_id({"type": "ping"})
+    assert (await client.receive_json())["type"] == "pong"
 
 
 async def test_unknown_entries(

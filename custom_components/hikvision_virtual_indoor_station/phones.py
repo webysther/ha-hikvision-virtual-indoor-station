@@ -311,7 +311,8 @@ class Phones:
         locks = self.station.info.locks
         if extension.open_door and locks:
             door = locks[0]
-            name = (
+            # As a person named its button ("Open gate"), else as the integration does
+            name = self.station.door_names().get(str(door)) or (
                 self._text(
                     "button.open_door_numbered.name", "Open door {door}", door=door
                 )

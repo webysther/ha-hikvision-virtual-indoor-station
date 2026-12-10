@@ -27,3 +27,11 @@ htmlcov/
 # Operating systems
 .DS_Store
 Thumbs.db
+
+# The real door station of the device tests (copy .env.example): an address and an
+# account, never committed
+.env
+
+# The screenshots of the visual tests that differ from their reference, and what the
+# device tests saw of the real door station
+tests/visual/results/

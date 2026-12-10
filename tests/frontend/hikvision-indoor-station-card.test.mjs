@@ -185,6 +185,13 @@ describe("the doors", () => {
     assert.equal(doorName(homeAssistant(["front"]), 1, 1), "Open door");
   });
 
+  it("take the name a person gave their button", () => {
+    const named = { ...snapshot(null), doors: [1, 2], door_names: { 1: "Open gate" } };
+    assert.equal(doorName(homeAssistant(["front"]), 1, 2, named), "Open gate");
+    // The other door keeps the integration's name
+    assert.equal(doorName(homeAssistant(["front"]), 2, 2, named), "Open door 2");
+  });
+
   it("open only when their output drives a lock", () => {
     assert.deepEqual(locksOf({ ...snapshot(null), doors: [1, 2], locks: [1] }), [1]);
     // A door station that does not say: every door is tried

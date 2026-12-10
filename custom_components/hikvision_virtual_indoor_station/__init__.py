@@ -36,7 +36,7 @@ from homeassistant.const import (
     CONF_WEBHOOK_ID,
     Platform,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import (
     ConfigEntryAuthFailed,
     ConfigEntryError,
@@ -45,6 +45,7 @@ from homeassistant.exceptions import (
 from homeassistant.helpers import (
     config_validation as cv,
     device_registry as dr,
+    entity_registry as er,
     issue_registry as ir,
 )
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -176,6 +177,13 @@ async def async_setup_entry(
             translation_placeholders={"port": str(sip.PORT), "error": str(err)},
         ) from err
     _follow_motion(hass, entry, station, hik.events)
+    entry.async_on_unload(
+        hass.bus.async_listen(
+            er.EVENT_ENTITY_REGISTRY_UPDATED,
+            station.async_door_renamed,
+            event_filter=_renamed,
+        )
+    )
     entry.runtime_data = station
     # Its device first: the touch screen's names it as the device it goes through
     dr.async_get(hass).async_get_or_create(
@@ -260,6 +268,12 @@ def _follow_motion(
     entry.async_create_background_task(
         hass, events.run(), f"{DOMAIN} alert stream {entry.entry_id}"
     )
+
+
+@callback
+def _renamed(data: er.EventEntityRegistryUpdatedData) -> bool:
+    """Whether an entity was renamed: a door's button names a card's key."""
+    return data["action"] == "update" and "name" in data["changes"]
 
 
 async def _async_entry_updated(

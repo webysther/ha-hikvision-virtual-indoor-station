@@ -12,6 +12,9 @@ DOMAIN: Final = "hikvision_virtual_indoor_station"
 VERSION: Final = __version__
 """The version of the integration: "develop" in the repository, the tag in a release."""
 
+OPEN_DOOR: Final = "open_door"
+"""The key of a door's button, before its door number (its unique ID ends with both)."""
+
 FRONTEND_URL: Final = f"/{DOMAIN}/frontend/{VERSION}"
 """URL of the modules of the frontend, loaded by the frontend of every user.
 

@@ -45,7 +45,8 @@ async def async_setup_entry(
     if station.events is not None and station.motion is not None:
         sensors.append(MotionSensor(station, station.events, station.motion))
     assert station.settings is not None  # created before the platforms
-    overview = station.settings.data.overview
+    # A home page it could not read at setup gives none
+    overview = station.settings.data.overview or Overview()
     sensors.extend(
         NetworkSensor(station, key, value)
         for key, value in NETWORK.items()

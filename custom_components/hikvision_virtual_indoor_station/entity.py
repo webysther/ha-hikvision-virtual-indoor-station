@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from aiohikvision import Overview
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
@@ -17,8 +18,6 @@ from .coordinator import HealthCoordinator
 from .station import IndoorStation
 
 if TYPE_CHECKING:
-    from aiohikvision import Overview
-
     from .screen import ScreenCoordinator
 
 
@@ -49,8 +48,8 @@ class OverviewEntity(IndoorStationEntity):
     """What the home page of the door station's web page shows: one of its values.
 
     Its capacity, network status and linked devices, read with its settings every 5
-    minutes (SettingsCoordinator); unavailable while they cannot be read. Only created
-    for a value the door station gave at setup.
+    minutes (SettingsCoordinator); unavailable while they or the home page cannot be
+    read. Only created for a value the door station gave at setup.
     """
 
     _attr_entity_category = EntityCategory.DIAGNOSTIC
@@ -62,16 +61,19 @@ class OverviewEntity(IndoorStationEntity):
 
     @property
     def overview(self) -> Overview:
-        """What the home page shows, as last read."""
+        """What the home page shows, as last read (nothing when it could not be)."""
         assert self.station.settings is not None  # created before the platforms
-        return self.station.settings.data.overview
+        return self.station.settings.data.overview or Overview()
 
     @property
     def available(self) -> bool:
-        """Available while the door station answers and its settings are read."""
+        """Available while the door station answers and its home page is read."""
         settings = self.station.settings
         return (
-            super().available and settings is not None and settings.last_update_success
+            super().available
+            and settings is not None
+            and settings.last_update_success
+            and settings.data.overview is not None
         )
 
     async def async_added_to_hass(self) -> None:
