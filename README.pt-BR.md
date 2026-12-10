@@ -695,6 +695,7 @@ com o modelo e o firmware, tendo funcionado ou não, e ele entra na tabela.
 | Input (diagnóstico) | Para que serve uma entrada configurável: `door_contact`, `exit_button`, `disabled` |
 | CPU usage, Video sessions (diagnóstico) | O quanto o porteiro está carregado: a CPU, e quantos clientes transmitem o vídeo dele. O CPU usage vem desativado: cada leitura da CPU (a cada minuto enquanto ele estiver ativo) grava uma entrada no registro de acessos do porteiro, que guarda só as últimas e perderia as de verdade |
 | Visits, Missed visits (sensores) | Quantas visitas chegaram, e quantas foram perdidas: contadores cujas estatísticas dão as visitas de cada dia, semana ou mês |
+| Visits this hour, Visits today (sensores) | Quantas visitas tocaram desde o início da hora, e do dia (no fuso horário do Home Assistant); uma visita conta quando a chamada termina, na hora em que tocou |
 | Visits by hour, Visits by day (imagens) | Gráficos: quando a porta toca (24 horas, as últimas 8 semanas) e as visitas de cada um dos últimos 28 dias; verde atendida, âmbar perdida, vermelho recusada |
 | Motion events (sensor) | Quantas vezes a câmera viu um movimento começar: um contador cujas estatísticas dão o movimento de cada dia, semana ou mês; só quando o porteiro avisa o movimento |
 | Motion this hour, Motion today (sensores) | Quantas vezes a câmera viu um movimento começar desde o início da hora, e do dia (no fuso horário do Home Assistant); só quando o porteiro avisa o movimento |

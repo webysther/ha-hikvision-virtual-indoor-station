@@ -421,6 +421,12 @@
             "missed_visits": {
                 "name": "Tapte besøk"
             },
+            "visits_this_hour": {
+                "name": "Besøk denne timen"
+            },
+            "visits_today": {
+                "name": "Besøk i dag"
+            },
             "motion_events": {
                 "name": "Bevegelseshendelser"
             },

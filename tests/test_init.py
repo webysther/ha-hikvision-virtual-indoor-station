@@ -498,6 +498,8 @@ async def test_a_call_that_ends_while_the_entry_goes(
     assert await hass.config_entries.async_unload(loaded.entry_id)
 
 
+# The entities stay, and with them the hourly count of the visits of this hour
+@pytest.mark.parametrize("expected_lingering_timers", [True])
 async def test_platforms_that_do_not_unload(
     hass: HomeAssistant, loaded: MockConfigEntry, server: FakeCallServer
 ) -> None:

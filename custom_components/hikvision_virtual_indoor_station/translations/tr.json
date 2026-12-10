@@ -421,6 +421,12 @@
             "missed_visits": {
                 "name": "Cevapsız ziyaretler"
             },
+            "visits_this_hour": {
+                "name": "Bu saatteki ziyaretler"
+            },
+            "visits_today": {
+                "name": "Bugünkü ziyaretler"
+            },
             "motion_events": {
                 "name": "Hareket olayları"
             },

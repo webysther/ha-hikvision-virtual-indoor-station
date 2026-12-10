@@ -244,7 +244,7 @@ Users' automations and dashboards depend on what the integration exposes.
   (the other streams, `camera_102`), `answer`, `hang_up`,
   `reject`, `open_door_<number>`, `hold_open_<number>`, `access`,
   `output_<number>`, `input_<number>`,
-  `cpu_usage`, `video_sessions`, `clock_offset`, `visits`, `missed_visits`, `visits_by_hour`,
+  `cpu_usage`, `video_sessions`, `clock_offset`, `visits`, `missed_visits`, `visits_this_hour`, `visits_today`, `visits_by_hour`,
   `visits_by_day`, `motion_events`, `motion_this_hour`, `motion_today`, `motion_by_hour`, `motion_by_day`, `persons`,
   `persons_capacity`, `cards`, `cards_capacity`, `fingerprints`,
   `fingerprints_capacity`, `access_log_entries`, `access_log_capacity`,

@@ -421,6 +421,12 @@
             "missed_visits": {
                 "name": "Пропущенные посещения"
             },
+            "visits_this_hour": {
+                "name": "Посещения за этот час"
+            },
+            "visits_today": {
+                "name": "Посещения сегодня"
+            },
             "motion_events": {
                 "name": "События движения"
             },

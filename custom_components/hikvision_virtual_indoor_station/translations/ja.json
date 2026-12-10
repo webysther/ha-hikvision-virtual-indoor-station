@@ -421,6 +421,12 @@
             "missed_visits": {
                 "name": "不在時の来訪"
             },
+            "visits_this_hour": {
+                "name": "この1時間の来訪"
+            },
+            "visits_today": {
+                "name": "今日の来訪"
+            },
             "motion_events": {
                 "name": "動きの検知"
             },

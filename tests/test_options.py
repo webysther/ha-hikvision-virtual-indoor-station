@@ -12,8 +12,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 from aiohikvision import RtpParser, VideoSource
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, section
-from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers import config_validation as cv, issue_registry as ir
 from homeassistant.requirements import RequirementsNotFound
+import probatio
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -155,7 +156,7 @@ async def test_choosing_how_the_calls_are_read(
     }
 
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], user_input=AIORTC
+        result["flow_id"], user_input={**AIORTC, **CHARTS_FORM}
     )
     await hass.async_block_till_done()
 
@@ -196,6 +197,23 @@ async def test_choosing_the_periods_of_the_motion(
     }
 
 
+async def test_the_frontend_fills_the_charts(
+    hass: HomeAssistant, loaded: MockConfigEntry
+) -> None:
+    """The frontend gets the section without a default, its field with its value.
+
+    It fills a section from its fields only when the section has no default of its
+    own: with one, no period was chosen in the form.
+    """
+    result = await hass.config_entries.options.async_init(loaded.entry_id)
+    fields = probatio.to_field_list(
+        result["data_schema"], custom_serializer=cv.custom_serializer
+    )
+    charts = next(field for field in fields if field["name"] == "charts")
+    assert "default" not in charts
+    assert charts["schema"][0]["description"] == {"suggested_value": "6"}
+
+
 @pytest.mark.usefixtures("without_aiortc")
 async def test_a_choice_that_is_not_installed_is_refused(
     hass: HomeAssistant, loaded: MockConfigEntry
@@ -203,7 +221,8 @@ async def test_a_choice_that_is_not_installed_is_refused(
     """Choosing aiortc without it shows an error, and keeps the form as filled in."""
     result = await hass.config_entries.options.async_init(loaded.entry_id)
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], user_input={**DEFAULTS, CONF_VIDEO_SOURCE: "aiortc"}
+        result["flow_id"],
+        user_input={**DEFAULTS, CONF_VIDEO_SOURCE: "aiortc", **CHARTS_FORM},
     )
 
     assert result["type"] is FlowResultType.FORM
@@ -218,7 +237,7 @@ async def test_choosing_aiortc_installs_it(
     """Choosing aiortc where it is missing installs it, at the library's version."""
     result = await hass.config_entries.options.async_init(loaded.entry_id)
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], user_input=AIORTC
+        result["flow_id"], user_input={**AIORTC, **CHARTS_FORM}
     )
     await hass.async_block_till_done()
 
@@ -240,7 +259,7 @@ async def test_aiortc_that_cannot_be_installed_is_refused(
     pip.fails, pip.installs = fails, installs
     result = await hass.config_entries.options.async_init(loaded.entry_id)
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], user_input=AIORTC
+        result["flow_id"], user_input={**AIORTC, **CHARTS_FORM}
     )
 
     assert result["errors"] == {"base": "aiortc_not_installed"}
@@ -302,7 +321,7 @@ async def test_options_without_aiortc_are_a_repair_issue(
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
     await hass.config_entries.options.async_configure(
-        result["flow_id"], user_input=DEFAULTS
+        result["flow_id"], user_input={**DEFAULTS, **CHARTS_FORM}
     )
     await hass.async_block_till_done()
     assert _issue(hass, entry) is None

@@ -421,6 +421,12 @@
             "missed_visits": {
                 "name": "놓친 방문"
             },
+            "visits_this_hour": {
+                "name": "이번 시간 방문"
+            },
+            "visits_today": {
+                "name": "오늘 방문"
+            },
             "motion_events": {
                 "name": "동작 이벤트"
             },

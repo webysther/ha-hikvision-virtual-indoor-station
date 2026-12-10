@@ -421,6 +421,12 @@
             "missed_visits": {
                 "name": "بازدیدهای بی‌پاسخ"
             },
+            "visits_this_hour": {
+                "name": "بازدیدها در این ساعت"
+            },
+            "visits_today": {
+                "name": "بازدیدهای امروز"
+            },
             "motion_events": {
                 "name": "رویدادهای حرکت"
             },

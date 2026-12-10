@@ -293,6 +293,12 @@
             "missed_visits": {
                 "default": "mdi:phone-missed"
             },
+            "visits_this_hour": {
+                "default": "mdi:account-clock"
+            },
+            "visits_today": {
+                "default": "mdi:calendar-account"
+            },
             "motion_events": {
                 "default": "mdi:motion-sensor"
             },

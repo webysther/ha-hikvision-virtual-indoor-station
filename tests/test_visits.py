@@ -31,6 +31,8 @@ from .conftest import FakeCallServer
 
 VISITS = "sensor.door_station_visits"
 MISSED = "sensor.door_station_missed_visits"
+THIS_HOUR = "sensor.door_station_visits_this_hour"
+TODAY = "sensor.door_station_visits_today"
 BY_HOUR = "image.door_station_visits_by_hour"
 BY_DAY = "image.door_station_visits_by_day"
 
@@ -171,6 +173,53 @@ async def test_the_charts_move_on_at_midnight(
     days = await drawn(hass, BY_DAY)
     assert ">28</text>" in days
     assert ">27</text>" not in days
+
+
+async def test_the_visits_of_this_hour_and_of_today(
+    freezer: FrozenDateTimeFactory,
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    door: MagicMock,
+) -> None:
+    """Counted since the hour, and the day, started in Home Assistant's time zone."""
+    freezer.move_to(
+        datetime(2026, 11, 27, 9, 30, tzinfo=dt_util.get_default_time_zone())
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    visits = entry.runtime_data.visits
+    assert hass.states.get(THIS_HOUR).state == "0"
+    assert hass.states.get(TODAY).state == "0"
+
+    visits.add(Visit(dt_util.utcnow(), Outcome.ANSWERED))
+    # One of yesterday, kept for the charts, counts for neither
+    visits.add(Visit(dt_util.utcnow() - timedelta(days=1), Outcome.MISSED))
+    await hass.async_block_till_done()
+    assert hass.states.get(THIS_HOUR).state == "1"
+    assert hass.states.get(TODAY).state == "1"
+
+    # The next hour starts: back to 0 for the hour, not for the day
+    next_hour = dt_util.now().replace(minute=0, second=0, microsecond=0)
+    next_hour += timedelta(hours=1)
+    freezer.move_to(next_hour)
+    async_fire_time_changed(hass, next_hour)
+    await hass.async_block_till_done()
+    assert hass.states.get(THIS_HOUR).state == "0"
+    assert hass.states.get(TODAY).state == "1"
+    visits.add(Visit(dt_util.utcnow(), Outcome.MISSED))
+    await hass.async_block_till_done()
+    assert hass.states.get(THIS_HOUR).state == "1"
+    assert hass.states.get(TODAY).state == "2"
+
+    # The next day starts: back to 0 for both
+    tomorrow = dt_util.start_of_local_day() + timedelta(days=1)
+    freezer.move_to(tomorrow)
+    async_fire_time_changed(hass, tomorrow)
+    await hass.async_block_till_done()
+    assert hass.states.get(THIS_HOUR).state == "0"
+    assert hass.states.get(TODAY).state == "0"
+    assert hass.states.get(VISITS).state == "3"  # the counter goes on
 
 
 async def test_a_reload_right_after_a_visit_keeps_it(

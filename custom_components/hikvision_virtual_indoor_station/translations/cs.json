@@ -421,6 +421,12 @@
             "missed_visits": {
                 "name": "Zmeškané návštěvy"
             },
+            "visits_this_hour": {
+                "name": "Návštěvy tuto hodinu"
+            },
+            "visits_today": {
+                "name": "Návštěvy dnes"
+            },
             "motion_events": {
                 "name": "Události pohybu"
             },

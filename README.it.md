@@ -718,6 +718,7 @@ con il modello e il firmware, che abbia funzionato o no, ed entra nella tabella.
 | Input (diagnostica) | A cosa è collegato un ingresso configurabile: `door_contact`, `exit_button`, `disabled` |
 | CPU usage, Video sessions (diagnostica) | Quanto è carico il citofono: la sua CPU, e quanti client trasmettono il suo video. CPU usage è disattivato di default: ogni lettura della CPU (ogni minuto finché è attivo) scrive una voce nel registro degli accessi del citofono, che tiene solo le ultime e perderebbe quelle vere |
 | Visits, Missed visits (sensori) | Quante visite sono arrivate, e quante perse: contatori le cui statistiche danno le visite di ogni giorno, settimana o mese |
+| Visits this hour, Visits today (sensori) | Quante visite hanno suonato dall'inizio dell'ora, e del giorno (nel fuso orario di Home Assistant); una visita conta quando la sua chiamata finisce, all'ora in cui ha suonato |
 | Visits by hour, Visits by day (immagini) | Grafici: quando suona la porta (24 ore, le ultime 8 settimane), e le visite di ciascuno degli ultimi 28 giorni; verde risposta, ambra persa, rosso rifiutata |
 | Motion events (sensore) | Quante volte la telecamera ha visto iniziare un movimento: un contatore le cui statistiche danno il movimento di ogni giorno, settimana o mese; solo quando il citofono segnala il movimento |
 | Motion this hour, Motion today (sensori) | Quante volte la telecamera ha visto iniziare un movimento dall'inizio dell'ora, e del giorno (nel fuso orario di Home Assistant); solo quando il citofono segnala il movimento |

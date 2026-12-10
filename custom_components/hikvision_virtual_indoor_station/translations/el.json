@@ -421,6 +421,12 @@
             "missed_visits": {
                 "name": "Αναπάντητες επισκέψεις"
             },
+            "visits_this_hour": {
+                "name": "Επισκέψεις αυτή την ώρα"
+            },
+            "visits_today": {
+                "name": "Επισκέψεις σήμερα"
+            },
             "motion_events": {
                 "name": "Συμβάντα κίνησης"
             },

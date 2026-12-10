@@ -123,6 +123,10 @@ class VisitLog:
         oldest = _oldest()
         return tuple(visit for visit in self._visits if visit.rang_at >= oldest)
 
+    def since(self, start: datetime) -> int:
+        """Return how many visits rang from a time on: the start of an hour or day."""
+        return sum(1 for visit in self.recent() if visit.rang_at >= start)
+
     def latest(self) -> datetime | None:
         """Return when the last visit kept came; None without any."""
         recent = self.recent()

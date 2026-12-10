@@ -168,8 +168,10 @@ OPTIONS_SCHEMA = probatio.Schema(
         probatio.Optional(CONF_VOICEMAIL_GREETING): TextSelector(
             TextSelectorConfig(multiline=True)
         ),
-        # The charts: saved with the other options, out of their section (flat)
-        probatio.Optional(CHARTS, default={}): section(
+        # The charts: saved with the other options, out of their section (flat).
+        # Required, without a default: the frontend fills a section from the suggested
+        # values of its fields only when the section itself has no default
+        probatio.Required(CHARTS): section(
             probatio.Schema(
                 {
                     probatio.Required(
@@ -435,8 +437,8 @@ class IndoorStationOptionsFlow(OptionsFlow):
 def _flat(user_input: Mapping[str, Any]) -> dict[str, Any]:
     """Return the options as they are saved: the charts' out of their section.
 
-    The hours of the motion's periods as a number (the section always has them: its
-    schema gives the default).
+    The hours of the motion's periods as a number (the section always has them: the
+    frontend sends it, and its schema gives the default).
     """
     options = {key: value for key, value in user_input.items() if key != CHARTS}
     options[CONF_MOTION_PERIOD] = int(user_input[CHARTS][CONF_MOTION_PERIOD])

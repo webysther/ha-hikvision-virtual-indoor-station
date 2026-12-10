@@ -80,6 +80,12 @@ class MotionLog:
         self._total = stored.get("total", 0)
         self._prune()
 
+    def since(self, start: datetime) -> int:
+        """Return how many detections came from a time on: an hour or a day began."""
+        return sum(
+            count for quarter, count in self.recent().items() if quarter >= start
+        )
+
     def recent(self) -> Mapping[datetime, int]:
         """Return the detections of each quarter of the last HISTORY_DAYS (UTC).
 

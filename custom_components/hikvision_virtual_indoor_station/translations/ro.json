@@ -421,6 +421,12 @@
             "missed_visits": {
                 "name": "Vizite ratate"
             },
+            "visits_this_hour": {
+                "name": "Vizite în această oră"
+            },
+            "visits_today": {
+                "name": "Vizite azi"
+            },
             "motion_events": {
                 "name": "Evenimente de mișcare"
             },

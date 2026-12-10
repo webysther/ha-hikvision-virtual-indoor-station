@@ -421,6 +421,12 @@
             "missed_visits": {
                 "name": "Nem fogadott látogatások"
             },
+            "visits_this_hour": {
+                "name": "Látogatások ebben az órában"
+            },
+            "visits_today": {
+                "name": "Látogatások ma"
+            },
             "motion_events": {
                 "name": "Mozgásesemények"
             },

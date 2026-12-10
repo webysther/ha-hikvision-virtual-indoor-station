@@ -679,6 +679,7 @@ with its model and firmware, whether it worked or not, and it joins the table.
 | Input (diagnostic) | What a changeable input is wired for: `door_contact`, `exit_button`, `disabled` |
 | CPU usage, Video sessions (diagnostic) | How loaded the door station is: its CPU, and how many clients stream its video. CPU usage is disabled by default: each read of the CPU (every minute while it is enabled) writes an entry to the door station's access log, which keeps only its latest entries and would lose the real ones |
 | Visits, Missed visits (sensors) | How many visits came, and were missed: counters whose statistics give the visits of each day, week or month |
+| Visits this hour, Visits today (sensors) | How many visits rang since the hour, and the day, began (in Home Assistant's time zone); a visit counts once its call is over, at the hour it rang |
 | Visits by hour, Visits by day (images) | Charts: when the door rings (24 hours, the last 8 weeks), and the visits of each of the last 28 days; green answered, amber missed, red refused |
 | Motion events (sensor) | How many times the camera saw motion start: a counter whose statistics give the motion of each day, week or month; only when the door station notifies motion |
 | Motion this hour, Motion today (sensors) | How many times the camera saw motion start since the hour, and the day, began (in Home Assistant's time zone); only when the door station notifies motion |

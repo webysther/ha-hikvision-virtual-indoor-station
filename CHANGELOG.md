@@ -10,6 +10,9 @@ are `YEAR.MONTH.PATCH`.
 
 - The README's Troubleshooting tells why the card can show a configuration error
   after an update or a restart, and that reloading the page brings it back.
+- **Visits this hour** and **Visits today**: how many visits rang since the hour,
+  and the day, began, back to 0 as each starts; a visit counts once its call is
+  over, at the hour it rang.
 - **Motion this hour** and **Motion today**: how many times the camera saw motion
   start since the hour, and the day, began, for a tile or an automation; back to 0
   as each hour, and each day, starts.

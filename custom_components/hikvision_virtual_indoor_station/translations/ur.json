@@ -421,6 +421,12 @@
             "missed_visits": {
                 "name": "چھوٹی ہوئی آمد"
             },
+            "visits_this_hour": {
+                "name": "اس گھنٹے کی آمد"
+            },
+            "visits_today": {
+                "name": "آج کی آمد"
+            },
             "motion_events": {
                 "name": "حرکت کے واقعات"
             },

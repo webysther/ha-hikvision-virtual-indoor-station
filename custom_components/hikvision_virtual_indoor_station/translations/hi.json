@@ -421,6 +421,12 @@
             "missed_visits": {
                 "name": "छूटी हुई विज़िट"
             },
+            "visits_this_hour": {
+                "name": "इस घंटे की विज़िट"
+            },
+            "visits_today": {
+                "name": "आज की विज़िट"
+            },
             "motion_events": {
                 "name": "गति इवेंट"
             },

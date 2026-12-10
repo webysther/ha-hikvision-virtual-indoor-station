@@ -421,6 +421,12 @@
             "missed_visits": {
                 "name": "Kunjungan tak terjawab"
             },
+            "visits_this_hour": {
+                "name": "Kunjungan jam ini"
+            },
+            "visits_today": {
+                "name": "Kunjungan hari ini"
+            },
             "motion_events": {
                 "name": "Peristiwa gerakan"
             },

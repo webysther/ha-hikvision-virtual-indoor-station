@@ -421,6 +421,12 @@
             "missed_visits": {
                 "name": "Nieodebrane wizyty"
             },
+            "visits_this_hour": {
+                "name": "Wizyty w tej godzinie"
+            },
+            "visits_today": {
+                "name": "Wizyty dzisiaj"
+            },
             "motion_events": {
                 "name": "Zdarzenia ruchu"
             },

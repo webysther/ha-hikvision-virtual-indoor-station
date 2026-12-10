@@ -421,6 +421,12 @@
             "missed_visits": {
                 "name": "الزيارات الفائتة"
             },
+            "visits_this_hour": {
+                "name": "الزيارات في هذه الساعة"
+            },
+            "visits_today": {
+                "name": "الزيارات اليوم"
+            },
             "motion_events": {
                 "name": "أحداث الحركة"
             },

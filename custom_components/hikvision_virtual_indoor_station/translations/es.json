@@ -421,6 +421,12 @@
             "missed_visits": {
                 "name": "Visitas perdidas"
             },
+            "visits_this_hour": {
+                "name": "Visitas esta hora"
+            },
+            "visits_today": {
+                "name": "Visitas hoy"
+            },
             "motion_events": {
                 "name": "Eventos de movimiento"
             },

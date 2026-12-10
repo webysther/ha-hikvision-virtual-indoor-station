@@ -421,6 +421,12 @@
             "missed_visits": {
                 "name": "Lượt khách bị nhỡ"
             },
+            "visits_this_hour": {
+                "name": "Lượt khách giờ này"
+            },
+            "visits_today": {
+                "name": "Lượt khách hôm nay"
+            },
             "motion_events": {
                 "name": "Sự kiện chuyển động"
             },

@@ -52,6 +52,7 @@ from custom_components.hikvision_virtual_indoor_station.voicemail import (
 )
 
 from .conftest import DOOR_IP, ENTRY_DATA, UNIQUE_ID, FakeCallServer, FakeTalkback
+from .test_options import CHARTS_FORM
 from .test_phones import extension, phone
 from .test_websocket import start_talk
 
@@ -637,13 +638,13 @@ async def test_turning_voicemail_on(
     form = await options_form(hass, loaded)
     result = await hass.config_entries.options.async_configure(
         form["flow_id"],
-        user_input={**choices, **WITHOUT_VOICE},
+        user_input={**choices, **WITHOUT_VOICE, **CHARTS_FORM},
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {CONF_VOICEMAIL_TTS: "voicemail_needs_tts"}
 
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], user_input={**choices, **OPTIONS}
+        result["flow_id"], user_input={**choices, **OPTIONS, **CHARTS_FORM}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     # The motion's periods, 6 hours by default, saved with them
@@ -677,11 +678,13 @@ async def test_a_delay_longer_than_the_ring(
     form = await options_form(hass, entry)
     assert form["description_placeholders"] == {"ring_time": "40", "margin": "2"}
     result = await hass.config_entries.options.async_configure(
-        form["flow_id"], user_input={**choices, **OPTIONS, CONF_VOICEMAIL_DELAY: 39}
+        form["flow_id"],
+        user_input={**choices, **OPTIONS, CONF_VOICEMAIL_DELAY: 39, **CHARTS_FORM},
     )
     assert result["errors"] == {CONF_VOICEMAIL_DELAY: "voicemail_delay_too_long"}
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], user_input={**choices, **OPTIONS, CONF_VOICEMAIL_DELAY: 38}
+        result["flow_id"],
+        user_input={**choices, **OPTIONS, CONF_VOICEMAIL_DELAY: 38, **CHARTS_FORM},
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
 
@@ -700,6 +703,7 @@ async def test_the_options_of_a_door_station_not_loaded(
             CONF_VIDEO_SOURCE: "pyav",
             **OPTIONS,
             CONF_VOICEMAIL_DELAY: 118,
+            **CHARTS_FORM,
         },
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
