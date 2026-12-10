@@ -424,6 +424,12 @@
             "motion_events": {
                 "name": "Peristiwa gerakan"
             },
+            "motion_this_hour": {
+                "name": "Gerakan jam ini"
+            },
+            "motion_today": {
+                "name": "Gerakan hari ini"
+            },
             "output": {
                 "name": "Output {output}",
                 "state": {
@@ -764,6 +770,17 @@
                     "voicemail_delay": "Berapa detik pintu berdering sebelum Home Assistant menjawab: kurang dari durasi dering SIP stasiun pintu, setelah itu stasiun pintu berhenti mencoba.",
                     "voicemail_tts": "Entitas text-to-speech yang mengucapkan sapaan.",
                     "voicemail_greeting": "Yang didengar tamu sebelum nada. Kosong: hanya nada."
+                },
+                "sections": {
+                    "charts": {
+                        "name": "Grafik",
+                        "data": {
+                            "motion_period": "Periode gerakan tersibuk"
+                        },
+                        "data_description": {
+                            "motion_period": "Grafik gerakan menyebut periode tersibuknya sepanjang jam ini, dihitung dari tengah malam."
+                        }
+                    }
                 }
             }
         },

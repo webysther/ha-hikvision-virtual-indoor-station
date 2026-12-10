@@ -192,6 +192,7 @@ siguiente llamada, y una llamada en curso continúa.
 | --- | --- |
 | Sonido de la llamada | Qué lee el sonido de la puerta durante una llamada: la biblioteca estándar de Python (predeterminado) o aiortc |
 | Vídeo de la llamada | Qué recibe el vídeo de la puerta en una llamada, cuando una tarjeta lo pide al contestar (`video: sip`): PyAV (predeterminado) o aiortc |
+| Periodos con más movimiento | Cuánto dura cada periodo de más movimiento del gráfico de movimiento, contado desde medianoche: 1, 4, 6 (predeterminado) u 8 horas |
 
 aiortc no se instala con Home Assistant: elegirlo lo instala, como Home Assistant
 instala los requisitos de una integración, y las opciones lo rechazan cuando no
@@ -215,7 +216,7 @@ instalar.
   Hikvision Virtual Indoor Station**. Tiene una vista por cada estación de
   puerta: su tarjeta y, al lado, su movimiento y sus visitas. El movimiento, en
   azul, aparece en una estación de puerta que lo notifica: cuándo lo ve su
-  cámara, sus tres horas de más movimiento, y cuánto cada día y cada semana. Las
+  cámara, sus tres periodos de más movimiento (de 6 horas por defecto), y cuánto cada día y cada semana. Las
   visitas: cuándo suena la puerta (un reloj de 24 horas de las últimas 8
   semanas), las visitas de cada uno de los últimos 28 días (con los fines de
   semana sombreados) y las de cada semana del último trimestre. Verde es
@@ -732,7 +733,8 @@ con su modelo y su firmware, haya funcionado o no, y se añadirá a la tabla.
 | Visitas, Visitas perdidas (sensores) | Cuántas visitas llegaron, y cuántas se perdieron: contadores cuyas estadísticas dan las visitas de cada día, semana o mes |
 | Visitas por hora, Visitas por día (imágenes) | Gráficos: cuándo suena la puerta (24 horas, las últimas 8 semanas), y las visitas de cada uno de los últimos 28 días; verde contestada, ámbar perdida, rojo rechazada |
 | Eventos de movimiento (sensor) | Cuántas veces la cámara vio empezar un movimiento: un contador cuyas estadísticas dan el movimiento de cada día, semana o mes; solo cuando la estación de puerta notifica el movimiento |
-| Movimiento por hora, Movimiento por día (imágenes) | Gráficos: cuándo ve movimiento la cámara (24 horas, las últimas 8 semanas, con sus tres horas de más movimiento), y cuánto en cada uno de los últimos 28 días; solo cuando la estación de puerta notifica el movimiento |
+| Movimiento esta hora, Movimiento hoy (sensores) | Cuántas veces la cámara vio empezar un movimiento desde que empezó la hora, y el día (en la zona horaria de Home Assistant); solo cuando la estación de puerta notifica el movimiento |
+| Movimiento por hora, Movimiento por día (imágenes) | Gráficos: cuándo ve movimiento la cámara (24 horas, las últimas 8 semanas, con sus tres periodos de más movimiento), y cuánto en cada uno de los últimos 28 días; solo cuando la estación de puerta notifica el movimiento |
 | Contestar, Colgar, Rechazar (botones) | Actúan sobre la llamada en curso |
 | Volumen del micrófono, Volumen del altavoz, Volumen de llamada (configuración) | Los volúmenes de la estación de puerta |
 | Tiempo de apertura de la puerta (configuración) | Cuánto tiempo queda abierta una puerta, en segundos; uno por puerta |

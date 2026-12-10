@@ -424,6 +424,12 @@
             "motion_events": {
                 "name": "Hareket olayları"
             },
+            "motion_this_hour": {
+                "name": "Bu saatteki hareket"
+            },
+            "motion_today": {
+                "name": "Bugünkü hareket"
+            },
             "output": {
                 "name": "Çıkış {output}",
                 "state": {
@@ -764,6 +770,17 @@
                     "voicemail_delay": "Home Assistant yanıtlamadan önce kapının kaç saniye çalacağı: kapı istasyonunun SIP çalma süresinden kısa olmalıdır, çünkü o süreden sonra kapı istasyonu vazgeçer.",
                     "voicemail_tts": "Karşılama mesajını söyleyen metinden konuşmaya varlığı.",
                     "voicemail_greeting": "Ziyaretçinin tondan önce duyduğu metin. Boş: yalnızca ton."
+                },
+                "sections": {
+                    "charts": {
+                        "name": "Grafikler",
+                        "data": {
+                            "motion_period": "En yoğun hareket dönemleri"
+                        },
+                        "data_description": {
+                            "motion_period": "Hareket grafiği, gece yarısından sayılan bu kadar saatlik en yoğun dönemlerini gösterir."
+                        }
+                    }
                 }
             }
         },

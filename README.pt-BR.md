@@ -184,6 +184,7 @@ chamada, e uma chamada em andamento continua.
 | --- | --- |
 | Som da chamada | O que lê o som da porta durante uma chamada: a biblioteca padrão do Python (padrão) ou o aiortc |
 | Vídeo da chamada | O que recebe o vídeo da porta numa chamada, quando um card o pede ao atender (`video: sip`): PyAV (padrão) ou aiortc |
+| Períodos com mais movimento | Quanto dura cada período de mais movimento do gráfico, contado a partir da meia-noite: 1, 4, 6 (padrão) ou 8 horas |
 
 O aiortc não vem instalado com o Home Assistant: escolhê-lo o instala, como o
 Home Assistant instala os requisitos de uma integração, e as opções o recusam
@@ -205,7 +206,7 @@ instalar.
 - **O dashboard**: **Configurações → Painéis → Adicionar painel → Hikvision
   Virtual Indoor Station**. Ele tem uma aba para cada porteiro: o card e, ao
   lado, o movimento e as visitas. O movimento, em azul, aparece num porteiro que
-  o avisa: quando a câmera o vê, as três horas de mais movimento, e quantos em
+  o avisa: quando a câmera o vê, os três períodos de mais movimento (de 6 horas, por padrão), e quantos em
   cada dia e semana. As visitas: quando a porta toca (um relógio de 24 horas das
   últimas 8 semanas), as visitas de cada um dos últimos 28 dias (com os fins de
   semana sombreados) e as de cada semana do último trimestre. Verde é atendida,
@@ -692,7 +693,8 @@ com o modelo e o firmware, tendo funcionado ou não, e ele entra na tabela.
 | Visits, Missed visits (sensores) | Quantas visitas chegaram, e quantas foram perdidas: contadores cujas estatísticas dão as visitas de cada dia, semana ou mês |
 | Visits by hour, Visits by day (imagens) | Gráficos: quando a porta toca (24 horas, as últimas 8 semanas) e as visitas de cada um dos últimos 28 dias; verde atendida, âmbar perdida, vermelho recusada |
 | Motion events (sensor) | Quantas vezes a câmera viu um movimento começar: um contador cujas estatísticas dão o movimento de cada dia, semana ou mês; só quando o porteiro avisa o movimento |
-| Motion by hour, Motion by day (imagens) | Gráficos: quando a câmera vê movimento (24 horas, as últimas 8 semanas, com as três horas de mais movimento) e quantos em cada um dos últimos 28 dias; só quando o porteiro avisa o movimento |
+| Motion this hour, Motion today (sensores) | Quantas vezes a câmera viu um movimento começar desde o início da hora, e do dia (no fuso horário do Home Assistant); só quando o porteiro avisa o movimento |
+| Motion by hour, Motion by day (imagens) | Gráficos: quando a câmera vê movimento (24 horas, as últimas 8 semanas, com os três períodos de mais movimento) e quantos em cada um dos últimos 28 dias; só quando o porteiro avisa o movimento |
 | Answer, Hang up, Reject (botões) | Agem na chamada atual |
 | Microphone volume, Speaker volume, Call volume (configuração) | Os volumes do porteiro |
 | Door open time (configuração) | Quanto tempo uma porta fica aberta, em segundos; uma por porta |

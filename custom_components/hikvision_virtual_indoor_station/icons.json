@@ -296,6 +296,12 @@
             "motion_events": {
                 "default": "mdi:motion-sensor"
             },
+            "motion_this_hour": {
+                "default": "mdi:clock-time-four-outline"
+            },
+            "motion_today": {
+                "default": "mdi:calendar-today"
+            },
             "output": {
                 "default": "mdi:electric-switch",
                 "state": {

@@ -8,6 +8,12 @@ are `YEAR.MONTH.PATCH`.
 
 ### Added
 
+- **Motion this hour** and **Motion today**: how many times the camera saw motion
+  start since the hour, and the day, began, for a tile or an automation; back to 0
+  as each hour, and each day, starts.
+- The chart of the visits by hour names each outcome under its count (answered,
+  message left, missed, rejected), as the doorbell names its events, in Home
+  Assistant's language: the colours alone said nothing.
 - The card can hide its **Answer** and **Hang up** keys (**Hang up** is **Reject**
   while the door rings), for a card that only monitors, talks and opens:
   `show_answer: false` and `show_hang_up: false`, or in its editor (#3).
@@ -32,6 +38,9 @@ are `YEAR.MONTH.PATCH`.
 
 ### Changed
 
+- The chart of the motion by hour names its three busiest periods of 6 hours
+  (0–6, 6–12, 12–18, 18–24) instead of single hours (the last hour reads 23–24). A door station's options
+  (**Charts** section) choose periods of 1, 4, 6 or 8 hours.
 - The **SIP registration** sensor is named **VoIP**, as the door station's web page
   names its line. A sensor already added keeps its entity ID.
 - A door's key on the card, and on the notifications of the phones, takes the name you

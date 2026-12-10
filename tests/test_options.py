@@ -11,7 +11,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 from aiohikvision import RtpParser, VideoSource
 from homeassistant.core import HomeAssistant
-from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.data_entry_flow import FlowResultType, section
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.requirements import RequirementsNotFound
 import pytest
@@ -30,6 +30,9 @@ AIORTC = {CONF_RTP_PARSER: "aiortc", CONF_VIDEO_SOURCE: "aiortc"}
 DEFAULTS = {CONF_RTP_PARSER: "stdlib", CONF_VIDEO_SOURCE: "pyav"}
 # The voicemail, off, as the form suggests it
 VOICEMAIL_OFF = {"voicemail": False, "voicemail_delay": 30}
+# The motion's busiest periods, of 6 hours: as the form suggests them, and as saved
+CHARTS_FORM = {"charts": {"motion_period": "6"}}
+CHARTS_SAVED = {"motion_period": 6}
 
 FIND_SPEC = importlib.util.find_spec
 
@@ -100,13 +103,18 @@ def pip(hass: HomeAssistant) -> Generator[Pip]:
         yield installer
 
 
-def schema_values(schema: dict[Any, Any]) -> dict[str, str]:
-    """Return the values a form suggests (the fields left empty are left out)."""
-    return {
-        str(key): key.description["suggested_value"]
-        for key in schema
-        if key.description is not None
-    }
+def schema_values(schema: dict[Any, Any]) -> dict[str, Any]:
+    """Return the values a form suggests (the fields left empty are left out).
+
+    Those of a section, under its name.
+    """
+    values: dict[str, Any] = {}
+    for key, value in schema.items():
+        if isinstance(value, section):
+            values[str(key)] = schema_values(value.schema.schema)
+        elif key.description is not None:
+            values[str(key)] = key.description["suggested_value"]
+    return values
 
 
 def _issue(hass: HomeAssistant, entry: MockConfigEntry) -> ir.IssueEntry | None:
@@ -140,7 +148,11 @@ async def test_choosing_how_the_calls_are_read(
     result = await hass.config_entries.options.async_init(loaded.entry_id)
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "init"
-    assert schema_values(result["data_schema"].schema) == {**DEFAULTS, **VOICEMAIL_OFF}
+    assert schema_values(result["data_schema"].schema) == {
+        **DEFAULTS,
+        **VOICEMAIL_OFF,
+        **CHARTS_FORM,
+    }
 
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], user_input=AIORTC
@@ -148,7 +160,7 @@ async def test_choosing_how_the_calls_are_read(
     await hass.async_block_till_done()
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert loaded.options == {**AIORTC, **VOICEMAIL_OFF}
+    assert loaded.options == {**AIORTC, **VOICEMAIL_OFF, **CHARTS_SAVED}
     profile = server.profiles[DOOR_IP]
     assert (profile.rtp_parser, profile.video_source) == (
         RtpParser.AIORTC,
@@ -158,7 +170,30 @@ async def test_choosing_how_the_calls_are_read(
     assert door.read_info.call_count == 1
     # The form shows what is chosen
     result = await hass.config_entries.options.async_init(loaded.entry_id)
-    assert schema_values(result["data_schema"].schema) == {**AIORTC, **VOICEMAIL_OFF}
+    assert schema_values(result["data_schema"].schema) == {
+        **AIORTC,
+        **VOICEMAIL_OFF,
+        **CHARTS_FORM,
+    }
+
+
+async def test_choosing_the_periods_of_the_motion(
+    hass: HomeAssistant, loaded: MockConfigEntry
+) -> None:
+    """The motion's busiest periods are saved flat, as a number, and suggested back."""
+    result = await hass.config_entries.options.async_init(loaded.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        user_input={**DEFAULTS, "charts": {"motion_period": "4"}},
+    )
+    await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert loaded.options == {**DEFAULTS, **VOICEMAIL_OFF, "motion_period": 4}
+    result = await hass.config_entries.options.async_init(loaded.entry_id)
+    assert schema_values(result["data_schema"].schema)["charts"] == {
+        "motion_period": "4"
+    }
 
 
 @pytest.mark.usefixtures("without_aiortc")

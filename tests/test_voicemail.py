@@ -646,7 +646,8 @@ async def test_turning_voicemail_on(
         result["flow_id"], user_input={**choices, **OPTIONS}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert loaded.options == {**choices, **OPTIONS}
+    # The motion's periods, 6 hours by default, saved with them
+    assert loaded.options == {**choices, **OPTIONS, "motion_period": 6}
     # The form shows the voicemail as it is
     form = await options_form(hass, loaded)
     suggested = {

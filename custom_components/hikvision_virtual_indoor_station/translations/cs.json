@@ -424,6 +424,12 @@
             "motion_events": {
                 "name": "Události pohybu"
             },
+            "motion_this_hour": {
+                "name": "Pohyb tuto hodinu"
+            },
+            "motion_today": {
+                "name": "Pohyb dnes"
+            },
             "output": {
                 "name": "Výstup {output}",
                 "state": {
@@ -764,6 +770,17 @@
                     "voicemail_delay": "Kolik sekund dveře zvoní, než Home Assistant přijme: méně než délka zvonění SIP dveřní stanice, po níž to vzdá.",
                     "voicemail_tts": "Entita převodu textu na řeč, která řekne pozdrav.",
                     "voicemail_greeting": "Co návštěvník uslyší před tónem. Prázdné: jen tón."
+                },
+                "sections": {
+                    "charts": {
+                        "name": "Grafy",
+                        "data": {
+                            "motion_period": "Nejrušnější období pohybu"
+                        },
+                        "data_description": {
+                            "motion_period": "Graf pohybu uvádí svá nejrušnější období o tolika hodinách, počítáno od půlnoci."
+                        }
+                    }
                 }
             }
         },

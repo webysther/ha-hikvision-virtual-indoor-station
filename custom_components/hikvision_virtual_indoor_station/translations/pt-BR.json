@@ -424,6 +424,12 @@
             "motion_events": {
                 "name": "Eventos de movimento"
             },
+            "motion_this_hour": {
+                "name": "Movimento nesta hora"
+            },
+            "motion_today": {
+                "name": "Movimento hoje"
+            },
             "output": {
                 "name": "Saída {output}",
                 "state": {
@@ -764,6 +770,17 @@
                     "voicemail_delay": "Segundos que o porteiro toca antes de o Home Assistant atender: menos que a duração do toque SIP do porteiro, depois da qual ele desiste.",
                     "voicemail_tts": "A entidade de texto para fala que diz a saudação.",
                     "voicemail_greeting": "O que o visitante ouve antes do bipe. Vazio: só o bipe."
+                },
+                "sections": {
+                    "charts": {
+                        "name": "Gráficos",
+                        "data": {
+                            "motion_period": "Períodos com mais movimento"
+                        },
+                        "data_description": {
+                            "motion_period": "O gráfico do movimento indica os períodos com mais movimento, destas horas, contadas a partir da meia-noite."
+                        }
+                    }
                 }
             }
         },

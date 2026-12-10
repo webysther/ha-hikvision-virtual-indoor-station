@@ -182,6 +182,7 @@ and a call in progress goes on.
 | --- | --- |
 | Call sound | What reads the door's sound during a call: Python's standard library (default) or aiortc |
 | Call video | What receives the door's video of a call, when a card asks for it on answering (`video: sip`): PyAV (default) or aiortc |
+| Busiest motion periods | How long each of the motion chart's busiest periods is, counted from midnight: 1, 4, 6 (default) or 8 hours |
 
 aiortc is not installed with Home Assistant: choosing it installs it, as Home
 Assistant installs an integration's requirements, and the options refuse it when
@@ -202,7 +203,7 @@ install.
 - **The dashboard**: **Settings → Dashboards → Add dashboard → Hikvision Virtual
   Indoor Station**. It has a view for each door station: its card, then its
   motion and its visits, side by side. The motion, in blue, is for a door station
-  that notifies it: when its camera sees it, its three busiest hours, and how
+  that notifies it: when its camera sees it, its three busiest periods (of 6 hours by default), and how
   often on each day and week. The visits: when the door rings (a 24-hour clock of
   the last 8 weeks), the visits of each of the last 28 days (weekends shaded) and
   those of each week of the last quarter. Green is answered, amber missed and red
@@ -676,7 +677,8 @@ with its model and firmware, whether it worked or not, and it joins the table.
 | Visits, Missed visits (sensors) | How many visits came, and were missed: counters whose statistics give the visits of each day, week or month |
 | Visits by hour, Visits by day (images) | Charts: when the door rings (24 hours, the last 8 weeks), and the visits of each of the last 28 days; green answered, amber missed, red refused |
 | Motion events (sensor) | How many times the camera saw motion start: a counter whose statistics give the motion of each day, week or month; only when the door station notifies motion |
-| Motion by hour, Motion by day (images) | Charts: when the camera sees motion (24 hours, the last 8 weeks, with its three busiest hours), and how often on each of the last 28 days; only when the door station notifies motion |
+| Motion this hour, Motion today (sensors) | How many times the camera saw motion start since the hour, and the day, began (in Home Assistant's time zone); only when the door station notifies motion |
+| Motion by hour, Motion by day (images) | Charts: when the camera sees motion (24 hours, the last 8 weeks, with its three busiest periods), and how often on each of the last 28 days; only when the door station notifies motion |
 | Answer, Hang up, Reject (buttons) | Act on the current call |
 | Microphone volume, Speaker volume, Call volume (configuration) | The volumes of the door station |
 | Door open time (configuration) | How long a door stays open, in seconds; one per door |

@@ -109,6 +109,9 @@ async def test_each_visit_is_counted_and_drawn(
         assert color in hours
         assert color in days
     assert ">3</text>" in hours  # the number of visits, in the middle of the clock
+    # Each outcome named as the doorbell names its events, in Home Assistant's language
+    for name in ("Answered", "Message left", "Missed", "Rejected"):
+        assert f">{name}</text>" in hours
 
 
 async def test_the_visits_are_kept_across_restarts(

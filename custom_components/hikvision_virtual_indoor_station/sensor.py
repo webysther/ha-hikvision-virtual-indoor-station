@@ -7,6 +7,7 @@ model, serial number and firmware.
 from __future__ import annotations
 
 from collections.abc import Callable
+from datetime import datetime
 from typing import Final
 
 from aiohikvision import DoorStationInfo, Input, InputUse, Output, OutputUse, Overview
@@ -18,6 +19,8 @@ from homeassistant.components.sensor import (
 from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.event import async_track_time_change
+from homeassistant.util import dt as dt_util
 
 from . import IndoorStationConfigEntry
 from .const import CALL_STATES
@@ -89,7 +92,13 @@ async def async_setup_entry(
         ),
     ]
     if station.motion is not None:
-        entities.append(MotionEventsSensor(station))
+        entities.extend(
+            (
+                MotionEventsSensor(station),
+                MotionSinceSensor(station, "motion_this_hour", start_of_hour),
+                MotionSinceSensor(station, "motion_today", dt_util.start_of_local_day),
+            )
+        )
     if load.cpu_percent is not None:
         entities.append(CpuSensor(station))
     if load.video_sessions is not None:
@@ -317,6 +326,52 @@ class MotionEventsSensor(IndoorStationEntity, SensorEntity):
     def native_value(self) -> int:
         """The number of detections so far."""
         return self.station.motion_log.total
+
+
+def start_of_hour() -> datetime:
+    """Return when the current hour of Home Assistant's time zone started."""
+    return dt_util.now().replace(minute=0, second=0, microsecond=0)
+
+
+class MotionSinceSensor(IndoorStationEntity, SensorEntity):
+    """How many times its camera saw motion start this hour, or today.
+
+    The value of the hour, or of the day, the charts of the motion draw: for a tile or
+    an automation. Back to 0 as each hour starts, in Home Assistant's time zone (a day
+    starts with an hour); counted from the motion log, by quarter of an hour.
+    """
+
+    def __init__(
+        self, station: IndoorStation, key: str, since: Callable[[], datetime]
+    ) -> None:
+        """Count from when ``since`` says the hour, or the day, started."""
+        super().__init__(station, key)
+        self._attr_translation_key = key
+        self._since = since
+
+    async def async_added_to_hass(self) -> None:
+        """Count again with each detection, and as each hour starts."""
+        await super().async_added_to_hass()
+        self.async_on_remove(
+            self.station.motion_log.async_add_listener(self.async_write_ha_state)
+        )
+        self.async_on_remove(
+            async_track_time_change(self.hass, self._hour_started, minute=0, second=0)
+        )
+
+    @callback
+    def _hour_started(self, _now: datetime) -> None:
+        self.async_write_ha_state()
+
+    @property
+    def native_value(self) -> int:
+        """The detections since the hour, or the day, started."""
+        since = self._since()
+        return sum(
+            count
+            for quarter, count in self.station.motion_log.recent().items()
+            if quarter >= since
+        )
 
 
 class ClockOffsetSensor(IndoorStationEntity, SensorEntity):

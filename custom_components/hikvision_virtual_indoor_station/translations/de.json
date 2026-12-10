@@ -424,6 +424,12 @@
             "motion_events": {
                 "name": "Bewegungsereignisse"
             },
+            "motion_this_hour": {
+                "name": "Bewegung in dieser Stunde"
+            },
+            "motion_today": {
+                "name": "Bewegung heute"
+            },
             "output": {
                 "name": "Ausgang {output}",
                 "state": {
@@ -764,6 +770,17 @@
                     "voicemail_delay": "Sekunden, die die Tür klingelt, bevor Home Assistant annimmt: weniger als die SIP-Klingeldauer der Türstation, nach der sie aufgibt.",
                     "voicemail_tts": "Die Text-zu-Sprache-Entität, die die Ansage spricht.",
                     "voicemail_greeting": "Was der Besucher vor dem Ton hört. Leer: nur der Ton."
+                },
+                "sections": {
+                    "charts": {
+                        "name": "Diagramme",
+                        "data": {
+                            "motion_period": "Bewegungsreichste Zeiträume"
+                        },
+                        "data_description": {
+                            "motion_period": "Das Bewegungsdiagramm nennt seine bewegungsreichsten Zeiträume mit so vielen Stunden, ab Mitternacht gezählt."
+                        }
+                    }
                 }
             }
         },

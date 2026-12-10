@@ -196,6 +196,7 @@ nächsten Anruf, und ein laufender Anruf geht weiter.
 | --- | --- |
 | Ton des Anrufs | Was den Ton der Tür während eines Anrufs liest: die Python-Standardbibliothek (Standard) oder aiortc |
 | Video des Anrufs | Was das Video der Tür bei einem Anruf empfängt, wenn eine Karte es beim Annehmen anfordert (`video: sip`): PyAV (Standard) oder aiortc |
+| Bewegungsreichste Zeiträume | Wie lang jeder der bewegtesten Zeiträume des Bewegungsdiagramms ist, ab Mitternacht gezählt: 1, 4, 6 (Standard) oder 8 Stunden |
 
 aiortc wird nicht mit Home Assistant installiert: Wählst du es, wird es
 installiert, so wie Home Assistant die Abhängigkeiten einer Integration
@@ -219,7 +220,7 @@ nichts weiter zu installieren.
   Hikvision Virtual Indoor Station**. Es hat eine Ansicht für jede Türstation:
   ihre Karte, dann ihre Bewegung und ihre Besuche, nebeneinander. Die Bewegung,
   in Blau, gibt es für eine Türstation, die sie meldet: wann ihre Kamera sie
-  sieht, ihre drei bewegtesten Stunden, und wie oft an jedem Tag und in jeder
+  sieht, ihre drei bewegtesten Zeiträume (standardmäßig je 6 Stunden), und wie oft an jedem Tag und in jeder
   Woche. Die Besuche: wann die Tür klingelt (eine 24-Stunden-Uhr der letzten 8
   Wochen), die Besuche an jedem der letzten 28 Tage (Wochenenden schattiert) und
   die jeder Woche des letzten Quartals. Grün ist angenommen, Bernstein verpasst
@@ -747,7 +748,8 @@ kommt in die Tabelle.
 | Besuche, Verpasste Besuche (Sensoren) | Wie viele Besuche kamen und verpasst wurden: Zähler, deren Statistiken die Besuche jedes Tages, jeder Woche oder jedes Monats liefern |
 | Besuche nach Stunde, Besuche nach Tag (Bilder) | Diagramme: wann die Tür klingelt (24 Stunden, die letzten 8 Wochen), und die Besuche an jedem der letzten 28 Tage; grün angenommen, bernstein verpasst, rot abgelehnt |
 | Bewegungsereignisse (Sensor) | Wie oft die Kamera eine Bewegung beginnen sah: ein Zähler, dessen Statistiken die Bewegung jedes Tages, jeder Woche oder jedes Monats liefern; nur wenn die Türstation Bewegung meldet |
-| Bewegung nach Stunde, Bewegung nach Tag (Bilder) | Diagramme: wann die Kamera Bewegung sieht (24 Stunden, die letzten 8 Wochen, mit ihren drei bewegtesten Stunden), und wie oft an jedem der letzten 28 Tage; nur wenn die Türstation Bewegung meldet |
+| Bewegung in dieser Stunde, Bewegung heute (Sensoren) | Wie oft die Kamera seit Beginn der Stunde und des Tages (in der Zeitzone von Home Assistant) eine Bewegung beginnen sah; nur wenn die Türstation Bewegung meldet |
+| Bewegung nach Stunde, Bewegung nach Tag (Bilder) | Diagramme: wann die Kamera Bewegung sieht (24 Stunden, die letzten 8 Wochen, mit ihren drei bewegtesten Zeiträumen), und wie oft an jedem der letzten 28 Tage; nur wenn die Türstation Bewegung meldet |
 | Annehmen, Auflegen, Ablehnen (Tasten) | Wirken auf den aktuellen Anruf |
 | Mikrofonlautstärke, Lautsprecherlautstärke, Gesprächslautstärke (Konfiguration) | Die Lautstärken der Türstation |
 | Türöffnungszeit (Konfiguration) | Wie lange eine Tür offen bleibt, in Sekunden; eine pro Tür |

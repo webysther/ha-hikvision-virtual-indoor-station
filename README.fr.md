@@ -196,6 +196,7 @@ suivant, et un appel en cours continue.
 | --- | --- |
 | Son de l'appel | Ce qui lit le son de la porte pendant un appel : la bibliothèque standard de Python (par défaut) ou aiortc |
 | Vidéo de l'appel | Ce qui reçoit la vidéo de la porte pendant un appel, quand une carte la demande en répondant (`video: sip`) : PyAV (par défaut) ou aiortc |
+| Périodes les plus actives | La durée de chaque période la plus chargée du graphique des mouvements, comptée depuis minuit : 1, 4, 6 (par défaut) ou 8 heures |
 
 aiortc n'est pas installé avec Home Assistant : le choisir l'installe, comme Home
 Assistant installe les dépendances d'une intégration, et les options le refusent
@@ -218,8 +219,7 @@ rien d'autre à installer.
 - **Le tableau de bord** : **Paramètres → Tableaux de bord → Ajouter un tableau de
   bord → Hikvision Virtual Indoor Station**. Il a une vue par platine de rue : sa
   carte, puis son mouvement et ses visites, côte à côte. Le mouvement, en bleu,
-  concerne une platine de rue qui le signale : quand sa caméra le voit, ses trois
-  heures les plus chargées, et sa fréquence chaque jour et chaque semaine. Les
+  concerne une platine de rue qui le signale : quand sa caméra le voit, ses trois périodes les plus chargées (de 6 heures par défaut), et sa fréquence chaque jour et chaque semaine. Les
   visites : quand la porte sonne (une horloge de 24 heures sur les 8 dernières
   semaines), les visites de chacun des 28 derniers jours (week-ends ombrés) et
   celles de chaque semaine du dernier trimestre. Le vert est pris, l'ambre manqué
@@ -746,7 +746,8 @@ le tableau.
 | Visites, Visites manquées (capteurs) | Combien de visites sont venues, et ont été manquées : des compteurs dont les statistiques donnent les visites de chaque jour, semaine ou mois |
 | Visites par heure, Visites par jour (images) | Des graphiques : quand la porte sonne (24 heures, les 8 dernières semaines), et les visites de chacun des 28 derniers jours ; vert pris, ambre manqué, rouge refusé |
 | Événements de mouvement (capteur) | Combien de fois la caméra a vu un mouvement commencer : un compteur dont les statistiques donnent le mouvement de chaque jour, semaine ou mois ; seulement quand la platine de rue signale le mouvement |
-| Mouvements par heure, Mouvements par jour (images) | Des graphiques : quand la caméra voit du mouvement (24 heures, les 8 dernières semaines, avec ses trois heures les plus chargées), et sa fréquence chacun des 28 derniers jours ; seulement quand la platine de rue signale le mouvement |
+| Mouvements cette heure-ci, Mouvements aujourd’hui (capteurs) | Combien de fois la caméra a vu un mouvement commencer depuis le début de l'heure, et du jour (dans le fuseau horaire de Home Assistant) ; seulement quand la platine de rue signale le mouvement |
+| Mouvements par heure, Mouvements par jour (images) | Des graphiques : quand la caméra voit du mouvement (24 heures, les 8 dernières semaines, avec ses trois périodes les plus chargées), et sa fréquence chacun des 28 derniers jours ; seulement quand la platine de rue signale le mouvement |
 | Répondre, Raccrocher, Refuser (boutons) | Agissent sur l'appel en cours |
 | Volume du microphone, Volume du haut-parleur, Volume d'appel (configuration) | Les volumes de la platine de rue |
 | Durée d'ouverture de la porte (configuration) | Combien de temps une porte reste ouverte, en secondes ; une par porte |

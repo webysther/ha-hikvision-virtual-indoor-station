@@ -424,6 +424,12 @@
             "motion_events": {
                 "name": "Eventi di movimento"
             },
+            "motion_this_hour": {
+                "name": "Movimento in quest’ora"
+            },
+            "motion_today": {
+                "name": "Movimento oggi"
+            },
             "output": {
                 "name": "Uscita {output}",
                 "state": {
@@ -764,6 +770,17 @@
                     "voicemail_delay": "Secondi in cui il citofono squilla prima che Home Assistant risponda: meno della sua durata dello squillo SIP, dopo la quale rinuncia.",
                     "voicemail_tts": "L'entità di sintesi vocale che dice il saluto.",
                     "voicemail_greeting": "Ciò che il visitatore sente prima del tono. Vuoto: solo il tono."
+                },
+                "sections": {
+                    "charts": {
+                        "name": "Grafici",
+                        "data": {
+                            "motion_period": "Periodi con più movimento"
+                        },
+                        "data_description": {
+                            "motion_period": "Il grafico del movimento indica i periodi con più movimento, di queste ore, contate dalla mezzanotte."
+                        }
+                    }
                 }
             }
         },

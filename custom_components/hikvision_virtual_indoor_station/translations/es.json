@@ -424,6 +424,12 @@
             "motion_events": {
                 "name": "Eventos de movimiento"
             },
+            "motion_this_hour": {
+                "name": "Movimiento esta hora"
+            },
+            "motion_today": {
+                "name": "Movimiento hoy"
+            },
             "output": {
                 "name": "Salida {output}",
                 "state": {
@@ -764,6 +770,17 @@
                     "voicemail_delay": "Segundos que suena la puerta antes de que Home Assistant conteste: menos que la duración del timbre SIP de la estación de puerta, tras la cual deja de llamar.",
                     "voicemail_tts": "La entidad de texto a voz que dice el saludo.",
                     "voicemail_greeting": "Lo que oye el visitante antes del pitido. Vacío: solo el pitido."
+                },
+                "sections": {
+                    "charts": {
+                        "name": "Gráficos",
+                        "data": {
+                            "motion_period": "Periodos con más movimiento"
+                        },
+                        "data_description": {
+                            "motion_period": "El gráfico de movimiento nombra sus periodos con más movimiento de estas horas, contadas desde medianoche."
+                        }
+                    }
                 }
             }
         },

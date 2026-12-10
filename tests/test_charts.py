@@ -88,6 +88,40 @@ def test_the_clock_of_the_visits() -> None:
     assert labels[-8:] == ["2", "50%", "0", "0%", "1", "25%", "1", "25%"]
 
 
+def test_the_outcomes_named() -> None:
+    """Each outcome named under its count, its share under it; a long name pressed."""
+    names = {
+        Outcome.ANSWERED: "Answered",
+        Outcome.VOICEMAIL: "Message left by a visitor & more",
+        Outcome.MISSED: "Missed",
+        Outcome.REJECTED: "Rejected",
+    }
+    svg = hours_chart([at(TODAY, 9), at(TODAY, 10, Outcome.MISSED)], ROME, names)
+    assert texts(svg)[-12:] == [
+        "1",
+        "Answered",
+        "50%",
+        "0",
+        "Message left by a visitor & more",
+        "0%",
+        "1",
+        "Missed",
+        "50%",
+        "0",
+        "Rejected",
+        "0%",
+    ]
+    pressed = [
+        node
+        for node in ET.fromstring(svg).iter(f"{SVG}text")
+        if node.get("textLength") is not None
+    ]
+    assert [node.text for node in pressed] == ["Message left by a visitor & more"]
+    # A wide script takes more room: four of its characters are pressed too
+    wide = hours_chart([], ROME, {Outcome.ANSWERED: "接听接听接听接听"})
+    assert 'textLength="66"' in wide
+
+
 def test_the_days_of_the_visits() -> None:
     """The last 28 days, today the last; the weekends shaded, a label each week."""
     visits = [
@@ -166,3 +200,25 @@ def test_a_large_total_fits_in_the_middle() -> None:
     root = ET.fromstring(motion_hours_chart({quarter(TODAY, 9): 26868}, ROME))
     total = next(node for node in root.iter(f"{SVG}text") if node.text == "26868")
     assert int(total.get("font-size", "0")) < TOTAL_FONT_SIZE
+
+
+def test_the_busiest_periods_of_the_motion() -> None:
+    """Periods of 6 hours from midnight: the busiest named, with their detections."""
+    quarters = {
+        quarter(TODAY, 1): 2,  # 0-6
+        quarter(TODAY, 9): 3,  # 6-12
+        quarter(TODAY, 11): 4,
+        quarter(TODAY, 19): 1,  # 18-24
+        quarter(TODAY, 23): 1,
+    }
+    svg = motion_hours_chart(quarters, ROME, period=6)
+    labels = texts(svg)
+    assert labels[8] == "11"
+    assert labels[9:] == [
+        "7",
+        "6\N{EN DASH}12",
+        "2",
+        "0\N{EN DASH}6",
+        "2",
+        "18\N{EN DASH}24",
+    ]

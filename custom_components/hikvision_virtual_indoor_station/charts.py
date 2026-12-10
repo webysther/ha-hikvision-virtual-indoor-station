@@ -1,10 +1,11 @@
 """The charts of the visits and of the motion of a door station, as SVG (pure: no I/O).
 
 When the door rings, or its camera sees motion, as a 24-hour clock, and how often on
-each of the last days. As the charts of ha-arpa-piemonte, they carry no words, only
-numbers, so they read the same in every language; their colours are those of the keys
-of the card (answered green, rejected red, active blue) and of a missed call (amber),
-and read on a light or a dark background.
+each of the last days. As the charts of ha-arpa-piemonte, they carry numbers, not
+words, so they read the same in every language; only the outcomes of the visits are
+named, in the words they are given (the doorbell's, in Home Assistant's language).
+Their colours are those of the keys of the card (answered green, rejected red, active
+blue) and of a missed call (amber), and read on a light or a dark background.
 """
 
 from __future__ import annotations
@@ -12,8 +13,10 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from datetime import date, datetime, timedelta, tzinfo
+from html import escape
 import math
 from typing import Final
+import unicodedata
 
 from .visits import Outcome, Visit
 
@@ -40,8 +43,9 @@ MOTION_COLOR: Final = "#03a9f4"
 the card uses for an active key."""
 SPAN: Final = "\N{EN DASH}"
 """Between the hours an hour of the clock goes from and to (an en dash)."""
-BUSIEST_HOURS: Final = 3
-"""The hours the clock of the motion names on its right, the busiest first."""
+BUSIEST_PERIODS: Final = 3
+"""The periods the clock of the motion names on its right, the busiest first."""
+HOURS_A_DAY: Final = 24
 
 STYLE: Final = (
     "text{fill:#888}.grid{stroke:#888;stroke-opacity:.25;fill:none}"
@@ -75,6 +79,13 @@ SHARE_WIDTH: Final = 344
 SHARE_TOP: Final = 92
 SHARE_HEIGHT: Final = 14
 COUNT_FONT_SIZE: Final = 22
+NAME_ROOM: Final = 66
+"""The width an outcome's name may take under its count: its column, less the dot's
+room and a gap to the next column. A longer name is pressed to fit."""
+GLYPH_WIDTH: Final = 0.56
+"""The width of a letter of a sans-serif font, in ems (a little over most)."""
+WIDE_GLYPH_WIDTH: Final = 1.0
+"""The width of a wide (East Asian) character, in ems: a square."""
 
 DAYS: Final = 28
 """The days of the chart of the days: 4 weeks, today the last."""
@@ -94,33 +105,42 @@ SATURDAY: Final = 5
 """``date.weekday()`` of Saturday; Sunday follows."""
 
 
-def hours_chart(visits: Iterable[Visit], zone: tzinfo) -> str:
+def hours_chart(
+    visits: Iterable[Visit], zone: tzinfo, names: Mapping[Outcome, str] | None = None
+) -> str:
     """Return when the door rings: a 24-hour clock of the visits, and their outcomes.
 
     Each hour is a slice whose area grows with its visits, stacked by outcome; the
-    middle holds the number of visits, the right their share by outcome. The visits
-    are those of the log (the last HISTORY_DAYS).
+    middle holds the number of visits, the right their share by outcome, each named
+    by ``names`` (colours alone without). The visits are those of the log (the last
+    HISTORY_DAYS).
     """
     by_hour: Counter[tuple[int, str]] = Counter()
     totals: Counter[Outcome] = Counter()
     for visit in visits:
         by_hour[visit.rang_at.astimezone(zone).hour, COLORS[visit.outcome]] += 1
         totals[visit.outcome] += 1
-    return _clock(by_hour, LAYERS, totals.total(), _shares(totals))
+    return _clock(by_hour, LAYERS, totals.total(), _shares(totals, names or {}))
 
 
-def motion_hours_chart(quarters: Mapping[datetime, int], zone: tzinfo) -> str:
+def motion_hours_chart(
+    quarters: Mapping[datetime, int], zone: tzinfo, period: int = 1
+) -> str:
     """Return when the camera sees motion: a 24-hour clock of its detections.
 
     Each hour is a slice whose area grows with its detections; the middle holds their
-    number, the right the busiest hours and their detections. The quarters are those
-    of the log (the last HISTORY_DAYS), in UTC.
+    number, the right the busiest periods of ``period`` hours (counted from midnight,
+    a divisor of 24) and their detections. The quarters are those of the log (the last
+    HISTORY_DAYS), in UTC.
     """
     by_hour: Counter[tuple[int, str]] = Counter()
     for quarter, count in quarters.items():
         by_hour[quarter.astimezone(zone).hour, MOTION_COLOR] += count
     return _clock(
-        by_hour, (MOTION_COLOR,), by_hour.total(), _busiest(by_hour, MOTION_COLOR)
+        by_hour,
+        (MOTION_COLOR,),
+        by_hour.total(),
+        _busiest(by_hour, MOTION_COLOR, period),
     )
 
 
@@ -257,8 +277,11 @@ def _next_step(step: int) -> int:
     return next(lead * magnitude for lead in (2, 5, 10) if lead * magnitude > step)
 
 
-def _shares(totals: Counter[Outcome]) -> Sequence[str]:
-    """Draw the share of each outcome: a bar split by outcome, each count under it."""
+def _shares(totals: Counter[Outcome], names: Mapping[Outcome, str]) -> Sequence[str]:
+    """Draw the share of each outcome: a bar split by outcome, each count under it.
+
+    Under each count, the outcome's name when ``names`` has it, then its share.
+    """
     total = totals.total()
     parts = [
         f'<rect class="grid" x="{SHARE_LEFT}" y="{SHARE_TOP}" width="{SHARE_WIDTH}" '
@@ -288,36 +311,48 @@ def _shares(totals: Counter[Outcome]) -> Sequence[str]:
                 size=COUNT_FONT_SIZE,
             )
         )
+        line_y = mark_y + 24
+        if name := names.get(outcome):
+            parts.append(_fitted_text(left + 18, line_y, name, NAME_ROOM))
+            line_y += FONT_SIZE + 3
         if total:
             share = f"{round(100 * count / total)}%"
-            parts.append(_text(left + 18, mark_y + 24, share))
+            parts.append(_text(left + 18, line_y, share))
     return parts
 
 
-def _busiest(by_hour: Counter[tuple[int, str]], color: str) -> Sequence[str]:
-    """Draw the busiest hours, the busiest first: each its count, and its span.
+def _busiest(
+    by_hour: Counter[tuple[int, str]], color: str, period: int
+) -> Sequence[str]:
+    """Draw the busiest periods of hours, the busiest first: each its count and span.
 
-    The earlier hour first among those as busy; hours without any are left out.
+    The periods start at midnight, ``period`` hours each, the last ending at 24. The
+    earlier first among those as busy; periods without any are left out.
     """
-    hours = sorted(
-        (hour for hour in range(24) if by_hour[hour, color]),
-        key=lambda hour: (-by_hour[hour, color], hour),
-    )[:BUSIEST_HOURS]
-    column = SHARE_WIDTH / BUSIEST_HOURS
+    by_period: Counter[int] = Counter()
+    for hour in range(HOURS_A_DAY):
+        by_period[hour - hour % period] += by_hour[hour, color]
+    starts = sorted(
+        (start for start, count in by_period.items() if count),
+        key=lambda start: (-by_period[start], start),
+    )[:BUSIEST_PERIODS]
+    column = SHARE_WIDTH / BUSIEST_PERIODS
     mark_y = SHARE_TOP + SHARE_HEIGHT + 22
     parts: list[str] = []
-    for index, hour in enumerate(hours):
+    for index, start in enumerate(starts):
         left = SHARE_LEFT + index * column
+        # The last period ends at 24, not 0: it reads as the end of the day
+        end = start + period
         parts.append(f'<circle cx="{left + 6}" cy="{mark_y}" r="5" fill="{color}"/>')
         parts.append(
             _text(
                 left + 18,
                 mark_y + COUNT_FONT_SIZE / 3,
-                str(by_hour[hour, color]),
+                str(by_period[start]),
                 size=COUNT_FONT_SIZE,
             )
         )
-        parts.append(_text(left + 18, mark_y + 24, f"{hour}{SPAN}{(hour + 1) % 24}"))
+        parts.append(_text(left + 18, mark_y + 24, f"{start}{SPAN}{end}"))
     return parts
 
 
@@ -370,5 +405,27 @@ def _text(
 ) -> str:
     font = f' font-size="{size}"' if size else ""
     return (
-        f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}"{font}>{content}</text>'
+        f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}"{font}>'
+        f"{escape(content)}</text>"
     )
+
+
+def _fitted_text(x: float, y: float, content: str, room: float) -> str:
+    """Write a text that takes at most ``room``: a longer one is pressed to fit."""
+    if _width(content) <= room:
+        return _text(x, y, content)
+    return (
+        f'<text x="{x:.1f}" y="{y:.1f}" textLength="{room}" '
+        f'lengthAdjust="spacingAndGlyphs">{escape(content)}</text>'
+    )
+
+
+def _width(content: str) -> float:
+    """Return about how wide a text is at the font size of the charts."""
+    ems = sum(
+        WIDE_GLYPH_WIDTH
+        if unicodedata.east_asian_width(character) in {"W", "F"}
+        else GLYPH_WIDTH
+        for character in content
+    )
+    return ems * FONT_SIZE

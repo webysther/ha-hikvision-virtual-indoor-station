@@ -14,6 +14,7 @@ from homeassistant.components.image import async_get_image
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
 import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
@@ -32,6 +33,8 @@ MOTION = "binary_sensor.door_station_motion"
 EVENTS = "sensor.door_station_motion_events"
 BY_HOUR = "image.door_station_motion_by_hour"
 BY_DAY = "image.door_station_motion_by_day"
+THIS_HOUR = "sensor.door_station_motion_this_hour"
+TODAY = "sensor.door_station_motion_today"
 VMD = EventSource("vmd")
 # A morning: the detections fall in the quarter from 9:00 UTC
 MORNING = datetime(2026, 11, 27, 9, 7, tzinfo=UTC)
@@ -210,6 +213,66 @@ async def test_each_detection_is_counted_drawn_and_kept(
         "quarters": {"2026-11-27T09:00:00+00:00": 2},
         "total": 2,
     }
+
+
+async def test_the_motion_of_this_hour_and_of_today(
+    freezer: FrozenDateTimeFactory,
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    door: MagicMock,
+) -> None:
+    """Counted since the hour, and the day, started in Home Assistant's time zone."""
+    freezer.move_to(MORNING)
+    events = await _with_motion(hass, entry, door)
+    assert hass.states.get(THIS_HOUR).state == "0"
+    assert hass.states.get(TODAY).state == "0"
+
+    await detect(hass, events, MORNING)
+    assert hass.states.get(THIS_HOUR).state == "1"
+    assert hass.states.get(TODAY).state == "1"
+
+    # The next hour starts: back to 0 for the hour, not for the day
+    next_hour = dt_util.now().replace(minute=0, second=0, microsecond=0)
+    next_hour += timedelta(hours=1)
+    freezer.move_to(next_hour)
+    async_fire_time_changed(hass, next_hour)
+    await hass.async_block_till_done()
+    assert hass.states.get(THIS_HOUR).state == "0"
+    assert hass.states.get(TODAY).state == "1"
+    await detect(hass, events, dt_util.utcnow())
+    assert hass.states.get(THIS_HOUR).state == "1"
+    assert hass.states.get(TODAY).state == "2"
+
+    # The next day starts: back to 0 for both
+    tomorrow = dt_util.start_of_local_day() + timedelta(days=1)
+    freezer.move_to(tomorrow)
+    async_fire_time_changed(hass, tomorrow)
+    await hass.async_block_till_done()
+    assert hass.states.get(THIS_HOUR).state == "0"
+    assert hass.states.get(TODAY).state == "0"
+    assert hass.states.get(EVENTS).state == "2"  # the counter goes on
+
+
+async def test_the_busiest_periods_follow_the_options(
+    freezer: FrozenDateTimeFactory,
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    door: MagicMock,
+) -> None:
+    """Periods of 6 hours by default; the options change them, and the chart changes."""
+    freezer.move_to(MORNING)
+    events = await _with_motion(hass, entry, door)
+    await detect(hass, events, MORNING)
+    local = MORNING.astimezone(dt_util.get_default_time_zone())
+    start = local.hour - local.hour % 6
+    assert f">{start}\N{EN DASH}{start + 6}</text>" in await drawn(hass, BY_HOUR)
+
+    freezer.tick(timedelta(minutes=1))
+    hass.config_entries.async_update_entry(entry, options={"motion_period": 1})
+    await hass.async_block_till_done()
+    assert hass.states.get(BY_HOUR).state != MORNING.isoformat()  # drawn again
+    hour = local.hour
+    assert f">{hour}\N{EN DASH}{hour + 1}</text>" in await drawn(hass, BY_HOUR)
 
 
 async def test_the_motion_is_kept_across_restarts(

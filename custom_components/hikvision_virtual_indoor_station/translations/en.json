@@ -424,6 +424,12 @@
             "motion_events": {
                 "name": "Motion events"
             },
+            "motion_this_hour": {
+                "name": "Motion this hour"
+            },
+            "motion_today": {
+                "name": "Motion today"
+            },
             "output": {
                 "name": "Output {output}",
                 "state": {
@@ -764,6 +770,17 @@
                     "voicemail_delay": "Seconds the door rings before Home Assistant answers: less than the door station's SIP ring duration, after which it gives up.",
                     "voicemail_tts": "The text-to-speech entity that says the greeting.",
                     "voicemail_greeting": "What the visitor hears before the tone. Empty: the tone only."
+                },
+                "sections": {
+                    "charts": {
+                        "name": "Charts",
+                        "data": {
+                            "motion_period": "Busiest motion periods"
+                        },
+                        "data_description": {
+                            "motion_period": "The motion chart names its busiest periods of this many hours, counted from midnight."
+                        }
+                    }
                 }
             }
         },

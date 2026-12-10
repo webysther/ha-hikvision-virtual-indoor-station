@@ -90,7 +90,9 @@ custom_components/hikvision_virtual_indoor_station/
                    aiohikvision's strings), applied by sip.py to the door's
                    SipPeerProfile from the next call, without a reload; the
                    voicemail's (voicemail, voicemail_delay, voicemail_tts,
-                   voicemail_greeting), read at each ring
+                   voicemail_greeting), read at each ring; the charts' section
+                   (motion_period: the hours of the motion's busiest periods,
+                   saved flat), read at each drawing
   coordinator.py   HealthCoordinator: asks the door station what its outputs
                    drive and how loaded it is once a minute; the entities are
                    unavailable while it does not answer, and the station checks
@@ -131,10 +133,13 @@ custom_components/hikvision_virtual_indoor_station/
   visits.py        VisitLog: each ring once its call is over (when, and how it
                    ended), kept 8 weeks in the storage of Home Assistant, with
                    the totals the counters read (sensor.py); charts.py draws
-                   them as SVG without words (pure), image.py serves them
+                   them as SVG of numbers (pure; only the visits' outcomes are
+                   named, as the doorbell names its events, in Home Assistant's
+                   language), image.py serves them
   motion.py        MotionLog: each time the motion sensor turns on, counted by
                    quarter of an hour (UTC) and kept 8 weeks the same way, with
-                   the total the counter reads; drawn as the visits
+                   the total the counter reads (and those of this hour and of
+                   today); drawn as the visits
   entity.py        the device of the door station, and each phone's
                    (PhoneEntity, on its subentry); event.py (the doorbell:
                    ring, answered, rejected, missed, ended, voicemail; the
@@ -240,7 +245,7 @@ Users' automations and dashboards depend on what the integration exposes.
   `reject`, `open_door_<number>`, `hold_open_<number>`, `access`,
   `output_<number>`, `input_<number>`,
   `cpu_usage`, `video_sessions`, `clock_offset`, `visits`, `missed_visits`, `visits_by_hour`,
-  `visits_by_day`, `motion_events`, `motion_by_hour`, `motion_by_day`, `persons`,
+  `visits_by_day`, `motion_events`, `motion_this_hour`, `motion_today`, `motion_by_hour`, `motion_by_day`, `persons`,
   `persons_capacity`, `cards`, `cards_capacity`, `fingerprints`,
   `fingerprints_capacity`, `access_log_entries`, `access_log_capacity`,
   `linked_door_stations_online`, `linked_door_stations_offline`,

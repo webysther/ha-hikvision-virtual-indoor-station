@@ -424,6 +424,12 @@
             "motion_events": {
                 "name": "Evenimente de mișcare"
             },
+            "motion_this_hour": {
+                "name": "Mișcare în această oră"
+            },
+            "motion_today": {
+                "name": "Mișcare azi"
+            },
             "output": {
                 "name": "Ieșire {output}",
                 "state": {
@@ -764,6 +770,17 @@
                     "voicemail_delay": "Câte secunde sună ușa înainte ca Home Assistant să răspundă: mai puțin decât durata de sunare SIP a interfonului, după care renunță.",
                     "voicemail_tts": "Entitatea text-în-vorbire care spune salutul.",
                     "voicemail_greeting": "Ce aude vizitatorul înainte de ton. Gol: doar tonul."
+                },
+                "sections": {
+                    "charts": {
+                        "name": "Grafice",
+                        "data": {
+                            "motion_period": "Perioadele cu cea mai multă mișcare"
+                        },
+                        "data_description": {
+                            "motion_period": "Graficul mișcării numește perioadele cu cea mai multă mișcare, de atâtea ore, numărate de la miezul nopții."
+                        }
+                    }
                 }
             }
         },

@@ -12,20 +12,24 @@ Home Assistant added it (ScreenCopies); one added on its web page has none.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import datetime, tzinfo
 from typing import Final, Protocol
 
 from homeassistant.components.image import ImageEntity, ImageEntityDescription
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
 from . import IndoorStationConfigEntry
 from .charts import days_chart, hours_chart, motion_days_chart, motion_hours_chart
+from .const import CONF_MOTION_PERIOD, DEFAULT_MOTION_PERIOD, DOMAIN
 from .entity import IndoorStationEntity, ScreenEntity
 from .station import IndoorStation
+from .visits import Outcome
 
 # The charts are drawn from the visits kept in Home Assistant: nothing to ask the door
 PARALLEL_UPDATES = 0
@@ -34,6 +38,11 @@ SVG: Final = "image/svg+xml"
 """The type of the charts: Home Assistant serves any image/ type."""
 JPEG: Final = "image/jpeg"
 """The type of the touch screen's pictures: the door station takes only JPG."""
+OUTCOME_NAMES: Final = (
+    f"component.{DOMAIN}.entity.event.doorbell.state_attributes.event_type.state."
+)
+"""Where the doorbell's events are named, an outcome of a visit by the event it ends
+with (``answered``, ``voicemail``, ``missed``, ``rejected``)."""
 
 
 class History(Protocol):
@@ -52,8 +61,8 @@ class ChartDescription(ImageEntityDescription):
 
     history_fn: Callable[[IndoorStation], History]
     """What the chart is drawn from."""
-    draw_fn: Callable[[IndoorStation, datetime, tzinfo], str]
-    """Draw the chart, at a moment, in a time zone."""
+    draw_fn: Callable[[IndoorStation, datetime, tzinfo, Mapping[Outcome, str]], str]
+    """Draw the chart, at a moment, in a time zone, naming the visits' outcomes."""
 
 
 VISIT_CHARTS: Final = (
@@ -61,13 +70,15 @@ VISIT_CHARTS: Final = (
         key="visits_by_hour",
         translation_key="visits_by_hour",
         history_fn=lambda station: station.visits,
-        draw_fn=lambda station, _now, zone: hours_chart(station.visits.recent(), zone),
+        draw_fn=lambda station, _now, zone, names: hours_chart(
+            station.visits.recent(), zone, names
+        ),
     ),
     ChartDescription(
         key="visits_by_day",
         translation_key="visits_by_day",
         history_fn=lambda station: station.visits,
-        draw_fn=lambda station, now, zone: days_chart(
+        draw_fn=lambda station, now, zone, _names: days_chart(
             station.visits.recent(), now.date(), zone
         ),
     ),
@@ -77,19 +88,39 @@ MOTION_CHARTS: Final = (
         key="motion_by_hour",
         translation_key="motion_by_hour",
         history_fn=lambda station: station.motion_log,
-        draw_fn=lambda station, _now, zone: motion_hours_chart(
-            station.motion_log.recent(), zone
+        draw_fn=lambda station, _now, zone, _names: motion_hours_chart(
+            station.motion_log.recent(), zone, motion_period(station.entry)
         ),
     ),
     ChartDescription(
         key="motion_by_day",
         translation_key="motion_by_day",
         history_fn=lambda station: station.motion_log,
-        draw_fn=lambda station, now, zone: motion_days_chart(
+        draw_fn=lambda station, now, zone, _names: motion_days_chart(
             station.motion_log.recent(), now.date(), zone
         ),
     ),
 )
+
+
+def motion_period(entry: ConfigEntry) -> int:
+    """Return the hours of the periods the chart of the motion names (its options)."""
+    return int(entry.options.get(CONF_MOTION_PERIOD, DEFAULT_MOTION_PERIOD))
+
+
+async def async_outcome_names(hass: HomeAssistant) -> dict[Outcome, str]:
+    """Return the name of each outcome of a visit, in Home Assistant's language.
+
+    As the doorbell names its events: an image is drawn once for every viewer.
+    """
+    translations = await async_get_translations(
+        hass, hass.config.language, "entity", {DOMAIN}
+    )
+    return {
+        outcome: name
+        for outcome in Outcome
+        if (name := translations.get(f"{OUTCOME_NAMES}{outcome.value}"))
+    }
 
 
 async def async_setup_entry(
@@ -128,6 +159,11 @@ class ChartImage(IndoorStationEntity, ImageEntity):
         """Change with each addition: a dashboard then asks for the chart again."""
         await super().async_added_to_hass()
         self.async_on_remove(self._history.async_add_listener(self._added))
+        # Its options (the motion's periods) draw it otherwise
+        self.async_on_remove(self.station.entry.add_update_listener(self._options))
+
+    async def _options(self, _hass: HomeAssistant, _entry: ConfigEntry) -> None:
+        self._added()
 
     @callback
     def _added(self) -> None:
@@ -135,10 +171,11 @@ class ChartImage(IndoorStationEntity, ImageEntity):
         self.async_write_ha_state()
 
     async def async_image(self) -> bytes | None:
-        """Draw the chart now, in the time zone of Home Assistant."""
+        """Draw the chart now, in the time zone and the language of Home Assistant."""
         now = dt_util.now()
         zone = dt_util.get_default_time_zone()
-        return self.entity_description.draw_fn(self.station, now, zone).encode()
+        names = await async_outcome_names(self.hass)
+        return self.entity_description.draw_fn(self.station, now, zone, names).encode()
 
 
 class ScreenPictureImage(ScreenEntity, ImageEntity):

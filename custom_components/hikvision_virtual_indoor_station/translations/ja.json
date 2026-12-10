@@ -424,6 +424,12 @@
             "motion_events": {
                 "name": "動きの検知"
             },
+            "motion_this_hour": {
+                "name": "この1時間の動き"
+            },
+            "motion_today": {
+                "name": "今日の動き"
+            },
             "output": {
                 "name": "出力 {output}",
                 "state": {
@@ -764,6 +770,17 @@
                     "voicemail_delay": "Home Assistant が応答するまでにドアが鳴る秒数。ドアステーションの SIP 呼び出し時間より短くしてください。それを過ぎるとドアステーションは呼び出しをやめます。",
                     "voicemail_tts": "あいさつを読み上げる音声合成エンティティ。",
                     "voicemail_greeting": "トーンの前に来訪者が聞く内容。空欄にするとトーンのみです。"
+                },
+                "sections": {
+                    "charts": {
+                        "name": "グラフ",
+                        "data": {
+                            "motion_period": "動きの多い時間帯"
+                        },
+                        "data_description": {
+                            "motion_period": "動きのグラフは、午前0時から数えたこの時間数ごとに、動きの多い時間帯を示します。"
+                        }
+                    }
                 }
             }
         },

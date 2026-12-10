@@ -424,6 +424,12 @@
             "motion_events": {
                 "name": "Bewegingsgebeurtenissen"
             },
+            "motion_this_hour": {
+                "name": "Beweging dit uur"
+            },
+            "motion_today": {
+                "name": "Beweging vandaag"
+            },
             "output": {
                 "name": "Uitgang {output}",
                 "state": {
@@ -764,6 +770,17 @@
                     "voicemail_delay": "Seconden dat de deur belt voordat Home Assistant opneemt: minder dan de SIP-beltijd van het deurstation, waarna het opgeeft.",
                     "voicemail_tts": "De tekst-naar-spraak-entiteit die de begroeting uitspreekt.",
                     "voicemail_greeting": "Wat de bezoeker hoort vóór de toon. Leeg: alleen de toon."
+                },
+                "sections": {
+                    "charts": {
+                        "name": "Grafieken",
+                        "data": {
+                            "motion_period": "Drukste bewegingsperioden"
+                        },
+                        "data_description": {
+                            "motion_period": "De bewegingsgrafiek noemt de drukste perioden van zoveel uur, geteld vanaf middernacht."
+                        }
+                    }
                 }
             }
         },

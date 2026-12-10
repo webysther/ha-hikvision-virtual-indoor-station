@@ -424,6 +424,12 @@
             "motion_events": {
                 "name": "Événements de mouvement"
             },
+            "motion_this_hour": {
+                "name": "Mouvements cette heure-ci"
+            },
+            "motion_today": {
+                "name": "Mouvements aujourd’hui"
+            },
             "output": {
                 "name": "Sortie {output}",
                 "state": {
@@ -764,6 +770,17 @@
                     "voicemail_delay": "Secondes de sonnerie avant que Home Assistant réponde : moins que la durée de sonnerie SIP de la platine de rue, après laquelle elle abandonne.",
                     "voicemail_tts": "L'entité de synthèse vocale qui dit le message d'accueil.",
                     "voicemail_greeting": "Ce que le visiteur entend avant le bip. Vide : le bip seul."
+                },
+                "sections": {
+                    "charts": {
+                        "name": "Graphiques",
+                        "data": {
+                            "motion_period": "Périodes les plus actives"
+                        },
+                        "data_description": {
+                            "motion_period": "Le graphique des mouvements nomme ses périodes les plus actives, de ce nombre d’heures, comptées depuis minuit."
+                        }
+                    }
                 }
             }
         },

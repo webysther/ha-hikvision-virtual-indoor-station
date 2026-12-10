@@ -424,6 +424,12 @@
             "motion_events": {
                 "name": "Mozgásesemények"
             },
+            "motion_this_hour": {
+                "name": "Mozgás ebben az órában"
+            },
+            "motion_today": {
+                "name": "Mozgás ma"
+            },
             "output": {
                 "name": "Kimenet {output}",
                 "state": {
@@ -764,6 +770,17 @@
                     "voicemail_delay": "Hány másodpercig csenget az ajtó, mielőtt a Home Assistant fogadja: kevesebb, mint a kaputelefon SIP-csengetési ideje, amely után feladja.",
                     "voicemail_tts": "A szövegfelolvasó entitás, amely elmondja az üdvözlést.",
                     "voicemail_greeting": "Amit a látogató a hangjelzés előtt hall. Üresen: csak a hangjelzés."
+                },
+                "sections": {
+                    "charts": {
+                        "name": "Diagramok",
+                        "data": {
+                            "motion_period": "Legforgalmasabb mozgási időszakok"
+                        },
+                        "data_description": {
+                            "motion_period": "A mozgásdiagram ennyi órás legforgalmasabb időszakait nevezi meg, éjféltől számolva."
+                        }
+                    }
                 }
             }
         },

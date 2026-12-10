@@ -424,6 +424,12 @@
             "motion_events": {
                 "name": "Liiketapahtumat"
             },
+            "motion_this_hour": {
+                "name": "Liike tällä tunnilla"
+            },
+            "motion_today": {
+                "name": "Liike tänään"
+            },
             "output": {
                 "name": "Lähtö {output}",
                 "state": {
@@ -764,6 +770,17 @@
                     "voicemail_delay": "Sekunnit, jotka ovi soi ennen kuin Home Assistant vastaa: vähemmän kuin ovikameran SIP-soiton kesto, jonka jälkeen se luovuttaa.",
                     "voicemail_tts": "Puhesynteesikohde, joka sanoo tervehdyksen.",
                     "voicemail_greeting": "Mitä vierailija kuulee ennen merkkiääntä. Tyhjä: vain merkkiääni."
+                },
+                "sections": {
+                    "charts": {
+                        "name": "Kaaviot",
+                        "data": {
+                            "motion_period": "Vilkkaimmat liikejaksot"
+                        },
+                        "data_description": {
+                            "motion_period": "Liikekaavio nimeää vilkkaimmat jaksonsa näin monen tunnin jaksoina keskiyöstä laskien."
+                        }
+                    }
                 }
             }
         },

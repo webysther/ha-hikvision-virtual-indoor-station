@@ -424,6 +424,12 @@
             "motion_events": {
                 "name": "Bevegelseshendelser"
             },
+            "motion_this_hour": {
+                "name": "Bevegelse denne timen"
+            },
+            "motion_today": {
+                "name": "Bevegelse i dag"
+            },
             "output": {
                 "name": "Utgang {output}",
                 "state": {
@@ -764,6 +770,17 @@
                     "voicemail_delay": "Sekunder døren ringer før Home Assistant svarer: kortere enn dørstasjonens SIP-ringetid, som er hvor lenge den ringer før den gir opp.",
                     "voicemail_tts": "Tekst-til-tale-entiteten som sier hilsenen.",
                     "voicemail_greeting": "Det den besøkende hører før tonen. Tom: bare tonen."
+                },
+                "sections": {
+                    "charts": {
+                        "name": "Diagrammer",
+                        "data": {
+                            "motion_period": "Travleste bevegelsesperioder"
+                        },
+                        "data_description": {
+                            "motion_period": "Bevegelsesdiagrammet viser de travleste periodene på så mange timer, regnet fra midnatt."
+                        }
+                    }
                 }
             }
         },

@@ -129,6 +129,12 @@ CONF_VOICEMAIL: Final = "voicemail"
 CONF_VOICEMAIL_DELAY: Final = "voicemail_delay"
 CONF_VOICEMAIL_TTS: Final = "voicemail_tts"
 CONF_VOICEMAIL_GREETING: Final = "voicemail_greeting"
+# The periods the chart of the motion names its busiest of (its options), in hours from
+# midnight: divisors of 24, so that a day holds whole periods. Six by default: night,
+# morning, afternoon and evening.
+CONF_MOTION_PERIOD: Final = "motion_period"
+MOTION_PERIODS: Final = (1, 4, 6, 8)
+DEFAULT_MOTION_PERIOD: Final = 6
 # The integration of the Home Assistant app on phones, whose devices are extensions.
 MOBILE_APP: Final = "mobile_app"
 # The path of the indoor station panel: a door station's card on a page of its own,

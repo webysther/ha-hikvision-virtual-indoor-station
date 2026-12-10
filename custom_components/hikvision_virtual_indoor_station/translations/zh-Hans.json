@@ -424,6 +424,12 @@
             "motion_events": {
                 "name": "移动事件"
             },
+            "motion_this_hour": {
+                "name": "本小时移动"
+            },
+            "motion_today": {
+                "name": "今日移动"
+            },
             "output": {
                 "name": "输出 {output}",
                 "state": {
@@ -764,6 +770,17 @@
                     "voicemail_delay": "门口机响铃多少秒后由 Home Assistant 接听：须小于门口机的 SIP 振铃时长，超过该时长它就会放弃呼叫。",
                     "voicemail_tts": "朗读问候语的文字转语音实体。",
                     "voicemail_greeting": "访客在提示音之前听到的内容。留空则只播放提示音。"
+                },
+                "sections": {
+                    "charts": {
+                        "name": "图表",
+                        "data": {
+                            "motion_period": "移动最多的时段"
+                        },
+                        "data_description": {
+                            "motion_period": "移动图表按从午夜起每段这么多小时，列出移动最多的时段。"
+                        }
+                    }
                 }
             }
         },

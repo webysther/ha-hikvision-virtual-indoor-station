@@ -37,6 +37,7 @@ from homeassistant.const import (
     CONF_USERNAME,
 )
 from homeassistant.core import callback
+from homeassistant.data_entry_flow import section
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
@@ -48,6 +49,7 @@ from homeassistant.helpers.selector import (
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
+    SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
@@ -58,6 +60,7 @@ import probatio
 
 from .const import (
     CONF_DO_NOT_DISTURB,
+    CONF_MOTION_PERIOD,
     CONF_OPEN_DOOR,
     CONF_RTP_PARSER,
     CONF_VIDEO_SOURCE,
@@ -65,10 +68,12 @@ from .const import (
     CONF_VOICEMAIL_DELAY,
     CONF_VOICEMAIL_GREETING,
     CONF_VOICEMAIL_TTS,
+    DEFAULT_MOTION_PERIOD,
     DEFAULT_PORT,
     DEFAULT_USERNAME,
     DOMAIN,
     MOBILE_APP,
+    MOTION_PERIODS,
     SUBENTRY_EXTENSION,
 )
 from .sip import (
@@ -124,6 +129,9 @@ EXTENSION_SCHEMA = probatio.Schema(
 )
 EXTENSION_SETTINGS_SCHEMA = probatio.Schema(EXTENSION_SETTINGS)
 
+# The section of the options about the charts
+CHARTS = "charts"
+
 # How the door station's calls are read: aiohikvision's choices, by their strings
 OPTIONS_SCHEMA = probatio.Schema(
     {
@@ -159,6 +167,24 @@ OPTIONS_SCHEMA = probatio.Schema(
         ),
         probatio.Optional(CONF_VOICEMAIL_GREETING): TextSelector(
             TextSelectorConfig(multiline=True)
+        ),
+        # The charts: saved with the other options, out of their section (flat)
+        probatio.Optional(CHARTS, default={}): section(
+            probatio.Schema(
+                {
+                    probatio.Required(
+                        CONF_MOTION_PERIOD, default=str(DEFAULT_MOTION_PERIOD)
+                    ): SelectSelector(
+                        SelectSelectorConfig(
+                            options=[
+                                SelectOptionDict(value=str(hours), label=f"{hours} h")
+                                for hours in MOTION_PERIODS
+                            ],
+                            mode=SelectSelectorMode.LIST,
+                        )
+                    )
+                }
+            )
         ),
     }
 )
@@ -368,7 +394,7 @@ class IndoorStationOptionsFlow(OptionsFlow):
             errors = self._voicemail_errors(VoicemailOptions.of(user_input), ring_time)
             if not errors:
                 if await async_install_choices(self.hass, call_choices(user_input)):
-                    return self.async_create_entry(data=user_input)
+                    return self.async_create_entry(data=_flat(user_input))
                 errors["base"] = "aiortc_not_installed"
         rtp_parser, video_source = call_choices(self.config_entry.options)
         voicemail = VoicemailOptions.of(self.config_entry.options)
@@ -382,6 +408,13 @@ class IndoorStationOptionsFlow(OptionsFlow):
                     CONF_VIDEO_SOURCE: video_source,
                     CONF_VOICEMAIL: voicemail.enabled,
                     CONF_VOICEMAIL_DELAY: voicemail.delay,
+                    CHARTS: {
+                        CONF_MOTION_PERIOD: str(
+                            self.config_entry.options.get(
+                                CONF_MOTION_PERIOD, DEFAULT_MOTION_PERIOD
+                            )
+                        )
+                    },
                     # Unset, the fields stay empty
                     **({CONF_VOICEMAIL_TTS: voicemail.tts} if voicemail.tts else {}),
                     **(
@@ -397,3 +430,14 @@ class IndoorStationOptionsFlow(OptionsFlow):
                 "margin": str(RING_MARGIN),
             },
         )
+
+
+def _flat(user_input: Mapping[str, Any]) -> dict[str, Any]:
+    """Return the options as they are saved: the charts' out of their section.
+
+    The hours of the motion's periods as a number (the section always has them: its
+    schema gives the default).
+    """
+    options = {key: value for key, value in user_input.items() if key != CHARTS}
+    options[CONF_MOTION_PERIOD] = int(user_input[CHARTS][CONF_MOTION_PERIOD])
+    return options

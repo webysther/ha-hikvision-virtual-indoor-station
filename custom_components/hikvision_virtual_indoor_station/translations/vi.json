@@ -424,6 +424,12 @@
             "motion_events": {
                 "name": "Sự kiện chuyển động"
             },
+            "motion_this_hour": {
+                "name": "Chuyển động giờ này"
+            },
+            "motion_today": {
+                "name": "Chuyển động hôm nay"
+            },
             "output": {
                 "name": "Đầu ra {output}",
                 "state": {
@@ -764,6 +770,17 @@
                     "voicemail_delay": "Số giây cửa đổ chuông trước khi Home Assistant trả lời: ít hơn thời lượng đổ chuông SIP của trạm cửa, sau đó trạm cửa sẽ bỏ cuộc.",
                     "voicemail_tts": "Thực thể chuyển văn bản thành giọng nói dùng để đọc lời chào.",
                     "voicemail_greeting": "Những gì khách nghe trước tiếng bíp. Để trống: chỉ có tiếng bíp."
+                },
+                "sections": {
+                    "charts": {
+                        "name": "Biểu đồ",
+                        "data": {
+                            "motion_period": "Khoảng thời gian nhiều chuyển động nhất"
+                        },
+                        "data_description": {
+                            "motion_period": "Biểu đồ chuyển động nêu các khoảng nhiều chuyển động nhất, mỗi khoảng bằng số giờ này, tính từ nửa đêm."
+                        }
+                    }
                 }
             }
         },
