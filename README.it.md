@@ -559,6 +559,11 @@ Come ogni parte del citofono arriva a Home Assistant:
   precedenti richiedono aiohikvision 0.1.6; dalla 0.9.27b1 condivide quella di
   questa integrazione. Aggiorna quell'integrazione, o disattivane le voci, poi
   riavvia Home Assistant.
+- **Una scheda mostra un errore di configurazione dopo un aggiornamento o un
+  riavvio.** La pagina si è aperta mentre Home Assistant si avviava, prima che
+  l'integrazione offrisse la sua scheda, e una pagina carica le schede delle
+  integrazioni solo quando si apre: ricaricala (nell'app di Home Assistant,
+  trascina la dashboard verso il basso).
 - **Il pulsante non suona.** Controlla il sensore **VoIP**. Spento:
   la linea VoIP non punta su Home Assistant (vedi Configurazione), oppure la
   porta 5060 è bloccata tra i due. Una riparazione punta la linea su Home

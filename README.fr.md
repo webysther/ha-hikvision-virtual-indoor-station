@@ -576,6 +576,11 @@ Comment chaque partie de la platine de rue parvient à Home Assistant :
   Hikvision Bridge 0.9.26 et antérieures exigent aiohikvision 0.1.6 ; à partir de
   0.9.27b1, elle partage celle de cette intégration. Mettez à jour cette
   intégration, ou désactivez ses entrées, puis redémarrez Home Assistant.
+- **Une carte affiche une erreur de configuration après une mise à jour ou un
+  redémarrage.** La page s'est ouverte pendant que Home Assistant démarrait, avant
+  que l'intégration ne propose sa carte, et une page ne charge les cartes des
+  intégrations qu'à son ouverture : rechargez-la (dans l'application Home
+  Assistant, tirez le tableau de bord vers le bas).
 - **Le bouton ne sonne pas.** Vérifiez le capteur **VoIP**. Désactivé : la ligne
   VoIP ne pointe pas vers Home Assistant (voir Configuration), ou le port 5060
   est bloqué entre les deux. Une réparation dirige la ligne vers Home Assistant,

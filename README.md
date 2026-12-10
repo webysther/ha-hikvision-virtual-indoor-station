@@ -531,6 +531,10 @@ How each part of the door station reaches Home Assistant:
   restarts. Hikvision Bridge 0.9.26 and older require aiohikvision 0.1.6; from
   0.9.27b1 it shares this integration's. Update that integration, or disable its
   entries, then restart Home Assistant.
+- **A card shows "Configuration error" after an update or a restart.** The page
+  opened while Home Assistant was starting, before the integration offered its
+  card, and a page loads the cards of the integrations only when it opens: reload
+  it (in the Home Assistant app, pull the dashboard down).
 - **The button does not ring.** Check the **VoIP** sensor. Off: the
   VoIP line does not point at Home Assistant (see Configuration), or port 5060 is
   blocked between them. A repair issue points the line at Home Assistant, or

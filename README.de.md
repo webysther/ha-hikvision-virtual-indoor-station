@@ -582,6 +582,11 @@ Wie jeder Teil der Türstation Home Assistant erreicht:
   verlangen aiohikvision 0.1.6; ab 0.9.27b1 teilt sie die dieser Integration.
   Aktualisiere jene Integration oder deaktiviere ihre Einträge und starte Home
   Assistant dann neu.
+- **Eine Karte zeigt nach einem Update oder Neustart einen Konfigurationsfehler.**
+  Die Seite wurde geöffnet, während Home Assistant startete, bevor die Integration
+  ihre Karte anbot, und eine Seite lädt die Karten der Integrationen nur beim
+  Öffnen: Lade sie neu (in der Home-Assistant-App das Dashboard nach unten
+  ziehen).
 - **Die Taste klingelt nicht.** Prüfe den Sensor **VoIP**. Aus: Die VoIP-Leitung
   zeigt nicht auf Home Assistant (siehe Konfiguration), oder Port 5060 ist
   zwischen beiden blockiert. Eine Reparaturmeldung richtet die Leitung auf Home

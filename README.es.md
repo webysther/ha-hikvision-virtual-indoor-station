@@ -570,6 +570,11 @@ Cómo llega cada parte de la estación de puerta a Home Assistant:
   anteriores requieren aiohikvision 0.1.6; desde 0.9.27b1 comparte la de esta
   integración. Actualiza esa integración, o desactiva sus entradas, y luego
   reinicia Home Assistant.
+- **Una tarjeta muestra un error de configuración tras una actualización o un
+  reinicio.** La página se abrió mientras Home Assistant arrancaba, antes de que
+  la integración ofreciera su tarjeta, y una página carga las tarjetas de las
+  integraciones solo al abrirse: recárgala (en la app de Home Assistant, desliza
+  el panel hacia abajo).
 - **El botón no suena.** Revisa el sensor **VoIP**. Desactivado: la línea VoIP no
   apunta a Home Assistant (consulta Configuración), o el puerto 5060 está
   bloqueado entre ambos. Una reparación dirige la línea a Home Assistant, o

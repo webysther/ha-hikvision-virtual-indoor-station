@@ -544,6 +544,10 @@ Como cada parte do porteiro chega ao Home Assistant:
   até ele reiniciar. O Hikvision Bridge 0.9.26 e anteriores exigem a aiohikvision
   0.1.6; a partir do 0.9.27b1 ele usa a mesma desta integração. Atualize aquela
   integração, ou desative as entradas dela, e então reinicie o Home Assistant.
+- **Um card mostra um erro de configuração depois de uma atualização ou
+  reinício.** A página abriu enquanto o Home Assistant iniciava, antes de a
+  integração oferecer o card, e uma página só carrega os cards das integrações ao
+  abrir: recarregue-a (no app do Home Assistant, puxe o painel para baixo).
 - **O botão não toca.** Veja o sensor **VoIP**. Desligado: a linha
   VoIP não aponta para o Home Assistant (veja Configuração), ou a porta 5060 está
   bloqueada entre eles. Um reparo aponta a linha para o Home Assistant, ou diz
