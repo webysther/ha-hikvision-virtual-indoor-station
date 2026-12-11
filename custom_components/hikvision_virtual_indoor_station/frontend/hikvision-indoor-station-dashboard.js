@@ -1871,10 +1871,31 @@ export function glanceSections(station) {
 }
 
 /**
- * The most columns of the view of a door station: three, as the dashboards of Home Assistant
- * (its home, areas and energy strategies), rather than the four of a sections view by default.
+ * The most columns of the view of a door station: the card, what it sees now, its motion and
+ * its visits, in a row on a wide screen.
  */
-const MAX_VIEW_COLUMNS = 3;
+const MAX_VIEW_COLUMNS = 4;
+
+/**
+ * The most columns of the view on a touch screen: three, as the dashboards of Home Assistant
+ * (its home, areas and energy strategies). A tablet zoomed out would have four otherwise: an
+ * iPad Air at 75 %, 1180 / 0.75 = 1573 px wide in landscape.
+ */
+const TOUCH_MAX_COLUMNS = 3;
+
+/**
+ * The media query of a screen whose main pointer is a finger, as on a tablet or a phone; a
+ * computer has a mouse or a touchpad.
+ */
+const TOUCH_SCREEN = "(pointer: coarse)";
+
+/**
+ * Return whether the dashboard is generated on a touch screen: the strategy runs in the browser
+ * of the user, each time the page loads. None in Node.
+ */
+export function onTouchScreen() {
+  return globalThis.matchMedia?.(TOUCH_SCREEN).matches ?? false;
+}
 
 /**
  * Return the view of a door station: the card and what it sees now beside it, then its
@@ -1897,7 +1918,7 @@ export function stationView(
     title: station.name,
     path,
     type: "sections",
-    max_columns: MAX_VIEW_COLUMNS,
+    max_columns: onTouchScreen() ? TOUCH_MAX_COLUMNS : MAX_VIEW_COLUMNS,
     sections: [
       { type: "grid", cards: [{ type: `custom:${CARD}`, device_id: station.device_id }] },
       ...glanceSections(station),

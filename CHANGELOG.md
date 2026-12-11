@@ -21,6 +21,9 @@ are `YEAR.MONTH.PATCH`.
 
 ### Fixed
 
+- On a computer, the dashboard has four columns again on a wide screen: the card,
+  what the door station sees now, the motion and the visits. Only a touch screen,
+  as a tablet zoomed out, has three at most, as the dashboards of Home Assistant.
 - A ring whose answer was lost on the way (UDP) and that the door station sent
   again rings as the same call, rather than being refused as busy. Requires
   aiohikvision 0.2.9.

@@ -135,7 +135,16 @@ describe("generateDashboard", () => {
     assert.equal(motion.cards[0].heading, "Motion");
     assert.equal(visits.cards[0].heading, "Visits");
     assert.equal(views[1].sections.length, 4);
-    // Three columns at most, as the dashboards of Home Assistant: the visits below
+    // Four columns on a wide screen: the card, what it sees now, the motion, the visits
+    assert.equal(views[1].max_columns, 4);
+  });
+
+  it("has three columns at most on a touch screen, as the dashboards of Home Assistant", (t) => {
+    globalThis.matchMedia = (query) => ({ matches: query === "(pointer: coarse)" });
+    t.after(() => delete globalThis.matchMedia);
+
+    const { views } = generateDashboard(homeAssistant(["front", "back"]));
+
     assert.equal(views[1].max_columns, 3);
   });
 
