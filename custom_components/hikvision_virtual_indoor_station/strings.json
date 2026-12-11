@@ -768,56 +768,63 @@
     "options": {
         "step": {
             "init": {
-                "title": "Calls and voicemail",
-                "description": "What reads the sound and the video of this door station's calls, and its voicemail. The defaults use what Home Assistant ships; choosing aiortc installs it. A change applies from the next call: a call in progress goes on.",
+                "title": "What to change",
+                "menu_options": {
+                    "calls": "Call sound and video",
+                    "voicemail": "Voicemail",
+                    "charts": "Charts",
+                    "card": "Cards"
+                }
+            },
+            "calls": {
+                "title": "Call sound and video",
+                "description": "What reads the sound and the video of this door station's calls. The defaults use what Home Assistant ships; choosing aiortc installs it. A change applies from the next call: a call in progress goes on.",
                 "data": {
                     "rtp_parser": "Call sound",
-                    "video_source": "Call video",
+                    "video_source": "Call video"
+                },
+                "data_description": {
+                    "rtp_parser": "What reads the packets of the door's sound during a call.",
+                    "video_source": "What receives the door's video of a call, when a card asks for it on answering (`video: sip`)."
+                }
+            },
+            "voicemail": {
+                "title": "Voicemail",
+                "description": "Home Assistant answers a ring nobody answered, says the greeting, plays a tone and records the visitor's message (30 s at most) in Media, kept 8 weeks. Recording visitors may need their consent where you live: see the README.",
+                "data": {
                     "voicemail": "Voicemail",
                     "voicemail_delay": "Answer after",
                     "voicemail_tts": "Voice of the greeting",
                     "voicemail_greeting": "Greeting"
                 },
                 "data_description": {
-                    "rtp_parser": "What reads the packets of the door's sound during a call.",
-                    "video_source": "What receives the door's video of a call, when a card asks for it on answering (`video: sip`).",
-                    "voicemail": "Home Assistant answers a ring nobody answered, says the greeting, plays a tone and records the visitor's message (30 s at most) in Media, kept 8 weeks. Recording visitors may need their consent where you live: see the README.",
                     "voicemail_delay": "Seconds the door rings before Home Assistant answers: less than the door station's SIP ring duration, after which it gives up.",
                     "voicemail_tts": "The text-to-speech entity that says the greeting.",
                     "voicemail_greeting": "What the visitor hears before the tone. Empty: the tone only."
+                }
+            },
+            "charts": {
+                "title": "Charts",
+                "data": {
+                    "chart_days": "Period",
+                    "motion_period": "Motion periods"
                 },
-                "sections": {
-                    "charts": {
-                        "name": "Charts",
-                        "data": {
-                            "chart_days": "Period",
-                            "motion_period": "Motion periods"
-                        },
-                        "data_description": {
-                            "chart_days": "The charts of the visits and of the motion show the days of this period, today the last.",
-                            "motion_period": "The motion chart splits the day into periods of this many hours, counted from midnight, and counts the motion of each."
-                        }
-                    },
-                    "card": {
-                        "name": "Cards",
-                        "description": "The defaults of this door station's cards; a card's own settings override each.",
-                        "data": {
-                            "talk_mode": "Talk key",
-                            "mute_while_talking": "Mute the door while you talk",
-                            "video": "Video while ringing and in a call",
-                            "always_live": "Always live (Monitor on while idle)",
-                            "shortcuts": "Shortcuts (lights, scenes, other doors…)",
-                            "show_name": "Show name",
-                            "show_state": "Show state",
-                            "show_answer": "Show the Answer key",
-                            "show_hang_up": "Show the Hang up / Reject key",
-                            "show_monitor": "Show the Monitor key",
-                            "show_talk": "Show the Talk key",
-                            "show_ringer": "Show the ringer key",
-                            "columns": "Columns",
-                            "rows": "Rows"
-                        }
-                    }
+                "data_description": {
+                    "chart_days": "The charts of the visits and of the motion show the days of this period, today the last.",
+                    "motion_period": "The motion chart splits the day into periods of this many hours, counted from midnight, and counts the motion of each."
+                }
+            },
+            "card": {
+                "title": "Cards",
+                "description": "The defaults of this door station's cards; a card's own settings override each.",
+                "data": {
+                    "talk_mode": "Talk key",
+                    "video": "Video while ringing and in a call",
+                    "behaviour": "Behavior",
+                    "shortcuts": "Shortcuts (lights, scenes, other doors…)",
+                    "show": "Show",
+                    "columns": "Columns",
+                    "rows": "Rows"
                 }
             }
         },
@@ -885,6 +892,23 @@
                 "28": "1 month",
                 "56": "2 months",
                 "84": "1 quarter"
+            }
+        },
+        "card_behaviour": {
+            "options": {
+                "mute_while_talking": "Mute the door while you talk",
+                "always_live": "Always live (Monitor on while idle)"
+            }
+        },
+        "card_show": {
+            "options": {
+                "show_name": "Name",
+                "show_state": "State",
+                "show_answer": "Answer key",
+                "show_hang_up": "Hang up / Reject key",
+                "show_monitor": "Monitor key",
+                "show_talk": "Talk key",
+                "show_ringer": "Ringer key"
             }
         }
     }

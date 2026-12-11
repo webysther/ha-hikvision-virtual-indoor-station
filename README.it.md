@@ -181,10 +181,12 @@ cambiare in seguito con **Riconfigura**.
 
 ### Opzioni
 
-**Configura** sulla voce del citofono sceglie come si leggono le sue chiamate,
-e la sua [segreteria](#segreteria) (spenta in modo predefinito).
-Le scelte predefinite usano ciò che Home Assistant include; una modifica vale
-dalla prossima chiamata, e una chiamata in corso continua.
+**Configura** sulla voce del citofono apre un menu delle sue opzioni, ognuna
+salvata a parte: **Audio e video delle chiamate** (come si leggono le sue
+chiamate), la sua [**Segreteria**](#segreteria) (spenta in modo predefinito), i
+suoi **Grafici** e i valori predefiniti delle sue **Schede**. Le scelte
+predefinite usano ciò che Home Assistant include; una modifica vale dalla
+prossima chiamata, e una chiamata in corso continua.
 
 | Opzione | Scelte |
 | --- | --- |
@@ -396,7 +398,7 @@ actions:
 Quando nessuno risponde, può farlo Home Assistant: dopo un ritardo risponde alla
 chiamata, dice un saluto con un'entità di sintesi vocale (TTS), suona un tono e
 registra ciò che dice il visitatore, poi riaggancia. È spenta in modo
-predefinito; si accende nelle opzioni del citofono (**Configura**):
+predefinito; si accende nelle opzioni del citofono (**Configura → Segreteria**):
 
 | Opzione | Cosa fa |
 | --- | --- |

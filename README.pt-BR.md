@@ -175,10 +175,11 @@ continuam com você. O endereço, a conta e a senha podem ser trocados depois em
 
 ### Opções
 
-**Configurar** na entrada do porteiro escolhe como as chamadas dele são lidas,
-e a [caixa postal](#caixa-postal) dele (desligada por padrão). O
-padrão usa o que vem com o Home Assistant; uma mudança vale a partir da próxima
-chamada, e uma chamada em andamento continua.
+**Configurar** na entrada do porteiro abre um menu das opções dele, cada uma
+salva à parte: **Som e vídeo das chamadas** (como as chamadas dele são lidas), a
+[**Caixa postal**](#caixa-postal) (desligada por padrão), os **Gráficos** e os
+padrões dos **Cards**. O padrão usa o que vem com o Home Assistant; uma mudança
+vale a partir da próxima chamada, e uma chamada em andamento continua.
 
 | Opção | Escolhas |
 | --- | --- |
@@ -384,7 +385,7 @@ actions:
 Quando ninguém atende, o Home Assistant pode atender: depois de um atraso ele
 atende o toque, diz uma saudação com uma entidade de texto para fala (TTS), toca
 um bipe e grava o que o visitante diz, depois desliga. Vem desligada; ligue-a
-nas opções do porteiro (**Configurar**):
+nas opções do porteiro (**Configurar → Caixa postal**):
 
 | Opção | O que faz |
 | --- | --- |

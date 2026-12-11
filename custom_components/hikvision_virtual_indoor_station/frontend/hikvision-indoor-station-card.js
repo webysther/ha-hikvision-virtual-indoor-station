@@ -11,8 +11,9 @@
  *
  * The camera plays live only while the door rings, a call is answered or someone
  * monitors: a door station serves few streams at once, and every open dashboard would
- * hold one. Otherwise the card shows the camera's picture, unless it is set to monitor
- * whenever the line is idle (`always_live`, for a screen on the wall). The door's sound plays once
+ * hold one. Otherwise the card shows the camera's picture, which a tap opens in Home
+ * Assistant's dialog of the camera, unless it is set to monitor whenever the line is
+ * idle (`always_live`, for a screen on the wall). The door's sound plays once
  * the call is answered or the monitoring starts, both taps, which browsers require
  * before a page plays sound; it is muted while you talk, as the door station hears
  * and speaks by turns.
@@ -215,6 +216,23 @@ export const SHOW_OPTIONS = /** @type {const} */ ([
   "show_talk",
   "show_ringer",
 ]);
+/** The options of how the card behaves, each on or off: its editor checks them in a list. */
+export const BEHAVIOUR_OPTIONS = /** @type {const} */ (["mute_while_talking", "always_live"]);
+/**
+ * What each option that is on or off is when a card and its door station leave it out:
+ * the door muted while you talk, not always live, every part shown.
+ */
+const CHECKED_DEFAULTS = /** @type {Record<CheckedOption, boolean>} */ ({
+  mute_while_talking: true,
+  always_live: false,
+  ...Object.fromEntries(SHOW_OPTIONS.map((option) => [option, true])),
+});
+/**
+ * The lists of checkboxes of the editor, by their field: how the card behaves and what
+ * it shows, each written in the configuration as its own option (true or false).
+ */
+const CHECKED_FIELDS = /** @type {const} */ ({ behaviour: BEHAVIOUR_OPTIONS, show: SHOW_OPTIONS });
+/** @typedef {typeof BEHAVIOUR_OPTIONS[number] | typeof SHOW_OPTIONS[number]} CheckedOption */
 /** The keys each option hides. */
 export const HIDDEN_KEYS = /** @type {const} */ ({
   show_answer: "answer",
@@ -1004,8 +1022,9 @@ export function withDefaults(config, defaults) {
 }
 
 /**
- * Return the values of the editor of a card: the shortcuts as their entities, and what
- * the card does not set as its door station's defaults say.
+ * Return the values of the editor of a card: the shortcuts as their entities, the options
+ * that are on checked in their lists, and what the card does not set as its door
+ * station's defaults say.
  *
  * @param {CardConfig} given
  * @param {Partial<CardConfig> | null} [defaults]
@@ -1015,11 +1034,10 @@ export function editorData(given, defaults = null) {
   return {
     device_id: config.device_id,
     talk_mode: config.talk_mode ?? "hold",
-    mute_while_talking: config.mute_while_talking ?? true,
     video: config.video ?? "webcodecs",
-    always_live: config.always_live ?? false,
+    behaviour: BEHAVIOUR_OPTIONS.filter((option) => config[option] ?? CHECKED_DEFAULTS[option]),
     shortcuts: shortcutsOf(config).map((shortcut) => shortcut.entity),
-    ...Object.fromEntries(SHOW_OPTIONS.map((option) => [option, config[option] ?? true])),
+    show: SHOW_OPTIONS.filter((option) => config[option] ?? CHECKED_DEFAULTS[option]),
     columns: typeof config.columns === "number" ? String(config.columns) : AUTO,
     rows: typeof config.rows === "number" ? String(config.rows) : AUTO,
   };
@@ -1040,11 +1058,9 @@ function chosenNumber(choice) {
  * is left out.
  *
  * @param {CardConfig} config
- * @param {{ device_id?: string, talk_mode?: TalkMode, mute_while_talking?: boolean,
- *   video?: VideoChoice, always_live?: boolean, shortcuts?: string[],
- *   show_name?: boolean, show_state?: boolean, show_answer?: boolean,
- *   show_hang_up?: boolean, show_monitor?: boolean, show_talk?: boolean,
- *   show_ringer?: boolean, columns?: string, rows?: string }} value
+ * @param {{ device_id?: string, talk_mode?: TalkMode, video?: VideoChoice,
+ *   behaviour?: string[], shortcuts?: string[], show?: string[], columns?: string,
+ *   rows?: string }} value
  * @param {Partial<CardConfig> | null} [defaults]
  * @returns {CardConfig}
  */
@@ -1058,15 +1074,15 @@ export function configFromEditor(config, value, defaults = null) {
   if (value.talk_mode && value.talk_mode !== (base.talk_mode ?? "hold")) {
     result.talk_mode = value.talk_mode;
   }
-  if (
-    value.mute_while_talking !== undefined &&
-    value.mute_while_talking !== (base.mute_while_talking ?? true)
-  ) {
-    result.mute_while_talking = value.mute_while_talking;
-  }
   if (value.video && value.video !== (base.video ?? "webcodecs")) result.video = value.video;
-  if (value.always_live !== undefined && value.always_live !== (base.always_live ?? false)) {
-    result.always_live = value.always_live;
+  // Each option of the lists: checked is true, and written only when it differs
+  for (const [field, options] of Object.entries(CHECKED_FIELDS)) {
+    const checked = value[/** @type {keyof typeof CHECKED_FIELDS} */ (field)];
+    if (!checked) continue;
+    for (const option of options) {
+      const on = checked.includes(option);
+      if (on !== (base[option] ?? CHECKED_DEFAULTS[option])) result[option] = on;
+    }
   }
   const listed = value.shortcuts ?? [];
   const inherited = shortcutsOf(base).map((shortcut) => shortcut.entity);
@@ -1080,11 +1096,6 @@ export function configFromEditor(config, value, defaults = null) {
     shortcuts.every((shortcut) => typeof shortcut === "string");
   // None, when its door station gives some, is written: an empty list
   if (!asInherited) result.shortcuts = shortcuts;
-  for (const option of SHOW_OPTIONS) {
-    if (value[option] !== undefined && value[option] !== (base[option] ?? true)) {
-      result[option] = value[option];
-    }
-  }
   // The keys are laid out by columns or by rows: the one just chosen wins
   const columns = chosenNumber(value.columns);
   const rows = chosenNumber(value.rows);
@@ -1125,9 +1136,25 @@ function numberList(auto, first, last) {
 }
 
 /**
- * Return the form of the editor: the door station, the way to talk, the shortcuts, whether
- * the keys show their names, whether the screen shows its band (name and state), and how
- * the keys are laid out (keys a row, or rows), side by side.
+ * Return a list of checkboxes of the editor, more compact than a switch each.
+ *
+ * @param {[string, string][]} options Each option's value and text.
+ */
+function checkboxes(options) {
+  return {
+    select: {
+      multiple: true,
+      mode: "list",
+      options: options.map(([value, label]) => ({ value, label })),
+    },
+  };
+}
+
+/**
+ * Return the form of the editor: the door station, the way to talk, the video, how the card
+ * behaves and what it shows (lists of checkboxes: the keys' names, the screen's band of name
+ * and state, each key), the shortcuts, and how the keys are laid out (keys a row, or rows),
+ * side by side.
  *
  * @param {Hass} hass
  */
@@ -1153,11 +1180,6 @@ export function editorSchema(hass) {
       },
     },
     {
-      name: "mute_while_talking",
-      label: texts.editor_mute_while_talking,
-      selector: { boolean: {} },
-    },
-    {
       name: "video",
       label: texts.editor_video,
       selector: {
@@ -1167,15 +1189,17 @@ export function editorSchema(hass) {
         },
       },
     },
-    { name: "always_live", label: texts.editor_always_live, selector: { boolean: {} } },
+    {
+      name: "behaviour",
+      label: texts.editor_behaviour,
+      selector: checkboxes(BEHAVIOUR_OPTIONS.map((value) => [value, texts[`editor_${value}`]])),
+    },
     { name: "shortcuts", label: texts.editor_shortcuts, selector: { entity: { multiple: true } } },
-    { name: "show_name", label: texts.editor_show_name, selector: { boolean: {} } },
-    { name: "show_state", label: texts.editor_show_state, selector: { boolean: {} } },
-    { name: "show_answer", label: texts.editor_show_answer, selector: { boolean: {} } },
-    { name: "show_hang_up", label: texts.editor_show_hang_up, selector: { boolean: {} } },
-    { name: "show_monitor", label: texts.editor_show_monitor, selector: { boolean: {} } },
-    { name: "show_talk", label: texts.editor_show_talk, selector: { boolean: {} } },
-    { name: "show_ringer", label: texts.editor_show_ringer, selector: { boolean: {} } },
+    {
+      name: "show",
+      label: texts.editor_show,
+      selector: checkboxes(SHOW_OPTIONS.map((value) => [value, texts[`editor_${value}`]])),
+    },
     {
       name: "",
       type: "grid",
@@ -1376,6 +1400,7 @@ if (typeof customElements !== "undefined") {
     ha-card { overflow: hidden; }
     [hidden] { display: none !important; }
     .screen { position: relative; aspect-ratio: 16 / 9; background: #000; }
+    .screen.openable { cursor: pointer; }
     .media, .media > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .overlay { position: absolute; inset: 0 0 auto 0; display: flex; align-items: center;
       justify-content: space-between; gap: 8px; padding: 8px 12px; font-size: 14px; color: #fff;
@@ -2108,6 +2133,7 @@ if (typeof customElements !== "undefined") {
       };
       parts.overlay.append(parts.name, parts.state);
       screen.append(parts.media, parts.overlay, parts.warning);
+      screen.addEventListener("click", () => this.#openCamera());
       card.append(screen, parts.keys);
       root.replaceChildren(style, card);
       for (const name of /** @type {KeyName[]} */ ([
@@ -2131,6 +2157,22 @@ if (typeof customElements !== "undefined") {
       // The doors and the shortcuts, on the right of the same row
       parts.keys.append(parts.extra);
       return parts;
+    }
+
+    /**
+     * Open Home Assistant's dialog of the camera, with its player, from the door's
+     * picture; a live screen already plays the door.
+     */
+    #openCamera() {
+      const camera = this.#station?.camera;
+      if (!camera || this.#screen().live) return;
+      this.dispatchEvent(
+        new CustomEvent("hass-more-info", {
+          detail: { entityId: camera },
+          bubbles: true,
+          composed: true,
+        }),
+      );
     }
 
     /** The Talk key: held to talk, or pressed once to talk and once to stop. */
@@ -2270,6 +2312,8 @@ if (typeof customElements !== "undefined") {
     #renderScreen(hass, station, screen) {
       const { media } = /** @type {Parts} */ (this.#parts);
       const camera = station.camera ? hass.states[station.camera] : undefined;
+      // The picture opens the camera's dialog (#openCamera)
+      media.parentElement?.classList.toggle("openable", Boolean(camera) && !screen.live);
       if (!camera) {
         this.#stopScreen();
         media.replaceChildren();

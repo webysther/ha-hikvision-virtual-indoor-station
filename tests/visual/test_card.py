@@ -208,3 +208,51 @@ async def test_a_card_always_live(
             await stop.click()
             await page.get_by_role("button", name="Monitor", exact=True).wait_for()
             await page.get_by_text("Live", exact=True).wait_for(state="hidden")
+
+
+async def test_the_picture_opens_the_camera(
+    hass: HomeAssistant,
+    frontend_url: str,
+    browser: Browser,
+    hass_access_token: str,
+    entry: MockConfigEntry,
+    door: MagicMock,
+) -> None:
+    """A tap on the door's picture opens Home Assistant's dialog of the camera."""
+    await _set_up(hass, entry)
+
+    async with opened(
+        browser, frontend_url, "/lovelace/door", hass_access_token, PHONE
+    ) as page:
+        await page.get_by_role("button", name="Monitor", exact=True).wait_for()
+        await page.locator("hikvision-indoor-station-card .screen").click()
+        await (
+            page.locator("ha-more-info-dialog")
+            .get_by_text("Main stream")
+            .first.wait_for()
+        )
+
+
+async def test_a_live_picture_opens_nothing(
+    hass: HomeAssistant,
+    frontend_url: str,
+    browser: Browser,
+    hass_access_token: str,
+    entry: MockConfigEntry,
+    door: MagicMock,
+) -> None:
+    """A live screen already plays the door: a tap on it opens no dialog."""
+    await _set_up(hass, entry, {"card": {"always_live": True}})
+
+    with patch(f"{PACKAGE}.station.LiveHub", return_value=SilentHub()):
+        async with opened(
+            browser, frontend_url, "/lovelace/door", hass_access_token, PHONE
+        ) as page:
+            await page.get_by_role("button", name="Stop monitoring").wait_for()
+            await page.locator("hikvision-indoor-station-card .screen").click()
+            await page.wait_for_timeout(500)
+            assert (
+                not await page.locator("ha-more-info-dialog")
+                .get_by_text("Main stream")
+                .count()
+            )

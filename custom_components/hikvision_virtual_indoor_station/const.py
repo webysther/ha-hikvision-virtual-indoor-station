@@ -150,6 +150,7 @@ DEFAULT_CHART_DAYS: Final = 28
 CONF_CARD: Final = "card"
 CARD_TALK_MODES: Final = ("hold", "toggle")
 CARD_VIDEO: Final = ("webcodecs", "player", "sip")
+CARD_BEHAVIOUR: Final = ("mute_while_talking", "always_live")
 CARD_SHOW: Final = (
     "show_name",
     "show_state",

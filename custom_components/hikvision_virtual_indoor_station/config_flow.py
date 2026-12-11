@@ -37,11 +37,9 @@ from homeassistant.const import (
     CONF_USERNAME,
 )
 from homeassistant.core import callback
-from homeassistant.data_entry_flow import section
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
-    BooleanSelector,
     DeviceSelector,
     DeviceSelectorConfig,
     EntitySelector,
@@ -60,6 +58,7 @@ import probatio
 
 from .const import (
     CARD_AUTO,
+    CARD_BEHAVIOUR,
     CARD_COLUMNS,
     CARD_ROWS,
     CARD_SHOW,
@@ -139,8 +138,9 @@ EXTENSION_SCHEMA = probatio.Schema(
 )
 EXTENSION_SETTINGS_SCHEMA = probatio.Schema(EXTENSION_SETTINGS)
 
-# The section of the options about the charts
-CHARTS = "charts"
+# The steps of the options, each saved on its own: how the calls' sound and video are
+# read, the voicemail, the charts and the defaults of the cards
+OPTIONS_MENU = ["calls", "voicemail", "charts", CONF_CARD]
 
 
 def _numbers(numbers: range, translation_key: str) -> SelectSelector:
@@ -154,6 +154,18 @@ def _numbers(numbers: range, translation_key: str) -> SelectSelector:
     )
 
 
+def _checked(keys: tuple[str, ...], translation_key: str) -> SelectSelector:
+    """Return a list of checkboxes, one per key of the card's that is on or off."""
+    return SelectSelector(
+        SelectSelectorConfig(
+            options=list(keys),
+            multiple=True,
+            translation_key=translation_key,
+            mode=SelectSelectorMode.LIST,
+        )
+    )
+
+
 # What a card does unless told otherwise (the card's own defaults)
 CARD_DEFAULTS: dict[str, Any] = {
     "talk_mode": CARD_TALK_MODES[0],
@@ -161,6 +173,12 @@ CARD_DEFAULTS: dict[str, Any] = {
     "video": CARD_VIDEO[0],
     "always_live": False,
     **dict.fromkeys(CARD_SHOW, True),
+}
+# The fields of the form that check some of the card's keys, each a list of them: how
+# the card behaves, and what it shows (saved as the card's own keys, True or False)
+CARD_CHECKED: dict[str, tuple[str, ...]] = {
+    "behaviour": CARD_BEHAVIOUR,
+    "show": CARD_SHOW,
 }
 
 # The defaults of the door station's cards: the fields of the card's editor, but the
@@ -176,7 +194,6 @@ CARD_SCHEMA = probatio.Schema(
                 mode=SelectSelectorMode.LIST,
             )
         ),
-        probatio.Required("mute_while_talking", default=True): BooleanSelector(),
         probatio.Required("video", default=CARD_DEFAULTS["video"]): SelectSelector(
             SelectSelectorConfig(
                 options=list(CARD_VIDEO),
@@ -184,14 +201,13 @@ CARD_SCHEMA = probatio.Schema(
                 mode=SelectSelectorMode.DROPDOWN,
             )
         ),
-        probatio.Required("always_live", default=False): BooleanSelector(),
+        probatio.Required("behaviour", default=[]): _checked(
+            CARD_BEHAVIOUR, "card_behaviour"
+        ),
         probatio.Optional("shortcuts"): EntitySelector(
             EntitySelectorConfig(multiple=True)
         ),
-        **{
-            probatio.Required(show, default=True): BooleanSelector()
-            for show in CARD_SHOW
-        },
+        probatio.Required("show", default=[]): _checked(CARD_SHOW, "card_show"),
         probatio.Required("columns", default=CARD_AUTO): _numbers(
             CARD_COLUMNS, "columns"
         ),
@@ -200,7 +216,7 @@ CARD_SCHEMA = probatio.Schema(
 )
 
 # How the door station's calls are read: aiohikvision's choices, by their strings
-OPTIONS_SCHEMA = probatio.Schema(
+CALLS_SCHEMA = probatio.Schema(
     {
         probatio.Required(CONF_RTP_PARSER, default=DEFAULT_RTP_PARSER): SelectSelector(
             SelectSelectorConfig(
@@ -218,8 +234,14 @@ OPTIONS_SCHEMA = probatio.Schema(
                 mode=SelectSelectorMode.LIST,
             )
         ),
-        # Voicemail: off by default; after the delay, the greeting, then the message
-        probatio.Required(CONF_VOICEMAIL, default=False): BooleanSelector(),
+    }
+)
+
+# Voicemail: off by default; after the delay, the greeting, then the message
+VOICEMAIL_SCHEMA = probatio.Schema(
+    {
+        # A checkbox (a plain boolean), as the cards' lists
+        probatio.Required(CONF_VOICEMAIL, default=False): bool,
         probatio.Required(CONF_VOICEMAIL_DELAY, default=DEFAULT_DELAY): NumberSelector(
             NumberSelectorConfig(
                 min=MIN_DELAY,
@@ -235,38 +257,40 @@ OPTIONS_SCHEMA = probatio.Schema(
         probatio.Optional(CONF_VOICEMAIL_GREETING): TextSelector(
             TextSelectorConfig(multiline=True)
         ),
-        # The charts: saved with the other options, out of their section (flat).
-        # Required, without a default: the frontend fills a section from the suggested
-        # values of its fields only when the section itself has no default
-        probatio.Required(CHARTS): section(
-            probatio.Schema(
-                {
-                    probatio.Required(
-                        CONF_CHART_DAYS, default=str(DEFAULT_CHART_DAYS)
-                    ): SelectSelector(
-                        # Named in the texts: 1 week, 2 weeks, 1 month, 2 months…
-                        SelectSelectorConfig(
-                            options=[str(days) for days in CHART_DAYS],
-                            mode=SelectSelectorMode.DROPDOWN,
-                            translation_key=CONF_CHART_DAYS,
-                        )
-                    ),
-                    probatio.Required(
-                        CONF_MOTION_PERIOD, default=str(DEFAULT_MOTION_PERIOD)
-                    ): SelectSelector(
-                        SelectSelectorConfig(
-                            options=[
-                                SelectOptionDict(value=str(hours), label=f"{hours} h")
-                                for hours in MOTION_PERIODS
-                            ],
-                            mode=SelectSelectorMode.LIST,
-                        )
-                    ),
-                }
+    }
+)
+# The voicemail's options: those the form leaves out (no voice, no greeting) are unset
+VOICEMAIL_KEYS = (
+    CONF_VOICEMAIL,
+    CONF_VOICEMAIL_DELAY,
+    CONF_VOICEMAIL_TTS,
+    CONF_VOICEMAIL_GREETING,
+)
+
+# The charts: the days they cover and the motion's periods, saved as numbers
+CHARTS_SCHEMA = probatio.Schema(
+    {
+        probatio.Required(
+            CONF_CHART_DAYS, default=str(DEFAULT_CHART_DAYS)
+        ): SelectSelector(
+            # Named in the texts: 1 week, 2 weeks, 1 month, 2 months…
+            SelectSelectorConfig(
+                options=[str(days) for days in CHART_DAYS],
+                mode=SelectSelectorMode.DROPDOWN,
+                translation_key=CONF_CHART_DAYS,
             )
         ),
-        # The defaults of its cards: saved as one mapping, the cards get it
-        probatio.Required(CONF_CARD): section(CARD_SCHEMA),
+        probatio.Required(
+            CONF_MOTION_PERIOD, default=str(DEFAULT_MOTION_PERIOD)
+        ): SelectSelector(
+            SelectSelectorConfig(
+                options=[
+                    SelectOptionDict(value=str(hours), label=f"{hours} h")
+                    for hours in MOTION_PERIODS
+                ],
+                mode=SelectSelectorMode.LIST,
+            )
+        ),
     }
 )
 
@@ -434,12 +458,54 @@ class ExtensionSubentryFlow(ConfigSubentryFlow):
 
 
 class IndoorStationOptionsFlow(OptionsFlow):
-    """How a door station's calls are read, and its voicemail.
+    """The options of a door station: a menu of their steps, each saved on its own.
 
-    What reads their sound and their video; whether Home Assistant answers the rings
-    nobody answers. Saved options apply from the next call, without a reload: a call
-    goes on.
+    How its calls' sound and video are read, whether Home Assistant answers the rings
+    nobody answers, its charts, and the defaults of its cards: one goes to the step to
+    change, the others kept as they are. Saved options apply from the next call,
+    without a reload: a call goes on.
     """
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Show what can be changed."""
+        return self.async_show_menu(step_id="init", menu_options=OPTIONS_MENU)
+
+    def _saved(
+        self, options: Mapping[str, Any], replaced: tuple[str, ...] = ()
+    ) -> ConfigFlowResult:
+        """Save the options of a step with the others, these keys replaced by them."""
+        kept = {
+            key: value
+            for key, value in self.config_entry.options.items()
+            if key not in replaced
+        }
+        return self.async_create_entry(data={**kept, **options})
+
+    async def async_step_calls(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Choose what reads the calls' sound and video.
+
+        An implementation not installed is installed, or refused.
+        """
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if await async_install_choices(self.hass, call_choices(user_input)):
+                return self._saved(user_input)
+            errors["base"] = "aiortc_not_installed"
+        rtp_parser, video_source = call_choices(self.config_entry.options)
+        return self.async_show_form(
+            step_id="calls",
+            data_schema=self.add_suggested_values_to_schema(
+                CALLS_SCHEMA,
+                user_input
+                or {CONF_RTP_PARSER: rtp_parser, CONF_VIDEO_SOURCE: video_source},
+            ),
+            errors=errors,
+            last_step=True,
+        )
 
     def _ring_time(self) -> int | None:
         """Return how long the door station rings Home Assistant, once loaded."""
@@ -462,47 +528,29 @@ class IndoorStationOptionsFlow(OptionsFlow):
             errors[CONF_VOICEMAIL_DELAY] = "voicemail_delay_too_long"
         return errors
 
-    async def async_step_init(
+    async def async_step_voicemail(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Choose the implementations and the voicemail.
+        """Choose whether Home Assistant answers the rings nobody answers, and how.
 
-        An implementation not installed is installed, or refused; a voicemail that
-        would answer after the door gives up ringing is refused.
+        A voicemail that would answer after the door gives up ringing is refused.
         """
         errors: dict[str, str] = {}
         ring_time = self._ring_time()
         if user_input is not None:
             errors = self._voicemail_errors(VoicemailOptions.of(user_input), ring_time)
             if not errors:
-                if await async_install_choices(self.hass, call_choices(user_input)):
-                    return self.async_create_entry(data=_flat(user_input))
-                errors["base"] = "aiortc_not_installed"
-        rtp_parser, video_source = call_choices(self.config_entry.options)
+                # A voice or a greeting left empty is unset
+                return self._saved(user_input, replaced=VOICEMAIL_KEYS)
         voicemail = VoicemailOptions.of(self.config_entry.options)
         return self.async_show_form(
-            step_id="init",
+            step_id="voicemail",
             data_schema=self.add_suggested_values_to_schema(
-                OPTIONS_SCHEMA,
+                VOICEMAIL_SCHEMA,
                 user_input
                 or {
-                    CONF_RTP_PARSER: rtp_parser,
-                    CONF_VIDEO_SOURCE: video_source,
                     CONF_VOICEMAIL: voicemail.enabled,
                     CONF_VOICEMAIL_DELAY: voicemail.delay,
-                    CHARTS: {
-                        CONF_CHART_DAYS: str(
-                            self.config_entry.options.get(
-                                CONF_CHART_DAYS, DEFAULT_CHART_DAYS
-                            )
-                        ),
-                        CONF_MOTION_PERIOD: str(
-                            self.config_entry.options.get(
-                                CONF_MOTION_PERIOD, DEFAULT_MOTION_PERIOD
-                            )
-                        ),
-                    },
-                    CONF_CARD: card_form(self.config_entry.options.get(CONF_CARD, {})),
                     # Unset, the fields stay empty
                     **({CONF_VOICEMAIL_TTS: voicemail.tts} if voicemail.tts else {}),
                     **(
@@ -517,34 +565,60 @@ class IndoorStationOptionsFlow(OptionsFlow):
                 "ring_time": str(ring_time) if ring_time is not None else "?",
                 "margin": str(RING_MARGIN),
             },
+            last_step=True,
         )
 
+    async def async_step_charts(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Choose the days the charts cover and the motion's periods."""
+        if user_input is not None:
+            return self._saved({key: int(value) for key, value in user_input.items()})
+        options = self.config_entry.options
+        return self.async_show_form(
+            step_id="charts",
+            data_schema=self.add_suggested_values_to_schema(
+                CHARTS_SCHEMA,
+                {
+                    CONF_CHART_DAYS: str(
+                        options.get(CONF_CHART_DAYS, DEFAULT_CHART_DAYS)
+                    ),
+                    CONF_MOTION_PERIOD: str(
+                        options.get(CONF_MOTION_PERIOD, DEFAULT_MOTION_PERIOD)
+                    ),
+                },
+            ),
+            last_step=True,
+        )
 
-def _flat(user_input: Mapping[str, Any]) -> dict[str, Any]:
-    """Return the options as they are saved: the charts' out of their section.
-
-    The cards' defaults stay in theirs, as the cards get them.
-
-    The days of the charts and the hours of the motion's periods as numbers (the
-    section always has them: the frontend sends it, and its schema gives the defaults).
-    """
-    options = {key: value for key, value in user_input.items() if key != CHARTS}
-    options[CONF_CHART_DAYS] = int(user_input[CHARTS][CONF_CHART_DAYS])
-    options[CONF_MOTION_PERIOD] = int(user_input[CHARTS][CONF_MOTION_PERIOD])
-    options[CONF_CARD] = card_saved(user_input[CONF_CARD])
-    return options
+    async def async_step_card(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Choose the defaults of the door station's cards."""
+        if user_input is not None:
+            return self._saved({CONF_CARD: card_saved(user_input)})
+        return self.async_show_form(
+            step_id=CONF_CARD,
+            data_schema=self.add_suggested_values_to_schema(
+                CARD_SCHEMA, card_form(self.config_entry.options.get(CONF_CARD, {}))
+            ),
+            last_step=True,
+        )
 
 
 def card_saved(form: Mapping[str, Any]) -> dict[str, Any]:
     """Return the cards' defaults as the cards read them: as a card's configuration.
 
-    Columns and rows as numbers, and only when chosen; the shortcuts only when any.
+    Each checked key True and the others False; columns and rows as numbers, and only
+    when chosen; the shortcuts only when any.
     """
     card = {
         key: value
         for key, value in form.items()
-        if key not in ("columns", "rows", "shortcuts")
+        if key not in ("columns", "rows", "shortcuts", *CARD_CHECKED)
     }
+    for field, keys in CARD_CHECKED.items():
+        card.update({key: key in form[field] for key in keys})
     for key in ("columns", "rows"):
         if form[key] != CARD_AUTO:
             card[key] = int(form[key])
@@ -554,11 +628,16 @@ def card_saved(form: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def card_form(card: Mapping[str, Any]) -> dict[str, Any]:
-    """Return the cards' defaults as the form shows them: columns and rows as text.
+    """Return the cards' defaults as the form shows them.
 
-    Those never saved as a card does without them.
+    The keys that are on checked in their lists, and columns and rows as text; those
+    never saved as a card does without them.
     """
-    form = {**CARD_DEFAULTS, **card}
+    values = {**CARD_DEFAULTS, **card}
+    checked = [key for keys in CARD_CHECKED.values() for key in keys]
+    form = {key: value for key, value in values.items() if key not in checked}
+    for field, keys in CARD_CHECKED.items():
+        form[field] = [key for key in keys if values[key]]
     for key in ("columns", "rows"):
         form[key] = str(card[key]) if key in card else CARD_AUTO
     return form

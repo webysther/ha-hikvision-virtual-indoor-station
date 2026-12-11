@@ -87,16 +87,19 @@ custom_components/hikvision_virtual_indoor_station/
                    open a door), each naming its call
   config_flow.py   address and account; reauthentication; reconfiguration;
                    the phones (subentry extension: device_id, do_not_disturb,
-                   open_door); the options (rtp_parser, video_source:
-                   aiohikvision's strings), applied by sip.py to the door's
-                   SipPeerProfile from the next call, without a reload; the
-                   voicemail's (voicemail, voicemail_delay, voicemail_tts,
-                   voicemail_greeting), read at each ring; the charts' section
-                   (chart_days: the days they cover, 7 to 84; motion_period:
-                   the hours of the periods the motion's day is split into;
-                   saved flat), read at each drawing; the cards' section (card:
-                   the defaults of the door station's cards, the keys of a
-                   card's configuration but device_id, saved as a dict), sent
+                   open_door); the options, a menu of steps each saved on its
+                   own, the other options kept: calls (rtp_parser,
+                   video_source: aiohikvision's strings), applied by sip.py to
+                   the door's SipPeerProfile from the next call, without a
+                   reload; voicemail (voicemail, voicemail_delay,
+                   voicemail_tts, voicemail_greeting), read at each ring;
+                   charts (chart_days: the days they cover, 7 to 84;
+                   motion_period: the hours of the periods the motion's day is
+                   split into; saved as numbers), read at each drawing; card
+                   (the defaults of the door station's cards, the keys of a
+                   card's configuration but device_id, saved as a dict; the
+                   form checks the on/off keys in two lists, behaviour and
+                   show), sent
                    to the cards at once in the snapshot (`card`), which a
                    card's own configuration overrides
   coordinator.py   HealthCoordinator: asks the door station what its outputs

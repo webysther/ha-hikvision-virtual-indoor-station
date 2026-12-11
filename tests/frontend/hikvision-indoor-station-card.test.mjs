@@ -6,6 +6,7 @@ import {
   AUTO,
   CARD,
   HIDDEN_KEYS,
+  SHOW_OPTIONS,
   MAX_COLUMNS,
   MAX_ROWS,
   PANEL,
@@ -497,17 +498,10 @@ describe("the editor", () => {
     assert.deepEqual(editorData(config), {
       device_id: "device_front",
       talk_mode: "hold",
-      mute_while_talking: true,
       video: "webcodecs",
-      always_live: false,
+      behaviour: ["mute_while_talking"],
       shortcuts: ["light.porch", "scene.welcome"],
-      show_name: true,
-      show_state: true,
-      show_answer: true,
-      show_hang_up: true,
-      show_monitor: true,
-      show_talk: true,
-      show_ringer: true,
+      show: [...SHOW_OPTIONS],
       columns: AUTO,
       rows: AUTO,
     });
@@ -528,48 +522,58 @@ describe("the editor", () => {
       type: CARD,
       talk_mode: "toggle",
     });
-    // The names under the keys are shown unless turned off, as in Home Assistant's cards
-    assert.deepEqual(configFromEditor({ type: CARD }, { show_name: false }), {
+    // Each part is shown unless unchecked, as in Home Assistant's cards: the names under
+    // the keys, the band on the screen (the door station's name and the state of the call)
+    /** @param {string[]} hidden */
+    const shown = (...hidden) => SHOW_OPTIONS.filter((option) => !hidden.includes(option));
+    assert.deepEqual(configFromEditor({ type: CARD }, { show: shown("show_name") }), {
       type: CARD,
       show_name: false,
     });
-    assert.deepEqual(configFromEditor({ type: CARD }, { show_name: true }), { type: CARD });
-    assert.equal(editorData({ type: CARD, show_name: false }).show_name, false);
-    // So is the band on the screen (the door station's name and the state of the call)
-    assert.deepEqual(configFromEditor({ type: CARD }, { show_state: false }), {
+    assert.deepEqual(configFromEditor({ type: CARD }, { show: shown() }), { type: CARD });
+    assert.deepEqual(editorData({ type: CARD, show_name: false }).show, shown("show_name"));
+    assert.deepEqual(configFromEditor({ type: CARD }, { show: shown("show_state") }), {
       type: CARD,
       show_state: false,
     });
-    assert.deepEqual(configFromEditor({ type: CARD }, { show_state: true }), { type: CARD });
-    assert.equal(editorData({ type: CARD, show_state: false }).show_state, false);
-    // Talking mutes the door unless turned off
-    assert.deepEqual(configFromEditor({ type: CARD }, { mute_while_talking: false }), {
+    assert.deepEqual(editorData({ type: CARD, show_state: false }).show, shown("show_state"));
+    // Talking mutes the door unless unchecked; the card is live only on demand unless
+    // checked to be always live
+    assert.deepEqual(configFromEditor({ type: CARD }, { behaviour: [] }), {
       type: CARD,
       mute_while_talking: false,
     });
-    assert.deepEqual(configFromEditor({ type: CARD }, { mute_while_talking: true }), {
+    assert.deepEqual(configFromEditor({ type: CARD }, { behaviour: ["mute_while_talking"] }), {
       type: CARD,
     });
-    assert.equal(editorData({ type: CARD, mute_while_talking: false }).mute_while_talking, false);
-    // The card is live only on demand unless set to be always live
-    assert.deepEqual(configFromEditor({ type: CARD }, { always_live: true }), {
-      type: CARD,
-      always_live: true,
-    });
-    assert.deepEqual(configFromEditor({ type: CARD }, { always_live: false }), { type: CARD });
-    assert.equal(editorData({ type: CARD, always_live: true }).always_live, true);
-    assert.equal(editorData({ type: CARD }, { always_live: true }).always_live, true);
+    assert.deepEqual(
+      configFromEditor({ type: CARD }, { behaviour: ["mute_while_talking", "always_live"] }),
+      { type: CARD, always_live: true },
+    );
+    assert.deepEqual(editorData({ type: CARD, mute_while_talking: false }).behaviour, []);
+    assert.deepEqual(editorData({ type: CARD, always_live: true }).behaviour, [
+      "mute_while_talking",
+      "always_live",
+    ]);
+    assert.deepEqual(editorData({ type: CARD }, { always_live: true }).behaviour, [
+      "mute_while_talking",
+      "always_live",
+    ]);
     // The keys that can be hidden, and how many keys a row takes, chosen from a list
     assert.deepEqual(
       configFromEditor(
         { type: CARD },
-        { show_monitor: false, show_talk: false, show_ringer: false, columns: "4", rows: AUTO },
+        {
+          show: shown("show_monitor", "show_talk", "show_ringer"),
+          columns: "4",
+          rows: AUTO,
+        },
       ),
       { type: CARD, show_monitor: false, show_talk: false, show_ringer: false, columns: 4 },
     );
     // Answer, and Hang up (Reject while it rings), for a card that only opens and talks
     assert.deepEqual(
-      configFromEditor({ type: CARD }, { show_answer: false, show_hang_up: false }),
+      configFromEditor({ type: CARD }, { show: shown("show_answer", "show_hang_up") }),
       { type: CARD, show_answer: false, show_hang_up: false },
     );
     assert.deepEqual(HIDDEN_KEYS, {
@@ -614,7 +618,7 @@ describe("the editor", () => {
     // A card without a configuration of its own shows them
     const data = editorData({ type: CARD }, defaults);
     assert.equal(data.talk_mode, "toggle");
-    assert.equal(data.show_answer, false);
+    assert.equal(data.show.includes("show_answer"), false);
     assert.deepEqual(data.shortcuts, ["light.porch"]);
     assert.equal(data.columns, "4");
     // and keeps none of them when saved untouched
@@ -623,7 +627,13 @@ describe("the editor", () => {
     assert.deepEqual(
       configFromEditor(
         { type: CARD },
-        { ...data, talk_mode: "hold", show_answer: true, shortcuts: [], columns: AUTO },
+        {
+          ...data,
+          talk_mode: "hold",
+          show: [...SHOW_OPTIONS],
+          shortcuts: [],
+          columns: AUTO,
+        },
         defaults,
       ),
       {
@@ -684,22 +694,7 @@ describe("the editor", () => {
     const schema = editorSchema({ ...homeAssistant(["front"]), language: "pt-BR" });
     assert.deepEqual(
       schema.map((field) => field.name),
-      [
-        "device_id",
-        "talk_mode",
-        "mute_while_talking",
-        "video",
-        "always_live",
-        "shortcuts",
-        "show_name",
-        "show_state",
-        "show_answer",
-        "show_hang_up",
-        "show_monitor",
-        "show_talk",
-        "show_ringer",
-        "",
-      ],
+      ["device_id", "talk_mode", "video", "behaviour", "shortcuts", "show", ""],
     );
     // The layout of the keys, side by side: Automatic first, then the numbers
     const layout = schema.at(-1);
@@ -718,14 +713,32 @@ describe("the editor", () => {
     assert.equal(columns.at(-1), String(MAX_COLUMNS));
     assert.deepEqual(rows, [AUTO, "1", "2", "3", "4"]);
     assert.equal(layout.schema[0].selector.select.options[0].label, "Automático");
-    assert.equal(schema[4].label, "Sempre ao vivo (Monitorar ligado em repouso)");
-    assert.deepEqual(schema[4].selector, { boolean: {} });
-    assert.equal(schema[6].label, "Mostrar nome");
-    assert.equal(schema[7].label, "Mostrar estado");
-    assert.deepEqual(schema[7].selector, { boolean: {} });
-    assert.deepEqual(schema[6].selector, { boolean: {} });
-    assert.equal(schema[2].label, "Silenciar o porteiro enquanto você fala");
-    assert.deepEqual(schema[2].selector, { boolean: {} });
+    // How the card behaves and what it shows: lists of checkboxes, each option's text
+    assert.equal(schema[3].label, "Comportamento");
+    assert.deepEqual(schema[3].selector, {
+      select: {
+        multiple: true,
+        mode: "list",
+        options: [
+          { value: "mute_while_talking", label: "Silenciar o porteiro enquanto você fala" },
+          { value: "always_live", label: "Sempre ao vivo (Monitorar ligado em repouso)" },
+        ],
+      },
+    });
+    assert.equal(schema[5].label, "Mostrar");
+    assert.equal(schema[5].selector.select.multiple, true);
+    assert.deepEqual(
+      schema[5].selector.select.options.map((option) => [option.value, option.label]),
+      [
+        ["show_name", "Nome"],
+        ["show_state", "Estado"],
+        ["show_answer", "Tecla Atender"],
+        ["show_hang_up", "Tecla Desligar / Recusar"],
+        ["show_monitor", "Tecla Monitorar"],
+        ["show_talk", "Tecla Falar"],
+        ["show_ringer", "Tecla da campainha"],
+      ],
+    );
     assert.deepEqual(schema[0].selector.device.filter, {
       integration: "hikvision_virtual_indoor_station",
     });

@@ -768,56 +768,63 @@
     "options": {
         "step": {
             "init": {
-                "title": "Llamadas y contestador",
-                "description": "Qué lee el sonido y el vídeo de las llamadas de esta estación de puerta, y su contestador. Los valores predeterminados usan lo que trae Home Assistant; elegir aiortc lo instala. Un cambio se aplica desde la siguiente llamada: una llamada en curso continúa.",
+                "title": "Qué cambiar",
+                "menu_options": {
+                    "calls": "Sonido y vídeo de las llamadas",
+                    "voicemail": "Contestador",
+                    "charts": "Gráficos",
+                    "card": "Tarjetas"
+                }
+            },
+            "calls": {
+                "title": "Sonido y vídeo de las llamadas",
+                "description": "Qué lee el sonido y el vídeo de las llamadas de esta estación de puerta. Los valores predeterminados usan lo que trae Home Assistant; elegir aiortc lo instala. Un cambio se aplica desde la siguiente llamada: una llamada en curso continúa.",
                 "data": {
                     "rtp_parser": "Sonido de la llamada",
-                    "video_source": "Vídeo de la llamada",
+                    "video_source": "Vídeo de la llamada"
+                },
+                "data_description": {
+                    "rtp_parser": "Qué lee los paquetes del sonido de la puerta durante una llamada.",
+                    "video_source": "Qué recibe el vídeo de la puerta en una llamada, cuando una tarjeta lo pide al contestar (`video: sip`)."
+                }
+            },
+            "voicemail": {
+                "title": "Contestador",
+                "description": "Home Assistant contesta una llamada que nadie ha contestado, dice el saludo, emite un pitido y graba el mensaje del visitante (30 s como máximo) en Medios, donde se guarda 8 semanas. Grabar a los visitantes puede requerir su consentimiento donde vives: consulta el README.",
+                "data": {
                     "voicemail": "Contestador",
                     "voicemail_delay": "Contestar después de",
                     "voicemail_tts": "Voz del saludo",
                     "voicemail_greeting": "Saludo"
                 },
                 "data_description": {
-                    "rtp_parser": "Qué lee los paquetes del sonido de la puerta durante una llamada.",
-                    "video_source": "Qué recibe el vídeo de la puerta en una llamada, cuando una tarjeta lo pide al contestar (`video: sip`).",
-                    "voicemail": "Home Assistant contesta una llamada que nadie ha contestado, dice el saludo, emite un pitido y graba el mensaje del visitante (30 s como máximo) en Medios, donde se guarda 8 semanas. Grabar a los visitantes puede requerir su consentimiento donde vives: consulta el README.",
                     "voicemail_delay": "Segundos que suena la puerta antes de que Home Assistant conteste: menos que la duración del timbre SIP de la estación de puerta, tras la cual deja de llamar.",
                     "voicemail_tts": "La entidad de texto a voz que dice el saludo.",
                     "voicemail_greeting": "Lo que oye el visitante antes del pitido. Vacío: solo el pitido."
+                }
+            },
+            "charts": {
+                "title": "Gráficos",
+                "data": {
+                    "chart_days": "Período",
+                    "motion_period": "Periodos de movimiento"
                 },
-                "sections": {
-                    "charts": {
-                        "name": "Gráficos",
-                        "data": {
-                            "chart_days": "Período",
-                            "motion_period": "Periodos de movimiento"
-                        },
-                        "data_description": {
-                            "chart_days": "Los gráficos de las visitas y del movimiento muestran los días de este período, hoy el último.",
-                            "motion_period": "El gráfico de movimiento divide el día en periodos de estas horas, contadas desde medianoche, y cuenta el movimiento de cada uno."
-                        }
-                    },
-                    "card": {
-                        "name": "Tarjetas",
-                        "description": "Los valores predeterminados de las tarjetas de esta estación de puerta; los ajustes propios de una tarjeta prevalecen.",
-                        "data": {
-                            "talk_mode": "Tecla Hablar",
-                            "mute_while_talking": "Silenciar la puerta mientras hablas",
-                            "video": "Vídeo mientras suena y en llamada",
-                            "always_live": "Siempre en directo (Monitorizar activo en reposo)",
-                            "shortcuts": "Atajos (luces, escenas, otras puertas…)",
-                            "show_name": "Mostrar nombre",
-                            "show_state": "Mostrar estado",
-                            "show_answer": "Mostrar la tecla Contestar",
-                            "show_hang_up": "Mostrar la tecla Colgar / Rechazar",
-                            "show_monitor": "Mostrar la tecla Monitorizar",
-                            "show_talk": "Mostrar la tecla Hablar",
-                            "show_ringer": "Mostrar la tecla del timbre",
-                            "columns": "Columnas",
-                            "rows": "Filas"
-                        }
-                    }
+                "data_description": {
+                    "chart_days": "Los gráficos de las visitas y del movimiento muestran los días de este período, hoy el último.",
+                    "motion_period": "El gráfico de movimiento divide el día en periodos de estas horas, contadas desde medianoche, y cuenta el movimiento de cada uno."
+                }
+            },
+            "card": {
+                "title": "Tarjetas",
+                "description": "Los valores predeterminados de las tarjetas de esta estación de puerta; los ajustes propios de una tarjeta prevalecen.",
+                "data": {
+                    "talk_mode": "Tecla Hablar",
+                    "video": "Vídeo mientras suena y en llamada",
+                    "behaviour": "Comportamiento",
+                    "shortcuts": "Atajos (luces, escenas, otras puertas…)",
+                    "show": "Mostrar",
+                    "columns": "Columnas",
+                    "rows": "Filas"
                 }
             }
         },
@@ -885,6 +892,23 @@
                 "28": "1 mes",
                 "56": "2 meses",
                 "84": "1 trimestre"
+            }
+        },
+        "card_behaviour": {
+            "options": {
+                "mute_while_talking": "Silenciar la puerta mientras hablas",
+                "always_live": "Siempre en directo (Monitorizar activo en reposo)"
+            }
+        },
+        "card_show": {
+            "options": {
+                "show_name": "Nombre",
+                "show_state": "Estado",
+                "show_answer": "Tecla Contestar",
+                "show_hang_up": "Tecla Colgar / Rechazar",
+                "show_monitor": "Tecla Monitorizar",
+                "show_talk": "Tecla Hablar",
+                "show_ringer": "Tecla del timbre"
             }
         }
     }

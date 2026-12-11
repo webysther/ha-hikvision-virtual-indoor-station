@@ -768,56 +768,63 @@
     "options": {
         "step": {
             "init": {
-                "title": "Cuộc gọi và hộp thư thoại",
-                "description": "Thành phần đọc âm thanh và video trong cuộc gọi của trạm cửa này, và hộp thư thoại của nó. Mặc định dùng những gì có sẵn trong Home Assistant; chọn aiortc sẽ cài đặt nó. Thay đổi áp dụng từ cuộc gọi tiếp theo: cuộc gọi đang diễn ra vẫn tiếp tục.",
+                "title": "Thay đổi gì",
+                "menu_options": {
+                    "calls": "Âm thanh và video cuộc gọi",
+                    "voicemail": "Hộp thư thoại",
+                    "charts": "Biểu đồ",
+                    "card": "Thẻ"
+                }
+            },
+            "calls": {
+                "title": "Âm thanh và video cuộc gọi",
+                "description": "Thành phần đọc âm thanh và video trong cuộc gọi của trạm cửa này. Mặc định dùng những gì có sẵn trong Home Assistant; chọn aiortc sẽ cài đặt nó. Thay đổi áp dụng từ cuộc gọi tiếp theo: cuộc gọi đang diễn ra vẫn tiếp tục.",
                 "data": {
                     "rtp_parser": "Âm thanh cuộc gọi",
-                    "video_source": "Video cuộc gọi",
+                    "video_source": "Video cuộc gọi"
+                },
+                "data_description": {
+                    "rtp_parser": "Thành phần đọc các gói âm thanh của cửa trong cuộc gọi.",
+                    "video_source": "Thành phần nhận video của cửa trong cuộc gọi, khi một thẻ yêu cầu lúc trả lời (`video: sip`)."
+                }
+            },
+            "voicemail": {
+                "title": "Hộp thư thoại",
+                "description": "Home Assistant trả lời cuộc gọi không ai nghe máy, đọc lời chào, phát một tiếng bíp và ghi lại lời nhắn của khách (tối đa 30 s) vào Phương tiện, lưu 8 tuần. Ở nơi bạn sống, việc ghi âm khách có thể cần sự đồng ý của họ: xem README.",
+                "data": {
                     "voicemail": "Hộp thư thoại",
                     "voicemail_delay": "Trả lời sau",
                     "voicemail_tts": "Giọng đọc lời chào",
                     "voicemail_greeting": "Lời chào"
                 },
                 "data_description": {
-                    "rtp_parser": "Thành phần đọc các gói âm thanh của cửa trong cuộc gọi.",
-                    "video_source": "Thành phần nhận video của cửa trong cuộc gọi, khi một thẻ yêu cầu lúc trả lời (`video: sip`).",
-                    "voicemail": "Home Assistant trả lời cuộc gọi không ai nghe máy, đọc lời chào, phát một tiếng bíp và ghi lại lời nhắn của khách (tối đa 30 s) vào Phương tiện, lưu 8 tuần. Ở nơi bạn sống, việc ghi âm khách có thể cần sự đồng ý của họ: xem README.",
                     "voicemail_delay": "Số giây cửa đổ chuông trước khi Home Assistant trả lời: ít hơn thời lượng đổ chuông SIP của trạm cửa, sau đó trạm cửa sẽ bỏ cuộc.",
                     "voicemail_tts": "Thực thể chuyển văn bản thành giọng nói dùng để đọc lời chào.",
                     "voicemail_greeting": "Những gì khách nghe trước tiếng bíp. Để trống: chỉ có tiếng bíp."
+                }
+            },
+            "charts": {
+                "title": "Biểu đồ",
+                "data": {
+                    "chart_days": "Khoảng thời gian",
+                    "motion_period": "Khoảng thời gian chuyển động"
                 },
-                "sections": {
-                    "charts": {
-                        "name": "Biểu đồ",
-                        "data": {
-                            "chart_days": "Khoảng thời gian",
-                            "motion_period": "Khoảng thời gian chuyển động"
-                        },
-                        "data_description": {
-                            "chart_days": "Biểu đồ lượt ghé thăm và chuyển động hiển thị các ngày trong khoảng thời gian này, hôm nay là ngày cuối.",
-                            "motion_period": "Biểu đồ chuyển động chia ngày thành các khoảng bằng số giờ này, tính từ nửa đêm, và đếm chuyển động của từng khoảng."
-                        }
-                    },
-                    "card": {
-                        "name": "Thẻ",
-                        "description": "Giá trị mặc định cho các thẻ của trạm cửa này; cài đặt riêng của một thẻ được ưu tiên.",
-                        "data": {
-                            "talk_mode": "Phím Nói",
-                            "mute_while_talking": "Tắt tiếng cửa khi bạn nói",
-                            "video": "Video khi đổ chuông và trong cuộc gọi",
-                            "always_live": "Luôn trực tiếp (Giám sát bật khi rảnh)",
-                            "shortcuts": "Phím tắt (đèn, cảnh, cửa khác…)",
-                            "show_name": "Hiển thị tên",
-                            "show_state": "Hiển thị trạng thái",
-                            "show_answer": "Hiển thị phím Trả lời",
-                            "show_hang_up": "Hiển thị phím Gác máy / Từ chối",
-                            "show_monitor": "Hiển thị phím Giám sát",
-                            "show_talk": "Hiển thị phím Nói",
-                            "show_ringer": "Hiển thị phím chuông",
-                            "columns": "Cột",
-                            "rows": "Hàng"
-                        }
-                    }
+                "data_description": {
+                    "chart_days": "Biểu đồ lượt ghé thăm và chuyển động hiển thị các ngày trong khoảng thời gian này, hôm nay là ngày cuối.",
+                    "motion_period": "Biểu đồ chuyển động chia ngày thành các khoảng bằng số giờ này, tính từ nửa đêm, và đếm chuyển động của từng khoảng."
+                }
+            },
+            "card": {
+                "title": "Thẻ",
+                "description": "Giá trị mặc định cho các thẻ của trạm cửa này; cài đặt riêng của một thẻ được ưu tiên.",
+                "data": {
+                    "talk_mode": "Phím Nói",
+                    "video": "Video khi đổ chuông và trong cuộc gọi",
+                    "behaviour": "Hành vi",
+                    "shortcuts": "Phím tắt (đèn, cảnh, cửa khác…)",
+                    "show": "Hiển thị",
+                    "columns": "Cột",
+                    "rows": "Hàng"
                 }
             }
         },
@@ -885,6 +892,23 @@
                 "28": "1 tháng",
                 "56": "2 tháng",
                 "84": "1 quý"
+            }
+        },
+        "card_behaviour": {
+            "options": {
+                "mute_while_talking": "Tắt tiếng cửa khi bạn nói",
+                "always_live": "Luôn trực tiếp (Giám sát bật khi rảnh)"
+            }
+        },
+        "card_show": {
+            "options": {
+                "show_name": "Tên",
+                "show_state": "Trạng thái",
+                "show_answer": "Phím Trả lời",
+                "show_hang_up": "Phím Gác máy / Từ chối",
+                "show_monitor": "Phím Giám sát",
+                "show_talk": "Phím Nói",
+                "show_ringer": "Phím chuông"
             }
         }
     }

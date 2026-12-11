@@ -768,56 +768,63 @@
     "options": {
         "step": {
             "init": {
-                "title": "通话与留言",
-                "description": "选择由什么处理此门口机通话的声音和视频，以及它的留言功能。默认选项使用 Home Assistant 自带的组件；选择 aiortc 会安装它。更改从下一次通话起生效：进行中的通话不受影响。",
+                "title": "要更改的内容",
+                "menu_options": {
+                    "calls": "通话的声音和视频",
+                    "voicemail": "留言",
+                    "charts": "图表",
+                    "card": "卡片"
+                }
+            },
+            "calls": {
+                "title": "通话的声音和视频",
+                "description": "选择由什么处理此门口机通话的声音和视频。默认选项使用 Home Assistant 自带的组件；选择 aiortc 会安装它。更改从下一次通话起生效：进行中的通话不受影响。",
                 "data": {
                     "rtp_parser": "通话声音",
-                    "video_source": "通话视频",
+                    "video_source": "通话视频"
+                },
+                "data_description": {
+                    "rtp_parser": "通话期间由什么读取门口声音的数据包。",
+                    "video_source": "当卡片在接听时请求视频（`video: sip`）时，由什么接收通话中的门口视频。"
+                }
+            },
+            "voicemail": {
+                "title": "留言",
+                "description": "无人接听时，Home Assistant 会接听，播放问候语和提示音，然后将访客的留言（最长 30 秒）录制到媒体中，保留 8 周。在你所在的地区，录制访客可能需要征得其同意：详见 README。",
+                "data": {
                     "voicemail": "留言",
                     "voicemail_delay": "多久后接听",
                     "voicemail_tts": "问候语音",
                     "voicemail_greeting": "问候语"
                 },
                 "data_description": {
-                    "rtp_parser": "通话期间由什么读取门口声音的数据包。",
-                    "video_source": "当卡片在接听时请求视频（`video: sip`）时，由什么接收通话中的门口视频。",
-                    "voicemail": "无人接听时，Home Assistant 会接听，播放问候语和提示音，然后将访客的留言（最长 30 秒）录制到媒体中，保留 8 周。在你所在的地区，录制访客可能需要征得其同意：详见 README。",
                     "voicemail_delay": "门口机响铃多少秒后由 Home Assistant 接听：须小于门口机的 SIP 振铃时长，超过该时长它就会放弃呼叫。",
                     "voicemail_tts": "朗读问候语的文字转语音实体。",
                     "voicemail_greeting": "访客在提示音之前听到的内容。留空则只播放提示音。"
+                }
+            },
+            "charts": {
+                "title": "图表",
+                "data": {
+                    "chart_days": "时间范围",
+                    "motion_period": "移动时段"
                 },
-                "sections": {
-                    "charts": {
-                        "name": "图表",
-                        "data": {
-                            "chart_days": "时间范围",
-                            "motion_period": "移动时段"
-                        },
-                        "data_description": {
-                            "chart_days": "访客和移动图表显示此时间范围内的每一天，今天在最后。",
-                            "motion_period": "移动图表从午夜起将一天分成每段这么多小时的时段，并统计每段的移动次数。"
-                        }
-                    },
-                    "card": {
-                        "name": "卡片",
-                        "description": "此门口机卡片的默认设置；卡片自身的配置优先。",
-                        "data": {
-                            "talk_mode": "通话键",
-                            "mute_while_talking": "说话时将门口静音",
-                            "video": "响铃和通话时的视频",
-                            "always_live": "始终实时（空闲时开启监视）",
-                            "shortcuts": "快捷方式（灯光、场景、其他门…）",
-                            "show_name": "显示名称",
-                            "show_state": "显示状态",
-                            "show_answer": "显示“接听”键",
-                            "show_hang_up": "显示“挂断/拒接”键",
-                            "show_monitor": "显示“监视”键",
-                            "show_talk": "显示“通话”键",
-                            "show_ringer": "显示铃声键",
-                            "columns": "列",
-                            "rows": "行"
-                        }
-                    }
+                "data_description": {
+                    "chart_days": "访客和移动图表显示此时间范围内的每一天，今天在最后。",
+                    "motion_period": "移动图表从午夜起将一天分成每段这么多小时的时段，并统计每段的移动次数。"
+                }
+            },
+            "card": {
+                "title": "卡片",
+                "description": "此门口机卡片的默认设置；卡片自身的配置优先。",
+                "data": {
+                    "talk_mode": "通话键",
+                    "video": "响铃和通话时的视频",
+                    "behaviour": "行为",
+                    "shortcuts": "快捷方式（灯光、场景、其他门…）",
+                    "show": "显示",
+                    "columns": "列",
+                    "rows": "行"
                 }
             }
         },
@@ -885,6 +892,23 @@
                 "28": "1 个月",
                 "56": "2 个月",
                 "84": "1 个季度"
+            }
+        },
+        "card_behaviour": {
+            "options": {
+                "mute_while_talking": "说话时将门口静音",
+                "always_live": "始终实时（空闲时开启监视）"
+            }
+        },
+        "card_show": {
+            "options": {
+                "show_name": "名称",
+                "show_state": "状态",
+                "show_answer": "“接听”键",
+                "show_hang_up": "“挂断/拒接”键",
+                "show_monitor": "“监视”键",
+                "show_talk": "“通话”键",
+                "show_ringer": "铃声键"
             }
         }
     }

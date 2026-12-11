@@ -768,56 +768,63 @@
     "options": {
         "step": {
             "init": {
-                "title": "Samtal och röstbrevlåda",
-                "description": "Vad som läser ljudet och videon i den här dörrstationens samtal, och dess röstbrevlåda. Standardvalen använder det som följer med Home Assistant; väljer du aiortc installeras det. En ändring gäller från nästa samtal: ett pågående samtal fortsätter.",
+                "title": "Vad vill du ändra",
+                "menu_options": {
+                    "calls": "Ljud och video i samtal",
+                    "voicemail": "Röstbrevlåda",
+                    "charts": "Diagram",
+                    "card": "Kort"
+                }
+            },
+            "calls": {
+                "title": "Ljud och video i samtal",
+                "description": "Vad som läser ljudet och videon i den här dörrstationens samtal. Standardvalen använder det som följer med Home Assistant; väljer du aiortc installeras det. En ändring gäller från nästa samtal: ett pågående samtal fortsätter.",
                 "data": {
                     "rtp_parser": "Samtalsljud",
-                    "video_source": "Samtalsvideo",
+                    "video_source": "Samtalsvideo"
+                },
+                "data_description": {
+                    "rtp_parser": "Vad som läser paketen med dörrens ljud under ett samtal.",
+                    "video_source": "Vad som tar emot dörrens video i ett samtal, när ett kort ber om den vid svar (`video: sip`)."
+                }
+            },
+            "voicemail": {
+                "title": "Röstbrevlåda",
+                "description": "Home Assistant svarar när ingen har svarat, säger hälsningen, spelar en ton och spelar in besökarens meddelande (högst 30 s) i Media, där det sparas i 8 veckor. Att spela in besökare kan kräva deras samtycke där du bor: se README.",
+                "data": {
                     "voicemail": "Röstbrevlåda",
                     "voicemail_delay": "Svara efter",
                     "voicemail_tts": "Hälsningens röst",
                     "voicemail_greeting": "Hälsning"
                 },
                 "data_description": {
-                    "rtp_parser": "Vad som läser paketen med dörrens ljud under ett samtal.",
-                    "video_source": "Vad som tar emot dörrens video i ett samtal, när ett kort ber om den vid svar (`video: sip`).",
-                    "voicemail": "Home Assistant svarar när ingen har svarat, säger hälsningen, spelar en ton och spelar in besökarens meddelande (högst 30 s) i Media, där det sparas i 8 veckor. Att spela in besökare kan kräva deras samtycke där du bor: se README.",
                     "voicemail_delay": "Sekunder som dörren ringer innan Home Assistant svarar: kortare än dörrstationens SIP-ringtid, efter vilken den ger upp.",
                     "voicemail_tts": "Text-till-tal-entiteten som säger hälsningen.",
                     "voicemail_greeting": "Det besökaren hör före tonen. Tomt: bara tonen."
+                }
+            },
+            "charts": {
+                "title": "Diagram",
+                "data": {
+                    "chart_days": "Period",
+                    "motion_period": "Rörelseperioder"
                 },
-                "sections": {
-                    "charts": {
-                        "name": "Diagram",
-                        "data": {
-                            "chart_days": "Period",
-                            "motion_period": "Rörelseperioder"
-                        },
-                        "data_description": {
-                            "chart_days": "Diagrammen över besök och rörelse visar dagarna i den här perioden, i dag som den sista.",
-                            "motion_period": "Rörelsediagrammet delar dygnet i perioder på så många timmar, räknat från midnatt, och räknar rörelsen i varje."
-                        }
-                    },
-                    "card": {
-                        "name": "Kort",
-                        "description": "Standardvärden för den här dörrstationens kort; ett korts egna inställningar går före.",
-                        "data": {
-                            "talk_mode": "Knappen Prata",
-                            "mute_while_talking": "Tysta dörren medan du pratar",
-                            "video": "Video när det ringer och under samtal",
-                            "always_live": "Alltid live (Övervaka på i viloläge)",
-                            "shortcuts": "Genvägar (lampor, scener, andra dörrar…)",
-                            "show_name": "Visa namn",
-                            "show_state": "Visa tillstånd",
-                            "show_answer": "Visa knappen Svara",
-                            "show_hang_up": "Visa knappen Lägg på / Avvisa",
-                            "show_monitor": "Visa knappen Övervaka",
-                            "show_talk": "Visa knappen Prata",
-                            "show_ringer": "Visa ringsignalknappen",
-                            "columns": "Kolumner",
-                            "rows": "Rader"
-                        }
-                    }
+                "data_description": {
+                    "chart_days": "Diagrammen över besök och rörelse visar dagarna i den här perioden, i dag som den sista.",
+                    "motion_period": "Rörelsediagrammet delar dygnet i perioder på så många timmar, räknat från midnatt, och räknar rörelsen i varje."
+                }
+            },
+            "card": {
+                "title": "Kort",
+                "description": "Standardvärden för den här dörrstationens kort; ett korts egna inställningar går före.",
+                "data": {
+                    "talk_mode": "Knappen Prata",
+                    "video": "Video när det ringer och under samtal",
+                    "behaviour": "Beteende",
+                    "shortcuts": "Genvägar (lampor, scener, andra dörrar…)",
+                    "show": "Visa",
+                    "columns": "Kolumner",
+                    "rows": "Rader"
                 }
             }
         },
@@ -885,6 +892,23 @@
                 "28": "1 månad",
                 "56": "2 månader",
                 "84": "1 kvartal"
+            }
+        },
+        "card_behaviour": {
+            "options": {
+                "mute_while_talking": "Tysta dörren medan du pratar",
+                "always_live": "Alltid live (Övervaka på i viloläge)"
+            }
+        },
+        "card_show": {
+            "options": {
+                "show_name": "Namn",
+                "show_state": "Tillstånd",
+                "show_answer": "Knappen Svara",
+                "show_hang_up": "Knappen Lägg på / Avvisa",
+                "show_monitor": "Knappen Övervaka",
+                "show_talk": "Knappen Prata",
+                "show_ringer": "Ringsignalknappen"
             }
         }
     }

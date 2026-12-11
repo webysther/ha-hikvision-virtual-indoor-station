@@ -768,56 +768,63 @@
     "options": {
         "step": {
             "init": {
-                "title": "Chiamate e segreteria",
-                "description": "Cosa legge l'audio e il video delle chiamate di questo citofono, e la sua segreteria. Le scelte predefinite usano ciò che Home Assistant include; scegliere aiortc lo installa. Una modifica vale dalla prossima chiamata: una chiamata in corso continua.",
+                "title": "Cosa modificare",
+                "menu_options": {
+                    "calls": "Audio e video delle chiamate",
+                    "voicemail": "Segreteria",
+                    "charts": "Grafici",
+                    "card": "Schede"
+                }
+            },
+            "calls": {
+                "title": "Audio e video delle chiamate",
+                "description": "Cosa legge l'audio e il video delle chiamate di questo citofono. Le scelte predefinite usano ciò che Home Assistant include; scegliere aiortc lo installa. Una modifica vale dalla prossima chiamata: una chiamata in corso continua.",
                 "data": {
                     "rtp_parser": "Audio della chiamata",
-                    "video_source": "Video della chiamata",
+                    "video_source": "Video della chiamata"
+                },
+                "data_description": {
+                    "rtp_parser": "Cosa legge i pacchetti dell'audio della porta durante una chiamata.",
+                    "video_source": "Cosa riceve il video della porta in una chiamata, quando una scheda lo chiede rispondendo (`video: sip`)."
+                }
+            },
+            "voicemail": {
+                "title": "Segreteria",
+                "description": "Home Assistant risponde a una chiamata a cui nessuno ha risposto, dice il saluto, suona un tono e registra il messaggio del visitatore (30 s al massimo) in Media, conservato 8 settimane. Registrare i visitatori può richiedere il loro consenso dove vivi: vedi il README.",
+                "data": {
                     "voicemail": "Segreteria",
                     "voicemail_delay": "Rispondi dopo",
                     "voicemail_tts": "Voce del saluto",
                     "voicemail_greeting": "Saluto"
                 },
                 "data_description": {
-                    "rtp_parser": "Cosa legge i pacchetti dell'audio della porta durante una chiamata.",
-                    "video_source": "Cosa riceve il video della porta in una chiamata, quando una scheda lo chiede rispondendo (`video: sip`).",
-                    "voicemail": "Home Assistant risponde a una chiamata a cui nessuno ha risposto, dice il saluto, suona un tono e registra il messaggio del visitatore (30 s al massimo) in Media, conservato 8 settimane. Registrare i visitatori può richiedere il loro consenso dove vivi: vedi il README.",
                     "voicemail_delay": "Secondi in cui il citofono squilla prima che Home Assistant risponda: meno della sua durata dello squillo SIP, dopo la quale rinuncia.",
                     "voicemail_tts": "L'entità di sintesi vocale che dice il saluto.",
                     "voicemail_greeting": "Ciò che il visitatore sente prima del tono. Vuoto: solo il tono."
+                }
+            },
+            "charts": {
+                "title": "Grafici",
+                "data": {
+                    "chart_days": "Periodo",
+                    "motion_period": "Periodi di movimento"
                 },
-                "sections": {
-                    "charts": {
-                        "name": "Grafici",
-                        "data": {
-                            "chart_days": "Periodo",
-                            "motion_period": "Periodi di movimento"
-                        },
-                        "data_description": {
-                            "chart_days": "I grafici delle visite e del movimento mostrano i giorni di questo periodo, oggi per ultimo.",
-                            "motion_period": "Il grafico del movimento divide la giornata in periodi di queste ore, contate dalla mezzanotte, e conta il movimento di ciascuno."
-                        }
-                    },
-                    "card": {
-                        "name": "Schede",
-                        "description": "I valori predefiniti delle schede di questo citofono; le impostazioni proprie di una scheda prevalgono.",
-                        "data": {
-                            "talk_mode": "Tasto Parla",
-                            "mute_while_talking": "Silenzia il citofono mentre parli",
-                            "video": "Video durante lo squillo e la chiamata",
-                            "always_live": "Sempre dal vivo (Monitora attivo a riposo)",
-                            "shortcuts": "Scorciatoie (luci, scene, altre porte…)",
-                            "show_name": "Mostra il nome",
-                            "show_state": "Mostra lo stato",
-                            "show_answer": "Mostra il tasto Rispondi",
-                            "show_hang_up": "Mostra il tasto Riaggancia / Rifiuta",
-                            "show_monitor": "Mostra il tasto Monitora",
-                            "show_talk": "Mostra il tasto Parla",
-                            "show_ringer": "Mostra il tasto della suoneria",
-                            "columns": "Colonne",
-                            "rows": "Righe"
-                        }
-                    }
+                "data_description": {
+                    "chart_days": "I grafici delle visite e del movimento mostrano i giorni di questo periodo, oggi per ultimo.",
+                    "motion_period": "Il grafico del movimento divide la giornata in periodi di queste ore, contate dalla mezzanotte, e conta il movimento di ciascuno."
+                }
+            },
+            "card": {
+                "title": "Schede",
+                "description": "I valori predefiniti delle schede di questo citofono; le impostazioni proprie di una scheda prevalgono.",
+                "data": {
+                    "talk_mode": "Tasto Parla",
+                    "video": "Video durante lo squillo e la chiamata",
+                    "behaviour": "Comportamento",
+                    "shortcuts": "Scorciatoie (luci, scene, altre porte…)",
+                    "show": "Mostra",
+                    "columns": "Colonne",
+                    "rows": "Righe"
                 }
             }
         },
@@ -885,6 +892,23 @@
                 "28": "1 mese",
                 "56": "2 mesi",
                 "84": "1 trimestre"
+            }
+        },
+        "card_behaviour": {
+            "options": {
+                "mute_while_talking": "Silenzia il citofono mentre parli",
+                "always_live": "Sempre dal vivo (Monitora attivo a riposo)"
+            }
+        },
+        "card_show": {
+            "options": {
+                "show_name": "Nome",
+                "show_state": "Stato",
+                "show_answer": "Tasto Rispondi",
+                "show_hang_up": "Tasto Riaggancia / Rifiuta",
+                "show_monitor": "Tasto Monitora",
+                "show_talk": "Tasto Parla",
+                "show_ringer": "Tasto della suoneria"
             }
         }
     }

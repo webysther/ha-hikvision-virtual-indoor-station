@@ -768,56 +768,63 @@
     "options": {
         "step": {
             "init": {
-                "title": "Appels et répondeur",
-                "description": "Ce qui lit le son et la vidéo des appels de cette platine de rue, et son répondeur. Les choix par défaut utilisent ce que fournit Home Assistant ; choisir aiortc l'installe. Une modification s'applique dès l'appel suivant : un appel en cours continue.",
+                "title": "Que modifier",
+                "menu_options": {
+                    "calls": "Son et vidéo des appels",
+                    "voicemail": "Répondeur",
+                    "charts": "Graphiques",
+                    "card": "Cartes"
+                }
+            },
+            "calls": {
+                "title": "Son et vidéo des appels",
+                "description": "Ce qui lit le son et la vidéo des appels de cette platine de rue. Les choix par défaut utilisent ce que fournit Home Assistant ; choisir aiortc l'installe. Une modification s'applique dès l'appel suivant : un appel en cours continue.",
                 "data": {
                     "rtp_parser": "Son de l'appel",
-                    "video_source": "Vidéo de l'appel",
+                    "video_source": "Vidéo de l'appel"
+                },
+                "data_description": {
+                    "rtp_parser": "Ce qui lit les paquets du son de la porte pendant un appel.",
+                    "video_source": "Ce qui reçoit la vidéo de la porte pendant un appel, quand une carte la demande en répondant (`video: sip`)."
+                }
+            },
+            "voicemail": {
+                "title": "Répondeur",
+                "description": "Home Assistant répond à une sonnerie restée sans réponse, dit le message d'accueil, émet un bip et enregistre le message du visiteur (30 s au maximum) dans Médias, conservé 8 semaines. Enregistrer les visiteurs peut exiger leur consentement là où vous habitez : voir le README.",
+                "data": {
                     "voicemail": "Répondeur",
                     "voicemail_delay": "Répondre après",
                     "voicemail_tts": "Voix du message d'accueil",
                     "voicemail_greeting": "Message d'accueil"
                 },
                 "data_description": {
-                    "rtp_parser": "Ce qui lit les paquets du son de la porte pendant un appel.",
-                    "video_source": "Ce qui reçoit la vidéo de la porte pendant un appel, quand une carte la demande en répondant (`video: sip`).",
-                    "voicemail": "Home Assistant répond à une sonnerie restée sans réponse, dit le message d'accueil, émet un bip et enregistre le message du visiteur (30 s au maximum) dans Médias, conservé 8 semaines. Enregistrer les visiteurs peut exiger leur consentement là où vous habitez : voir le README.",
                     "voicemail_delay": "Secondes de sonnerie avant que Home Assistant réponde : moins que la durée de sonnerie SIP de la platine de rue, après laquelle elle abandonne.",
                     "voicemail_tts": "L'entité de synthèse vocale qui dit le message d'accueil.",
                     "voicemail_greeting": "Ce que le visiteur entend avant le bip. Vide : le bip seul."
+                }
+            },
+            "charts": {
+                "title": "Graphiques",
+                "data": {
+                    "chart_days": "Période",
+                    "motion_period": "Périodes de mouvement"
                 },
-                "sections": {
-                    "charts": {
-                        "name": "Graphiques",
-                        "data": {
-                            "chart_days": "Période",
-                            "motion_period": "Périodes de mouvement"
-                        },
-                        "data_description": {
-                            "chart_days": "Les graphiques des visites et des mouvements montrent les jours de cette période, aujourd'hui en dernier.",
-                            "motion_period": "Le graphique des mouvements découpe la journée en périodes de ce nombre d’heures, comptées depuis minuit, et compte les mouvements de chacune."
-                        }
-                    },
-                    "card": {
-                        "name": "Cartes",
-                        "description": "Les valeurs par défaut des cartes de cette platine de rue ; les réglages propres d'une carte priment.",
-                        "data": {
-                            "talk_mode": "Touche Parler",
-                            "mute_while_talking": "Couper le son de la porte pendant que vous parlez",
-                            "video": "Vidéo pendant la sonnerie et l'appel",
-                            "always_live": "Toujours en direct (Surveiller actif au repos)",
-                            "shortcuts": "Raccourcis (lumières, scènes, autres portes…)",
-                            "show_name": "Afficher le nom",
-                            "show_state": "Afficher l'état",
-                            "show_answer": "Afficher la touche Répondre",
-                            "show_hang_up": "Afficher la touche Raccrocher / Refuser",
-                            "show_monitor": "Afficher la touche Surveiller",
-                            "show_talk": "Afficher la touche Parler",
-                            "show_ringer": "Afficher la touche de la sonnerie",
-                            "columns": "Colonnes",
-                            "rows": "Lignes"
-                        }
-                    }
+                "data_description": {
+                    "chart_days": "Les graphiques des visites et des mouvements montrent les jours de cette période, aujourd'hui en dernier.",
+                    "motion_period": "Le graphique des mouvements découpe la journée en périodes de ce nombre d’heures, comptées depuis minuit, et compte les mouvements de chacune."
+                }
+            },
+            "card": {
+                "title": "Cartes",
+                "description": "Les valeurs par défaut des cartes de cette platine de rue ; les réglages propres d'une carte priment.",
+                "data": {
+                    "talk_mode": "Touche Parler",
+                    "video": "Vidéo pendant la sonnerie et l'appel",
+                    "behaviour": "Comportement",
+                    "shortcuts": "Raccourcis (lumières, scènes, autres portes…)",
+                    "show": "Afficher",
+                    "columns": "Colonnes",
+                    "rows": "Lignes"
                 }
             }
         },
@@ -885,6 +892,23 @@
                 "28": "1 mois",
                 "56": "2 mois",
                 "84": "1 trimestre"
+            }
+        },
+        "card_behaviour": {
+            "options": {
+                "mute_while_talking": "Couper le son de la porte pendant que vous parlez",
+                "always_live": "Toujours en direct (Surveiller actif au repos)"
+            }
+        },
+        "card_show": {
+            "options": {
+                "show_name": "Nom",
+                "show_state": "État",
+                "show_answer": "Touche Répondre",
+                "show_hang_up": "Touche Raccrocher / Refuser",
+                "show_monitor": "Touche Surveiller",
+                "show_talk": "Touche Parler",
+                "show_ringer": "Touche de la sonnerie"
             }
         }
     }

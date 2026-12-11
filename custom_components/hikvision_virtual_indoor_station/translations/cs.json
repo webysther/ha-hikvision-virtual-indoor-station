@@ -768,56 +768,63 @@
     "options": {
         "step": {
             "init": {
-                "title": "Hovory a hlasová schránka",
-                "description": "Co čte zvuk a video hovorů této dveřní stanice a její hlasová schránka. Výchozí nastavení používá to, co Home Assistant obsahuje; volba aiortc ho nainstaluje. Změna platí od dalšího hovoru: probíhající hovor pokračuje.",
+                "title": "Co změnit",
+                "menu_options": {
+                    "calls": "Zvuk a video hovorů",
+                    "voicemail": "Hlasová schránka",
+                    "charts": "Grafy",
+                    "card": "Karty"
+                }
+            },
+            "calls": {
+                "title": "Zvuk a video hovorů",
+                "description": "Co čte zvuk a video hovorů této dveřní stanice. Výchozí nastavení používá to, co Home Assistant obsahuje; volba aiortc ho nainstaluje. Změna platí od dalšího hovoru: probíhající hovor pokračuje.",
                 "data": {
                     "rtp_parser": "Zvuk hovoru",
-                    "video_source": "Video hovoru",
+                    "video_source": "Video hovoru"
+                },
+                "data_description": {
+                    "rtp_parser": "Co čte pakety zvuku od dveří během hovoru.",
+                    "video_source": "Co přijímá video od dveří během hovoru, když si ho karta při přijetí vyžádá (`video: sip`)."
+                }
+            },
+            "voicemail": {
+                "title": "Hlasová schránka",
+                "description": "Home Assistant přijme zvonění, které nikdo nepřijal, řekne pozdrav, přehraje tón a nahraje vzkaz návštěvníka (nejvýše 30 s) do Média, kde zůstane 8 týdnů. Nahrávání návštěvníků může podle místních předpisů vyžadovat jejich souhlas: viz README.",
+                "data": {
                     "voicemail": "Hlasová schránka",
                     "voicemail_delay": "Přijmout po",
                     "voicemail_tts": "Hlas pozdravu",
                     "voicemail_greeting": "Pozdrav"
                 },
                 "data_description": {
-                    "rtp_parser": "Co čte pakety zvuku od dveří během hovoru.",
-                    "video_source": "Co přijímá video od dveří během hovoru, když si ho karta při přijetí vyžádá (`video: sip`).",
-                    "voicemail": "Home Assistant přijme zvonění, které nikdo nepřijal, řekne pozdrav, přehraje tón a nahraje vzkaz návštěvníka (nejvýše 30 s) do Média, kde zůstane 8 týdnů. Nahrávání návštěvníků může podle místních předpisů vyžadovat jejich souhlas: viz README.",
                     "voicemail_delay": "Kolik sekund dveře zvoní, než Home Assistant přijme: méně než délka zvonění SIP dveřní stanice, po níž to vzdá.",
                     "voicemail_tts": "Entita převodu textu na řeč, která řekne pozdrav.",
                     "voicemail_greeting": "Co návštěvník uslyší před tónem. Prázdné: jen tón."
+                }
+            },
+            "charts": {
+                "title": "Grafy",
+                "data": {
+                    "chart_days": "Období",
+                    "motion_period": "Období pohybu"
                 },
-                "sections": {
-                    "charts": {
-                        "name": "Grafy",
-                        "data": {
-                            "chart_days": "Období",
-                            "motion_period": "Období pohybu"
-                        },
-                        "data_description": {
-                            "chart_days": "Grafy návštěv a pohybu ukazují dny tohoto období, dnešek jako poslední.",
-                            "motion_period": "Graf pohybu rozdělí den na období o tolika hodinách, počítáno od půlnoci, a u každého spočítá pohyb."
-                        }
-                    },
-                    "card": {
-                        "name": "Karty",
-                        "description": "Výchozí nastavení karet této dveřní stanice; vlastní nastavení karty má přednost.",
-                        "data": {
-                            "talk_mode": "Tlačítko Mluvit",
-                            "mute_while_talking": "Ztlumit dveře, když mluvíte",
-                            "video": "Video při zvonění a během hovoru",
-                            "always_live": "Vždy živě (Sledovat zapnuto v klidu)",
-                            "shortcuts": "Zkratky (světla, scény, další dveře…)",
-                            "show_name": "Zobrazit název",
-                            "show_state": "Zobrazit stav",
-                            "show_answer": "Zobrazit tlačítko Přijmout",
-                            "show_hang_up": "Zobrazit tlačítko Zavěsit / Odmítnout",
-                            "show_monitor": "Zobrazit tlačítko Sledovat",
-                            "show_talk": "Zobrazit tlačítko Mluvit",
-                            "show_ringer": "Zobrazit tlačítko vyzvánění",
-                            "columns": "Sloupce",
-                            "rows": "Řádky"
-                        }
-                    }
+                "data_description": {
+                    "chart_days": "Grafy návštěv a pohybu ukazují dny tohoto období, dnešek jako poslední.",
+                    "motion_period": "Graf pohybu rozdělí den na období o tolika hodinách, počítáno od půlnoci, a u každého spočítá pohyb."
+                }
+            },
+            "card": {
+                "title": "Karty",
+                "description": "Výchozí nastavení karet této dveřní stanice; vlastní nastavení karty má přednost.",
+                "data": {
+                    "talk_mode": "Tlačítko Mluvit",
+                    "video": "Video při zvonění a během hovoru",
+                    "behaviour": "Chování",
+                    "shortcuts": "Zkratky (světla, scény, další dveře…)",
+                    "show": "Zobrazit",
+                    "columns": "Sloupce",
+                    "rows": "Řádky"
                 }
             }
         },
@@ -885,6 +892,23 @@
                 "28": "1 měsíc",
                 "56": "2 měsíce",
                 "84": "1 čtvrtletí"
+            }
+        },
+        "card_behaviour": {
+            "options": {
+                "mute_while_talking": "Ztlumit dveře, když mluvíte",
+                "always_live": "Vždy živě (Sledovat zapnuto v klidu)"
+            }
+        },
+        "card_show": {
+            "options": {
+                "show_name": "Název",
+                "show_state": "Stav",
+                "show_answer": "Tlačítko Přijmout",
+                "show_hang_up": "Tlačítko Zavěsit / Odmítnout",
+                "show_monitor": "Tlačítko Sledovat",
+                "show_talk": "Tlačítko Mluvit",
+                "show_ringer": "Tlačítko vyzvánění"
             }
         }
     }

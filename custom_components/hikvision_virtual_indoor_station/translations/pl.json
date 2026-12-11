@@ -768,56 +768,63 @@
     "options": {
         "step": {
             "init": {
-                "title": "Połączenia i poczta głosowa",
-                "description": "Co odczytuje dźwięk i wideo połączeń tej stacji drzwiowej, oraz jej poczta głosowa. Ustawienia domyślne korzystają z tego, co zawiera Home Assistant; wybranie aiortc go instaluje. Zmiana obowiązuje od następnego połączenia: trwające połączenie biegnie dalej.",
+                "title": "Co zmienić",
+                "menu_options": {
+                    "calls": "Dźwięk i wideo połączeń",
+                    "voicemail": "Poczta głosowa",
+                    "charts": "Wykresy",
+                    "card": "Karty"
+                }
+            },
+            "calls": {
+                "title": "Dźwięk i wideo połączeń",
+                "description": "Co odczytuje dźwięk i wideo połączeń tej stacji drzwiowej. Ustawienia domyślne korzystają z tego, co zawiera Home Assistant; wybranie aiortc go instaluje. Zmiana obowiązuje od następnego połączenia: trwające połączenie biegnie dalej.",
                 "data": {
                     "rtp_parser": "Dźwięk połączenia",
-                    "video_source": "Wideo połączenia",
+                    "video_source": "Wideo połączenia"
+                },
+                "data_description": {
+                    "rtp_parser": "Co odczytuje pakiety dźwięku z drzwi podczas połączenia.",
+                    "video_source": "Co odbiera wideo z drzwi podczas połączenia, gdy karta poprosi o nie przy odbieraniu (`video: sip`)."
+                }
+            },
+            "voicemail": {
+                "title": "Poczta głosowa",
+                "description": "Home Assistant odbiera dzwonek, którego nikt nie odebrał, odtwarza powitanie i sygnał, po czym nagrywa wiadomość gościa (maksymalnie 30 s) w Media, gdzie jest przechowywana 8 tygodni. Nagrywanie gości może wymagać ich zgody w Twoim kraju: zobacz README.",
+                "data": {
                     "voicemail": "Poczta głosowa",
                     "voicemail_delay": "Odbierz po",
                     "voicemail_tts": "Głos powitania",
                     "voicemail_greeting": "Powitanie"
                 },
                 "data_description": {
-                    "rtp_parser": "Co odczytuje pakiety dźwięku z drzwi podczas połączenia.",
-                    "video_source": "Co odbiera wideo z drzwi podczas połączenia, gdy karta poprosi o nie przy odbieraniu (`video: sip`).",
-                    "voicemail": "Home Assistant odbiera dzwonek, którego nikt nie odebrał, odtwarza powitanie i sygnał, po czym nagrywa wiadomość gościa (maksymalnie 30 s) w Media, gdzie jest przechowywana 8 tygodni. Nagrywanie gości może wymagać ich zgody w Twoim kraju: zobacz README.",
                     "voicemail_delay": "Ile sekund dzwonią drzwi, zanim Home Assistant odbierze: mniej niż czas dzwonienia SIP stacji drzwiowej, po którym przestaje ona dzwonić.",
                     "voicemail_tts": "Encja zamiany tekstu na mowę (TTS), która wypowiada powitanie.",
                     "voicemail_greeting": "Co gość słyszy przed sygnałem. Puste: tylko sygnał."
+                }
+            },
+            "charts": {
+                "title": "Wykresy",
+                "data": {
+                    "chart_days": "Okres",
+                    "motion_period": "Okresy ruchu"
                 },
-                "sections": {
-                    "charts": {
-                        "name": "Wykresy",
-                        "data": {
-                            "chart_days": "Okres",
-                            "motion_period": "Okresy ruchu"
-                        },
-                        "data_description": {
-                            "chart_days": "Wykresy wizyt i ruchu pokazują dni tego okresu, dzisiejszy jako ostatni.",
-                            "motion_period": "Wykres ruchu dzieli dobę na okresy o tylu godzinach, liczone od północy, i zlicza ruch w każdym z nich."
-                        }
-                    },
-                    "card": {
-                        "name": "Karty",
-                        "description": "Domyślne ustawienia kart tej stacji bramowej; własne ustawienia karty mają pierwszeństwo.",
-                        "data": {
-                            "talk_mode": "Przycisk Mów",
-                            "mute_while_talking": "Wyciszaj drzwi, gdy mówisz",
-                            "video": "Wideo podczas dzwonienia i rozmowy",
-                            "always_live": "Zawsze na żywo (Podgląd włączony w spoczynku)",
-                            "shortcuts": "Skróty (światła, sceny, inne drzwi…)",
-                            "show_name": "Pokaż nazwę",
-                            "show_state": "Pokaż stan",
-                            "show_answer": "Pokaż przycisk Odbierz",
-                            "show_hang_up": "Pokaż przycisk Rozłącz / Odrzuć",
-                            "show_monitor": "Pokaż przycisk Podgląd",
-                            "show_talk": "Pokaż przycisk Mów",
-                            "show_ringer": "Pokaż przycisk dzwonka",
-                            "columns": "Kolumny",
-                            "rows": "Wiersze"
-                        }
-                    }
+                "data_description": {
+                    "chart_days": "Wykresy wizyt i ruchu pokazują dni tego okresu, dzisiejszy jako ostatni.",
+                    "motion_period": "Wykres ruchu dzieli dobę na okresy o tylu godzinach, liczone od północy, i zlicza ruch w każdym z nich."
+                }
+            },
+            "card": {
+                "title": "Karty",
+                "description": "Domyślne ustawienia kart tej stacji bramowej; własne ustawienia karty mają pierwszeństwo.",
+                "data": {
+                    "talk_mode": "Przycisk Mów",
+                    "video": "Wideo podczas dzwonienia i rozmowy",
+                    "behaviour": "Działanie",
+                    "shortcuts": "Skróty (światła, sceny, inne drzwi…)",
+                    "show": "Pokaż",
+                    "columns": "Kolumny",
+                    "rows": "Wiersze"
                 }
             }
         },
@@ -885,6 +892,23 @@
                 "28": "1 miesiąc",
                 "56": "2 miesiące",
                 "84": "1 kwartał"
+            }
+        },
+        "card_behaviour": {
+            "options": {
+                "mute_while_talking": "Wyciszaj drzwi, gdy mówisz",
+                "always_live": "Zawsze na żywo (Podgląd włączony w spoczynku)"
+            }
+        },
+        "card_show": {
+            "options": {
+                "show_name": "Nazwa",
+                "show_state": "Stan",
+                "show_answer": "Przycisk Odbierz",
+                "show_hang_up": "Przycisk Rozłącz / Odrzuć",
+                "show_monitor": "Przycisk Podgląd",
+                "show_talk": "Przycisk Mów",
+                "show_ringer": "Przycisk dzwonka"
             }
         }
     }

@@ -768,56 +768,63 @@
     "options": {
         "step": {
             "init": {
-                "title": "Chamadas e caixa postal",
-                "description": "O que lê o som e o vídeo das chamadas deste porteiro, e a sua caixa postal. O padrão usa o que vem com o Home Assistant; escolher o aiortc o instala. Uma mudança vale a partir da próxima chamada: uma chamada em andamento continua.",
+                "title": "O que alterar",
+                "menu_options": {
+                    "calls": "Som e vídeo das chamadas",
+                    "voicemail": "Caixa postal",
+                    "charts": "Gráficos",
+                    "card": "Cards"
+                }
+            },
+            "calls": {
+                "title": "Som e vídeo das chamadas",
+                "description": "O que lê o som e o vídeo das chamadas deste porteiro. O padrão usa o que vem com o Home Assistant; escolher o aiortc o instala. Uma mudança vale a partir da próxima chamada: uma chamada em andamento continua.",
                 "data": {
                     "rtp_parser": "Som da chamada",
-                    "video_source": "Vídeo da chamada",
+                    "video_source": "Vídeo da chamada"
+                },
+                "data_description": {
+                    "rtp_parser": "O que lê os pacotes do som da porta durante uma chamada.",
+                    "video_source": "O que recebe o vídeo da porta numa chamada, quando um card o pede ao atender (`video: sip`)."
+                }
+            },
+            "voicemail": {
+                "title": "Caixa postal",
+                "description": "O Home Assistant atende um toque que ninguém atendeu, diz a saudação, toca um bipe e grava o recado do visitante (30 s no máximo) em Mídia, guardado por 8 semanas. Gravar visitantes pode exigir o consentimento deles onde você mora: veja o README.",
+                "data": {
                     "voicemail": "Caixa postal",
                     "voicemail_delay": "Atender depois de",
                     "voicemail_tts": "Voz da saudação",
                     "voicemail_greeting": "Saudação"
                 },
                 "data_description": {
-                    "rtp_parser": "O que lê os pacotes do som da porta durante uma chamada.",
-                    "video_source": "O que recebe o vídeo da porta numa chamada, quando um card o pede ao atender (`video: sip`).",
-                    "voicemail": "O Home Assistant atende um toque que ninguém atendeu, diz a saudação, toca um bipe e grava o recado do visitante (30 s no máximo) em Mídia, guardado por 8 semanas. Gravar visitantes pode exigir o consentimento deles onde você mora: veja o README.",
                     "voicemail_delay": "Segundos que o porteiro toca antes de o Home Assistant atender: menos que a duração do toque SIP do porteiro, depois da qual ele desiste.",
                     "voicemail_tts": "A entidade de texto para fala que diz a saudação.",
                     "voicemail_greeting": "O que o visitante ouve antes do bipe. Vazio: só o bipe."
+                }
+            },
+            "charts": {
+                "title": "Gráficos",
+                "data": {
+                    "chart_days": "Período",
+                    "motion_period": "Períodos de movimento"
                 },
-                "sections": {
-                    "charts": {
-                        "name": "Gráficos",
-                        "data": {
-                            "chart_days": "Período",
-                            "motion_period": "Períodos de movimento"
-                        },
-                        "data_description": {
-                            "chart_days": "Os gráficos das visitas e do movimento mostram os dias deste período, o de hoje por último.",
-                            "motion_period": "O gráfico do movimento divide o dia em períodos destas horas, contadas a partir da meia-noite, e conta o movimento de cada um."
-                        }
-                    },
-                    "card": {
-                        "name": "Cards",
-                        "description": "Os padrões dos cards deste porteiro; a configuração própria de um card prevalece.",
-                        "data": {
-                            "talk_mode": "Tecla Falar",
-                            "mute_while_talking": "Silenciar o porteiro enquanto você fala",
-                            "video": "Vídeo tocando e na chamada",
-                            "always_live": "Sempre ao vivo (Monitorar ligado em repouso)",
-                            "shortcuts": "Atalhos (luzes, cenas, outras portas…)",
-                            "show_name": "Mostrar nome",
-                            "show_state": "Mostrar estado",
-                            "show_answer": "Mostrar a tecla Atender",
-                            "show_hang_up": "Mostrar a tecla Desligar / Recusar",
-                            "show_monitor": "Mostrar a tecla Monitorar",
-                            "show_talk": "Mostrar a tecla Falar",
-                            "show_ringer": "Mostrar a tecla da campainha",
-                            "columns": "Colunas",
-                            "rows": "Linhas"
-                        }
-                    }
+                "data_description": {
+                    "chart_days": "Os gráficos das visitas e do movimento mostram os dias deste período, o de hoje por último.",
+                    "motion_period": "O gráfico do movimento divide o dia em períodos destas horas, contadas a partir da meia-noite, e conta o movimento de cada um."
+                }
+            },
+            "card": {
+                "title": "Cards",
+                "description": "Os padrões dos cards deste porteiro; a configuração própria de um card prevalece.",
+                "data": {
+                    "talk_mode": "Tecla Falar",
+                    "video": "Vídeo tocando e na chamada",
+                    "behaviour": "Comportamento",
+                    "shortcuts": "Atalhos (luzes, cenas, outras portas…)",
+                    "show": "Mostrar",
+                    "columns": "Colunas",
+                    "rows": "Linhas"
                 }
             }
         },
@@ -885,6 +892,23 @@
                 "28": "1 mês",
                 "56": "2 meses",
                 "84": "1 trimestre"
+            }
+        },
+        "card_behaviour": {
+            "options": {
+                "mute_while_talking": "Silenciar o porteiro enquanto você fala",
+                "always_live": "Sempre ao vivo (Monitorar ligado em repouso)"
+            }
+        },
+        "card_show": {
+            "options": {
+                "show_name": "Nome",
+                "show_state": "Estado",
+                "show_answer": "Tecla Atender",
+                "show_hang_up": "Tecla Desligar / Recusar",
+                "show_monitor": "Tecla Monitorar",
+                "show_talk": "Tecla Falar",
+                "show_ringer": "Tecla da campainha"
             }
         }
     }

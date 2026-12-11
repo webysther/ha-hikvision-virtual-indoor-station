@@ -768,56 +768,63 @@
     "options": {
         "step": {
             "init": {
-                "title": "통화 및 음성 메시지",
-                "description": "이 도어 스테이션 통화의 소리와 영상을 무엇으로 받을지, 그리고 음성 메시지 설정입니다. 기본값은 Home Assistant에 포함된 것을 사용하며, aiortc를 선택하면 설치됩니다. 변경 사항은 다음 통화부터 적용되며, 진행 중인 통화는 그대로 계속됩니다.",
+                "title": "변경할 항목",
+                "menu_options": {
+                    "calls": "통화 소리와 영상",
+                    "voicemail": "음성 메시지",
+                    "charts": "차트",
+                    "card": "카드"
+                }
+            },
+            "calls": {
+                "title": "통화 소리와 영상",
+                "description": "이 도어 스테이션 통화의 소리와 영상을 무엇으로 받을지 설정합니다. 기본값은 Home Assistant에 포함된 것을 사용하며, aiortc를 선택하면 설치됩니다. 변경 사항은 다음 통화부터 적용되며, 진행 중인 통화는 그대로 계속됩니다.",
                 "data": {
                     "rtp_parser": "통화 소리",
-                    "video_source": "통화 영상",
+                    "video_source": "통화 영상"
+                },
+                "data_description": {
+                    "rtp_parser": "통화 중 현관 소리의 패킷을 읽는 방식.",
+                    "video_source": "카드가 응답할 때 영상을 요청하면(`video: sip`) 통화의 현관 영상을 받는 방식."
+                }
+            },
+            "voicemail": {
+                "title": "음성 메시지",
+                "description": "아무도 받지 않은 호출에 Home Assistant가 응답하여 인사말을 말하고, 신호음을 울린 뒤 방문자의 메시지(최대 30초)를 미디어에 녹음해 8주 동안 보관합니다. 거주 지역에 따라 방문자 녹음에 동의가 필요할 수 있습니다. README를 참조하세요.",
+                "data": {
                     "voicemail": "음성 메시지",
                     "voicemail_delay": "응답 대기 시간",
                     "voicemail_tts": "인사말 음성",
                     "voicemail_greeting": "인사말"
                 },
                 "data_description": {
-                    "rtp_parser": "통화 중 현관 소리의 패킷을 읽는 방식.",
-                    "video_source": "카드가 응답할 때 영상을 요청하면(`video: sip`) 통화의 현관 영상을 받는 방식.",
-                    "voicemail": "아무도 받지 않은 호출에 Home Assistant가 응답하여 인사말을 말하고, 신호음을 울린 뒤 방문자의 메시지(최대 30초)를 미디어에 녹음해 8주 동안 보관합니다. 거주 지역에 따라 방문자 녹음에 동의가 필요할 수 있습니다. README를 참조하세요.",
                     "voicemail_delay": "Home Assistant가 응답하기 전까지 문이 울리는 시간(초). 도어 스테이션의 SIP 호출 시간보다 짧아야 하며, 그 시간이 지나면 도어 스테이션이 호출을 포기합니다.",
                     "voicemail_tts": "인사말을 읽는 텍스트 음성 변환 엔티티.",
                     "voicemail_greeting": "방문자가 신호음 전에 듣는 내용. 비워 두면 신호음만 울립니다."
+                }
+            },
+            "charts": {
+                "title": "차트",
+                "data": {
+                    "chart_days": "기간",
+                    "motion_period": "동작 시간대"
                 },
-                "sections": {
-                    "charts": {
-                        "name": "차트",
-                        "data": {
-                            "chart_days": "기간",
-                            "motion_period": "동작 시간대"
-                        },
-                        "data_description": {
-                            "chart_days": "방문과 움직임 차트는 이 기간의 날들을 보여 주며, 오늘이 마지막입니다.",
-                            "motion_period": "동작 차트는 하루를 자정부터 이 시간 단위의 시간대로 나누고 각 시간대의 동작을 셉니다."
-                        }
-                    },
-                    "card": {
-                        "name": "카드",
-                        "description": "이 도어 스테이션 카드의 기본값입니다. 각 카드 자체 설정이 우선합니다.",
-                        "data": {
-                            "talk_mode": "말하기 키",
-                            "mute_while_talking": "말하는 동안 현관 소리 음소거",
-                            "video": "호출 중 및 통화 중 영상",
-                            "always_live": "항상 실시간 (대기 중 모니터 켜짐)",
-                            "shortcuts": "바로 가기(조명, 장면, 다른 문…)",
-                            "show_name": "이름 표시",
-                            "show_state": "상태 표시",
-                            "show_answer": "응답 키 표시",
-                            "show_hang_up": "끊기/거절 키 표시",
-                            "show_monitor": "모니터 키 표시",
-                            "show_talk": "말하기 키 표시",
-                            "show_ringer": "벨소리 키 표시",
-                            "columns": "열",
-                            "rows": "행"
-                        }
-                    }
+                "data_description": {
+                    "chart_days": "방문과 움직임 차트는 이 기간의 날들을 보여 주며, 오늘이 마지막입니다.",
+                    "motion_period": "동작 차트는 하루를 자정부터 이 시간 단위의 시간대로 나누고 각 시간대의 동작을 셉니다."
+                }
+            },
+            "card": {
+                "title": "카드",
+                "description": "이 도어 스테이션 카드의 기본값입니다. 각 카드 자체 설정이 우선합니다.",
+                "data": {
+                    "talk_mode": "말하기 키",
+                    "video": "호출 중 및 통화 중 영상",
+                    "behaviour": "동작",
+                    "shortcuts": "바로 가기(조명, 장면, 다른 문…)",
+                    "show": "표시",
+                    "columns": "열",
+                    "rows": "행"
                 }
             }
         },
@@ -885,6 +892,23 @@
                 "28": "1개월",
                 "56": "2개월",
                 "84": "1분기"
+            }
+        },
+        "card_behaviour": {
+            "options": {
+                "mute_while_talking": "말하는 동안 현관 소리 음소거",
+                "always_live": "항상 실시간 (대기 중 모니터 켜짐)"
+            }
+        },
+        "card_show": {
+            "options": {
+                "show_name": "이름",
+                "show_state": "상태",
+                "show_answer": "응답 키",
+                "show_hang_up": "끊기/거절 키",
+                "show_monitor": "모니터 키",
+                "show_talk": "말하기 키",
+                "show_ringer": "벨소리 키"
             }
         }
     }

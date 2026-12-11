@@ -15,6 +15,18 @@ are `YEAR.MONTH.PATCH`.
   over (or the page is opened again), and a tap again monitors with the sound. It
   does not keep the screen awake, and stops while the page is out of sight, as
   monitoring does.
+- A tap on the door's picture in the card opens Home Assistant's dialog of the
+  camera, with its player; a live screen opens nothing, as it already plays the door.
+
+### Changed
+
+- The door station's options open on a menu: **Call sound and video**,
+  **Voicemail**, **Charts** and **Cards**, each saved on its own, the others kept
+  as they are.
+- What a card shows and how it behaves are lists of checkboxes, in its editor and
+  in the options' **Cards**, rather than a switch each: **Behavior** (mute the door
+  while you talk, always live) and **Show** (name, state and each key). The
+  configuration is the same: `show_name: false` and the others stay as they are.
 
 ## [2026.12.7] - 2026-12-11
 

@@ -768,56 +768,63 @@
     "options": {
         "step": {
             "init": {
-                "title": "Hívások és hangposta",
-                "description": "Mi olvassa a kaputelefon hívásainak hangját és videóját, valamint a hangposta. Az alapértelmezések azt használják, ami a Home Assistantban megvan; az aiortc választása telepíti azt. A módosítás a következő hívástól érvényes: a folyamatban lévő hívás folytatódik.",
+                "title": "Mit módosít",
+                "menu_options": {
+                    "calls": "A hívások hangja és videója",
+                    "voicemail": "Hangposta",
+                    "charts": "Diagramok",
+                    "card": "Kártyák"
+                }
+            },
+            "calls": {
+                "title": "A hívások hangja és videója",
+                "description": "Mi olvassa a kaputelefon hívásainak hangját és videóját. Az alapértelmezések azt használják, ami a Home Assistantban megvan; az aiortc választása telepíti azt. A módosítás a következő hívástól érvényes: a folyamatban lévő hívás folytatódik.",
                 "data": {
                     "rtp_parser": "Hívás hangja",
-                    "video_source": "Hívás videója",
+                    "video_source": "Hívás videója"
+                },
+                "data_description": {
+                    "rtp_parser": "Mi olvassa az ajtó hangjának csomagjait hívás közben.",
+                    "video_source": "Mi fogadja az ajtó videóját hívás közben, ha egy kártya fogadáskor kéri (`video: sip`)."
+                }
+            },
+            "voicemail": {
+                "title": "Hangposta",
+                "description": "A Home Assistant fogadja a csengetést, amelyre senki sem válaszolt, elmondja az üdvözlést, lejátszik egy hangjelzést, és rögzíti a látogató üzenetét (legfeljebb 30 mp) a Média mappába, ahol 8 hétig megmarad. A látogatók rögzítéséhez a lakóhelyén szükség lehet a beleegyezésükre: lásd a README-t.",
+                "data": {
                     "voicemail": "Hangposta",
                     "voicemail_delay": "Fogadás ennyi idő után",
                     "voicemail_tts": "Az üdvözlés hangja",
                     "voicemail_greeting": "Üdvözlés"
                 },
                 "data_description": {
-                    "rtp_parser": "Mi olvassa az ajtó hangjának csomagjait hívás közben.",
-                    "video_source": "Mi fogadja az ajtó videóját hívás közben, ha egy kártya fogadáskor kéri (`video: sip`).",
-                    "voicemail": "A Home Assistant fogadja a csengetést, amelyre senki sem válaszolt, elmondja az üdvözlést, lejátszik egy hangjelzést, és rögzíti a látogató üzenetét (legfeljebb 30 mp) a Média mappába, ahol 8 hétig megmarad. A látogatók rögzítéséhez a lakóhelyén szükség lehet a beleegyezésükre: lásd a README-t.",
                     "voicemail_delay": "Hány másodpercig csenget az ajtó, mielőtt a Home Assistant fogadja: kevesebb, mint a kaputelefon SIP-csengetési ideje, amely után feladja.",
                     "voicemail_tts": "A szövegfelolvasó entitás, amely elmondja az üdvözlést.",
                     "voicemail_greeting": "Amit a látogató a hangjelzés előtt hall. Üresen: csak a hangjelzés."
+                }
+            },
+            "charts": {
+                "title": "Diagramok",
+                "data": {
+                    "chart_days": "Időszak",
+                    "motion_period": "Mozgási időszakok"
                 },
-                "sections": {
-                    "charts": {
-                        "name": "Diagramok",
-                        "data": {
-                            "chart_days": "Időszak",
-                            "motion_period": "Mozgási időszakok"
-                        },
-                        "data_description": {
-                            "chart_days": "A látogatások és a mozgás diagramjai ennek az időszaknak a napjait mutatják, a mai napot utolsóként.",
-                            "motion_period": "A mozgásdiagram a napot ennyi órás időszakokra osztja, éjféltől számolva, és mindegyikben megszámolja a mozgást."
-                        }
-                    },
-                    "card": {
-                        "name": "Kártyák",
-                        "description": "Ennek a kaputelefonnak a kártyáira vonatkozó alapértékek; egy kártya saját beállításai felülírják őket.",
-                        "data": {
-                            "talk_mode": "Beszéd gomb",
-                            "mute_while_talking": "Ajtó némítása, amíg beszél",
-                            "video": "Videó csengetéskor és hívás közben",
-                            "always_live": "Mindig élő (Figyelés bekapcsolva nyugalomban)",
-                            "shortcuts": "Gyorsgombok (lámpák, jelenetek, más ajtók…)",
-                            "show_name": "Név megjelenítése",
-                            "show_state": "Állapot megjelenítése",
-                            "show_answer": "A Fogadás gomb megjelenítése",
-                            "show_hang_up": "A Bontás / Elutasítás gomb megjelenítése",
-                            "show_monitor": "A Figyelés gomb megjelenítése",
-                            "show_talk": "A Beszéd gomb megjelenítése",
-                            "show_ringer": "A csengőhang gomb megjelenítése",
-                            "columns": "Oszlopok",
-                            "rows": "Sorok"
-                        }
-                    }
+                "data_description": {
+                    "chart_days": "A látogatások és a mozgás diagramjai ennek az időszaknak a napjait mutatják, a mai napot utolsóként.",
+                    "motion_period": "A mozgásdiagram a napot ennyi órás időszakokra osztja, éjféltől számolva, és mindegyikben megszámolja a mozgást."
+                }
+            },
+            "card": {
+                "title": "Kártyák",
+                "description": "Ennek a kaputelefonnak a kártyáira vonatkozó alapértékek; egy kártya saját beállításai felülírják őket.",
+                "data": {
+                    "talk_mode": "Beszéd gomb",
+                    "video": "Videó csengetéskor és hívás közben",
+                    "behaviour": "Működés",
+                    "shortcuts": "Gyorsgombok (lámpák, jelenetek, más ajtók…)",
+                    "show": "Megjelenítés",
+                    "columns": "Oszlopok",
+                    "rows": "Sorok"
                 }
             }
         },
@@ -885,6 +892,23 @@
                 "28": "1 hónap",
                 "56": "2 hónap",
                 "84": "1 negyedév"
+            }
+        },
+        "card_behaviour": {
+            "options": {
+                "mute_while_talking": "Ajtó némítása, amíg beszél",
+                "always_live": "Mindig élő (Figyelés bekapcsolva nyugalomban)"
+            }
+        },
+        "card_show": {
+            "options": {
+                "show_name": "Név",
+                "show_state": "Állapot",
+                "show_answer": "Fogadás gomb",
+                "show_hang_up": "Bontás / Elutasítás gomb",
+                "show_monitor": "Figyelés gomb",
+                "show_talk": "Beszéd gomb",
+                "show_ringer": "Csengőhang gomb"
             }
         }
     }

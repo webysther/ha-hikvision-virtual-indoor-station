@@ -187,10 +187,12 @@ avec **Reconfigurer**.
 
 ### Options
 
-**Configurer** sur l'entrée de la platine de rue choisit comment ses appels sont
-lus, et son [répondeur](#répondeur) (désactivé par défaut). Les choix par défaut
-utilisent ce que fournit Home Assistant ; une modification s'applique dès l'appel
-suivant, et un appel en cours continue.
+**Configurer** sur l'entrée de la platine de rue ouvre un menu de ses options,
+chacune enregistrée à part : **Son et vidéo des appels** (comment ses appels sont
+lus), son [**Répondeur**](#répondeur) (désactivé par défaut), ses **Graphiques**
+et les valeurs par défaut de ses **Cartes**. Les choix par défaut utilisent ce que
+fournit Home Assistant ; une modification s'applique dès l'appel suivant, et un
+appel en cours continue.
 
 | Option | Choix |
 | --- | --- |
@@ -405,7 +407,7 @@ actions:
 Quand personne ne répond, Home Assistant peut le faire : après un délai, il prend
 l'appel, dit un message d'accueil par une entité de synthèse vocale (TTS), émet
 un bip et enregistre ce que dit le visiteur, puis raccroche. Il est désactivé par
-défaut ; activez-le dans les options de la platine de rue (**Configurer**) :
+défaut ; activez-le dans les options de la platine de rue (**Configurer → Répondeur**) :
 
 | Option | Ce qu'elle fait |
 | --- | --- |

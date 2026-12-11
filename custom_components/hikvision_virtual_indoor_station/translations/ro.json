@@ -768,56 +768,63 @@
     "options": {
         "step": {
             "init": {
-                "title": "Apeluri și mesagerie vocală",
-                "description": "Ce citește sunetul și video-ul apelurilor acestui interfon, și mesageria lui vocală. Valorile implicite folosesc ce include Home Assistant; alegerea aiortc îl instalează. O modificare se aplică de la următorul apel: un apel în curs continuă.",
+                "title": "Ce modifici",
+                "menu_options": {
+                    "calls": "Sunetul și video-ul apelurilor",
+                    "voicemail": "Mesagerie vocală",
+                    "charts": "Grafice",
+                    "card": "Carduri"
+                }
+            },
+            "calls": {
+                "title": "Sunetul și video-ul apelurilor",
+                "description": "Ce citește sunetul și video-ul apelurilor acestui interfon. Valorile implicite folosesc ce include Home Assistant; alegerea aiortc îl instalează. O modificare se aplică de la următorul apel: un apel în curs continuă.",
                 "data": {
                     "rtp_parser": "Sunetul apelului",
-                    "video_source": "Video-ul apelului",
+                    "video_source": "Video-ul apelului"
+                },
+                "data_description": {
+                    "rtp_parser": "Ce citește pachetele sunetului de la ușă în timpul unui apel.",
+                    "video_source": "Ce primește video-ul de la ușă în timpul unui apel, când un card îl cere la răspuns (`video: sip`)."
+                }
+            },
+            "voicemail": {
+                "title": "Mesagerie vocală",
+                "description": "Home Assistant răspunde la o sonerie la care nu a răspuns nimeni, spune salutul, redă un ton și înregistrează mesajul vizitatorului (cel mult 30 s) în Media, păstrat 8 săptămâni. Înregistrarea vizitatorilor poate necesita acordul lor acolo unde locuiți: vedeți README.",
+                "data": {
                     "voicemail": "Mesagerie vocală",
                     "voicemail_delay": "Răspunde după",
                     "voicemail_tts": "Vocea salutului",
                     "voicemail_greeting": "Salut"
                 },
                 "data_description": {
-                    "rtp_parser": "Ce citește pachetele sunetului de la ușă în timpul unui apel.",
-                    "video_source": "Ce primește video-ul de la ușă în timpul unui apel, când un card îl cere la răspuns (`video: sip`).",
-                    "voicemail": "Home Assistant răspunde la o sonerie la care nu a răspuns nimeni, spune salutul, redă un ton și înregistrează mesajul vizitatorului (cel mult 30 s) în Media, păstrat 8 săptămâni. Înregistrarea vizitatorilor poate necesita acordul lor acolo unde locuiți: vedeți README.",
                     "voicemail_delay": "Câte secunde sună ușa înainte ca Home Assistant să răspundă: mai puțin decât durata de sunare SIP a interfonului, după care renunță.",
                     "voicemail_tts": "Entitatea text-în-vorbire care spune salutul.",
                     "voicemail_greeting": "Ce aude vizitatorul înainte de ton. Gol: doar tonul."
+                }
+            },
+            "charts": {
+                "title": "Grafice",
+                "data": {
+                    "chart_days": "Perioadă",
+                    "motion_period": "Perioade de mișcare"
                 },
-                "sections": {
-                    "charts": {
-                        "name": "Grafice",
-                        "data": {
-                            "chart_days": "Perioadă",
-                            "motion_period": "Perioade de mișcare"
-                        },
-                        "data_description": {
-                            "chart_days": "Graficele vizitelor și ale mișcării arată zilele acestei perioade, ziua de azi ultima.",
-                            "motion_period": "Graficul mișcării împarte ziua în perioade de atâtea ore, numărate de la miezul nopții, și numără mișcarea din fiecare."
-                        }
-                    },
-                    "card": {
-                        "name": "Carduri",
-                        "description": "Valorile implicite ale cardurilor acestei stații de ușă; setările proprii ale unui card au prioritate.",
-                        "data": {
-                            "talk_mode": "Tasta Vorbește",
-                            "mute_while_talking": "Opriți sunetul ușii cât vorbiți",
-                            "video": "Video când sună și în timpul apelului",
-                            "always_live": "Mereu live (Monitorizare pornită în repaus)",
-                            "shortcuts": "Scurtături (lumini, scene, alte uși…)",
-                            "show_name": "Afișează numele",
-                            "show_state": "Afișează starea",
-                            "show_answer": "Afișează tasta Răspunde",
-                            "show_hang_up": "Afișează tasta Închide / Respinge",
-                            "show_monitor": "Afișează tasta Monitorizare",
-                            "show_talk": "Afișează tasta Vorbește",
-                            "show_ringer": "Afișează tasta soneriei",
-                            "columns": "Coloane",
-                            "rows": "Rânduri"
-                        }
-                    }
+                "data_description": {
+                    "chart_days": "Graficele vizitelor și ale mișcării arată zilele acestei perioade, ziua de azi ultima.",
+                    "motion_period": "Graficul mișcării împarte ziua în perioade de atâtea ore, numărate de la miezul nopții, și numără mișcarea din fiecare."
+                }
+            },
+            "card": {
+                "title": "Carduri",
+                "description": "Valorile implicite ale cardurilor acestei stații de ușă; setările proprii ale unui card au prioritate.",
+                "data": {
+                    "talk_mode": "Tasta Vorbește",
+                    "video": "Video când sună și în timpul apelului",
+                    "behaviour": "Comportament",
+                    "shortcuts": "Scurtături (lumini, scene, alte uși…)",
+                    "show": "Afișează",
+                    "columns": "Coloane",
+                    "rows": "Rânduri"
                 }
             }
         },
@@ -885,6 +892,23 @@
                 "28": "1 lună",
                 "56": "2 luni",
                 "84": "1 trimestru"
+            }
+        },
+        "card_behaviour": {
+            "options": {
+                "mute_while_talking": "Opriți sunetul ușii cât vorbiți",
+                "always_live": "Mereu live (Monitorizare pornită în repaus)"
+            }
+        },
+        "card_show": {
+            "options": {
+                "show_name": "Nume",
+                "show_state": "Stare",
+                "show_answer": "Tasta Răspunde",
+                "show_hang_up": "Tasta Închide / Respinge",
+                "show_monitor": "Tasta Monitorizare",
+                "show_talk": "Tasta Vorbește",
+                "show_ringer": "Tasta soneriei"
             }
         }
     }

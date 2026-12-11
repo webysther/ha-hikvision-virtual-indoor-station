@@ -768,56 +768,63 @@
     "options": {
         "step": {
             "init": {
-                "title": "Puhelut ja vastaaja",
-                "description": "Mikä lukee tämän ovikameran puheluiden äänen ja videon, sekä sen vastaaja. Oletukset käyttävät sitä, mitä Home Assistantin mukana tulee; aiortc:n valitseminen asentaa sen. Muutos tulee voimaan seuraavasta puhelusta alkaen: käynnissä oleva puhelu jatkuu.",
+                "title": "Mitä muutetaan",
+                "menu_options": {
+                    "calls": "Puheluiden ääni ja video",
+                    "voicemail": "Vastaaja",
+                    "charts": "Kaaviot",
+                    "card": "Kortit"
+                }
+            },
+            "calls": {
+                "title": "Puheluiden ääni ja video",
+                "description": "Mikä lukee tämän ovikameran puheluiden äänen ja videon. Oletukset käyttävät sitä, mitä Home Assistantin mukana tulee; aiortc:n valitseminen asentaa sen. Muutos tulee voimaan seuraavasta puhelusta alkaen: käynnissä oleva puhelu jatkuu.",
                 "data": {
                     "rtp_parser": "Puhelun ääni",
-                    "video_source": "Puhelun video",
+                    "video_source": "Puhelun video"
+                },
+                "data_description": {
+                    "rtp_parser": "Mikä lukee oven äänen paketit puhelun aikana.",
+                    "video_source": "Mikä vastaanottaa oven videon puhelussa, kun kortti pyytää sitä vastatessaan (`video: sip`)."
+                }
+            },
+            "voicemail": {
+                "title": "Vastaaja",
+                "description": "Home Assistant vastaa soittoon, johon kukaan ei vastannut, sanoo tervehdyksen, soittaa merkkiäänen ja tallentaa vierailijan viestin (enintään 30 s) Mediaan, jossa sitä säilytetään 8 viikkoa. Vierailijoiden tallentaminen voi vaatia heidän suostumuksensa asuinpaikassasi: katso README.",
+                "data": {
                     "voicemail": "Vastaaja",
                     "voicemail_delay": "Vastausviive",
                     "voicemail_tts": "Tervehdyksen ääni",
                     "voicemail_greeting": "Tervehdys"
                 },
                 "data_description": {
-                    "rtp_parser": "Mikä lukee oven äänen paketit puhelun aikana.",
-                    "video_source": "Mikä vastaanottaa oven videon puhelussa, kun kortti pyytää sitä vastatessaan (`video: sip`).",
-                    "voicemail": "Home Assistant vastaa soittoon, johon kukaan ei vastannut, sanoo tervehdyksen, soittaa merkkiäänen ja tallentaa vierailijan viestin (enintään 30 s) Mediaan, jossa sitä säilytetään 8 viikkoa. Vierailijoiden tallentaminen voi vaatia heidän suostumuksensa asuinpaikassasi: katso README.",
                     "voicemail_delay": "Sekunnit, jotka ovi soi ennen kuin Home Assistant vastaa: vähemmän kuin ovikameran SIP-soiton kesto, jonka jälkeen se luovuttaa.",
                     "voicemail_tts": "Puhesynteesikohde, joka sanoo tervehdyksen.",
                     "voicemail_greeting": "Mitä vierailija kuulee ennen merkkiääntä. Tyhjä: vain merkkiääni."
+                }
+            },
+            "charts": {
+                "title": "Kaaviot",
+                "data": {
+                    "chart_days": "Ajanjakso",
+                    "motion_period": "Liikejaksot"
                 },
-                "sections": {
-                    "charts": {
-                        "name": "Kaaviot",
-                        "data": {
-                            "chart_days": "Ajanjakso",
-                            "motion_period": "Liikejaksot"
-                        },
-                        "data_description": {
-                            "chart_days": "Käyntien ja liikkeen kaaviot näyttävät tämän ajanjakson päivät, tämä päivä viimeisenä.",
-                            "motion_period": "Liikekaavio jakaa vuorokauden näin monen tunnin jaksoihin keskiyöstä laskien ja laskee kunkin jakson liikkeet."
-                        }
-                    },
-                    "card": {
-                        "name": "Kortit",
-                        "description": "Tämän oviaseman korttien oletukset; kortin omat asetukset ohittavat ne.",
-                        "data": {
-                            "talk_mode": "Puhu-painike",
-                            "mute_while_talking": "Mykistä ovi puhuessasi",
-                            "video": "Video soiton ja puhelun aikana",
-                            "always_live": "Aina suorana (Valvo päällä levossa)",
-                            "shortcuts": "Pikavalinnat (valot, tilanteet, muut ovet…)",
-                            "show_name": "Näytä nimi",
-                            "show_state": "Näytä tila",
-                            "show_answer": "Näytä Vastaa-painike",
-                            "show_hang_up": "Näytä Lopeta puhelu / Hylkää -painike",
-                            "show_monitor": "Näytä Valvo-painike",
-                            "show_talk": "Näytä Puhu-painike",
-                            "show_ringer": "Näytä soittoäänen painike",
-                            "columns": "Sarakkeet",
-                            "rows": "Rivit"
-                        }
-                    }
+                "data_description": {
+                    "chart_days": "Käyntien ja liikkeen kaaviot näyttävät tämän ajanjakson päivät, tämä päivä viimeisenä.",
+                    "motion_period": "Liikekaavio jakaa vuorokauden näin monen tunnin jaksoihin keskiyöstä laskien ja laskee kunkin jakson liikkeet."
+                }
+            },
+            "card": {
+                "title": "Kortit",
+                "description": "Tämän oviaseman korttien oletukset; kortin omat asetukset ohittavat ne.",
+                "data": {
+                    "talk_mode": "Puhu-painike",
+                    "video": "Video soiton ja puhelun aikana",
+                    "behaviour": "Toiminta",
+                    "shortcuts": "Pikavalinnat (valot, tilanteet, muut ovet…)",
+                    "show": "Näytä",
+                    "columns": "Sarakkeet",
+                    "rows": "Rivit"
                 }
             }
         },
@@ -885,6 +892,23 @@
                 "28": "1 kuukausi",
                 "56": "2 kuukautta",
                 "84": "1 vuosineljännes"
+            }
+        },
+        "card_behaviour": {
+            "options": {
+                "mute_while_talking": "Mykistä ovi puhuessasi",
+                "always_live": "Aina suorana (Valvo päällä levossa)"
+            }
+        },
+        "card_show": {
+            "options": {
+                "show_name": "Nimi",
+                "show_state": "Tila",
+                "show_answer": "Vastaa-painike",
+                "show_hang_up": "Lopeta puhelu / Hylkää -painike",
+                "show_monitor": "Valvo-painike",
+                "show_talk": "Puhu-painike",
+                "show_ringer": "Soittoäänen painike"
             }
         }
     }

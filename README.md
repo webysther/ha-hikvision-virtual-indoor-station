@@ -173,10 +173,11 @@ with **Reconfigure**.
 
 ### Options
 
-**Configure** on the door station's entry chooses how its calls are read, and
-its [voicemail](#voicemail) (off by default). The
-defaults use what Home Assistant ships; a change applies from the next call,
-and a call in progress goes on.
+**Configure** on the door station's entry opens a menu of its options, each
+saved on its own: **Call sound and video** (how its calls are read), its
+[**Voicemail**](#voicemail) (off by default), its **Charts** and the defaults of
+its **Cards**. The defaults use what Home Assistant ships; a change applies from
+the next call, and a call in progress goes on.
 
 | Option | Choices |
 | --- | --- |
@@ -376,7 +377,7 @@ actions:
 When nobody answers, Home Assistant can: after a delay it answers the ring, says
 a greeting through a text-to-speech (TTS) entity, plays a tone and records what
 the visitor says, then hangs up. It is off by default; turn it on in the door
-station's options (**Configure**):
+station's options (**Configure → Voicemail**):
 
 | Option | What it does |
 | --- | --- |

@@ -768,56 +768,63 @@
     "options": {
         "step": {
             "init": {
-                "title": "Anrufe und Anrufbeantworter",
-                "description": "Was Ton und Video der Anrufe dieser Türstation liest, und ihr Anrufbeantworter. Die Standardeinstellungen nutzen, was Home Assistant mitbringt; die Wahl von aiortc installiert es. Eine Änderung gilt ab dem nächsten Anruf: Ein laufender Anruf geht weiter.",
+                "title": "Was ändern",
+                "menu_options": {
+                    "calls": "Ton und Video der Anrufe",
+                    "voicemail": "Anrufbeantworter",
+                    "charts": "Diagramme",
+                    "card": "Karten"
+                }
+            },
+            "calls": {
+                "title": "Ton und Video der Anrufe",
+                "description": "Was Ton und Video der Anrufe dieser Türstation liest. Die Standardeinstellungen nutzen, was Home Assistant mitbringt; die Wahl von aiortc installiert es. Eine Änderung gilt ab dem nächsten Anruf: Ein laufender Anruf geht weiter.",
                 "data": {
                     "rtp_parser": "Ton des Anrufs",
-                    "video_source": "Video des Anrufs",
+                    "video_source": "Video des Anrufs"
+                },
+                "data_description": {
+                    "rtp_parser": "Was die Pakete des Türtons während eines Anrufs liest.",
+                    "video_source": "Was das Video der Tür während eines Anrufs empfängt, wenn eine Karte es beim Annehmen anfordert (`video: sip`)."
+                }
+            },
+            "voicemail": {
+                "title": "Anrufbeantworter",
+                "description": "Home Assistant nimmt ein Klingeln an, das niemand angenommen hat, spricht die Ansage, spielt einen Ton und nimmt die Nachricht des Besuchers auf (höchstens 30 s), in Medien, 8 Wochen aufbewahrt. Wo du wohnst, kann das Aufnehmen von Besuchern deren Einwilligung erfordern: siehe README.",
+                "data": {
                     "voicemail": "Anrufbeantworter",
                     "voicemail_delay": "Annehmen nach",
                     "voicemail_tts": "Stimme der Ansage",
                     "voicemail_greeting": "Ansage"
                 },
                 "data_description": {
-                    "rtp_parser": "Was die Pakete des Türtons während eines Anrufs liest.",
-                    "video_source": "Was das Video der Tür während eines Anrufs empfängt, wenn eine Karte es beim Annehmen anfordert (`video: sip`).",
-                    "voicemail": "Home Assistant nimmt ein Klingeln an, das niemand angenommen hat, spricht die Ansage, spielt einen Ton und nimmt die Nachricht des Besuchers auf (höchstens 30 s), in Medien, 8 Wochen aufbewahrt. Wo du wohnst, kann das Aufnehmen von Besuchern deren Einwilligung erfordern: siehe README.",
                     "voicemail_delay": "Sekunden, die die Tür klingelt, bevor Home Assistant annimmt: weniger als die SIP-Klingeldauer der Türstation, nach der sie aufgibt.",
                     "voicemail_tts": "Die Text-zu-Sprache-Entität, die die Ansage spricht.",
                     "voicemail_greeting": "Was der Besucher vor dem Ton hört. Leer: nur der Ton."
+                }
+            },
+            "charts": {
+                "title": "Diagramme",
+                "data": {
+                    "chart_days": "Zeitraum",
+                    "motion_period": "Bewegungszeiträume"
                 },
-                "sections": {
-                    "charts": {
-                        "name": "Diagramme",
-                        "data": {
-                            "chart_days": "Zeitraum",
-                            "motion_period": "Bewegungszeiträume"
-                        },
-                        "data_description": {
-                            "chart_days": "Die Diagramme der Besuche und der Bewegung zeigen die Tage dieses Zeitraums, heute als letzten.",
-                            "motion_period": "Das Bewegungsdiagramm teilt den Tag in Zeiträume mit so vielen Stunden, ab Mitternacht gezählt, und zählt die Bewegung in jedem."
-                        }
-                    },
-                    "card": {
-                        "name": "Karten",
-                        "description": "Die Voreinstellungen der Karten dieser Türstation; die eigenen Einstellungen einer Karte haben Vorrang.",
-                        "data": {
-                            "talk_mode": "Taste „Sprechen“",
-                            "mute_while_talking": "Tür stummschalten, während du sprichst",
-                            "video": "Video beim Klingeln und während des Anrufs",
-                            "always_live": "Immer live („Überwachen“ im Ruhezustand an)",
-                            "shortcuts": "Verknüpfungen (Licht, Szenen, andere Türen…)",
-                            "show_name": "Name anzeigen",
-                            "show_state": "Zustand anzeigen",
-                            "show_answer": "Taste „Annehmen“ anzeigen",
-                            "show_hang_up": "Taste „Auflegen / Ablehnen“ anzeigen",
-                            "show_monitor": "Taste „Überwachen“ anzeigen",
-                            "show_talk": "Taste „Sprechen“ anzeigen",
-                            "show_ringer": "Klingeltaste anzeigen",
-                            "columns": "Spalten",
-                            "rows": "Zeilen"
-                        }
-                    }
+                "data_description": {
+                    "chart_days": "Die Diagramme der Besuche und der Bewegung zeigen die Tage dieses Zeitraums, heute als letzten.",
+                    "motion_period": "Das Bewegungsdiagramm teilt den Tag in Zeiträume mit so vielen Stunden, ab Mitternacht gezählt, und zählt die Bewegung in jedem."
+                }
+            },
+            "card": {
+                "title": "Karten",
+                "description": "Die Voreinstellungen der Karten dieser Türstation; die eigenen Einstellungen einer Karte haben Vorrang.",
+                "data": {
+                    "talk_mode": "Taste „Sprechen“",
+                    "video": "Video beim Klingeln und während des Anrufs",
+                    "behaviour": "Verhalten",
+                    "shortcuts": "Verknüpfungen (Licht, Szenen, andere Türen…)",
+                    "show": "Anzeigen",
+                    "columns": "Spalten",
+                    "rows": "Zeilen"
                 }
             }
         },
@@ -885,6 +892,23 @@
                 "28": "1 Monat",
                 "56": "2 Monate",
                 "84": "1 Quartal"
+            }
+        },
+        "card_behaviour": {
+            "options": {
+                "mute_while_talking": "Tür stummschalten, während du sprichst",
+                "always_live": "Immer live („Überwachen“ im Ruhezustand an)"
+            }
+        },
+        "card_show": {
+            "options": {
+                "show_name": "Name",
+                "show_state": "Zustand",
+                "show_answer": "Taste „Annehmen“",
+                "show_hang_up": "Taste „Auflegen / Ablehnen“",
+                "show_monitor": "Taste „Überwachen“",
+                "show_talk": "Taste „Sprechen“",
+                "show_ringer": "Klingeltaste"
             }
         }
     }

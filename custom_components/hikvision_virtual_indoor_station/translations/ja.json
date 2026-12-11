@@ -768,56 +768,63 @@
     "options": {
         "step": {
             "init": {
-                "title": "通話と留守録",
-                "description": "このドアステーションの通話の音声と映像を何で受け取るか、そして留守録の設定です。デフォルトは Home Assistant に含まれているものを使います。aiortc を選ぶとインストールされます。変更は次の通話から反映され、通話中の通話はそのまま続きます。",
+                "title": "変更する項目",
+                "menu_options": {
+                    "calls": "通話の音声と映像",
+                    "voicemail": "留守録",
+                    "charts": "グラフ",
+                    "card": "カード"
+                }
+            },
+            "calls": {
+                "title": "通話の音声と映像",
+                "description": "このドアステーションの通話の音声と映像を何で受け取るかの設定です。デフォルトは Home Assistant に含まれているものを使います。aiortc を選ぶとインストールされます。変更は次の通話から反映され、通話中の通話はそのまま続きます。",
                 "data": {
                     "rtp_parser": "通話の音声",
-                    "video_source": "通話の映像",
+                    "video_source": "通話の映像"
+                },
+                "data_description": {
+                    "rtp_parser": "通話中に玄関の音声パケットを読み取るもの。",
+                    "video_source": "カードが応答時に映像を求めたとき（`video: sip`）、通話の玄関映像を受け取るもの。"
+                }
+            },
+            "voicemail": {
+                "title": "留守録",
+                "description": "誰も応答しなかった呼び出しに Home Assistant が応答し、あいさつを流してトーンを鳴らし、来訪者の伝言（最大 30 秒）をメディアに録音して 8 週間保存します。お住まいの地域では、来訪者の録音に本人の同意が必要な場合があります。README を参照してください。",
+                "data": {
                     "voicemail": "留守録",
                     "voicemail_delay": "応答までの時間",
                     "voicemail_tts": "あいさつの音声",
                     "voicemail_greeting": "あいさつ"
                 },
                 "data_description": {
-                    "rtp_parser": "通話中に玄関の音声パケットを読み取るもの。",
-                    "video_source": "カードが応答時に映像を求めたとき（`video: sip`）、通話の玄関映像を受け取るもの。",
-                    "voicemail": "誰も応答しなかった呼び出しに Home Assistant が応答し、あいさつを流してトーンを鳴らし、来訪者の伝言（最大 30 秒）をメディアに録音して 8 週間保存します。お住まいの地域では、来訪者の録音に本人の同意が必要な場合があります。README を参照してください。",
                     "voicemail_delay": "Home Assistant が応答するまでにドアが鳴る秒数。ドアステーションの SIP 呼び出し時間より短くしてください。それを過ぎるとドアステーションは呼び出しをやめます。",
                     "voicemail_tts": "あいさつを読み上げる音声合成エンティティ。",
                     "voicemail_greeting": "トーンの前に来訪者が聞く内容。空欄にするとトーンのみです。"
+                }
+            },
+            "charts": {
+                "title": "グラフ",
+                "data": {
+                    "chart_days": "期間",
+                    "motion_period": "動きの時間帯"
                 },
-                "sections": {
-                    "charts": {
-                        "name": "グラフ",
-                        "data": {
-                            "chart_days": "期間",
-                            "motion_period": "動きの時間帯"
-                        },
-                        "data_description": {
-                            "chart_days": "訪問と動きのグラフは、この期間の日を表示します（今日が最後）。",
-                            "motion_period": "動きのグラフは、1日を午前0時から数えてこの時間数ごとの時間帯に分け、それぞれの動きを数えます。"
-                        }
-                    },
-                    "card": {
-                        "name": "カード",
-                        "description": "このドアステーションのカードの既定値。各カード自身の設定が優先されます。",
-                        "data": {
-                            "talk_mode": "「話す」キー",
-                            "mute_while_talking": "話している間は玄関の音をミュート",
-                            "video": "呼び出し中と通話中の映像",
-                            "always_live": "常にライブ（待機中はモニターをオン）",
-                            "shortcuts": "ショートカット（照明、シーン、他のドア…）",
-                            "show_name": "名前を表示",
-                            "show_state": "状態を表示",
-                            "show_answer": "応答キーを表示",
-                            "show_hang_up": "終話/拒否キーを表示",
-                            "show_monitor": "モニターキーを表示",
-                            "show_talk": "「話す」キーを表示",
-                            "show_ringer": "着信音キーを表示",
-                            "columns": "列",
-                            "rows": "行"
-                        }
-                    }
+                "data_description": {
+                    "chart_days": "訪問と動きのグラフは、この期間の日を表示します（今日が最後）。",
+                    "motion_period": "動きのグラフは、1日を午前0時から数えてこの時間数ごとの時間帯に分け、それぞれの動きを数えます。"
+                }
+            },
+            "card": {
+                "title": "カード",
+                "description": "このドアステーションのカードの既定値。各カード自身の設定が優先されます。",
+                "data": {
+                    "talk_mode": "「話す」キー",
+                    "video": "呼び出し中と通話中の映像",
+                    "behaviour": "動作",
+                    "shortcuts": "ショートカット（照明、シーン、他のドア…）",
+                    "show": "表示",
+                    "columns": "列",
+                    "rows": "行"
                 }
             }
         },
@@ -885,6 +892,23 @@
                 "28": "1か月",
                 "56": "2か月",
                 "84": "四半期"
+            }
+        },
+        "card_behaviour": {
+            "options": {
+                "mute_while_talking": "話している間は玄関の音をミュート",
+                "always_live": "常にライブ（待機中はモニターをオン）"
+            }
+        },
+        "card_show": {
+            "options": {
+                "show_name": "名前",
+                "show_state": "状態",
+                "show_answer": "応答キー",
+                "show_hang_up": "終話/拒否キー",
+                "show_monitor": "モニターキー",
+                "show_talk": "「話す」キー",
+                "show_ringer": "着信音キー"
             }
         }
     }

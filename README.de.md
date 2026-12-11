@@ -187,10 +187,12 @@ dir. Adresse, Konto und Passwort lassen sich später mit **Neu konfigurieren**
 
 ### Optionen
 
-**Konfigurieren** am Eintrag der Türstation wählt, wie ihre Anrufe gelesen
-werden, und ihren [Anrufbeantworter](#anrufbeantworter) (standardmäßig aus). Die
-Standardwerte nutzen, was Home Assistant mitbringt; eine Änderung gilt ab dem
-nächsten Anruf, und ein laufender Anruf geht weiter.
+**Konfigurieren** am Eintrag der Türstation öffnet ein Menü ihrer Optionen, jede
+für sich gespeichert: **Ton und Video der Anrufe** (wie ihre Anrufe gelesen
+werden), ihren [**Anrufbeantworter**](#anrufbeantworter) (standardmäßig aus), ihre
+**Diagramme** und die Standards ihrer **Karten**. Die Standardwerte nutzen, was
+Home Assistant mitbringt; eine Änderung gilt ab dem nächsten Anruf, und ein
+laufender Anruf geht weiter.
 
 | Option | Auswahl |
 | --- | --- |
@@ -410,7 +412,7 @@ Wenn niemand annimmt, kann Home Assistant es tun: Nach einer Verzögerung nimmt
 es den Anruf an, spricht eine Ansage über eine Text-zu-Sprache-Entität (TTS),
 spielt einen Ton und nimmt auf, was der Besucher sagt, dann legt es auf. Er ist
 standardmäßig aus; schalte ihn in den Optionen der Türstation ein
-(**Konfigurieren**):
+(**Konfigurieren → Anrufbeantworter**):
 
 | Option | Was sie tut |
 | --- | --- |

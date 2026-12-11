@@ -768,56 +768,63 @@
     "options": {
         "step": {
             "init": {
-                "title": "Samtaler og talepost",
-                "description": "Hva som leser lyden og videoen i samtalene til denne dørstasjonen, og taleposten. Standardvalgene bruker det som følger med Home Assistant; velger du aiortc, installeres det. En endring gjelder fra neste samtale: en pågående samtale fortsetter.",
+                "title": "Hva vil du endre",
+                "menu_options": {
+                    "calls": "Lyd og video i samtaler",
+                    "voicemail": "Talepost",
+                    "charts": "Diagrammer",
+                    "card": "Kort"
+                }
+            },
+            "calls": {
+                "title": "Lyd og video i samtaler",
+                "description": "Hva som leser lyden og videoen i samtalene til denne dørstasjonen. Standardvalgene bruker det som følger med Home Assistant; velger du aiortc, installeres det. En endring gjelder fra neste samtale: en pågående samtale fortsetter.",
                 "data": {
                     "rtp_parser": "Samtalelyd",
-                    "video_source": "Samtalevideo",
+                    "video_source": "Samtalevideo"
+                },
+                "data_description": {
+                    "rtp_parser": "Hva som leser pakkene med lyden fra døren under en samtale.",
+                    "video_source": "Hva som tar imot videoen fra døren i en samtale, når et kort ber om den ved svar (`video: sip`)."
+                }
+            },
+            "voicemail": {
+                "title": "Talepost",
+                "description": "Home Assistant svarer når ingen har svart, sier hilsenen, spiller en tone og tar opp den besøkendes melding (høyst 30 s) i Media, der den lagres i 8 uker. Opptak av besøkende kan kreve samtykke der du bor: se README.",
+                "data": {
                     "voicemail": "Talepost",
                     "voicemail_delay": "Svar etter",
                     "voicemail_tts": "Stemme for hilsenen",
                     "voicemail_greeting": "Hilsen"
                 },
                 "data_description": {
-                    "rtp_parser": "Hva som leser pakkene med lyden fra døren under en samtale.",
-                    "video_source": "Hva som tar imot videoen fra døren i en samtale, når et kort ber om den ved svar (`video: sip`).",
-                    "voicemail": "Home Assistant svarer når ingen har svart, sier hilsenen, spiller en tone og tar opp den besøkendes melding (høyst 30 s) i Media, der den lagres i 8 uker. Opptak av besøkende kan kreve samtykke der du bor: se README.",
                     "voicemail_delay": "Sekunder døren ringer før Home Assistant svarer: kortere enn dørstasjonens SIP-ringetid, som er hvor lenge den ringer før den gir opp.",
                     "voicemail_tts": "Tekst-til-tale-entiteten som sier hilsenen.",
                     "voicemail_greeting": "Det den besøkende hører før tonen. Tom: bare tonen."
+                }
+            },
+            "charts": {
+                "title": "Diagrammer",
+                "data": {
+                    "chart_days": "Periode",
+                    "motion_period": "Bevegelsesperioder"
                 },
-                "sections": {
-                    "charts": {
-                        "name": "Diagrammer",
-                        "data": {
-                            "chart_days": "Periode",
-                            "motion_period": "Bevegelsesperioder"
-                        },
-                        "data_description": {
-                            "chart_days": "Diagrammene over besøk og bevegelse viser dagene i denne perioden, i dag som den siste.",
-                            "motion_period": "Bevegelsesdiagrammet deler døgnet i perioder på så mange timer, regnet fra midnatt, og teller bevegelsen i hver."
-                        }
-                    },
-                    "card": {
-                        "name": "Kort",
-                        "description": "Standardinnstillingene for denne dørstasjonens kort; et korts egne innstillinger går foran.",
-                        "data": {
-                            "talk_mode": "Snakk-knappen",
-                            "mute_while_talking": "Demp døren mens du snakker",
-                            "video": "Video når det ringer og under samtaler",
-                            "always_live": "Alltid direkte (Overvåk på i hvile)",
-                            "shortcuts": "Snarveier (lys, scener, andre dører…)",
-                            "show_name": "Vis navn",
-                            "show_state": "Vis tilstand",
-                            "show_answer": "Vis Svar-knappen",
-                            "show_hang_up": "Vis Legg på / Avvis-knappen",
-                            "show_monitor": "Vis Overvåk-knappen",
-                            "show_talk": "Vis Snakk-knappen",
-                            "show_ringer": "Vis knappen for ringelyd",
-                            "columns": "Kolonner",
-                            "rows": "Rader"
-                        }
-                    }
+                "data_description": {
+                    "chart_days": "Diagrammene over besøk og bevegelse viser dagene i denne perioden, i dag som den siste.",
+                    "motion_period": "Bevegelsesdiagrammet deler døgnet i perioder på så mange timer, regnet fra midnatt, og teller bevegelsen i hver."
+                }
+            },
+            "card": {
+                "title": "Kort",
+                "description": "Standardinnstillingene for denne dørstasjonens kort; et korts egne innstillinger går foran.",
+                "data": {
+                    "talk_mode": "Snakk-knappen",
+                    "video": "Video når det ringer og under samtaler",
+                    "behaviour": "Oppførsel",
+                    "shortcuts": "Snarveier (lys, scener, andre dører…)",
+                    "show": "Vis",
+                    "columns": "Kolonner",
+                    "rows": "Rader"
                 }
             }
         },
@@ -885,6 +892,23 @@
                 "28": "1 måned",
                 "56": "2 måneder",
                 "84": "1 kvartal"
+            }
+        },
+        "card_behaviour": {
+            "options": {
+                "mute_while_talking": "Demp døren mens du snakker",
+                "always_live": "Alltid direkte (Overvåk på i hvile)"
+            }
+        },
+        "card_show": {
+            "options": {
+                "show_name": "Navn",
+                "show_state": "Tilstand",
+                "show_answer": "Svar-knappen",
+                "show_hang_up": "Legg på / Avvis-knappen",
+                "show_monitor": "Overvåk-knappen",
+                "show_talk": "Snakk-knappen",
+                "show_ringer": "Knappen for ringelyd"
             }
         }
     }

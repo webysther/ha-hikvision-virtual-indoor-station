@@ -768,56 +768,63 @@
     "options": {
         "step": {
             "init": {
-                "title": "Çağrılar ve sesli mesaj",
-                "description": "Bu kapı istasyonunun çağrılarındaki sesi ve görüntüyü neyin okuyacağı ve sesli mesajı. Varsayılanlar Home Assistant ile gelenleri kullanır; aiortc seçilirse kurulur. Değişiklik bir sonraki çağrıdan itibaren geçerli olur: devam eden çağrı sürer.",
+                "title": "Neyi değiştireceksiniz",
+                "menu_options": {
+                    "calls": "Çağrıların sesi ve görüntüsü",
+                    "voicemail": "Sesli mesaj",
+                    "charts": "Grafikler",
+                    "card": "Kartlar"
+                }
+            },
+            "calls": {
+                "title": "Çağrıların sesi ve görüntüsü",
+                "description": "Bu kapı istasyonunun çağrılarındaki sesi ve görüntüyü neyin okuyacağı. Varsayılanlar Home Assistant ile gelenleri kullanır; aiortc seçilirse kurulur. Değişiklik bir sonraki çağrıdan itibaren geçerli olur: devam eden çağrı sürer.",
                 "data": {
                     "rtp_parser": "Çağrı sesi",
-                    "video_source": "Çağrı videosu",
+                    "video_source": "Çağrı videosu"
+                },
+                "data_description": {
+                    "rtp_parser": "Çağrı sırasında kapıdan gelen ses paketlerini neyin okuyacağı.",
+                    "video_source": "Bir kart yanıtlarken isterse (`video: sip`), çağrıda kapının videosunu neyin alacağı."
+                }
+            },
+            "voicemail": {
+                "title": "Sesli mesaj",
+                "description": "Home Assistant kimsenin yanıtlamadığı bir çağrıyı yanıtlar, karşılama mesajını söyler, bir ton çalar ve ziyaretçinin mesajını (en fazla 30 sn) Medya'ya kaydeder; kayıt 8 hafta saklanır. Yaşadığınız yerde ziyaretçileri kaydetmek için onayları gerekebilir: README'ye bakın.",
+                "data": {
                     "voicemail": "Sesli mesaj",
                     "voicemail_delay": "Yanıtlama gecikmesi",
                     "voicemail_tts": "Karşılama mesajının sesi",
                     "voicemail_greeting": "Karşılama mesajı"
                 },
                 "data_description": {
-                    "rtp_parser": "Çağrı sırasında kapıdan gelen ses paketlerini neyin okuyacağı.",
-                    "video_source": "Bir kart yanıtlarken isterse (`video: sip`), çağrıda kapının videosunu neyin alacağı.",
-                    "voicemail": "Home Assistant kimsenin yanıtlamadığı bir çağrıyı yanıtlar, karşılama mesajını söyler, bir ton çalar ve ziyaretçinin mesajını (en fazla 30 sn) Medya'ya kaydeder; kayıt 8 hafta saklanır. Yaşadığınız yerde ziyaretçileri kaydetmek için onayları gerekebilir: README'ye bakın.",
                     "voicemail_delay": "Home Assistant yanıtlamadan önce kapının kaç saniye çalacağı: kapı istasyonunun SIP çalma süresinden kısa olmalıdır, çünkü o süreden sonra kapı istasyonu vazgeçer.",
                     "voicemail_tts": "Karşılama mesajını söyleyen metinden konuşmaya varlığı.",
                     "voicemail_greeting": "Ziyaretçinin tondan önce duyduğu metin. Boş: yalnızca ton."
+                }
+            },
+            "charts": {
+                "title": "Grafikler",
+                "data": {
+                    "chart_days": "Dönem",
+                    "motion_period": "Hareket dönemleri"
                 },
-                "sections": {
-                    "charts": {
-                        "name": "Grafikler",
-                        "data": {
-                            "chart_days": "Dönem",
-                            "motion_period": "Hareket dönemleri"
-                        },
-                        "data_description": {
-                            "chart_days": "Ziyaret ve hareket grafikleri bu dönemin günlerini gösterir, bugün en sonda.",
-                            "motion_period": "Hareket grafiği günü gece yarısından sayılan bu kadar saatlik dönemlere böler ve her birindeki hareketi sayar."
-                        }
-                    },
-                    "card": {
-                        "name": "Kartlar",
-                        "description": "Bu kapı istasyonunun kartları için varsayılanlar; bir kartın kendi ayarları önceliklidir.",
-                        "data": {
-                            "talk_mode": "Konuş tuşu",
-                            "mute_while_talking": "Siz konuşurken kapının sesini kapat",
-                            "video": "Çalarken ve çağrı sırasında video",
-                            "always_live": "Her zaman canlı (Beklemedeyken İzle açık)",
-                            "shortcuts": "Kısayollar (ışıklar, sahneler, diğer kapılar…)",
-                            "show_name": "Adı göster",
-                            "show_state": "Durumu göster",
-                            "show_answer": "Yanıtla tuşunu göster",
-                            "show_hang_up": "Kapat / Reddet tuşunu göster",
-                            "show_monitor": "İzle tuşunu göster",
-                            "show_talk": "Konuş tuşunu göster",
-                            "show_ringer": "Zil tuşunu göster",
-                            "columns": "Sütunlar",
-                            "rows": "Satırlar"
-                        }
-                    }
+                "data_description": {
+                    "chart_days": "Ziyaret ve hareket grafikleri bu dönemin günlerini gösterir, bugün en sonda.",
+                    "motion_period": "Hareket grafiği günü gece yarısından sayılan bu kadar saatlik dönemlere böler ve her birindeki hareketi sayar."
+                }
+            },
+            "card": {
+                "title": "Kartlar",
+                "description": "Bu kapı istasyonunun kartları için varsayılanlar; bir kartın kendi ayarları önceliklidir.",
+                "data": {
+                    "talk_mode": "Konuş tuşu",
+                    "video": "Çalarken ve çağrı sırasında video",
+                    "behaviour": "Davranış",
+                    "shortcuts": "Kısayollar (ışıklar, sahneler, diğer kapılar…)",
+                    "show": "Göster",
+                    "columns": "Sütunlar",
+                    "rows": "Satırlar"
                 }
             }
         },
@@ -885,6 +892,23 @@
                 "28": "1 ay",
                 "56": "2 ay",
                 "84": "1 çeyrek"
+            }
+        },
+        "card_behaviour": {
+            "options": {
+                "mute_while_talking": "Siz konuşurken kapının sesini kapat",
+                "always_live": "Her zaman canlı (Beklemedeyken İzle açık)"
+            }
+        },
+        "card_show": {
+            "options": {
+                "show_name": "Ad",
+                "show_state": "Durum",
+                "show_answer": "Yanıtla tuşu",
+                "show_hang_up": "Kapat / Reddet tuşu",
+                "show_monitor": "İzle tuşu",
+                "show_talk": "Konuş tuşu",
+                "show_ringer": "Zil tuşu"
             }
         }
     }

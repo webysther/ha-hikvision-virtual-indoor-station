@@ -768,56 +768,63 @@
     "options": {
         "step": {
             "init": {
-                "title": "Panggilan dan pesan suara",
-                "description": "Apa yang membaca suara dan video panggilan stasiun pintu ini, serta pesan suaranya. Bawaan memakai apa yang disertakan Home Assistant; memilih aiortc akan memasangnya. Perubahan berlaku mulai panggilan berikutnya: panggilan yang sedang berlangsung tetap berjalan.",
+                "title": "Apa yang diubah",
+                "menu_options": {
+                    "calls": "Suara dan video panggilan",
+                    "voicemail": "Pesan suara",
+                    "charts": "Grafik",
+                    "card": "Kartu"
+                }
+            },
+            "calls": {
+                "title": "Suara dan video panggilan",
+                "description": "Apa yang membaca suara dan video panggilan stasiun pintu ini. Bawaan memakai apa yang disertakan Home Assistant; memilih aiortc akan memasangnya. Perubahan berlaku mulai panggilan berikutnya: panggilan yang sedang berlangsung tetap berjalan.",
                 "data": {
                     "rtp_parser": "Suara panggilan",
-                    "video_source": "Video panggilan",
+                    "video_source": "Video panggilan"
+                },
+                "data_description": {
+                    "rtp_parser": "Apa yang membaca paket suara pintu selama panggilan.",
+                    "video_source": "Apa yang menerima video pintu dalam panggilan, saat kartu memintanya ketika menjawab (`video: sip`)."
+                }
+            },
+            "voicemail": {
+                "title": "Pesan suara",
+                "description": "Home Assistant menjawab dering yang tidak dijawab siapa pun, mengucapkan sapaan, membunyikan nada, dan merekam pesan tamu (maksimum 30 s) di Media, disimpan 8 minggu. Merekam tamu mungkin memerlukan persetujuan mereka di tempat Anda tinggal: lihat README.",
+                "data": {
                     "voicemail": "Pesan suara",
                     "voicemail_delay": "Jawab setelah",
                     "voicemail_tts": "Suara sapaan",
                     "voicemail_greeting": "Sapaan"
                 },
                 "data_description": {
-                    "rtp_parser": "Apa yang membaca paket suara pintu selama panggilan.",
-                    "video_source": "Apa yang menerima video pintu dalam panggilan, saat kartu memintanya ketika menjawab (`video: sip`).",
-                    "voicemail": "Home Assistant menjawab dering yang tidak dijawab siapa pun, mengucapkan sapaan, membunyikan nada, dan merekam pesan tamu (maksimum 30 s) di Media, disimpan 8 minggu. Merekam tamu mungkin memerlukan persetujuan mereka di tempat Anda tinggal: lihat README.",
                     "voicemail_delay": "Berapa detik pintu berdering sebelum Home Assistant menjawab: kurang dari durasi dering SIP stasiun pintu, setelah itu stasiun pintu berhenti mencoba.",
                     "voicemail_tts": "Entitas text-to-speech yang mengucapkan sapaan.",
                     "voicemail_greeting": "Yang didengar tamu sebelum nada. Kosong: hanya nada."
+                }
+            },
+            "charts": {
+                "title": "Grafik",
+                "data": {
+                    "chart_days": "Periode",
+                    "motion_period": "Periode gerakan"
                 },
-                "sections": {
-                    "charts": {
-                        "name": "Grafik",
-                        "data": {
-                            "chart_days": "Periode",
-                            "motion_period": "Periode gerakan"
-                        },
-                        "data_description": {
-                            "chart_days": "Grafik kunjungan dan gerakan menampilkan hari-hari dalam periode ini, hari ini yang terakhir.",
-                            "motion_period": "Grafik gerakan membagi hari menjadi periode sepanjang jam ini, dihitung dari tengah malam, dan menghitung gerakan di tiap periode."
-                        }
-                    },
-                    "card": {
-                        "name": "Kartu",
-                        "description": "Bawaan kartu-kartu stasiun pintu ini; pengaturan kartu itu sendiri yang berlaku lebih dulu.",
-                        "data": {
-                            "talk_mode": "Tombol Bicara",
-                            "mute_while_talking": "Bisukan pintu saat Anda berbicara",
-                            "video": "Video saat berdering dan dalam panggilan",
-                            "always_live": "Selalu langsung (Pantau aktif saat siaga)",
-                            "shortcuts": "Pintasan (lampu, adegan, pintu lain…)",
-                            "show_name": "Tampilkan nama",
-                            "show_state": "Tampilkan status",
-                            "show_answer": "Tampilkan tombol Jawab",
-                            "show_hang_up": "Tampilkan tombol Tutup panggilan / Tolak",
-                            "show_monitor": "Tampilkan tombol Pantau",
-                            "show_talk": "Tampilkan tombol Bicara",
-                            "show_ringer": "Tampilkan tombol dering",
-                            "columns": "Kolom",
-                            "rows": "Baris"
-                        }
-                    }
+                "data_description": {
+                    "chart_days": "Grafik kunjungan dan gerakan menampilkan hari-hari dalam periode ini, hari ini yang terakhir.",
+                    "motion_period": "Grafik gerakan membagi hari menjadi periode sepanjang jam ini, dihitung dari tengah malam, dan menghitung gerakan di tiap periode."
+                }
+            },
+            "card": {
+                "title": "Kartu",
+                "description": "Bawaan kartu-kartu stasiun pintu ini; pengaturan kartu itu sendiri yang berlaku lebih dulu.",
+                "data": {
+                    "talk_mode": "Tombol Bicara",
+                    "video": "Video saat berdering dan dalam panggilan",
+                    "behaviour": "Perilaku",
+                    "shortcuts": "Pintasan (lampu, adegan, pintu lain…)",
+                    "show": "Tampilkan",
+                    "columns": "Kolom",
+                    "rows": "Baris"
                 }
             }
         },
@@ -885,6 +892,23 @@
                 "28": "1 bulan",
                 "56": "2 bulan",
                 "84": "1 kuartal"
+            }
+        },
+        "card_behaviour": {
+            "options": {
+                "mute_while_talking": "Bisukan pintu saat Anda berbicara",
+                "always_live": "Selalu langsung (Pantau aktif saat siaga)"
+            }
+        },
+        "card_show": {
+            "options": {
+                "show_name": "Nama",
+                "show_state": "Status",
+                "show_answer": "Tombol Jawab",
+                "show_hang_up": "Tombol Tutup panggilan / Tolak",
+                "show_monitor": "Tombol Pantau",
+                "show_talk": "Tombol Bicara",
+                "show_ringer": "Tombol dering"
             }
         }
     }

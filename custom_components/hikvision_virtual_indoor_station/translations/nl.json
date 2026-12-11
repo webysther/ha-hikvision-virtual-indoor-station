@@ -768,56 +768,63 @@
     "options": {
         "step": {
             "init": {
-                "title": "Oproepen en voicemail",
-                "description": "Wat het geluid en de video van de oproepen van dit deurstation leest, en de voicemail. De standaardinstellingen gebruiken wat Home Assistant meelevert; aiortc kiezen installeert het. Een wijziging geldt vanaf de volgende oproep: een lopende oproep gaat gewoon door.",
+                "title": "Wat wijzigen",
+                "menu_options": {
+                    "calls": "Geluid en video van oproepen",
+                    "voicemail": "Voicemail",
+                    "charts": "Grafieken",
+                    "card": "Kaarten"
+                }
+            },
+            "calls": {
+                "title": "Geluid en video van oproepen",
+                "description": "Wat het geluid en de video van de oproepen van dit deurstation leest. De standaardinstellingen gebruiken wat Home Assistant meelevert; aiortc kiezen installeert het. Een wijziging geldt vanaf de volgende oproep: een lopende oproep gaat gewoon door.",
                 "data": {
                     "rtp_parser": "Geluid van de oproep",
-                    "video_source": "Video van de oproep",
+                    "video_source": "Video van de oproep"
+                },
+                "data_description": {
+                    "rtp_parser": "Wat de pakketten van het geluid van de deur leest tijdens een oproep.",
+                    "video_source": "Wat de video van de deur ontvangt tijdens een oproep, wanneer een kaart erom vraagt bij het opnemen (`video: sip`)."
+                }
+            },
+            "voicemail": {
+                "title": "Voicemail",
+                "description": "Home Assistant neemt een oproep op die niemand opnam, spreekt de begroeting uit, speelt een toon en neemt het bericht van de bezoeker op (hooguit 30 s) in Media, 8 weken bewaard. Waar je woont kan het opnemen van bezoekers hun toestemming vereisen: zie de README.",
+                "data": {
                     "voicemail": "Voicemail",
                     "voicemail_delay": "Opnemen na",
                     "voicemail_tts": "Stem van de begroeting",
                     "voicemail_greeting": "Begroeting"
                 },
                 "data_description": {
-                    "rtp_parser": "Wat de pakketten van het geluid van de deur leest tijdens een oproep.",
-                    "video_source": "Wat de video van de deur ontvangt tijdens een oproep, wanneer een kaart erom vraagt bij het opnemen (`video: sip`).",
-                    "voicemail": "Home Assistant neemt een oproep op die niemand opnam, spreekt de begroeting uit, speelt een toon en neemt het bericht van de bezoeker op (hooguit 30 s) in Media, 8 weken bewaard. Waar je woont kan het opnemen van bezoekers hun toestemming vereisen: zie de README.",
                     "voicemail_delay": "Seconden dat de deur belt voordat Home Assistant opneemt: minder dan de SIP-beltijd van het deurstation, waarna het opgeeft.",
                     "voicemail_tts": "De tekst-naar-spraak-entiteit die de begroeting uitspreekt.",
                     "voicemail_greeting": "Wat de bezoeker hoort vóór de toon. Leeg: alleen de toon."
+                }
+            },
+            "charts": {
+                "title": "Grafieken",
+                "data": {
+                    "chart_days": "Periode",
+                    "motion_period": "Bewegingsperioden"
                 },
-                "sections": {
-                    "charts": {
-                        "name": "Grafieken",
-                        "data": {
-                            "chart_days": "Periode",
-                            "motion_period": "Bewegingsperioden"
-                        },
-                        "data_description": {
-                            "chart_days": "De grafieken van de bezoeken en de beweging tonen de dagen van deze periode, vandaag als laatste.",
-                            "motion_period": "De bewegingsgrafiek verdeelt de dag in perioden van zoveel uur, geteld vanaf middernacht, en telt de beweging in elke periode."
-                        }
-                    },
-                    "card": {
-                        "name": "Kaarten",
-                        "description": "De standaardwaarden van de kaarten van dit deurstation; de eigen instellingen van een kaart gaan voor.",
-                        "data": {
-                            "talk_mode": "Toets Spreken",
-                            "mute_while_talking": "De deur dempen terwijl je spreekt",
-                            "video": "Video tijdens het overgaan en in een oproep",
-                            "always_live": "Altijd live (Meekijken aan in rust)",
-                            "shortcuts": "Snelkoppelingen (lampen, scènes, andere deuren…)",
-                            "show_name": "Naam tonen",
-                            "show_state": "Status tonen",
-                            "show_answer": "Toets Opnemen tonen",
-                            "show_hang_up": "Toets Ophangen / Weigeren tonen",
-                            "show_monitor": "Toets Meekijken tonen",
-                            "show_talk": "Toets Spreken tonen",
-                            "show_ringer": "Beltoontoets tonen",
-                            "columns": "Kolommen",
-                            "rows": "Rijen"
-                        }
-                    }
+                "data_description": {
+                    "chart_days": "De grafieken van de bezoeken en de beweging tonen de dagen van deze periode, vandaag als laatste.",
+                    "motion_period": "De bewegingsgrafiek verdeelt de dag in perioden van zoveel uur, geteld vanaf middernacht, en telt de beweging in elke periode."
+                }
+            },
+            "card": {
+                "title": "Kaarten",
+                "description": "De standaardwaarden van de kaarten van dit deurstation; de eigen instellingen van een kaart gaan voor.",
+                "data": {
+                    "talk_mode": "Toets Spreken",
+                    "video": "Video tijdens het overgaan en in een oproep",
+                    "behaviour": "Gedrag",
+                    "shortcuts": "Snelkoppelingen (lampen, scènes, andere deuren…)",
+                    "show": "Tonen",
+                    "columns": "Kolommen",
+                    "rows": "Rijen"
                 }
             }
         },
@@ -885,6 +892,23 @@
                 "28": "1 maand",
                 "56": "2 maanden",
                 "84": "1 kwartaal"
+            }
+        },
+        "card_behaviour": {
+            "options": {
+                "mute_while_talking": "De deur dempen terwijl je spreekt",
+                "always_live": "Altijd live (Meekijken aan in rust)"
+            }
+        },
+        "card_show": {
+            "options": {
+                "show_name": "Naam",
+                "show_state": "Status",
+                "show_answer": "Toets Opnemen",
+                "show_hang_up": "Toets Ophangen / Weigeren",
+                "show_monitor": "Toets Meekijken",
+                "show_talk": "Toets Spreken",
+                "show_ringer": "Beltoontoets"
             }
         }
     }

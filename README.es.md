@@ -183,10 +183,12 @@ la contraseña se pueden cambiar después con **Reconfigurar**.
 
 ### Opciones
 
-**Configurar** en la entrada de la estación de puerta elige cómo se leen sus
-llamadas, y su [contestador](#contestador) (desactivado por defecto). Los valores
-predeterminados usan lo que trae Home Assistant; un cambio se aplica desde la
-siguiente llamada, y una llamada en curso continúa.
+**Configurar** en la entrada de la estación de puerta abre un menú de sus
+opciones, cada una guardada por separado: **Sonido y vídeo de las llamadas**
+(cómo se leen sus llamadas), su [**Contestador**](#contestador) (desactivado por
+defecto), sus **Gráficos** y los valores predeterminados de sus **Tarjetas**. Los
+valores predeterminados usan lo que trae Home Assistant; un cambio se aplica desde
+la siguiente llamada, y una llamada en curso continúa.
 
 | Opción | Valores |
 | --- | --- |
@@ -403,7 +405,7 @@ actions:
 Cuando nadie contesta, puede hacerlo Home Assistant: tras un retardo contesta la
 llamada, dice un saludo a través de una entidad de texto a voz (TTS), reproduce
 un pitido y graba lo que dice el visitante, y después cuelga. Está desactivado
-por defecto; actívalo en las opciones de la estación de puerta (**Configurar**):
+por defecto; actívalo en las opciones de la estación de puerta (**Configurar → Contestador**):
 
 | Opción | Qué hace |
 | --- | --- |

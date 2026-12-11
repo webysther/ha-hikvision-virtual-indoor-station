@@ -37,7 +37,6 @@ from custom_components.hikvision_virtual_indoor_station.audio import wav
 from custom_components.hikvision_virtual_indoor_station.charts import COLORS
 from custom_components.hikvision_virtual_indoor_station.const import (
     CONF_RTP_PARSER,
-    CONF_VIDEO_SOURCE,
     CONF_VOICEMAIL,
     CONF_VOICEMAIL_DELAY,
     CONF_VOICEMAIL_GREETING,
@@ -52,7 +51,7 @@ from custom_components.hikvision_virtual_indoor_station.voicemail import (
 )
 
 from .conftest import DOOR_IP, ENTRY_DATA, UNIQUE_ID, FakeCallServer, FakeTalkback
-from .test_options import SECTIONS_FORM, SECTIONS_SAVED
+from .test_options import options_step
 from .test_phones import extension, phone
 from .test_websocket import start_talk
 
@@ -622,41 +621,63 @@ async def test_unloading_keeps_the_message(
 # ------------------------------------------------------------------ the options
 
 
-async def options_form(hass: HomeAssistant, entry: MockConfigEntry) -> dict[str, Any]:
-    """Open the options of a door station."""
-    result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert result["type"] is FlowResultType.FORM
-    return dict(result)
-
-
 @pytest.mark.parametrize("options", [{}])
 async def test_turning_voicemail_on(
     hass: HomeAssistant, loaded: MockConfigEntry
 ) -> None:
     """The options refuse a greeting without a voice, then take the voicemail."""
-    choices = {CONF_RTP_PARSER: "stdlib", CONF_VIDEO_SOURCE: "pyav"}
-    form = await options_form(hass, loaded)
+    form = await options_step(hass, loaded, "voicemail")
     result = await hass.config_entries.options.async_configure(
-        form["flow_id"],
-        user_input={**choices, **WITHOUT_VOICE, **SECTIONS_FORM},
+        form["flow_id"], user_input=WITHOUT_VOICE
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {CONF_VOICEMAIL_TTS: "voicemail_needs_tts"}
 
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], user_input={**choices, **OPTIONS, **SECTIONS_FORM}
+        result["flow_id"], user_input=OPTIONS
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    # The sections' defaults, saved with them
-    assert loaded.options == {**choices, **OPTIONS, **SECTIONS_SAVED}
+    assert loaded.options == OPTIONS
     # The form shows the voicemail as it is
-    form = await options_form(hass, loaded)
+    form = await options_step(hass, loaded, "voicemail")
     suggested = {
         str(key): key.description["suggested_value"]
         for key in form["data_schema"].schema
         if key.description is not None
     }
-    assert suggested == {**choices, **OPTIONS}
+    assert suggested == OPTIONS
+
+
+async def test_turning_voicemail_off(
+    hass: HomeAssistant, loaded: MockConfigEntry
+) -> None:
+    """Off, the voicemail is saved whatever its delay, with nothing else to check."""
+    hass.config_entries.async_update_entry(loaded, options=OPTIONS)
+    form = await options_step(hass, loaded, "voicemail")
+    result = await hass.config_entries.options.async_configure(
+        form["flow_id"], user_input={CONF_VOICEMAIL: False, CONF_VOICEMAIL_DELAY: 30}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert loaded.options == {CONF_VOICEMAIL: False, CONF_VOICEMAIL_DELAY: 30}
+
+
+async def test_a_voice_left_empty_is_unset(
+    hass: HomeAssistant, loaded: MockConfigEntry
+) -> None:
+    """The voice and the greeting a form leaves empty are no longer saved."""
+    hass.config_entries.async_update_entry(
+        loaded, options={**OPTIONS, CONF_RTP_PARSER: "stdlib"}
+    )
+    form = await options_step(hass, loaded, "voicemail")
+    result = await hass.config_entries.options.async_configure(
+        form["flow_id"], user_input={CONF_VOICEMAIL: True, CONF_VOICEMAIL_DELAY: 20}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert loaded.options == {
+        CONF_RTP_PARSER: "stdlib",
+        CONF_VOICEMAIL: True,
+        CONF_VOICEMAIL_DELAY: 20,
+    }
 
 
 async def test_a_delay_longer_than_the_ring(
@@ -673,18 +694,15 @@ async def test_a_delay_longer_than_the_ring(
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    choices = {CONF_RTP_PARSER: "stdlib", CONF_VIDEO_SOURCE: "pyav"}
 
-    form = await options_form(hass, entry)
+    form = await options_step(hass, entry, "voicemail")
     assert form["description_placeholders"] == {"ring_time": "40", "margin": "2"}
     result = await hass.config_entries.options.async_configure(
-        form["flow_id"],
-        user_input={**choices, **OPTIONS, CONF_VOICEMAIL_DELAY: 39, **SECTIONS_FORM},
+        form["flow_id"], user_input={**OPTIONS, CONF_VOICEMAIL_DELAY: 39}
     )
     assert result["errors"] == {CONF_VOICEMAIL_DELAY: "voicemail_delay_too_long"}
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        user_input={**choices, **OPTIONS, CONF_VOICEMAIL_DELAY: 38, **SECTIONS_FORM},
+        result["flow_id"], user_input={**OPTIONS, CONF_VOICEMAIL_DELAY: 38}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
 
@@ -694,16 +712,9 @@ async def test_the_options_of_a_door_station_not_loaded(
 ) -> None:
     """Without the door station, its ring time is unknown: any delay is taken."""
     entry.add_to_hass(hass)
-    form = await options_form(hass, entry)
+    form = await options_step(hass, entry, "voicemail")
     assert form["description_placeholders"]["ring_time"] == "?"
     result = await hass.config_entries.options.async_configure(
-        form["flow_id"],
-        user_input={
-            CONF_RTP_PARSER: "stdlib",
-            CONF_VIDEO_SOURCE: "pyav",
-            **OPTIONS,
-            CONF_VOICEMAIL_DELAY: 118,
-            **SECTIONS_FORM,
-        },
+        form["flow_id"], user_input={**OPTIONS, CONF_VOICEMAIL_DELAY: 118}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
