@@ -23,9 +23,11 @@ Taste klingelt in Home Assistant, auf deinen Dashboards und Handys: Du nimmst de
 Anruf an, sprichst, legst auf oder lehnst ab, und öffnest die Tür.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="Die Karte einer Türstation im Ruhezustand: ihre Kamera und darunter ihre Tasten" width="600">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="Die Karte einer Türstation im Ruhezustand: ihre Kamera und darunter ihre Tasten" width="480" align="top">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card-editor.png" alt="Der visuelle Editor der Karte" width="300" align="top">
 </p>
 
+Mehr als 90 Entitäten sind bereits abgebildet.
 Ihre Geräteseite in Home Assistant: die Steuerelemente, Sensoren und Ereignisse,
 die Einstellungen und die Diagnose der Türstation.
 

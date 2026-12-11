@@ -24,9 +24,11 @@ téléphones : vous répondez, parlez, raccrochez ou refusez l'appel, et ouvrez 
 porte.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="La carte d'une platine de rue, au repos : sa caméra, et ses touches en dessous" width="600">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="La carte d'une platine de rue, au repos : sa caméra, et ses touches en dessous" width="480" align="top">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card-editor.png" alt="L'éditeur visuel de la carte" width="300" align="top">
 </p>
 
+Plus de 90 entités sont déjà prises en charge.
 Sa page d'appareil dans Home Assistant : les contrôles, capteurs et événements,
 les réglages et le diagnostic de la platine de rue.
 

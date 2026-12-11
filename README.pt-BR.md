@@ -23,9 +23,11 @@ botão do porteiro toca no Home Assistant, nos seus dashboards e celulares: voc�
 atende, fala, desliga ou recusa a chamada, e abre a porta.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="O card de um porteiro, em repouso: a câmera e as teclas embaixo dela" width="600">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="O card de um porteiro, em repouso: a câmera e as teclas embaixo dela" width="480" align="top">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card-editor.png" alt="O editor visual do card" width="300" align="top">
 </p>
 
+Já são mais de 90 entidades mapeadas.
 A página do dispositivo dele no Home Assistant: os controles, sensores e eventos,
 as configurações e o diagnóstico do porteiro.
 

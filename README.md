@@ -23,9 +23,11 @@ button rings in Home Assistant, on your dashboards and phones: you answer, talk,
 hang up or refuse the call, and open the door.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="The card of a door station, idle: its camera, and its keys below it" width="600">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="The card of a door station, idle: its camera, and its keys below it" width="480" align="top">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card-editor.png" alt="The visual editor of the card" width="300" align="top">
 </p>
 
+More than 90 entities are already mapped.
 Its device page in Home Assistant: the controls, sensors and events, the settings
 and the diagnostics of the door station.
 

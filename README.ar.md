@@ -25,9 +25,11 @@
 ترفضها، وتفتح الباب.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="بطاقة محطة باب في وضع الخمول: كاميرتها، ومفاتيحها أسفلها" width="600">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="بطاقة محطة باب في وضع الخمول: كاميرتها، ومفاتيحها أسفلها" width="480" align="top">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card-editor.png" alt="المحرر المرئي للبطاقة" width="300" align="top">
 </p>
 
+أكثر من 90 كيانًا مُعيَّنة بالفعل.
 صفحة جهازها في Home Assistant: عناصر التحكم والمستشعرات والأحداث، والإعدادات
 والتشخيصات الخاصة بمحطة الباب.
 

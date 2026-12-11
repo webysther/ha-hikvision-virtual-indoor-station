@@ -23,9 +23,11 @@ botón suena en Home Assistant, en tus paneles y en tus teléfonos: contestas,
 hablas, cuelgas o rechazas la llamada, y abres la puerta.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="La tarjeta de una estación de puerta, en reposo: su cámara, y sus teclas debajo" width="600">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="La tarjeta de una estación de puerta, en reposo: su cámara, y sus teclas debajo" width="480" align="top">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card-editor.png" alt="El editor visual de la tarjeta" width="300" align="top">
 </p>
 
+Ya hay más de 90 entidades mapeadas.
 Su página de dispositivo en Home Assistant: los controles, sensores y eventos,
 los ajustes y los diagnósticos de la estación de puerta.
 

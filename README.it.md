@@ -23,9 +23,11 @@ pulsante suona in Home Assistant, sulle tue plance e sui telefoni: rispondi,
 parli, riagganci o rifiuti la chiamata, e apri la porta.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="La scheda di un citofono, a riposo: la sua telecamera, e i suoi tasti sotto" width="600">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="La scheda di un citofono, a riposo: la sua telecamera, e i suoi tasti sotto" width="480" align="top">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card-editor.png" alt="L'editor visuale della scheda" width="300" align="top">
 </p>
 
+Sono già mappate più di 90 entità.
 La sua pagina del dispositivo in Home Assistant: i controlli, i sensori e gli
 eventi, le impostazioni e la diagnostica del citofono.
 
