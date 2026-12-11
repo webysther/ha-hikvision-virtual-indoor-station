@@ -6,6 +6,8 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+## [2026.12.13] - 2026-12-12
+
 ### Fixed
 
 - Where the dashboard of a door station has three columns, on a tablet or on a
@@ -668,7 +670,8 @@ station.
 - **Visit** on the device page opens the web page of the door station over
   HTTPS.
 
-[Unreleased]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.12...HEAD
+[Unreleased]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.13...HEAD
+[2026.12.13]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.12...v2026.12.13
 [2026.12.12]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.11...v2026.12.12
 [2026.12.11]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.10...v2026.12.11
 [2026.12.10]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.9...v2026.12.10
