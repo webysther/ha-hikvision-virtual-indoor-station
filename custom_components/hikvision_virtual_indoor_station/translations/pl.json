@@ -790,9 +790,11 @@
                     "charts": {
                         "name": "Wykresy",
                         "data": {
+                            "chart_days": "Okres",
                             "motion_period": "Okresy ruchu"
                         },
                         "data_description": {
+                            "chart_days": "Wykresy wizyt i ruchu pokazują dni tego okresu, dzisiejszy jako ostatni.",
                             "motion_period": "Wykres ruchu dzieli dobę na okresy o tylu godzinach, liczone od północy, i zlicza ruch w każdym z nich."
                         }
                     },
@@ -873,6 +875,15 @@
                 "2": "2",
                 "3": "3",
                 "4": "4"
+            }
+        },
+        "chart_days": {
+            "options": {
+                "7": "1 tydzień",
+                "14": "2 tygodnie",
+                "28": "1 miesiąc",
+                "56": "2 miesiące",
+                "84": "1 kwartał"
             }
         }
     }

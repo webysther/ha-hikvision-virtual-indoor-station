@@ -790,9 +790,11 @@
                     "charts": {
                         "name": "Biểu đồ",
                         "data": {
+                            "chart_days": "Khoảng thời gian",
                             "motion_period": "Khoảng thời gian chuyển động"
                         },
                         "data_description": {
+                            "chart_days": "Biểu đồ lượt ghé thăm và chuyển động hiển thị các ngày trong khoảng thời gian này, hôm nay là ngày cuối.",
                             "motion_period": "Biểu đồ chuyển động chia ngày thành các khoảng bằng số giờ này, tính từ nửa đêm, và đếm chuyển động của từng khoảng."
                         }
                     },
@@ -873,6 +875,15 @@
                 "2": "2",
                 "3": "3",
                 "4": "4"
+            }
+        },
+        "chart_days": {
+            "options": {
+                "7": "1 tuần",
+                "14": "2 tuần",
+                "28": "1 tháng",
+                "56": "2 tháng",
+                "84": "1 quý"
             }
         }
     }

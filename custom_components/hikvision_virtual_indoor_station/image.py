@@ -25,8 +25,22 @@ from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
 from . import IndoorStationConfigEntry
-from .charts import days_chart, hours_chart, motion_days_chart, motion_hours_chart
-from .const import CONF_MOTION_PERIOD, DEFAULT_MOTION_PERIOD, DOMAIN
+from .charts import (
+    days_chart,
+    first_day,
+    hours_chart,
+    motion_days_chart,
+    motion_hours_chart,
+    quarters_since,
+    since,
+)
+from .const import (
+    CONF_CHART_DAYS,
+    CONF_MOTION_PERIOD,
+    DEFAULT_CHART_DAYS,
+    DEFAULT_MOTION_PERIOD,
+    DOMAIN,
+)
 from .entity import IndoorStationEntity, ScreenEntity
 from .station import IndoorStation
 from .visits import Outcome
@@ -70,8 +84,14 @@ VISIT_CHARTS: Final = (
         key="visits_by_hour",
         translation_key="visits_by_hour",
         history_fn=lambda station: station.visits,
-        draw_fn=lambda station, _now, zone, names: hours_chart(
-            station.visits.recent(), zone, names
+        draw_fn=lambda station, now, zone, names: hours_chart(
+            since(
+                station.visits.recent(),
+                first_day(now.date(), chart_days(station.entry)),
+                zone,
+            ),
+            zone,
+            names,
         ),
     ),
     ChartDescription(
@@ -79,7 +99,7 @@ VISIT_CHARTS: Final = (
         translation_key="visits_by_day",
         history_fn=lambda station: station.visits,
         draw_fn=lambda station, now, zone, _names: days_chart(
-            station.visits.recent(), now.date(), zone
+            station.visits.recent(), now.date(), zone, chart_days(station.entry)
         ),
     ),
 )
@@ -88,8 +108,14 @@ MOTION_CHARTS: Final = (
         key="motion_by_hour",
         translation_key="motion_by_hour",
         history_fn=lambda station: station.motion_log,
-        draw_fn=lambda station, _now, zone, _names: motion_hours_chart(
-            station.motion_log.recent(), zone, motion_period(station.entry)
+        draw_fn=lambda station, now, zone, _names: motion_hours_chart(
+            quarters_since(
+                station.motion_log.recent(),
+                first_day(now.date(), chart_days(station.entry)),
+                zone,
+            ),
+            zone,
+            motion_period(station.entry),
         ),
     ),
     ChartDescription(
@@ -97,10 +123,15 @@ MOTION_CHARTS: Final = (
         translation_key="motion_by_day",
         history_fn=lambda station: station.motion_log,
         draw_fn=lambda station, now, zone, _names: motion_days_chart(
-            station.motion_log.recent(), now.date(), zone
+            station.motion_log.recent(), now.date(), zone, chart_days(station.entry)
         ),
     ),
 )
+
+
+def chart_days(entry: ConfigEntry) -> int:
+    """Return the days the charts cover, today the last (its options)."""
+    return int(entry.options.get(CONF_CHART_DAYS, DEFAULT_CHART_DAYS))
 
 
 def motion_period(entry: ConfigEntry) -> int:
@@ -159,7 +190,7 @@ class ChartImage(IndoorStationEntity, ImageEntity):
         """Change with each addition: a dashboard then asks for the chart again."""
         await super().async_added_to_hass()
         self.async_on_remove(self._history.async_add_listener(self._added))
-        # Its options (the motion's periods) draw it otherwise
+        # Its options (the days covered, the motion's periods) draw it otherwise
         self.async_on_remove(self.station.entry.add_update_listener(self._options))
 
     async def _options(self, _hass: HomeAssistant, _entry: ConfigEntry) -> None:

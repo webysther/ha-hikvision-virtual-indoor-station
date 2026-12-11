@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import Any
 from unittest.mock import MagicMock
+import xml.etree.ElementTree as ET
 
 from aiohikvision import EndReason
 from freezegun.api import FrozenDateTimeFactory
@@ -51,6 +52,15 @@ async def drawn(hass: HomeAssistant, entity_id: str) -> str:
     image = await async_get_image(hass, entity_id)
     assert image.content_type == "image/svg+xml"
     return image.content.decode()
+
+
+def drawn_in(svg: str, tag: str) -> set[str]:
+    """Return the colours a chart draws its counts in: its slices, or its bars."""
+    return {
+        fill
+        for node in ET.fromstring(svg).iter(f"{{http://www.w3.org/2000/svg}}{tag}")
+        if (fill := node.get("fill"))
+    }
 
 
 async def visit(
@@ -153,6 +163,43 @@ async def test_the_visits_are_kept_across_restarts(
     kept = stored(hass_storage, entry)
     assert [item["outcome"] for item in kept["visits"]] == ["missed", "answered"]
     assert kept["totals"] == {"answered": 10, "missed": 5}
+
+
+async def test_the_charts_cover_the_days_of_the_options(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    entry: MockConfigEntry,
+    door: MagicMock,
+    call_server: type[FakeCallServer],
+) -> None:
+    """The last 4 weeks by default; a quarter once chosen, the clock as the bars."""
+    now = dt_util.utcnow()
+    hass_storage[storage_key(entry.entry_id)] = {
+        "version": STORAGE_VERSION,
+        "minor_version": 1,
+        "key": storage_key(entry.entry_id),
+        "data": {
+            "visits": [
+                {"at": (now - timedelta(days=40)).isoformat(), "outcome": "answered"},
+                {"at": (now - timedelta(days=1)).isoformat(), "outcome": "missed"},
+            ],
+            "totals": {"answered": 1, "missed": 1},
+        },
+    }
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    answered = COLORS[Outcome.ANSWERED]
+    assert answered not in drawn_in(await drawn(hass, BY_HOUR), "path")
+    assert answered not in drawn_in(await drawn(hass, BY_DAY), "rect")
+    drawn_at = hass.states.get(BY_DAY).state
+
+    hass.config_entries.async_update_entry(entry, options={"chart_days": 84})
+    await hass.async_block_till_done()
+    assert answered in drawn_in(await drawn(hass, BY_HOUR), "path")
+    assert answered in drawn_in(await drawn(hass, BY_DAY), "rect")
+    # A dashboard asks for them again
+    assert hass.states.get(BY_DAY).state != drawn_at
 
 
 async def test_the_charts_move_on_at_midnight(

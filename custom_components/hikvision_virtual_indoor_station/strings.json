@@ -790,9 +790,11 @@
                     "charts": {
                         "name": "Charts",
                         "data": {
+                            "chart_days": "Period",
                             "motion_period": "Motion periods"
                         },
                         "data_description": {
+                            "chart_days": "The charts of the visits and of the motion show the days of this period, today the last.",
                             "motion_period": "The motion chart splits the day into periods of this many hours, counted from midnight, and counts the motion of each."
                         }
                     },
@@ -873,6 +875,15 @@
                 "2": "2",
                 "3": "3",
                 "4": "4"
+            }
+        },
+        "chart_days": {
+            "options": {
+                "7": "1 week",
+                "14": "2 weeks",
+                "28": "1 month",
+                "56": "2 months",
+                "84": "1 quarter"
             }
         }
     }

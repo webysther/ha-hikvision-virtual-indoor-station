@@ -42,7 +42,7 @@ from .const import (
     CONF_VOICEMAIL_TTS,
     DOMAIN,
 )
-from .visits import HISTORY_DAYS, Outcome
+from .visits import Outcome
 
 if TYPE_CHECKING:
     from .station import IndoorStation
@@ -81,7 +81,10 @@ PAUSE_SECONDS: Final = 0.3
 MEDIA_FOLDER: Final = f"{DOMAIN}/voicemail"
 # The media source of Home Assistant's own media folder (media_dirs).
 LOCAL_SOURCE: Final = "local"
-# How often the messages older than HISTORY_DAYS are deleted (and once at setup).
+# How long a message is kept: 8 weeks. A recording of a visitor is kept no longer than
+# needed, and not as long as the visits the charts count.
+KEPT_DAYS: Final = 8 * 7
+# How often the messages older than KEPT_DAYS are deleted (and once at setup).
 CLEANUP_INTERVAL: Final = timedelta(days=1)
 
 
@@ -464,7 +467,7 @@ class Voicemail:
         found = media_folder(self.hass)
         if found is None:
             return
-        oldest = (now - timedelta(days=HISTORY_DAYS)).timestamp()
+        oldest = (now - timedelta(days=KEPT_DAYS)).timestamp()
         self.station.entry.async_create_background_task(
             self.hass,
             self._async_cleanup(found[1], oldest),
@@ -477,7 +480,7 @@ class Voicemail:
             _LOGGER.debug(
                 "Deleted %d voicemail messages older than %d days",
                 deleted,
-                HISTORY_DAYS,
+                KEPT_DAYS,
             )
 
     @callback

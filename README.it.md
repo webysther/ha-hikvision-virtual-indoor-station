@@ -102,8 +102,8 @@ eventi, le impostazioni e la diagnostica del citofono.
   serie e firmware, come entità.
 - **Vedi quando arrivano le visite**: ogni visita è contata (risposta, un
   messaggio lasciato, persa, rifiutata), e due grafici mostrano le ore in cui
-  suona la porta nelle ultime 8 settimane e le visite di ciascuno degli ultimi 28
-  giorni.
+  suona la porta e le visite di ogni giorno, nelle ultime 4 settimane (le
+  opzioni scelgono da 1 settimana a 1 trimestre).
 
 ## Casi d'uso
 
@@ -190,6 +190,7 @@ dalla prossima chiamata, e una chiamata in corso continua.
 | --- | --- |
 | Audio della chiamata | Cosa legge l'audio della porta durante una chiamata: la libreria standard di Python (predefinita) o aiortc |
 | Video della chiamata | Cosa riceve il video della porta in una chiamata, quando una scheda lo chiede rispondendo (`video: sip`): PyAV (predefinito) o aiortc |
+| Periodo | I giorni che coprono i grafici delle visite e del movimento, oggi per ultimo: 1 settimana, 2 settimane, 1 mese (4 settimane, predefinito), 2 mesi o 1 trimestre (12 settimane) |
 | Periodi di movimento | Quanto dura ciascun periodo della giornata del grafico del movimento, contato dalla mezzanotte: 4, 6 (predefinito), 8 o 12 ore |
 | Schede | I valori predefiniti delle schede del citofono, applicati subito: ogni scheda li segue per ciò che la sua configurazione tralascia |
 
@@ -216,9 +217,9 @@ installare.
   suo movimento e le sue visite. Il movimento, in blu, c'è per un citofono che lo
   segnala: quando la sua telecamera lo vede, il movimento di ciascun periodo della giornata (di 6 ore, per impostazione predefinita), e
   quanti in ogni giorno e settimana. Le visite: quando suona la porta (un orologio
-  di 24 ore delle ultime 8 settimane), le visite di ciascuno degli ultimi 28 giorni
-  (con i fine settimana in ombra) e quelle di ogni settimana dell'ultimo
-  trimestre. Verde è risposta, ambra persa e rosso rifiutata, come i tasti della
+  di 24 ore) e le visite di ogni giorno (con i fine settimana in ombra), nelle
+  ultime 4 settimane per impostazione predefinita, e quelle di ogni settimana
+  dell'ultimo trimestre. Verde è risposta, ambra persa e rosso rifiutata, come i tasti della
   scheda.
 - **La scheda**: **Hikvision Virtual Indoor Station** nella scelta delle schede
   di qualsiasi plancia, con un editor visuale. È disegnata come lo schermo di un
@@ -402,7 +403,7 @@ predefinito; si accende nelle opzioni del citofono (**Configura**):
 
 Il messaggio, al massimo 30 secondi, è un WAV nei media di Home Assistant
 (**Media** > **My media** > `hikvision_virtual_indoor_station` > `voicemail`,
-con il nome di quando è stato registrato), conservato 8 settimane come le visite
+con il nome di quando è stato registrato), conservato 8 settimane
 e poi cancellato. Il campanello lo dice con l'evento `voicemail`, il cui
 `recording` è l'id della sorgente multimediale del messaggio
 (`media-source://media_source/local/...`, riproducibile su un lettore
@@ -524,11 +525,11 @@ Come ogni parte del citofono arriva a Home Assistant:
 - **I telefoni** vengono avvisati quando la porta suona, e la notifica viene
   ritirata quando la chiamata riceve risposta altrove, viene persa o finisce.
 - **Le visite** vengono contate alla fine di ogni chiamata, e quelle delle ultime
-  8 settimane sono conservate in Home Assistant (quando ha suonato la porta e
+  12 settimane sono conservate in Home Assistant (quando ha suonato la porta e
   come è finita la chiamata, niente su chi ha suonato). I grafici vengono
   disegnati quando una plancia li mostra.
 - **Il movimento** viene contato ogni volta che il sensore di movimento si
-  accende, per quarto d'ora, e quello delle ultime 8 settimane è conservato in
+  accende, per quarto d'ora, e quello delle ultime 12 settimane è conservato in
   Home Assistant (quante volte, mai un'immagine).
 
 ## Limitazioni note
@@ -729,10 +730,10 @@ con il modello e il firmware, che abbia funzionato o no, ed entra nella tabella.
 | CPU usage, Video sessions (diagnostica) | Quanto è carico il citofono: la sua CPU, e quanti client trasmettono il suo video. CPU usage è disattivato di default: ogni lettura della CPU (ogni minuto finché è attivo) scrive una voce nel registro degli accessi del citofono, che tiene solo le ultime e perderebbe quelle vere |
 | Visits, Missed visits (sensori) | Quante visite sono arrivate, e quante perse: contatori le cui statistiche danno le visite di ogni giorno, settimana o mese |
 | Visits this hour, Visits today (sensori) | Quante visite hanno suonato dall'inizio dell'ora, e del giorno (nel fuso orario di Home Assistant); una visita conta quando la sua chiamata finisce, all'ora in cui ha suonato |
-| Visits by hour, Visits by day (immagini) | Grafici: quando suona la porta (24 ore, le ultime 8 settimane), e le visite di ciascuno degli ultimi 28 giorni; verde risposta, ambra persa, rosso rifiutata |
+| Visits by hour, Visits by day (immagini) | Grafici: quando suona la porta (24 ore), e le visite di ogni giorno, entrambi nel periodo delle opzioni (le ultime 4 settimane per impostazione predefinita); verde risposta, ambra persa, rosso rifiutata |
 | Motion events (sensore) | Quante volte la telecamera ha visto iniziare un movimento: un contatore le cui statistiche danno il movimento di ogni giorno, settimana o mese; solo quando il citofono segnala il movimento |
 | Motion this hour, Motion today (sensori) | Quante volte la telecamera ha visto iniziare un movimento dall'inizio dell'ora, e del giorno (nel fuso orario di Home Assistant); solo quando il citofono segnala il movimento |
-| Motion by hour, Motion by day (immagini) | Grafici: quando la telecamera vede movimento (24 ore, le ultime 8 settimane, con il movimento di ciascun periodo della giornata), e quanti in ciascuno degli ultimi 28 giorni; solo quando il citofono segnala il movimento |
+| Motion by hour, Motion by day (immagini) | Grafici: quando la telecamera vede movimento (24 ore, con il movimento di ciascun periodo della giornata), e quanti in ogni giorno, entrambi nel periodo delle opzioni (le ultime 4 settimane per impostazione predefinita); solo quando il citofono segnala il movimento |
 | Answer, Hang up, Reject (pulsanti) | Agiscono sulla chiamata in corso |
 | Microphone volume, Speaker volume, Call volume (configurazione) | I volumi del citofono |
 | Door open time (configurazione) | Quanto resta aperta una porta, in secondi; una per porta |

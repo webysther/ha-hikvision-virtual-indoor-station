@@ -790,9 +790,11 @@
                     "charts": {
                         "name": "Grafik",
                         "data": {
+                            "chart_days": "Periode",
                             "motion_period": "Periode gerakan"
                         },
                         "data_description": {
+                            "chart_days": "Grafik kunjungan dan gerakan menampilkan hari-hari dalam periode ini, hari ini yang terakhir.",
                             "motion_period": "Grafik gerakan membagi hari menjadi periode sepanjang jam ini, dihitung dari tengah malam, dan menghitung gerakan di tiap periode."
                         }
                     },
@@ -873,6 +875,15 @@
                 "2": "2",
                 "3": "3",
                 "4": "4"
+            }
+        },
+        "chart_days": {
+            "options": {
+                "7": "1 minggu",
+                "14": "2 minggu",
+                "28": "1 bulan",
+                "56": "2 bulan",
+                "84": "1 kuartal"
             }
         }
     }

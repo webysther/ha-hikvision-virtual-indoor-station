@@ -65,7 +65,9 @@ from .const import (
     CARD_SHOW,
     CARD_TALK_MODES,
     CARD_VIDEO,
+    CHART_DAYS,
     CONF_CARD,
+    CONF_CHART_DAYS,
     CONF_DO_NOT_DISTURB,
     CONF_MOTION_PERIOD,
     CONF_OPEN_DOOR,
@@ -75,6 +77,7 @@ from .const import (
     CONF_VOICEMAIL_DELAY,
     CONF_VOICEMAIL_GREETING,
     CONF_VOICEMAIL_TTS,
+    DEFAULT_CHART_DAYS,
     DEFAULT_MOTION_PERIOD,
     DEFAULT_PORT,
     DEFAULT_USERNAME,
@@ -237,6 +240,16 @@ OPTIONS_SCHEMA = probatio.Schema(
             probatio.Schema(
                 {
                     probatio.Required(
+                        CONF_CHART_DAYS, default=str(DEFAULT_CHART_DAYS)
+                    ): SelectSelector(
+                        # Named in the texts: 1 week, 2 weeks, 1 month, 2 months…
+                        SelectSelectorConfig(
+                            options=[str(days) for days in CHART_DAYS],
+                            mode=SelectSelectorMode.DROPDOWN,
+                            translation_key=CONF_CHART_DAYS,
+                        )
+                    ),
+                    probatio.Required(
                         CONF_MOTION_PERIOD, default=str(DEFAULT_MOTION_PERIOD)
                     ): SelectSelector(
                         SelectSelectorConfig(
@@ -246,7 +259,7 @@ OPTIONS_SCHEMA = probatio.Schema(
                             ],
                             mode=SelectSelectorMode.LIST,
                         )
-                    )
+                    ),
                 }
             )
         ),
@@ -476,11 +489,16 @@ class IndoorStationOptionsFlow(OptionsFlow):
                     CONF_VOICEMAIL: voicemail.enabled,
                     CONF_VOICEMAIL_DELAY: voicemail.delay,
                     CHARTS: {
+                        CONF_CHART_DAYS: str(
+                            self.config_entry.options.get(
+                                CONF_CHART_DAYS, DEFAULT_CHART_DAYS
+                            )
+                        ),
                         CONF_MOTION_PERIOD: str(
                             self.config_entry.options.get(
                                 CONF_MOTION_PERIOD, DEFAULT_MOTION_PERIOD
                             )
-                        )
+                        ),
                     },
                     CONF_CARD: card_form(self.config_entry.options.get(CONF_CARD, {})),
                     # Unset, the fields stay empty
@@ -505,10 +523,11 @@ def _flat(user_input: Mapping[str, Any]) -> dict[str, Any]:
 
     The cards' defaults stay in theirs, as the cards get them.
 
-    The hours of the motion's periods as a number (the section always has them: the
-    frontend sends it, and its schema gives the default).
+    The days of the charts and the hours of the motion's periods as numbers (the
+    section always has them: the frontend sends it, and its schema gives the defaults).
     """
     options = {key: value for key, value in user_input.items() if key != CHARTS}
+    options[CONF_CHART_DAYS] = int(user_input[CHARTS][CONF_CHART_DAYS])
     options[CONF_MOTION_PERIOD] = int(user_input[CHARTS][CONF_MOTION_PERIOD])
     options[CONF_CARD] = card_saved(user_input[CONF_CARD])
     return options

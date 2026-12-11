@@ -136,6 +136,12 @@ CONF_VOICEMAIL_GREETING: Final = "voicemail_greeting"
 CONF_MOTION_PERIOD: Final = "motion_period"
 MOTION_PERIODS: Final = (4, 6, 8, 12)
 DEFAULT_MOTION_PERIOD: Final = 6
+# The days the charts of the visits and of the motion cover (their options), today the
+# last: whole weeks, so that each day of the week counts as often in the clocks (1 and 2
+# weeks, a month of 4, 2 months and a quarter of 12). The last 4 weeks by default.
+CONF_CHART_DAYS: Final = "chart_days"
+CHART_DAYS: Final = (7, 14, 28, 56, 84)
+DEFAULT_CHART_DAYS: Final = 28
 # The defaults of the cards of a door station, in its options (their section "card",
 # saved as one mapping the cards get): a card's own configuration overrides each. The
 # keys and values of the card's configuration (the card's TalkMode, VIDEO_CHOICES,

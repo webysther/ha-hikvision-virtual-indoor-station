@@ -790,9 +790,11 @@
                     "charts": {
                         "name": "Gráficos",
                         "data": {
+                            "chart_days": "Período",
                             "motion_period": "Periodos de movimiento"
                         },
                         "data_description": {
+                            "chart_days": "Los gráficos de las visitas y del movimiento muestran los días de este período, hoy el último.",
                             "motion_period": "El gráfico de movimiento divide el día en periodos de estas horas, contadas desde medianoche, y cuenta el movimiento de cada uno."
                         }
                     },
@@ -873,6 +875,15 @@
                 "2": "2",
                 "3": "3",
                 "4": "4"
+            }
+        },
+        "chart_days": {
+            "options": {
+                "7": "1 semana",
+                "14": "2 semanas",
+                "28": "1 mes",
+                "56": "2 meses",
+                "84": "1 trimestre"
             }
         }
     }

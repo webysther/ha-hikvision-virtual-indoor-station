@@ -790,9 +790,11 @@
                     "charts": {
                         "name": "Diagramok",
                         "data": {
+                            "chart_days": "Időszak",
                             "motion_period": "Mozgási időszakok"
                         },
                         "data_description": {
+                            "chart_days": "A látogatások és a mozgás diagramjai ennek az időszaknak a napjait mutatják, a mai napot utolsóként.",
                             "motion_period": "A mozgásdiagram a napot ennyi órás időszakokra osztja, éjféltől számolva, és mindegyikben megszámolja a mozgást."
                         }
                     },
@@ -873,6 +875,15 @@
                 "2": "2",
                 "3": "3",
                 "4": "4"
+            }
+        },
+        "chart_days": {
+            "options": {
+                "7": "1 hét",
+                "14": "2 hét",
+                "28": "1 hónap",
+                "56": "2 hónap",
+                "84": "1 negyedév"
             }
         }
     }

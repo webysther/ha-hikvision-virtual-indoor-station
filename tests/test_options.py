@@ -52,8 +52,9 @@ CARD_SAVED = {
 CARD_FORM = {**CARD_SAVED, "columns": "auto", "rows": "auto"}
 # The sections, as the frontend sends them with their defaults (the motion's periods of
 # 6 hours, the cards'), and as saved
-SECTIONS_FORM = {"charts": {"motion_period": "6"}, "card": CARD_FORM}
-SECTIONS_SAVED = {"motion_period": 6, "card": CARD_SAVED}
+CHARTS_FORM = {"chart_days": "28", "motion_period": "6"}
+SECTIONS_FORM = {"charts": CHARTS_FORM, "card": CARD_FORM}
+SECTIONS_SAVED = {"chart_days": 28, "motion_period": 6, "card": CARD_SAVED}
 
 FIND_SPEC = importlib.util.find_spec
 
@@ -198,14 +199,15 @@ async def test_choosing_how_the_calls_are_read(
     }
 
 
-async def test_choosing_the_periods_of_the_motion(
+async def test_choosing_the_charts(
     hass: HomeAssistant, loaded: MockConfigEntry
 ) -> None:
-    """The motion's periods are saved flat, as a number, and suggested back."""
+    """Their days and the motion's periods are saved flat, as numbers, and suggested."""
+    chosen = {"chart_days": "84", "motion_period": "4"}
     result = await hass.config_entries.options.async_init(loaded.entry_id)
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
-        user_input={**DEFAULTS, **SECTIONS_FORM, "charts": {"motion_period": "4"}},
+        user_input={**DEFAULTS, **SECTIONS_FORM, "charts": chosen},
     )
     await hass.async_block_till_done()
 
@@ -214,12 +216,11 @@ async def test_choosing_the_periods_of_the_motion(
         **DEFAULTS,
         **VOICEMAIL_OFF,
         **SECTIONS_SAVED,
+        "chart_days": 84,
         "motion_period": 4,
     }
     result = await hass.config_entries.options.async_init(loaded.entry_id)
-    assert schema_values(result["data_schema"].schema)["charts"] == {
-        "motion_period": "4"
-    }
+    assert schema_values(result["data_schema"].schema)["charts"] == chosen
 
 
 async def test_choosing_the_defaults_of_the_cards(
@@ -265,7 +266,10 @@ async def test_the_frontend_fills_the_charts(
     )
     charts = next(field for field in fields if field["name"] == "charts")
     assert "default" not in charts
-    assert charts["schema"][0]["description"] == {"suggested_value": "6"}
+    assert [field["description"] for field in charts["schema"]] == [
+        {"suggested_value": "28"},
+        {"suggested_value": "6"},
+    ]
 
 
 @pytest.mark.usefixtures("without_aiortc")

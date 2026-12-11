@@ -790,9 +790,11 @@
                     "charts": {
                         "name": "Grafieken",
                         "data": {
+                            "chart_days": "Periode",
                             "motion_period": "Bewegingsperioden"
                         },
                         "data_description": {
+                            "chart_days": "De grafieken van de bezoeken en de beweging tonen de dagen van deze periode, vandaag als laatste.",
                             "motion_period": "De bewegingsgrafiek verdeelt de dag in perioden van zoveel uur, geteld vanaf middernacht, en telt de beweging in elke periode."
                         }
                     },
@@ -873,6 +875,15 @@
                 "2": "2",
                 "3": "3",
                 "4": "4"
+            }
+        },
+        "chart_days": {
+            "options": {
+                "7": "1 week",
+                "14": "2 weken",
+                "28": "1 maand",
+                "56": "2 maanden",
+                "84": "1 kwartaal"
             }
         }
     }

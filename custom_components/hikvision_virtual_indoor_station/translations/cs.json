@@ -790,9 +790,11 @@
                     "charts": {
                         "name": "Grafy",
                         "data": {
+                            "chart_days": "Období",
                             "motion_period": "Období pohybu"
                         },
                         "data_description": {
+                            "chart_days": "Grafy návštěv a pohybu ukazují dny tohoto období, dnešek jako poslední.",
                             "motion_period": "Graf pohybu rozdělí den na období o tolika hodinách, počítáno od půlnoci, a u každého spočítá pohyb."
                         }
                     },
@@ -873,6 +875,15 @@
                 "2": "2",
                 "3": "3",
                 "4": "4"
+            }
+        },
+        "chart_days": {
+            "options": {
+                "7": "1 týden",
+                "14": "2 týdny",
+                "28": "1 měsíc",
+                "56": "2 měsíce",
+                "84": "1 čtvrtletí"
             }
         }
     }

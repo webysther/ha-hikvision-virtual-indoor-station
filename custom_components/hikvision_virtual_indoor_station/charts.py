@@ -95,10 +95,8 @@ GLYPH_WIDTH: Final = 0.56
 WIDE_GLYPH_WIDTH: Final = 1.0
 """The width of a wide (East Asian) character, in ems: a square."""
 
-DAYS: Final = 28
-"""The days of the chart of the days: 4 weeks, today the last."""
 DAYS_BETWEEN_LABELS: Final = 7
-"""A label each week, counted back from today."""
+"""A label each week, counted back from today; each day in a chart of one week."""
 LEFT: Final = 36
 """Room on the left of the plot, for the counts."""
 RIGHT: Final = 8
@@ -120,8 +118,8 @@ def hours_chart(
 
     Each hour is a slice whose area grows with its visits, stacked by outcome; the
     middle holds the number of visits, the right their share by outcome, each named
-    by ``names`` (colours alone without). The visits are those of the log (the last
-    HISTORY_DAYS).
+    by ``names`` (colours alone without). The visits are those of the chart's days
+    (``since``).
     """
     by_hour: Counter[tuple[int, str]] = Counter()
     totals: Counter[Outcome] = Counter()
@@ -139,7 +137,7 @@ def motion_hours_chart(
     Each hour is a slice whose area grows with its detections; the middle holds their
     number, the right the day split into periods of ``period`` hours (counted from
     midnight, a divisor of 24), each with its detections. The quarters are those of
-    the log (the last HISTORY_DAYS), in UTC.
+    the chart's days (``quarters_since``), in UTC.
     """
     by_hour: Counter[tuple[int, str]] = Counter()
     for quarter, count in quarters.items():
@@ -192,44 +190,68 @@ def _clock(
     return "".join(parts)
 
 
-def days_chart(visits: Iterable[Visit], today: date, zone: tzinfo) -> str:
-    """Return the visits of each of the last DAYS days, today the last, by outcome.
+def first_day(today: date, days: int) -> date:
+    """Return the first day of a chart of ``days`` days, today the last."""
+    return today - timedelta(days=days - 1)
+
+
+def since(visits: Iterable[Visit], first: date, zone: tzinfo) -> list[Visit]:
+    """Return the visits that rang from a day on, in a time zone."""
+    return [visit for visit in visits if visit.rang_at.astimezone(zone).date() >= first]
+
+
+def quarters_since(
+    quarters: Mapping[datetime, int], first: date, zone: tzinfo
+) -> dict[datetime, int]:
+    """Return the detections of the quarters from a day on, in a time zone."""
+    return {
+        quarter: count
+        for quarter, count in quarters.items()
+        if quarter.astimezone(zone).date() >= first
+    }
+
+
+def days_chart(visits: Iterable[Visit], today: date, zone: tzinfo, days: int) -> str:
+    """Return the visits of each of the last ``days`` days, today the last, by outcome.
 
     The weekends are shaded; under the bars, the day of the month once a week.
     """
     by_day: Counter[tuple[date, str]] = Counter()
     for visit in visits:
         by_day[visit.rang_at.astimezone(zone).date(), COLORS[visit.outcome]] += 1
-    return _bars(by_day, LAYERS, today)
+    return _bars(by_day, LAYERS, today, days)
 
 
 def motion_days_chart(
-    quarters: Mapping[datetime, int], today: date, zone: tzinfo
+    quarters: Mapping[datetime, int], today: date, zone: tzinfo, days: int
 ) -> str:
-    """Return the detections of motion of each of the last DAYS days, today the last.
+    """Return the detections of motion of each of the last ``days`` days, today last.
 
     The weekends are shaded; under the bars, the day of the month once a week.
     """
     by_day: Counter[tuple[date, str]] = Counter()
     for quarter, count in quarters.items():
         by_day[quarter.astimezone(zone).date(), MOTION_COLOR] += count
-    return _bars(by_day, (MOTION_COLOR,), today)
+    return _bars(by_day, (MOTION_COLOR,), today, days)
 
 
-def _bars(by_day: Counter[tuple[date, str]], layers: Sequence[str], today: date) -> str:
-    """Draw a bar for each of the last DAYS days, stacked by layer.
+def _bars(
+    by_day: Counter[tuple[date, str]], layers: Sequence[str], today: date, length: int
+) -> str:
+    """Draw a bar for each of the last ``length`` days, stacked by layer.
 
     ``by_day`` counts by day and layer (the colour it is drawn in); the days before
-    the chart are left out.
+    the chart are left out. A week names each of its days, longer charts one a week.
     """
-    first = today - timedelta(days=DAYS - 1)
-    days = [first + timedelta(days=offset) for offset in range(DAYS)]
+    first = first_day(today, length)
+    days = [first + timedelta(days=offset) for offset in range(length)]
+    between = 1 if length <= DAYS_BETWEEN_LABELS else DAYS_BETWEEN_LABELS
     busiest = max(sum(by_day[day, layer] for layer in layers) for day in days)
     ticks = count_ticks(busiest)
     top = ticks[-1]
     plot_width = WIDTH - LEFT - RIGHT
     plot_height = HEIGHT - TOP - BOTTOM
-    step = plot_width / DAYS
+    step = plot_width / length
     bottom = TOP + plot_height
 
     def y_of(count: float) -> float:
@@ -260,7 +282,7 @@ def _bars(by_day: Counter[tuple[date, str]], layers: Sequence[str], today: date)
                 f'<rect x="{x:.1f}" y="{high:.1f}" width="{step * (1 - BAR_GAP):.1f}" '
                 f'height="{low - high:.1f}" fill="{layer}"/>'
             )
-        if (DAYS - 1 - index) % DAYS_BETWEEN_LABELS == 0:
+        if (length - 1 - index) % between == 0:
             parts.append(
                 _text(x + step * (1 - BAR_GAP) / 2, HEIGHT - 8, str(day.day), "middle")
             )

@@ -790,9 +790,11 @@
                     "charts": {
                         "name": "Diagram",
                         "data": {
+                            "chart_days": "Period",
                             "motion_period": "Rörelseperioder"
                         },
                         "data_description": {
+                            "chart_days": "Diagrammen över besök och rörelse visar dagarna i den här perioden, i dag som den sista.",
                             "motion_period": "Rörelsediagrammet delar dygnet i perioder på så många timmar, räknat från midnatt, och räknar rörelsen i varje."
                         }
                     },
@@ -873,6 +875,15 @@
                 "2": "2",
                 "3": "3",
                 "4": "4"
+            }
+        },
+        "chart_days": {
+            "options": {
+                "7": "1 vecka",
+                "14": "2 veckor",
+                "28": "1 månad",
+                "56": "2 månader",
+                "84": "1 kvartal"
             }
         }
     }

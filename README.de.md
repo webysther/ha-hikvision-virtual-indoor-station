@@ -107,8 +107,8 @@ die Einstellungen und die Diagnose der Türstation.
   ihre Seriennummer und Firmware, als Entitäten.
 - **Sieh, wann Besucher kommen**: Jeder Besuch wird gezählt (angenommen,
   Nachricht hinterlassen, verpasst, abgelehnt), und zwei Diagramme zeigen die
-  Stunden, zu denen die Tür in den letzten 8 Wochen klingelt, und die Besuche an
-  jedem der letzten 28 Tage.
+  Stunden, zu denen die Tür klingelt, und die Besuche jedes Tages, in den letzten
+  4 Wochen (die Optionen wählen von 1 Woche bis 1 Quartal).
 
 ## Anwendungsfälle
 
@@ -196,6 +196,7 @@ nächsten Anruf, und ein laufender Anruf geht weiter.
 | --- | --- |
 | Ton des Anrufs | Was den Ton der Tür während eines Anrufs liest: die Python-Standardbibliothek (Standard) oder aiortc |
 | Video des Anrufs | Was das Video der Tür bei einem Anruf empfängt, wenn eine Karte es beim Annehmen anfordert (`video: sip`): PyAV (Standard) oder aiortc |
+| Zeitraum | Die Tage, die die Diagramme der Besuche und der Bewegung zeigen, heute als letzter: 1 Woche, 2 Wochen, 1 Monat (4 Wochen, Standard), 2 Monate oder 1 Quartal (12 Wochen) |
 | Bewegungszeiträume | Wie lang jeder Zeitraum des Tages im Bewegungsdiagramm ist, ab Mitternacht gezählt: 4, 6 (Standard), 8 oder 12 Stunden |
 | Karten | Die Standards der Karten der Türstation, sofort angewendet: Jede Karte folgt ihnen für das, was ihre eigene Konfiguration auslässt |
 
@@ -222,9 +223,9 @@ nichts weiter zu installieren.
   ihre Karte, dann ihre Bewegung und ihre Besuche, nebeneinander. Die Bewegung,
   in Blau, gibt es für eine Türstation, die sie meldet: wann ihre Kamera sie
   sieht, ihre Bewegung in jedem Zeitraum des Tages (standardmäßig je 6 Stunden), und wie oft an jedem Tag und in jeder
-  Woche. Die Besuche: wann die Tür klingelt (eine 24-Stunden-Uhr der letzten 8
-  Wochen), die Besuche an jedem der letzten 28 Tage (Wochenenden schattiert) und
-  die jeder Woche des letzten Quartals. Grün ist angenommen, Bernstein verpasst
+  Woche. Die Besuche: wann die Tür klingelt (eine 24-Stunden-Uhr) und die
+  Besuche jedes Tages (Wochenenden schattiert), standardmäßig in den letzten 4
+  Wochen, und die jeder Woche des letzten Quartals. Grün ist angenommen, Bernstein verpasst
   und Rot abgelehnt, wie die Tasten der Karte.
 - **Die Karte**: **Hikvision Virtual Indoor Station** in der Kartenauswahl
   jedes Dashboards, mit einem visuellen Editor. Sie ist wie der Bildschirm einer
@@ -416,8 +417,8 @@ standardmäßig aus; schalte ihn in den Optionen der Türstation ein
 
 Die Nachricht, höchstens 30 Sekunden lang, ist eine WAV-Datei in den Medien von
 Home Assistant (**Medien** > **My media** > `hikvision_virtual_indoor_station` >
-`voicemail`, nach dem Zeitpunkt der Aufnahme benannt), wird wie die Besuche 8
-Wochen aufbewahrt und dann gelöscht. Die Türklingel meldet sie mit dem Ereignis
+`voicemail`, nach dem Zeitpunkt der Aufnahme benannt), wird 8 Wochen
+aufbewahrt und dann gelöscht. Die Türklingel meldet sie mit dem Ereignis
 `voicemail`, dessen `recording` die Media-Source-ID der Nachricht ist
 (`media-source://media_source/local/...`, auf einem Mediaplayer abspielbar); die
 Handys bekommen eine Benachrichtigung, die die Medien öffnet. Solange der
@@ -544,12 +545,12 @@ Wie jeder Teil der Türstation Home Assistant erreicht:
 - **Die Handys** werden benachrichtigt, wenn die Tür klingelt, und die
   Benachrichtigung wird zurückgenommen, sobald der Anruf woanders angenommen
   wird, verpasst wird oder vorbei ist.
-- **Die Besuche** werden am Ende jedes Anrufs gezählt, und die der letzten 8
+- **Die Besuche** werden am Ende jedes Anrufs gezählt, und die der letzten 12
   Wochen werden in Home Assistant aufbewahrt (wann die Tür klingelte und wie der
   Anruf endete, nichts über den Anrufer). Die Diagramme werden gezeichnet, wenn
   ein Dashboard sie zeigt.
 - **Die Bewegung** wird jedes Mal gezählt, wenn der Bewegungssensor einschaltet,
-  pro Viertelstunde, und die der letzten 8 Wochen wird in Home Assistant
+  pro Viertelstunde, und die der letzten 12 Wochen wird in Home Assistant
   aufbewahrt (wie oft, nie ein Bild).
 
 ## Bekannte Einschränkungen
@@ -762,10 +763,10 @@ kommt in die Tabelle.
 | CPU-Auslastung, Videositzungen (Diagnose) | Wie ausgelastet die Türstation ist: ihre CPU, und wie viele Clients ihr Video streamen. CPU-Auslastung ist standardmäßig deaktiviert: Jedes Lesen der CPU (jede Minute, solange sie aktiviert ist) schreibt einen Eintrag in das Zutrittsprotokoll der Türstation, das nur seine letzten Einträge behält und die echten verlieren würde |
 | Besuche, Verpasste Besuche (Sensoren) | Wie viele Besuche kamen und verpasst wurden: Zähler, deren Statistiken die Besuche jedes Tages, jeder Woche oder jedes Monats liefern |
 | Besuche in dieser Stunde, Besuche heute (Sensoren) | Wie viele Besuche seit Beginn der Stunde und des Tages (in der Zeitzone von Home Assistant) geklingelt haben; ein Besuch zählt, sobald sein Anruf endet, zur Stunde, in der er klingelte |
-| Besuche nach Stunde, Besuche nach Tag (Bilder) | Diagramme: wann die Tür klingelt (24 Stunden, die letzten 8 Wochen), und die Besuche an jedem der letzten 28 Tage; grün angenommen, bernstein verpasst, rot abgelehnt |
+| Besuche nach Stunde, Besuche nach Tag (Bilder) | Diagramme: wann die Tür klingelt (24 Stunden), und die Besuche jedes Tages, beide im Zeitraum der Optionen (standardmäßig die letzten 4 Wochen); grün angenommen, bernstein verpasst, rot abgelehnt |
 | Bewegungsereignisse (Sensor) | Wie oft die Kamera eine Bewegung beginnen sah: ein Zähler, dessen Statistiken die Bewegung jedes Tages, jeder Woche oder jedes Monats liefern; nur wenn die Türstation Bewegung meldet |
 | Bewegung in dieser Stunde, Bewegung heute (Sensoren) | Wie oft die Kamera seit Beginn der Stunde und des Tages (in der Zeitzone von Home Assistant) eine Bewegung beginnen sah; nur wenn die Türstation Bewegung meldet |
-| Bewegung nach Stunde, Bewegung nach Tag (Bilder) | Diagramme: wann die Kamera Bewegung sieht (24 Stunden, die letzten 8 Wochen, mit ihrer Bewegung in jedem Zeitraum des Tages), und wie oft an jedem der letzten 28 Tage; nur wenn die Türstation Bewegung meldet |
+| Bewegung nach Stunde, Bewegung nach Tag (Bilder) | Diagramme: wann die Kamera Bewegung sieht (24 Stunden, mit ihrer Bewegung in jedem Zeitraum des Tages), und wie oft an jedem Tag, beide im Zeitraum der Optionen (standardmäßig die letzten 4 Wochen); nur wenn die Türstation Bewegung meldet |
 | Annehmen, Auflegen, Ablehnen (Tasten) | Wirken auf den aktuellen Anruf |
 | Mikrofonlautstärke, Lautsprecherlautstärke, Gesprächslautstärke (Konfiguration) | Die Lautstärken der Türstation |
 | Türöffnungszeit (Konfiguration) | Wie lange eine Tür offen bleibt, in Sekunden; eine pro Tür |

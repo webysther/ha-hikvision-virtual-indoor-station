@@ -790,9 +790,11 @@
                     "charts": {
                         "name": "Kaaviot",
                         "data": {
+                            "chart_days": "Ajanjakso",
                             "motion_period": "Liikejaksot"
                         },
                         "data_description": {
+                            "chart_days": "Käyntien ja liikkeen kaaviot näyttävät tämän ajanjakson päivät, tämä päivä viimeisenä.",
                             "motion_period": "Liikekaavio jakaa vuorokauden näin monen tunnin jaksoihin keskiyöstä laskien ja laskee kunkin jakson liikkeet."
                         }
                     },
@@ -873,6 +875,15 @@
                 "2": "2",
                 "3": "3",
                 "4": "4"
+            }
+        },
+        "chart_days": {
+            "options": {
+                "7": "1 viikko",
+                "14": "2 viikkoa",
+                "28": "1 kuukausi",
+                "56": "2 kuukautta",
+                "84": "1 vuosineljännes"
             }
         }
     }

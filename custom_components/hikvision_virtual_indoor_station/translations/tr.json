@@ -790,9 +790,11 @@
                     "charts": {
                         "name": "Grafikler",
                         "data": {
+                            "chart_days": "Dönem",
                             "motion_period": "Hareket dönemleri"
                         },
                         "data_description": {
+                            "chart_days": "Ziyaret ve hareket grafikleri bu dönemin günlerini gösterir, bugün en sonda.",
                             "motion_period": "Hareket grafiği günü gece yarısından sayılan bu kadar saatlik dönemlere böler ve her birindeki hareketi sayar."
                         }
                     },
@@ -873,6 +875,15 @@
                 "2": "2",
                 "3": "3",
                 "4": "4"
+            }
+        },
+        "chart_days": {
+            "options": {
+                "7": "1 hafta",
+                "14": "2 hafta",
+                "28": "1 ay",
+                "56": "2 ay",
+                "84": "1 çeyrek"
             }
         }
     }

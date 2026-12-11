@@ -92,8 +92,9 @@ custom_components/hikvision_virtual_indoor_station/
                    SipPeerProfile from the next call, without a reload; the
                    voicemail's (voicemail, voicemail_delay, voicemail_tts,
                    voicemail_greeting), read at each ring; the charts' section
-                   (motion_period: the hours of the periods the motion's day
-                   is split into, saved flat), read at each drawing; the cards' section (card:
+                   (chart_days: the days they cover, 7 to 84; motion_period:
+                   the hours of the periods the motion's day is split into;
+                   saved flat), read at each drawing; the cards' section (card:
                    the defaults of the door station's cards, the keys of a
                    card's configuration but device_id, saved as a dict), sent
                    to the cards at once in the snapshot (`card`), which a
@@ -135,17 +136,19 @@ custom_components/hikvision_virtual_indoor_station/
                    entity (audio.py, G.711 frames paced into the call), a tone,
                    then the door's sound (on_audio) recorded for 30 s at most
                    into <media dir>/hikvision_virtual_indoor_station/voicemail/
-                   as a WAV, kept 8 weeks; the doorbell's voicemail event
+                   as a WAV, kept 8 weeks (KEPT_DAYS: not as long as the
+                   visits); the doorbell's voicemail event
                    (recording), the call sensor's voicemail state, the visit's
                    outcome; a card answering or talking takes the call over
   visits.py        VisitLog: each ring once its call is over (when, and how it
-                   ended), kept 8 weeks in the storage of Home Assistant, with
+                   ended), kept 12 weeks (the longest chart, HISTORY_DAYS) in
+                   the storage of Home Assistant, with
                    the totals the counters read (sensor.py); charts.py draws
                    them as SVG of numbers (pure; only the visits' outcomes are
                    named, as the doorbell names its events, in Home Assistant's
                    language), image.py serves them
   motion.py        MotionLog: each time the motion sensor turns on, counted by
-                   quarter of an hour (UTC) and kept 8 weeks the same way, with
+                   quarter of an hour (UTC) and kept 12 weeks the same way, with
                    the total the counter reads (and those of this hour and of
                    today); drawn as the visits
   entity.py        the device of the door station, and each phone's

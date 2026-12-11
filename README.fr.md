@@ -107,8 +107,8 @@ les réglages et le diagnostic de la platine de rue.
   et son modèle, son numéro de série et son firmware, sous forme d'entités.
 - **Voyez quand viennent les visiteurs** : chaque visite est comptée (prise, un
   message laissé, manquée, refusée), et deux graphiques montrent les heures où la
-  porte sonne sur les 8 dernières semaines et les visites de chacun des 28
-  derniers jours.
+  porte sonne et les visites de chaque jour, sur les 4 dernières semaines (les
+  options choisissent de 1 semaine à 1 trimestre).
 
 ## Cas d'usage
 
@@ -196,6 +196,7 @@ suivant, et un appel en cours continue.
 | --- | --- |
 | Son de l'appel | Ce qui lit le son de la porte pendant un appel : la bibliothèque standard de Python (par défaut) ou aiortc |
 | Vidéo de l'appel | Ce qui reçoit la vidéo de la porte pendant un appel, quand une carte la demande en répondant (`video: sip`) : PyAV (par défaut) ou aiortc |
+| Période | Les jours que couvrent les graphiques des visites et des mouvements, aujourd'hui en dernier : 1 semaine, 2 semaines, 1 mois (4 semaines, par défaut), 2 mois ou 1 trimestre (12 semaines) |
 | Périodes de mouvement | La durée de chaque période de la journée du graphique des mouvements, comptée depuis minuit : 4, 6 (par défaut), 8 ou 12 heures |
 | Cartes | Les valeurs par défaut des cartes de la platine de rue, appliquées aussitôt : chaque carte les suit pour ce que sa propre configuration omet |
 
@@ -221,8 +222,8 @@ rien d'autre à installer.
   bord → Hikvision Virtual Indoor Station**. Il a une vue par platine de rue : sa
   carte, puis son mouvement et ses visites, côte à côte. Le mouvement, en bleu,
   concerne une platine de rue qui le signale : quand sa caméra le voit, ses mouvements de chaque période de la journée (de 6 heures par défaut), et sa fréquence chaque jour et chaque semaine. Les
-  visites : quand la porte sonne (une horloge de 24 heures sur les 8 dernières
-  semaines), les visites de chacun des 28 derniers jours (week-ends ombrés) et
+  visites : quand la porte sonne (une horloge de 24 heures) et les visites
+  de chaque jour (week-ends ombrés), sur les 4 dernières semaines par défaut, et
   celles de chaque semaine du dernier trimestre. Le vert est pris, l'ambre manqué
   et le rouge refusé, comme les touches de la carte.
 - **La carte** : **Hikvision Virtual Indoor Station** dans le sélecteur de cartes
@@ -413,7 +414,7 @@ défaut ; activez-le dans les options de la platine de rue (**Configurer**) :
 Le message, de 30 secondes au maximum, est un WAV dans les médias de Home
 Assistant (**Médias** > **My media** > `hikvision_virtual_indoor_station` >
 `voicemail`, nommé d'après le moment de l'enregistrement), conservé 8 semaines
-comme les visites puis supprimé. La sonnette le signale par l'événement
+puis supprimé. La sonnette le signale par l'événement
 `voicemail`, dont le `recording` est l'id de source média du message
 (`media-source://media_source/local/...`, lisible sur un lecteur multimédia) ;
 les téléphones reçoivent une notification qui ouvre le média. Tant que le
@@ -537,12 +538,12 @@ Comment chaque partie de la platine de rue parvient à Home Assistant :
   bord la demande.
 - **Les téléphones** sont avertis quand la porte sonne, et la notification est
   retirée quand l'appel est pris ailleurs, manqué ou terminé.
-- **Les visites** sont comptées à la fin de chaque appel, et celles des 8
+- **Les visites** sont comptées à la fin de chaque appel, et celles des 12
   dernières semaines sont conservées dans Home Assistant (quand la porte a sonné
   et comment l'appel s'est terminé, rien sur l'appelant). Les graphiques sont
   dessinés quand un tableau de bord les affiche.
 - **Le mouvement** est compté chaque fois que le capteur de mouvement s'active,
-  par quart d'heure, et celui des 8 dernières semaines est conservé dans Home
+  par quart d'heure, et celui des 12 dernières semaines est conservé dans Home
   Assistant (combien de fois, jamais une image).
 
 ## Limitations connues
@@ -760,10 +761,10 @@ le tableau.
 | Utilisation du processeur, Sessions vidéo (diagnostic) | La charge de la platine de rue : son processeur, et le nombre de clients qui diffusent sa vidéo. Utilisation du processeur est désactivée par défaut : chaque lecture du processeur (chaque minute tant qu'elle est activée) écrit une entrée dans le journal d'accès de la platine de rue, qui ne garde que ses dernières entrées et perdrait les vraies |
 | Visites, Visites manquées (capteurs) | Combien de visites sont venues, et ont été manquées : des compteurs dont les statistiques donnent les visites de chaque jour, semaine ou mois |
 | Visites cette heure-ci, Visites aujourd’hui (capteurs) | Combien de visites ont sonné depuis le début de l'heure, et du jour (dans le fuseau horaire de Home Assistant) ; une visite compte une fois son appel terminé, à l'heure où elle a sonné |
-| Visites par heure, Visites par jour (images) | Des graphiques : quand la porte sonne (24 heures, les 8 dernières semaines), et les visites de chacun des 28 derniers jours ; vert pris, ambre manqué, rouge refusé |
+| Visites par heure, Visites par jour (images) | Des graphiques : quand la porte sonne (24 heures), et les visites de chaque jour, tous deux sur la période des options (les 4 dernières semaines par défaut) ; vert pris, ambre manqué, rouge refusé |
 | Événements de mouvement (capteur) | Combien de fois la caméra a vu un mouvement commencer : un compteur dont les statistiques donnent le mouvement de chaque jour, semaine ou mois ; seulement quand la platine de rue signale le mouvement |
 | Mouvements cette heure-ci, Mouvements aujourd’hui (capteurs) | Combien de fois la caméra a vu un mouvement commencer depuis le début de l'heure, et du jour (dans le fuseau horaire de Home Assistant) ; seulement quand la platine de rue signale le mouvement |
-| Mouvements par heure, Mouvements par jour (images) | Des graphiques : quand la caméra voit du mouvement (24 heures, les 8 dernières semaines, avec ses mouvements de chaque période de la journée), et sa fréquence chacun des 28 derniers jours ; seulement quand la platine de rue signale le mouvement |
+| Mouvements par heure, Mouvements par jour (images) | Des graphiques : quand la caméra voit du mouvement (24 heures, avec ses mouvements de chaque période de la journée), et sa fréquence chaque jour, tous deux sur la période des options (les 4 dernières semaines par défaut) ; seulement quand la platine de rue signale le mouvement |
 | Répondre, Raccrocher, Refuser (boutons) | Agissent sur l'appel en cours |
 | Volume du microphone, Volume du haut-parleur, Volume d'appel (configuration) | Les volumes de la platine de rue |
 | Durée d'ouverture de la porte (configuration) | Combien de temps une porte reste ouverte, en secondes ; une par porte |

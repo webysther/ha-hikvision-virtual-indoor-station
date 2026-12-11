@@ -790,9 +790,11 @@
                     "charts": {
                         "name": "Diagramme",
                         "data": {
+                            "chart_days": "Zeitraum",
                             "motion_period": "Bewegungszeiträume"
                         },
                         "data_description": {
+                            "chart_days": "Die Diagramme der Besuche und der Bewegung zeigen die Tage dieses Zeitraums, heute als letzten.",
                             "motion_period": "Das Bewegungsdiagramm teilt den Tag in Zeiträume mit so vielen Stunden, ab Mitternacht gezählt, und zählt die Bewegung in jedem."
                         }
                     },
@@ -873,6 +875,15 @@
                 "2": "2",
                 "3": "3",
                 "4": "4"
+            }
+        },
+        "chart_days": {
+            "options": {
+                "7": "1 Woche",
+                "14": "2 Wochen",
+                "28": "1 Monat",
+                "56": "2 Monate",
+                "84": "1 Quartal"
             }
         }
     }

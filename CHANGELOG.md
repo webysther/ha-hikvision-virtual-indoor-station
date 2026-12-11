@@ -8,6 +8,12 @@ are `YEAR.MONTH.PATCH`.
 
 ### Added
 
+- The charts of the visits and of the motion cover the period a door station's
+  options choose (**Charts** section, **Period**): 1 week, 2 weeks, 1 month (4
+  weeks, the default), 2 months or 1 quarter (12 weeks), today the last. The clocks
+  now count the same days as the bars beside them: their total is the bars' sum
+  (they counted 8 weeks against the bars' 4). The visits and the motion are kept 12
+  weeks; voicemail messages are still deleted after 8.
 - **Door name**: each door's name as a configuration entity (**Door 1 name**,
   **Door 2 name**), 1 to 32 characters on a DS-KD8003. A new name, given here or in
   the door station's web page (read again every 5 minutes), names the door's **Open

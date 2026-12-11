@@ -790,9 +790,11 @@
                     "charts": {
                         "name": "Grafice",
                         "data": {
+                            "chart_days": "Perioadă",
                             "motion_period": "Perioade de mișcare"
                         },
                         "data_description": {
+                            "chart_days": "Graficele vizitelor și ale mișcării arată zilele acestei perioade, ziua de azi ultima.",
                             "motion_period": "Graficul mișcării împarte ziua în perioade de atâtea ore, numărate de la miezul nopții, și numără mișcarea din fiecare."
                         }
                     },
@@ -873,6 +875,15 @@
                 "2": "2",
                 "3": "3",
                 "4": "4"
+            }
+        },
+        "chart_days": {
+            "options": {
+                "7": "1 săptămână",
+                "14": "2 săptămâni",
+                "28": "1 lună",
+                "56": "2 luni",
+                "84": "1 trimestru"
             }
         }
     }

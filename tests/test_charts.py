@@ -10,21 +10,32 @@ import pytest
 from custom_components.hikvision_virtual_indoor_station.charts import (
     COLORS,
     COUNT_FONT_SIZE,
-    DAYS,
     MOTION_COLOR,
     TOTAL_FONT_SIZE,
     count_ticks,
     days_chart,
+    first_day,
     hours_chart,
     motion_days_chart,
     motion_hours_chart,
+    quarters_since,
+    since,
 )
-from custom_components.hikvision_virtual_indoor_station.visits import Outcome, Visit
+from custom_components.hikvision_virtual_indoor_station.const import (
+    CHART_DAYS,
+    DEFAULT_CHART_DAYS,
+)
+from custom_components.hikvision_virtual_indoor_station.visits import (
+    HISTORY_DAYS,
+    Outcome,
+    Visit,
+)
 
 SVG = "{http://www.w3.org/2000/svg}"
 # A zone one hour ahead of UTC, as Rome in winter
 ROME = timezone(timedelta(hours=1))
 TODAY = date(2026, 11, 27)  # a Friday
+DAYS = DEFAULT_CHART_DAYS
 
 
 def at(day: date, hour: int, outcome: Outcome = Outcome.ANSWERED) -> Visit:
@@ -131,7 +142,7 @@ def test_the_days_of_the_visits() -> None:
         at(TODAY - timedelta(days=3), 10, Outcome.REJECTED),
         at(TODAY - timedelta(days=DAYS), 10),  # a day before the chart
     ]
-    svg = days_chart(visits, TODAY, ROME)
+    svg = days_chart(visits, TODAY, ROME, DAYS)
     root = ET.fromstring(svg)
     rects = list(root.iter(f"{SVG}rect"))
     assert sum(rect.get("class") == "weekend" for rect in rects) == 8
@@ -192,7 +203,7 @@ def test_the_days_of_the_motion() -> None:
         quarter(TODAY - timedelta(days=3), 10): 2,
         quarter(TODAY - timedelta(days=DAYS), 10): 9,  # a day before the chart
     }
-    svg = motion_days_chart(quarters, TODAY, ROME)
+    svg = motion_days_chart(quarters, TODAY, ROME, DAYS)
     bars = [rect for rect in ET.fromstring(svg).iter(f"{SVG}rect") if rect.get("fill")]
     assert [rect.get("fill") for rect in bars] == [MOTION_COLOR, MOTION_COLOR]
     assert texts(svg)[:5] == ["0", "2", "4", "6", "8"]  # the axis: up to today's 7
@@ -254,3 +265,41 @@ def test_a_large_count_fits_in_its_column() -> None:
     counts = [node for node in root.iter(f"{SVG}text") if node.text == "268680"]
     assert len(counts) == 2  # the total and its period
     assert int(counts[1].get("font-size", "0")) < COUNT_FONT_SIZE
+
+
+@pytest.mark.parametrize(
+    ("days", "labels", "weekends"),
+    [
+        # A week names each of its days
+        (7, ["21", "22", "23", "24", "25", "26", "27"], 2),
+        (14, ["20", "27"], 4),
+        # A quarter of 12 weeks: a label a week, back from today (from September 11)
+        (84, ["11", "18", "25", "2", "9", "16", "23", "30", "6", "13", "20", "27"], 24),
+    ],
+)
+def test_the_days_a_chart_covers(days: int, labels: list[str], weekends: int) -> None:
+    """The bars of the days chosen, today the last; whole weeks, so whole weekends."""
+    svg = motion_days_chart({quarter(TODAY, 10): 1}, TODAY, ROME, days)
+    rects = list(ET.fromstring(svg).iter(f"{SVG}rect"))
+    assert sum(rect.get("class") == "weekend" for rect in rects) == weekends
+    assert [text for text in texts(svg) if text not in {"0", "1"}] == labels
+
+
+def test_the_clocks_count_the_days_of_the_charts() -> None:
+    """The visits and the detections from the chart's first day on, in its zone."""
+    first = first_day(TODAY, 7)
+    assert first == TODAY - timedelta(days=6)
+    visits = [at(first, 0), at(first - timedelta(days=1), 23), at(TODAY, 12)]
+    assert since(visits, first, ROME) == [visits[0], visits[2]]
+    quarters = {quarter(first, 0): 2, quarter(first - timedelta(days=1), 23): 5}
+    # Half past midnight in Rome is the evening before in UTC: still the first day
+    assert quarters_since(quarters, first, ROME) == {quarter(first, 0): 2}
+    svg = hours_chart(since(visits, first, ROME), ROME)
+    assert "2" in texts(svg)
+
+
+def test_the_history_holds_the_longest_chart() -> None:
+    """A quarter of visits and motion is kept: the longest the charts cover."""
+    assert HISTORY_DAYS == max(CHART_DAYS) == 84
+    assert all(days % 7 == 0 for days in CHART_DAYS)
+    assert DEFAULT_CHART_DAYS in CHART_DAYS

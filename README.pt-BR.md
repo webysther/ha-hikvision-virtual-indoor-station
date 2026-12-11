@@ -100,7 +100,7 @@ as configurações e o diagnóstico do porteiro.
   firmware, como entidades.
 - **Veja quando as visitas chegam**: cada visita é contada (atendida, um
   recado deixado, perdida, recusada), e dois gráficos mostram as horas em que a
-  porta toca nas últimas 8 semanas e as visitas de cada um dos últimos 28 dias.
+  porta toca e as visitas de cada dia, nas últimas 4 semanas (as opções escolhem de 1 semana a 1 trimestre).
 
 ## Casos de uso
 
@@ -184,6 +184,7 @@ chamada, e uma chamada em andamento continua.
 | --- | --- |
 | Som da chamada | O que lê o som da porta durante uma chamada: a biblioteca padrão do Python (padrão) ou o aiortc |
 | Vídeo da chamada | O que recebe o vídeo da porta numa chamada, quando um card o pede ao atender (`video: sip`): PyAV (padrão) ou aiortc |
+| Período | Os dias que os gráficos das visitas e do movimento cobrem, o de hoje por último: 1 semana, 2 semanas, 1 mês (4 semanas, o padrão), 2 meses ou 1 trimestre (12 semanas) |
 | Períodos de movimento | Quanto dura cada período do dia do gráfico do movimento, contado a partir da meia-noite: 4, 6 (padrão), 8 ou 12 horas |
 | Cards | Os padrões dos cards do porteiro, aplicados na hora: cada card os segue no que a sua própria configuração deixa de fora |
 
@@ -208,9 +209,9 @@ instalar.
   Virtual Indoor Station**. Ele tem uma aba para cada porteiro: o card e, ao
   lado, o movimento e as visitas. O movimento, em azul, aparece num porteiro que
   o avisa: quando a câmera o vê, o movimento de cada período do dia (de 6 horas, por padrão), e quantos em
-  cada dia e semana. As visitas: quando a porta toca (um relógio de 24 horas das
-  últimas 8 semanas), as visitas de cada um dos últimos 28 dias (com os fins de
-  semana sombreados) e as de cada semana do último trimestre. Verde é atendida,
+  cada dia e semana. As visitas: quando a porta toca (um relógio de 24 horas)
+  e as visitas de cada dia (com os fins de semana sombreados), nas últimas 4
+  semanas por padrão, e as de cada semana do último trimestre. Verde é atendida,
   âmbar perdida e vermelho recusada, como as teclas do card.
 - **O card**: **Hikvision Virtual Indoor Station** no seletor de cards de
   qualquer dashboard, com editor visual. Ele tem a cara da tela de um monitor
@@ -391,7 +392,7 @@ nas opções do porteiro (**Configurar**):
 
 O recado, de no máximo 30 segundos, é um WAV na mídia do Home Assistant
 (**Mídia** > **My media** > `hikvision_virtual_indoor_station` > `voicemail`,
-com o nome de quando foi gravado), guardado por 8 semanas como as visitas e
+com o nome de quando foi gravado), guardado por 8 semanas e
 depois apagado. A campainha o informa com o evento `voicemail`, cujo `recording`
 é o id da fonte de mídia do recado (`media-source://media_source/local/...`,
 que um media player toca); os celulares recebem uma notificação que abre a
@@ -509,12 +510,12 @@ Como cada parte do porteiro chega ao Home Assistant:
   pede.
 - **Os celulares** são avisados quando a porta toca, e a notificação é retirada
   quando a chamada é atendida em outro lugar, perdida ou encerrada.
-- **As visitas** são contadas quando cada chamada termina, e as das últimas 8
+- **As visitas** são contadas quando cada chamada termina, e as das últimas 12
   semanas ficam guardadas no Home Assistant (quando a porta tocou e como a
   chamada terminou, nada sobre quem tocou). Os gráficos são desenhados quando um
   dashboard os mostra.
 - **O movimento** é contado cada vez que o sensor de movimento liga, por quarto
-  de hora, e o das últimas 8 semanas fica guardado no Home Assistant (quantas
+  de hora, e o das últimas 12 semanas fica guardado no Home Assistant (quantas
   vezes, nunca uma imagem).
 
 ## Limitações conhecidas
@@ -705,10 +706,10 @@ com o modelo e o firmware, tendo funcionado ou não, e ele entra na tabela.
 | CPU usage, Video sessions (diagnóstico) | O quanto o porteiro está carregado: a CPU, e quantos clientes transmitem o vídeo dele. O CPU usage vem desativado: cada leitura da CPU (a cada minuto enquanto ele estiver ativo) grava uma entrada no registro de acessos do porteiro, que guarda só as últimas e perderia as de verdade |
 | Visits, Missed visits (sensores) | Quantas visitas chegaram, e quantas foram perdidas: contadores cujas estatísticas dão as visitas de cada dia, semana ou mês |
 | Visits this hour, Visits today (sensores) | Quantas visitas tocaram desde o início da hora, e do dia (no fuso horário do Home Assistant); uma visita conta quando a chamada termina, na hora em que tocou |
-| Visits by hour, Visits by day (imagens) | Gráficos: quando a porta toca (24 horas, as últimas 8 semanas) e as visitas de cada um dos últimos 28 dias; verde atendida, âmbar perdida, vermelho recusada |
+| Visits by hour, Visits by day (imagens) | Gráficos: quando a porta toca (24 horas) e as visitas de cada dia, ambos no período das opções (as últimas 4 semanas, por padrão); verde atendida, âmbar perdida, vermelho recusada |
 | Motion events (sensor) | Quantas vezes a câmera viu um movimento começar: um contador cujas estatísticas dão o movimento de cada dia, semana ou mês; só quando o porteiro avisa o movimento |
 | Motion this hour, Motion today (sensores) | Quantas vezes a câmera viu um movimento começar desde o início da hora, e do dia (no fuso horário do Home Assistant); só quando o porteiro avisa o movimento |
-| Motion by hour, Motion by day (imagens) | Gráficos: quando a câmera vê movimento (24 horas, as últimas 8 semanas, com o movimento de cada período do dia) e quantos em cada um dos últimos 28 dias; só quando o porteiro avisa o movimento |
+| Motion by hour, Motion by day (imagens) | Gráficos: quando a câmera vê movimento (24 horas, com o movimento de cada período do dia) e quantos em cada dia, ambos no período das opções (as últimas 4 semanas, por padrão); só quando o porteiro avisa o movimento |
 | Answer, Hang up, Reject (botões) | Agem na chamada atual |
 | Microphone volume, Speaker volume, Call volume (configuração) | Os volumes do porteiro |
 | Door open time (configuração) | Quanto tempo uma porta fica aberta, em segundos; uma por porta |

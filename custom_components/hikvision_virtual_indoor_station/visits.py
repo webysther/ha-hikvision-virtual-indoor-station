@@ -20,11 +20,10 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN
+from .const import CHART_DAYS, DOMAIN
 
-# The chart of the hours covers 8 weeks: enough rings to show a habit (deliveries in the
-# morning, the school bus), recent enough to follow when it changes.
-HISTORY_DAYS: Final = 8 * 7
+# The longest the charts cover (their options): a quarter of 12 weeks
+HISTORY_DAYS: Final = max(CHART_DAYS)
 STORAGE_VERSION: Final = 1
 # Seconds before the visits are written: soon after a call, once for a few in a row.
 SAVE_DELAY: Final = 10
