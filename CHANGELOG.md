@@ -6,6 +6,8 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+## [2026.12.7] - 2026-12-11
+
 ### Added
 
 - The charts of the visits and of the motion cover the period a door station's
@@ -527,7 +529,8 @@ station.
 - **Visit** on the device page opens the web page of the door station over
   HTTPS.
 
-[Unreleased]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.6...HEAD
+[Unreleased]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.7...HEAD
+[2026.12.7]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.6...v2026.12.7
 [2026.12.6]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.5...v2026.12.6
 [2026.12.5]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.4...v2026.12.5
 [2026.12.4]: https://github.com/webysther/ha-hikvision-virtual-indoor-station/compare/v2026.12.3...v2026.12.4
