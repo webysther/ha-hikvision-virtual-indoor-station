@@ -22,8 +22,7 @@
 Assistant、你的仪表盘和手机都会响铃：你可以接听、通话、挂断或拒接，还可以开门。
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="一台门口机的卡片，处于空闲状态：它的摄像机画面，下方是它的按键" width="480" align="top">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card-editor.png" alt="卡片的可视化编辑器" width="300" align="top">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="一台门口机的卡片，处于空闲状态：它的摄像机画面，下方是它的按键" width="600">
 </p>
 
 已映射 90 多个实体。

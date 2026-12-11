@@ -23,8 +23,7 @@
 разговариваете, завершаете или отклоняете вызов и открываете дверь.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="Карточка вызывной панели в режиме ожидания: её камера, а под ней кнопки" width="480" align="top">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card-editor.png" alt="Визуальный редактор карточки" width="300" align="top">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/card.png" alt="Карточка вызывной панели в режиме ожидания: её камера, а под ней кнопки" width="600">
 </p>
 
 Уже поддерживается более 90 сущностей.
