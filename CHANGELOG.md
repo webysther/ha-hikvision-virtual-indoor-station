@@ -27,7 +27,7 @@ are `YEAR.MONTH.PATCH`.
 
 ### Changed
 
-- Requires aiohikvision 0.2.10 exactly. Hikvision Bridge accepts it, so the two
+- Requires aiohikvision 0.2.11 exactly. Hikvision Bridge accepts it, so the two
   share one installed library.
 - The dashboard has three columns at most, as the dashboards of Home Assistant,
   rather than four on a wide screen: the card and what the door station sees now,

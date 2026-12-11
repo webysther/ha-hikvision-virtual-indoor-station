@@ -377,7 +377,7 @@ Users' automations and dashboards depend on what the integration exposes.
 
 ## The library
 
-aiohikvision is pinned (`==0.2.10`) in `manifest.json` (`requirements`) and in
+aiohikvision is pinned (`==0.2.11`) in `manifest.json` (`requirements`) and in
 `requirements_test.txt`, the same line in both, and as `LIBRARY_VERSION` in
 `library.py`. Home Assistant installs a requirement only when the installed version
 does not match it: a range keeps an older release in
