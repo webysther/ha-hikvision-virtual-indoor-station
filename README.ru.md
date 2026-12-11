@@ -184,8 +184,8 @@ Indoor Station**, затем:
 
 **Настроить** на записи вызывной панели открывает меню её параметров, каждый
 сохраняется отдельно: **Звук и видео вызовов** (чем читаются её вызовы), её
-[**Голосовая почта**](#голосовая-почта) (по умолчанию выключена), её **Графики** и
-значения по умолчанию её **Карточек**. Варианты по умолчанию используют то, что
+[**Голосовая почта**](#голосовая-почта) (по умолчанию выключена), её **Графики**,
+значения по умолчанию её **Карточек** и показываемые [**Объекты**](#группы-объектов). Варианты по умолчанию используют то, что
 входит в Home Assistant; изменение действует со следующего вызова, а текущий
 вызов продолжается.
 
@@ -205,6 +205,33 @@ aiortc не устанавливается вместе с Home Assistant: ег�
 интеграцию. Если позже он пропадёт (после обновления Home Assistant), он
 устанавливается снова при загрузке вызывной панели, а если это невозможно, об
 этом сообщает проблема; тем временем вызовы читаются вариантами по умолчанию.
+
+### Группы объектов
+
+**Настроить → Объекты** выбирает группы объектов, которые показывает вызывная
+панель: по умолчанию все. Каждая группа соответствует разделу веб-страницы
+вызывной панели или истории, которую хранит Home Assistant. Если снять отметку с
+группы, её объекты удаляются из Home Assistant, а если отметить снова —
+возвращаются; вызывная панель перезагружается, чтобы применить изменение, и
+текущий вызов завершается. То, ради чего существует вызывная панель, не входит
+ни в одну группу и показывается всегда: вызов, дверной звонок, доступ, движение,
+камеры, VoIP и кнопки дверей и вызова.
+
+| Группа | Объекты | Изображение |
+| --- | --- | --- |
+| Изображение | Режим день/ночь, Чувствительность день/ночь, Яркость, Контрастность, Насыщенность, Резкость, WDR, Уровень WDR, Компенсация засветки, Зона компенсации засветки, Частота электросети, Дата на видео, Имя на видео | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/image.png" alt="Объекты группы Изображение" width="240"> |
+| Видео | Видеокодек основного потока, Разрешение основного потока, Частота кадров основного потока, Управление битрейтом основного потока, Качество видео основного потока, Максимальный битрейт основного потока, Интервал I-frame основного потока (то же для каждого другого потока) | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/video.png" alt="Объекты группы Видео" width="240"> |
+| Аудио | Аудиокодек основного потока (то же для каждого другого потока); Громкость микрофона, Громкость динамика, Громкость разговора | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/audio.png" alt="Объекты группы Аудио" width="240"> |
+| Настройки вызова | Максимальная длительность разговора, Максимальная длительность сообщения, Максимальная длительность звонка | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_settings.png" alt="Объекты группы Настройки вызова" width="240"> |
+| Приоритет вызова | Длительность звонка SIP | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_priority.png" alt="Объекты группы Приоритет вызова" width="240"> |
+| Вызов кнопкой | Номер кнопки вызова, Подсветка кнопок | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_buttons.png" alt="Объекты группы Вызов кнопкой" width="240"> |
+| Двери | Время открытия двери, Название двери, Держать дверь открытой (по одному на дверь); Голосовое оповещение при открытии двери, Голосовое оповещение двери | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/doors.png" alt="Объекты группы Двери" width="240"> |
+| Обнаружение движения | Обнаружение движения, Чувствительность к движению | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_detection.png" alt="Объекты группы Обнаружение движения" width="240"> |
+| Сенсорный экран | Яркость, Звук клавиш, Главная страница, Тема, Показываемое изображение, Текст, Показывать текст | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/touch_screen.png" alt="Объекты группы Сенсорный экран" width="240"> |
+| Состояние устройства | Пользователи, Лимит пользователей, Карты, Лимит карт, Отпечатки пальцев, Лимит отпечатков, Записи журнала доступа, Ёмкость журнала доступа, Связанные вызывные панели в сети, Связанные вызывные панели не в сети, Связанные мониторы в сети, Связанные мониторы не в сети, Проводная сеть, Hik-Connect | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/status.png" alt="Объекты группы Состояние устройства" width="240"> |
+| Система | Модель, Серийный номер, Прошивка, Расхождение часов, Загрузка ЦП, Видеосеансы, Вход N, Выход N, Подключение событий, Перезагрузить | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/system.png" alt="Объекты группы Система" width="240"> |
+| Визиты | Посещения, Пропущенные посещения, Посещения за этот час, Посещения сегодня, Посещения по часам, Посещения по дням | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="Объекты группы Визиты" width="240"> |
+| История движения | События движения, Движение за этот час, Движение сегодня, Движение по часам, Движение по дням | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_history.png" alt="Объекты группы История движения" width="240"> |
 
 Пошагово, от вызывной панели до панели Home Assistant и телефонов:
 [руководство](https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/docs/tutorial.md) (на английском).

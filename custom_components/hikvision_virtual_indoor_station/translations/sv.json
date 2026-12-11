@@ -779,7 +779,8 @@
                     "calls": "Ljud och video i samtal",
                     "voicemail": "Röstbrevlåda",
                     "charts": "Diagram",
-                    "card": "Kort"
+                    "card": "Kort",
+                    "entities": "Entiteter"
                 }
             },
             "calls": {
@@ -831,6 +832,13 @@
                     "show": "Visa",
                     "columns": "Kolumner",
                     "rows": "Rader"
+                }
+            },
+            "entities": {
+                "title": "Entiteter",
+                "description": "Varje grupp följer en del av dörrstationens webbsida, eller en historik som Home Assistant sparar. Avmarkeras en grupp tas dess entiteter bort från Home Assistant, och markeras den igen kommer de tillbaka; dörrstationen läses in på nytt för att ta ändringen, vilket avslutar ett pågående samtal. Samtalet, dörrklockan, åtkomsten, rörelsen, kamerorna och knapparna för dörrarna och samtalet visas alltid.",
+                "data": {
+                    "groups": "Visade grupper"
                 }
             }
         },
@@ -915,6 +923,23 @@
                 "show_monitor": "Knappen Övervaka",
                 "show_talk": "Knappen Prata",
                 "show_ringer": "Ringsignalknappen"
+            }
+        },
+        "entity_groups": {
+            "options": {
+                "image": "Bild",
+                "video": "Video",
+                "audio": "Ljud",
+                "call_settings": "Samtalsinställningar",
+                "call_priority": "Samtalsprioritet",
+                "call_buttons": "Ring med knapp",
+                "doors": "Dörrar",
+                "motion_detection": "Rörelsedetektering",
+                "touch_screen": "Pekskärm",
+                "status": "Enhetsstatus",
+                "system": "System",
+                "visits": "Besök",
+                "motion_history": "Rörelsehistorik"
             }
         }
     }

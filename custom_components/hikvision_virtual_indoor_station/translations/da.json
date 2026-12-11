@@ -779,7 +779,8 @@
                     "calls": "Lyd og video i opkald",
                     "voicemail": "Telefonsvarer",
                     "charts": "Diagrammer",
-                    "card": "Kort"
+                    "card": "Kort",
+                    "entities": "Enheder"
                 }
             },
             "calls": {
@@ -831,6 +832,13 @@
                     "show": "Vis",
                     "columns": "Kolonner",
                     "rows": "Rækker"
+                }
+            },
+            "entities": {
+                "title": "Enheder",
+                "description": "Hver gruppe følger en sektion af dørstationens webside, eller en historik, som Home Assistant gemmer. Fjernes fluebenet ved en gruppe, fjernes dens enheder fra Home Assistant, og sættes det igen, kommer de tilbage; dørstationen genindlæses for at tage ændringen, hvilket afslutter et igangværende opkald. Opkaldet, dørklokken, adgangen, bevægelsen, kameraerne og knapperne til dørene og opkaldet vises altid.",
+                "data": {
+                    "groups": "Viste grupper"
                 }
             }
         },
@@ -915,6 +923,23 @@
                 "show_monitor": "Tasten Overvåg",
                 "show_talk": "Tasten Tal",
                 "show_ringer": "Ringetonetasten"
+            }
+        },
+        "entity_groups": {
+            "options": {
+                "image": "Billede",
+                "video": "Video",
+                "audio": "Lyd",
+                "call_settings": "Opkaldsindstillinger",
+                "call_priority": "Opkaldsprioritet",
+                "call_buttons": "Tryk på knap for at ringe",
+                "doors": "Døre",
+                "motion_detection": "Bevægelsesregistrering",
+                "touch_screen": "Berøringsskærm",
+                "status": "Enhedsstatus",
+                "system": "System",
+                "visits": "Besøg",
+                "motion_history": "Bevægelseshistorik"
             }
         }
     }

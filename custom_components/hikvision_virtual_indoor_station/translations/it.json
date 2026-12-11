@@ -779,7 +779,8 @@
                     "calls": "Audio e video delle chiamate",
                     "voicemail": "Segreteria",
                     "charts": "Grafici",
-                    "card": "Schede"
+                    "card": "Schede",
+                    "entities": "Entità"
                 }
             },
             "calls": {
@@ -831,6 +832,13 @@
                     "show": "Mostra",
                     "columns": "Colonne",
                     "rows": "Righe"
+                }
+            },
+            "entities": {
+                "title": "Entità",
+                "description": "Ogni gruppo segue una sezione della pagina web del citofono, o una cronologia che Home Assistant conserva. Togliere la spunta a un gruppo rimuove le sue entità da Home Assistant, e rimetterla le riporta; il citofono viene ricaricato per applicare la modifica, il che termina una chiamata in corso. La chiamata, il campanello, l'accesso, il movimento, le telecamere e i pulsanti delle porte e della chiamata sono sempre mostrati.",
+                "data": {
+                    "groups": "Gruppi mostrati"
                 }
             }
         },
@@ -915,6 +923,23 @@
                 "show_monitor": "Tasto Monitora",
                 "show_talk": "Tasto Parla",
                 "show_ringer": "Tasto della suoneria"
+            }
+        },
+        "entity_groups": {
+            "options": {
+                "image": "Immagine",
+                "video": "Video",
+                "audio": "Audio",
+                "call_settings": "Impostazioni di chiamata",
+                "call_priority": "Priorità di chiamata",
+                "call_buttons": "Chiamata con pulsante",
+                "doors": "Porte",
+                "motion_detection": "Rilevamento del movimento",
+                "touch_screen": "Schermo touch",
+                "status": "Stato del dispositivo",
+                "system": "Sistema",
+                "visits": "Visite",
+                "motion_history": "Cronologia del movimento"
             }
         }
     }

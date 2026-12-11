@@ -779,7 +779,8 @@
                     "calls": "Suara dan video panggilan",
                     "voicemail": "Pesan suara",
                     "charts": "Grafik",
-                    "card": "Kartu"
+                    "card": "Kartu",
+                    "entities": "Entitas"
                 }
             },
             "calls": {
@@ -831,6 +832,13 @@
                     "show": "Tampilkan",
                     "columns": "Kolom",
                     "rows": "Baris"
+                }
+            },
+            "entities": {
+                "title": "Entitas",
+                "description": "Setiap grup mengikuti satu bagian halaman web stasiun pintu, atau riwayat yang disimpan Home Assistant. Menghapus centang grup menghapus entitasnya dari Home Assistant, dan mencentangnya lagi mengembalikannya; stasiun pintu dimuat ulang untuk menerapkan perubahan, yang mengakhiri panggilan yang sedang berlangsung. Panggilan, bel pintu, akses, gerakan, kamera, serta tombol pintu dan panggilan selalu ditampilkan.",
+                "data": {
+                    "groups": "Grup yang ditampilkan"
                 }
             }
         },
@@ -915,6 +923,23 @@
                 "show_monitor": "Tombol Pantau",
                 "show_talk": "Tombol Bicara",
                 "show_ringer": "Tombol dering"
+            }
+        },
+        "entity_groups": {
+            "options": {
+                "image": "Gambar",
+                "video": "Video",
+                "audio": "Audio",
+                "call_settings": "Pengaturan panggilan",
+                "call_priority": "Prioritas panggilan",
+                "call_buttons": "Tekan tombol untuk memanggil",
+                "doors": "Pintu",
+                "motion_detection": "Deteksi gerakan",
+                "touch_screen": "Layar sentuh",
+                "status": "Status perangkat",
+                "system": "Sistem",
+                "visits": "Kunjungan",
+                "motion_history": "Riwayat gerakan"
             }
         }
     }

@@ -190,7 +190,7 @@ dir. Adresse, Konto und Passwort lassen sich später mit **Neu konfigurieren**
 **Konfigurieren** am Eintrag der Türstation öffnet ein Menü ihrer Optionen, jede
 für sich gespeichert: **Ton und Video der Anrufe** (wie ihre Anrufe gelesen
 werden), ihren [**Anrufbeantworter**](#anrufbeantworter) (standardmäßig aus), ihre
-**Diagramme** und die Standards ihrer **Karten**. Die Standardwerte nutzen, was
+**Diagramme**, die Standards ihrer **Karten** und die angezeigten [**Entitäten**](#entitätsgruppen). Die Standardwerte nutzen, was
 Home Assistant mitbringt; eine Änderung gilt ab dem nächsten Anruf, und ein
 laufender Anruf geht weiter.
 
@@ -211,6 +211,33 @@ und würde die Integration dann überhaupt nicht laden. Verschwindet es später
 (durch ein Update von Home Assistant), wird es beim Laden der Türstation erneut
 installiert, und eine Reparaturmeldung sagt es, wenn das nicht geht; die Anrufe
 werden in der Zwischenzeit mit den Standardwerten gelesen.
+
+### Entitätsgruppen
+
+**Konfigurieren → Entitäten** wählt die Gruppen von Entitäten, die die
+Türstation zeigt: standardmäßig alle. Jede Gruppe folgt einem Bereich der
+Weboberfläche der Türstation oder einem Verlauf, den Home Assistant führt. Wird
+eine Gruppe abgewählt, werden ihre Entitäten aus Home Assistant entfernt, und
+erneut ausgewählt kommen sie zurück; die Türstation wird dafür neu geladen, was
+einen laufenden Anruf beendet. Wofür die Türstation da ist, steht in keiner
+Gruppe und wird immer angezeigt: der Anruf, die Türklingel, der Zutritt, die
+Bewegung, die Kameras, VoIP und die Tasten der Türen und des Anrufs.
+
+| Gruppe | Entitäten | Bild |
+| --- | --- | --- |
+| Bild | Tag/Nacht-Modus, Tag/Nacht-Empfindlichkeit, Helligkeit, Kontrast, Sättigung, Schärfe, WDR, WDR-Stufe, Gegenlichtkompensation, Gegenlichtkompensation Bereich, Netzfrequenz, Datum im Video, Name im Video | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/image.png" alt="Die Entitäten der Gruppe Bild" width="240"> |
+| Video | Videocodec Hauptstream, Auflösung Hauptstream, Bildrate Hauptstream, Bitratensteuerung Hauptstream, Videoqualität Hauptstream, Maximale Bitrate Hauptstream, I-frame-Intervall Hauptstream (dasselbe für jeden weiteren Stream) | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/video.png" alt="Die Entitäten der Gruppe Video" width="240"> |
+| Audio | Audiocodec Hauptstream (dasselbe für jeden weiteren Stream); Mikrofonlautstärke, Lautsprecherlautstärke, Gesprächslautstärke | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/audio.png" alt="Die Entitäten der Gruppe Audio" width="240"> |
+| Anrufeinstellungen | Maximale Gesprächsdauer, Maximale Nachrichtendauer, Maximale Klingeldauer | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_settings.png" alt="Die Entitäten der Gruppe Anrufeinstellungen" width="240"> |
+| Anrufpriorität | SIP-Klingeldauer | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_priority.png" alt="Die Entitäten der Gruppe Anrufpriorität" width="240"> |
+| Ruftaste | Nummer der Ruftaste, Tastenbeleuchtung | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_buttons.png" alt="Die Entitäten der Gruppe Ruftaste" width="240"> |
+| Türen | Türöffnungszeit, Türname, Tür offen halten (je Tür); Sprachansage beim Türöffnen, Sprachansage der Tür | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/doors.png" alt="Die Entitäten der Gruppe Türen" width="240"> |
+| Bewegungserkennung | Bewegungserkennung, Bewegungsempfindlichkeit | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_detection.png" alt="Die Entitäten der Gruppe Bewegungserkennung" width="240"> |
+| Touchscreen | Helligkeit, Tastenton, Startseite, Design, Angezeigtes Bild, Text, Text anzeigen | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/touch_screen.png" alt="Die Entitäten der Gruppe Touchscreen" width="240"> |
+| Gerätestatus | Personen, Personenkapazität, Karten, Kartenkapazität, Fingerabdrücke, Fingerabdruckkapazität, Einträge im Zutrittsprotokoll, Kapazität des Zutrittsprotokolls, Verknüpfte Türstationen online, Verknüpfte Türstationen offline, Verknüpfte Innenstationen online, Verknüpfte Innenstationen offline, Kabelnetzwerk, Hik-Connect | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/status.png" alt="Die Entitäten der Gruppe Gerätestatus" width="240"> |
+| System | Modell, Seriennummer, Firmware, Uhrabweichung, CPU-Auslastung, Videositzungen, Eingang N, Ausgang N, Ereignisverbindung, Neu starten | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/system.png" alt="Die Entitäten der Gruppe System" width="240"> |
+| Besuche | Besuche, Verpasste Besuche, Besuche in dieser Stunde, Besuche heute, Besuche nach Stunde, Besuche nach Tag | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="Die Entitäten der Gruppe Besuche" width="240"> |
+| Bewegungsverlauf | Bewegungsereignisse, Bewegung in dieser Stunde, Bewegung heute, Bewegung nach Stunde, Bewegung nach Tag | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_history.png" alt="Die Entitäten der Gruppe Bewegungsverlauf" width="240"> |
 
 Schritt für Schritt, von der Türstation bis zum Dashboard und zu den Handys:
 [das Tutorial](https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/docs/tutorial.md) (auf Englisch).

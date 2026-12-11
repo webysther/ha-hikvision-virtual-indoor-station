@@ -779,7 +779,8 @@
                     "calls": "通话的声音和视频",
                     "voicemail": "留言",
                     "charts": "图表",
-                    "card": "卡片"
+                    "card": "卡片",
+                    "entities": "实体"
                 }
             },
             "calls": {
@@ -831,6 +832,13 @@
                     "show": "显示",
                     "columns": "列",
                     "rows": "行"
+                }
+            },
+            "entities": {
+                "title": "实体",
+                "description": "每个分组对应门口机网页中的一个部分，或 Home Assistant 保存的一段历史。取消勾选一个分组会将其实体从 Home Assistant 中移除，再次勾选则会恢复；门口机会重新加载以应用更改，进行中的通话将结束。通话、门铃、门禁、移动、摄像头以及门和通话的按钮始终显示。",
+                "data": {
+                    "groups": "显示的分组"
                 }
             }
         },
@@ -915,6 +923,23 @@
                 "show_monitor": "“监视”键",
                 "show_talk": "“通话”键",
                 "show_ringer": "铃声键"
+            }
+        },
+        "entity_groups": {
+            "options": {
+                "image": "图像",
+                "video": "视频",
+                "audio": "音频",
+                "call_settings": "通话设置",
+                "call_priority": "通话优先级",
+                "call_buttons": "按键呼叫",
+                "doors": "门",
+                "motion_detection": "移动侦测",
+                "touch_screen": "触摸屏",
+                "status": "设备状态",
+                "system": "系统",
+                "visits": "来访",
+                "motion_history": "移动历史"
             }
         }
     }

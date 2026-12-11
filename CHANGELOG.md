@@ -21,6 +21,15 @@ are `YEAR.MONTH.PATCH`.
   open, which the motion comes from, as Hikvision Bridge has it.
 - **Restart** (button, configuration, disabled by default) restarts the door
   station, as Hikvision Bridge has it.
+- **Entities** in the door station's options chooses the groups of entities it
+  shows, each a section of its web page (Image, Video, Audio, Call settings, Call
+  priority, Press button to call, Doors, Motion detection, Touch screen, Device
+  status, System) or a history Home Assistant keeps (Visits, Motion history). All
+  are shown by default; an unchecked group's entities leave Home Assistant until it
+  is checked again, and the door station reloads for it, which ends a call in
+  progress. The call, the doorbell, the access, the motion, the cameras, VoIP and
+  the buttons of the doors and of the call are always shown. The README shows each
+  group's entities.
 
 ### Changed
 

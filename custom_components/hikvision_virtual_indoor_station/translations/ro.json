@@ -779,7 +779,8 @@
                     "calls": "Sunetul și video-ul apelurilor",
                     "voicemail": "Mesagerie vocală",
                     "charts": "Grafice",
-                    "card": "Carduri"
+                    "card": "Carduri",
+                    "entities": "Entități"
                 }
             },
             "calls": {
@@ -831,6 +832,13 @@
                     "show": "Afișează",
                     "columns": "Coloane",
                     "rows": "Rânduri"
+                }
+            },
+            "entities": {
+                "title": "Entități",
+                "description": "Fiecare grup urmează o secțiune a paginii web a interfonului, sau un istoric pe care îl păstrează Home Assistant. Debifarea unui grup îi elimină entitățile din Home Assistant, iar bifarea din nou le aduce înapoi; interfonul se reîncarcă pentru a prelua modificarea, ceea ce încheie un apel în curs. Apelul, soneria, accesul, mișcarea, camerele și butoanele ușilor și ale apelului sunt afișate mereu.",
+                "data": {
+                    "groups": "Grupuri afișate"
                 }
             }
         },
@@ -915,6 +923,23 @@
                 "show_monitor": "Tasta Monitorizare",
                 "show_talk": "Tasta Vorbește",
                 "show_ringer": "Tasta soneriei"
+            }
+        },
+        "entity_groups": {
+            "options": {
+                "image": "Imagine",
+                "video": "Video",
+                "audio": "Audio",
+                "call_settings": "Setări de apel",
+                "call_priority": "Prioritatea apelurilor",
+                "call_buttons": "Apel prin buton",
+                "doors": "Uși",
+                "motion_detection": "Detectarea mișcării",
+                "touch_screen": "Ecran tactil",
+                "status": "Starea dispozitivului",
+                "system": "Sistem",
+                "visits": "Vizite",
+                "motion_history": "Istoricul mișcării"
             }
         }
     }

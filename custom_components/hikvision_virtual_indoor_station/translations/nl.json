@@ -779,7 +779,8 @@
                     "calls": "Geluid en video van oproepen",
                     "voicemail": "Voicemail",
                     "charts": "Grafieken",
-                    "card": "Kaarten"
+                    "card": "Kaarten",
+                    "entities": "Entiteiten"
                 }
             },
             "calls": {
@@ -831,6 +832,13 @@
                     "show": "Tonen",
                     "columns": "Kolommen",
                     "rows": "Rijen"
+                }
+            },
+            "entities": {
+                "title": "Entiteiten",
+                "description": "Elke groep volgt een onderdeel van de webpagina van het deurstation, of een geschiedenis die Home Assistant bijhoudt. Een groep uitvinken verwijdert de entiteiten ervan uit Home Assistant, en opnieuw aanvinken brengt ze terug; het deurstation wordt opnieuw geladen voor de wijziging, wat een lopende oproep beëindigt. De oproep, de deurbel, de toegang, de beweging, de camera's en de knoppen van de deuren en van de oproep worden altijd getoond.",
+                "data": {
+                    "groups": "Getoonde groepen"
                 }
             }
         },
@@ -915,6 +923,23 @@
                 "show_monitor": "Toets Meekijken",
                 "show_talk": "Toets Spreken",
                 "show_ringer": "Beltoontoets"
+            }
+        },
+        "entity_groups": {
+            "options": {
+                "image": "Beeld",
+                "video": "Video",
+                "audio": "Audio",
+                "call_settings": "Oproepinstellingen",
+                "call_priority": "Oproepprioriteit",
+                "call_buttons": "Bellen met knop",
+                "doors": "Deuren",
+                "motion_detection": "Bewegingsdetectie",
+                "touch_screen": "Aanraakscherm",
+                "status": "Apparaatstatus",
+                "system": "Systeem",
+                "visits": "Bezoeken",
+                "motion_history": "Bewegingsgeschiedenis"
             }
         }
     }

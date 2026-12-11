@@ -779,7 +779,8 @@
                     "calls": "Zvuk a video hovorů",
                     "voicemail": "Hlasová schránka",
                     "charts": "Grafy",
-                    "card": "Karty"
+                    "card": "Karty",
+                    "entities": "Entity"
                 }
             },
             "calls": {
@@ -831,6 +832,13 @@
                     "show": "Zobrazit",
                     "columns": "Sloupce",
                     "rows": "Řádky"
+                }
+            },
+            "entities": {
+                "title": "Entity",
+                "description": "Každá skupina odpovídá jedné části webové stránky dveřní stanice, nebo historii, kterou vede Home Assistant. Odškrtnutím skupiny se její entity z Home Assistantu odstraní a opětovným zaškrtnutím se vrátí; dveřní stanice se kvůli změně znovu načte, což ukončí probíhající hovor. Hovor, zvonek, přístup, pohyb, kamery a tlačítka dveří a hovoru se zobrazují vždy.",
+                "data": {
+                    "groups": "Zobrazené skupiny"
                 }
             }
         },
@@ -915,6 +923,23 @@
                 "show_monitor": "Tlačítko Sledovat",
                 "show_talk": "Tlačítko Mluvit",
                 "show_ringer": "Tlačítko vyzvánění"
+            }
+        },
+        "entity_groups": {
+            "options": {
+                "image": "Obraz",
+                "video": "Video",
+                "audio": "Zvuk",
+                "call_settings": "Nastavení hovorů",
+                "call_priority": "Priorita hovorů",
+                "call_buttons": "Volání tlačítkem",
+                "doors": "Dveře",
+                "motion_detection": "Detekce pohybu",
+                "touch_screen": "Dotyková obrazovka",
+                "status": "Stav zařízení",
+                "system": "Systém",
+                "visits": "Návštěvy",
+                "motion_history": "Historie pohybu"
             }
         }
     }

@@ -779,7 +779,8 @@
                     "calls": "A hívások hangja és videója",
                     "voicemail": "Hangposta",
                     "charts": "Diagramok",
-                    "card": "Kártyák"
+                    "card": "Kártyák",
+                    "entities": "Entitások"
                 }
             },
             "calls": {
@@ -831,6 +832,13 @@
                     "show": "Megjelenítés",
                     "columns": "Oszlopok",
                     "rows": "Sorok"
+                }
+            },
+            "entities": {
+                "title": "Entitások",
+                "description": "Minden csoport a kaputelefon weboldalának egy részét, vagy a Home Assistant által őrzött előzményt követi. Egy csoport kijelölésének törlése eltávolítja az entitásait a Home Assistantból, újbóli kijelölése visszahozza őket; a kaputelefon a változáshoz újratöltődik, ami befejezi a folyamatban lévő hívást. A hívás, a csengő, a beléptetés, a mozgás, a kamerák, valamint az ajtók és a hívás gombjai mindig láthatók.",
+                "data": {
+                    "groups": "Megjelenített csoportok"
                 }
             }
         },
@@ -915,6 +923,23 @@
                 "show_monitor": "Figyelés gomb",
                 "show_talk": "Beszéd gomb",
                 "show_ringer": "Csengőhang gomb"
+            }
+        },
+        "entity_groups": {
+            "options": {
+                "image": "Kép",
+                "video": "Videó",
+                "audio": "Hang",
+                "call_settings": "Hívásbeállítások",
+                "call_priority": "Hívásprioritás",
+                "call_buttons": "Hívás gombnyomással",
+                "doors": "Ajtók",
+                "motion_detection": "Mozgásérzékelés",
+                "touch_screen": "Érintőképernyő",
+                "status": "Eszközállapot",
+                "system": "Rendszer",
+                "visits": "Látogatások",
+                "motion_history": "Mozgáselőzmények"
             }
         }
     }

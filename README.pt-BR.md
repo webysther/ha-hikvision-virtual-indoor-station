@@ -177,8 +177,8 @@ continuam com você. O endereço, a conta e a senha podem ser trocados depois em
 
 **Configurar** na entrada do porteiro abre um menu das opções dele, cada uma
 salva à parte: **Som e vídeo das chamadas** (como as chamadas dele são lidas), a
-[**Caixa postal**](#caixa-postal) (desligada por padrão), os **Gráficos** e os
-padrões dos **Cards**. O padrão usa o que vem com o Home Assistant; uma mudança
+[**Caixa postal**](#caixa-postal) (desligada por padrão), os **Gráficos**, os
+padrões dos **Cards** e as [**Entidades**](#grupos-de-entidades) mostradas. O padrão usa o que vem com o Home Assistant; uma mudança
 vale a partir da próxima chamada, e uma chamada em andamento continua.
 
 | Opção | Escolhas |
@@ -197,6 +197,33 @@ novo não conseguiria instalá-lo, e aí nem carregaria a integração. Se ele s
 depois (numa atualização do Home Assistant), é instalado de novo quando o
 porteiro carrega, e um aviso de reparo diz quando não pode ser; as chamadas são
 lidas com o padrão enquanto isso.
+
+### Grupos de entidades
+
+**Configurar → Entidades** escolhe os grupos de entidades que o porteiro mostra:
+todos, por padrão. Cada grupo segue uma seção da página web do porteiro, ou um
+histórico que o Home Assistant guarda. Desmarcar um grupo remove as entidades
+dele do Home Assistant, e marcar de novo as traz de volta; o porteiro é
+recarregado para aplicar a mudança, o que encerra uma chamada em andamento. O
+que é a razão de ser do porteiro não está em grupo nenhum e aparece sempre: a
+chamada, a campainha, o acesso, o movimento, as câmeras, o VoIP e os botões das
+portas e da chamada.
+
+| Grupo | Entidades | Imagem |
+| --- | --- | --- |
+| Imagem | Modo dia/noite, Sensibilidade dia/noite, Brilho, Contraste, Saturação, Nitidez, WDR, Nível do WDR, Compensação de contraluz, Área da compensação de contraluz, Frequência da rede elétrica, Data no vídeo, Nome no vídeo | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/image.png" alt="As entidades do grupo Imagem" width="240"> |
+| Vídeo | Codec de vídeo do fluxo principal, Resolução do fluxo principal, Taxa de quadros do fluxo principal, Controle de bitrate do fluxo principal, Qualidade de vídeo do fluxo principal, Bitrate máximo do fluxo principal, Intervalo de I-frame do fluxo principal (o mesmo de cada outro stream) | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/video.png" alt="As entidades do grupo Vídeo" width="240"> |
+| Áudio | Codec de áudio do fluxo principal (o mesmo de cada outro stream); Volume do microfone, Volume do alto-falante, Volume na chamada | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/audio.png" alt="As entidades do grupo Áudio" width="240"> |
+| Configurações de chamada | Duração máxima da chamada, Duração máxima da mensagem, Duração máxima do toque | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_settings.png" alt="As entidades do grupo Configurações de chamada" width="240"> |
+| Prioridade de chamada | Duração do toque SIP | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_priority.png" alt="As entidades do grupo Prioridade de chamada" width="240"> |
+| Botão de chamada | Número do botão de chamada, Luz de fundo dos botões | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_buttons.png" alt="As entidades do grupo Botão de chamada" width="240"> |
+| Portas | Tempo de abertura da porta, Nome da porta, Manter porta aberta (uma por porta); Aviso de voz ao abrir uma porta, Aviso de voz da porta | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/doors.png" alt="As entidades do grupo Portas" width="240"> |
+| Detecção de movimento | Detecção de movimento, Sensibilidade ao movimento | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_detection.png" alt="As entidades do grupo Detecção de movimento" width="240"> |
+| Tela touch | Brilho, Som das teclas, Página inicial, Tema, Foto exibida, Texto, Mostrar texto | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/touch_screen.png" alt="As entidades do grupo Tela touch" width="240"> |
+| Status do dispositivo | Pessoas, Capacidade de pessoas, Cartões, Capacidade de cartões, Digitais, Capacidade de digitais, Registros de acesso, Capacidade do registro de acesso, Porteiros vinculados online, Porteiros vinculados offline, Monitores internos vinculados online, Monitores internos vinculados offline, Rede cabeada, Hik-Connect | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/status.png" alt="As entidades do grupo Status do dispositivo" width="240"> |
+| Sistema | Modelo, Número de série, Firmware, Diferença do relógio, Uso da CPU, Sessões de vídeo, Entrada N, Saída N, Conexão de eventos, Reiniciar | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/system.png" alt="As entidades do grupo Sistema" width="240"> |
+| Visitas | Visitas, Visitas perdidas, Visitas nesta hora, Visitas hoje, Visitas por hora, Visitas por dia | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="As entidades do grupo Visitas" width="240"> |
+| Histórico de movimento | Eventos de movimento, Movimento nesta hora, Movimento hoje, Movimento por hora, Movimento por dia | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_history.png" alt="As entidades do grupo Histórico de movimento" width="240"> |
 
 Passo a passo, do porteiro ao dashboard e aos celulares:
 [o tutorial](https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/docs/tutorial.md) (em inglês).

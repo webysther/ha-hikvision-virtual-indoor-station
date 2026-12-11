@@ -30,6 +30,8 @@ async def async_setup_entry(
 ) -> None:
     """Add the name of each door, and the text of a touch screen if it has one."""
     station = entry.runtime_data
+    # The entities of the groups its options hide are left out
+    async_add_entities = station.adding(async_add_entities)
     entities: list[TextEntity] = [
         SettingText(station, setting)
         for setting in settings_of(station, SettingKind.TEXT)

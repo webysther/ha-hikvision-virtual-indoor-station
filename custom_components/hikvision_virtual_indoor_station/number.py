@@ -31,6 +31,8 @@ async def async_setup_entry(
 ) -> None:
     """Add a number for each level the door station offers."""
     station = entry.runtime_data
+    # The entities of the groups its options hide are left out
+    async_add_entities = station.adding(async_add_entities)
     async_add_entities(
         SettingNumber(station, setting)
         for setting in settings_of(station, SettingKind.NUMBER)

@@ -779,7 +779,8 @@
                     "calls": "Ton und Video der Anrufe",
                     "voicemail": "Anrufbeantworter",
                     "charts": "Diagramme",
-                    "card": "Karten"
+                    "card": "Karten",
+                    "entities": "Entitäten"
                 }
             },
             "calls": {
@@ -831,6 +832,13 @@
                     "show": "Anzeigen",
                     "columns": "Spalten",
                     "rows": "Zeilen"
+                }
+            },
+            "entities": {
+                "title": "Entitäten",
+                "description": "Jede Gruppe folgt einem Bereich der Weboberfläche der Türstation oder einem Verlauf, den Home Assistant führt. Wird eine Gruppe abgewählt, werden ihre Entitäten aus Home Assistant entfernt, und erneut ausgewählt kommen sie zurück; die Türstation wird dafür neu geladen, was einen laufenden Anruf beendet. Anruf, Türklingel, Zutritt, Bewegung, Kameras und die Tasten der Türen und des Anrufs werden immer angezeigt.",
+                "data": {
+                    "groups": "Angezeigte Gruppen"
                 }
             }
         },
@@ -915,6 +923,23 @@
                 "show_monitor": "Taste „Überwachen“",
                 "show_talk": "Taste „Sprechen“",
                 "show_ringer": "Klingeltaste"
+            }
+        },
+        "entity_groups": {
+            "options": {
+                "image": "Bild",
+                "video": "Video",
+                "audio": "Audio",
+                "call_settings": "Anrufeinstellungen",
+                "call_priority": "Anrufpriorität",
+                "call_buttons": "Ruftaste",
+                "doors": "Türen",
+                "motion_detection": "Bewegungserkennung",
+                "touch_screen": "Touchscreen",
+                "status": "Gerätestatus",
+                "system": "System",
+                "visits": "Besuche",
+                "motion_history": "Bewegungsverlauf"
             }
         }
     }

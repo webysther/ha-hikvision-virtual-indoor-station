@@ -76,6 +76,8 @@ async def async_setup_entry(
     each value of its home page it gives; and its model, serial number and firmware.
     """
     station = entry.runtime_data
+    # The entities of the groups its options hide are left out
+    async_add_entities = station.adding(async_add_entities)
     assert station.health is not None  # created before the platforms
     load = station.health.data.load
     entities: list[SensorEntity] = [

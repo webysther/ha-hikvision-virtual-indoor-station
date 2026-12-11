@@ -779,7 +779,8 @@
                     "calls": "Dźwięk i wideo połączeń",
                     "voicemail": "Poczta głosowa",
                     "charts": "Wykresy",
-                    "card": "Karty"
+                    "card": "Karty",
+                    "entities": "Encje"
                 }
             },
             "calls": {
@@ -831,6 +832,13 @@
                     "show": "Pokaż",
                     "columns": "Kolumny",
                     "rows": "Wiersze"
+                }
+            },
+            "entities": {
+                "title": "Encje",
+                "description": "Każda grupa odpowiada jednej sekcji strony WWW stacji drzwiowej albo historii, którą przechowuje Home Assistant. Odznaczenie grupy usuwa jej encje z Home Assistanta, a ponowne zaznaczenie je przywraca; stacja drzwiowa jest ponownie wczytywana, aby przyjąć zmianę, co kończy trwające połączenie. Połączenie, dzwonek, dostęp, ruch, kamery oraz przyciski drzwi i połączenia są zawsze widoczne.",
+                "data": {
+                    "groups": "Wyświetlane grupy"
                 }
             }
         },
@@ -915,6 +923,23 @@
                 "show_monitor": "Przycisk Podgląd",
                 "show_talk": "Przycisk Mów",
                 "show_ringer": "Przycisk dzwonka"
+            }
+        },
+        "entity_groups": {
+            "options": {
+                "image": "Obraz",
+                "video": "Wideo",
+                "audio": "Dźwięk",
+                "call_settings": "Ustawienia połączeń",
+                "call_priority": "Priorytet połączeń",
+                "call_buttons": "Wywołanie przyciskiem",
+                "doors": "Drzwi",
+                "motion_detection": "Wykrywanie ruchu",
+                "touch_screen": "Ekran dotykowy",
+                "status": "Stan urządzenia",
+                "system": "System",
+                "visits": "Wizyty",
+                "motion_history": "Historia ruchu"
             }
         }
     }

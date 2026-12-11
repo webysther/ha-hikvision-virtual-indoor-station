@@ -43,6 +43,8 @@ async def async_setup_entry(
     And a sensor of each network status its home page gives.
     """
     station = entry.runtime_data
+    # The entities of the groups its options hide are left out
+    async_add_entities = station.adding(async_add_entities)
     sensors: list[BinarySensorEntity] = [RegisteredSensor(station)]
     if station.events is not None and station.motion is not None:
         sensors.append(MotionSensor(station, station.events, station.motion))

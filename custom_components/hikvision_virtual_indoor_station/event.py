@@ -39,6 +39,8 @@ async def async_setup_entry(
 ) -> None:
     """Add the doorbell of the door station, and its access when it keeps a log."""
     station = entry.runtime_data
+    # The entities of the groups its options hide are left out
+    async_add_entities = station.adding(async_add_entities)
     entities: list[EventEntity] = [DoorbellEvent(station)]
     if station.access is not None:
         entities.append(AccessLogEvent(station, station.access))

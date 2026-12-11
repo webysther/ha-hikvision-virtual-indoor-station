@@ -101,7 +101,16 @@ custom_components/hikvision_virtual_indoor_station/
                    form checks the on/off keys in two lists, behaviour and
                    show), sent
                    to the cards at once in the snapshot (`card`), which a
-                   card's own configuration overrides
+                   card's own configuration overrides; entities
+                   (hidden_groups: the groups of groups.py hidden, none when
+                   absent; a change reloads the entry)
+  groups.py        the groups of entities the options show or hide, each a
+                   section of the door station's web page or a history (pure):
+                   the keys of each, those always shown, the group of a key
+                   (a numbered key is its base key's); station.py's adding()
+                   wraps each platform's async_add_entities to leave the hidden
+                   ones out, and async_remove_hidden() takes them out of the
+                   registry at setup
   coordinator.py   HealthCoordinator: asks the door station what its outputs
                    drive and how loaded it is once a minute; the entities are
                    unavailable while it does not answer, and the station checks
@@ -215,7 +224,9 @@ tests/frontend/    node --test of the card and the strategy (fixtures.mjs: door
 tests/visual/      the card on Home Assistant's frontend, in Chromium (Playwright):
                    screenshots compared with screenshots/ (pytest -m visual, CI);
                    device/ the same with the real door station of .env, read only
-                   (pytest -m device, local only)
+                   (pytest -m device, local only); test_groups.py writes
+                   docs/images/groups/, the README's picture of each entity
+                   group, from the door station of the tests (pytest -m docs)
 release.sh         releases, run by the maintainer
 docs/images/media_flow.py  draws media-flow*.svg, the README figure of the
                    video and sound, in each README's language
@@ -238,6 +249,7 @@ playwright install chromium            # once, for the visual and device tests
 pytest -m visual                       # the card in Chromium, against its screenshots
 UPDATE_SCREENSHOTS=1 pytest -m visual  # write the references again, then look at them
 pytest -m device -s                    # the card with the real door station of .env
+pytest -m docs                         # the README's pictures of the entity groups
 ```
 
 The device tests need a `.env` (copy `.env.example`, ignored by git): its door
@@ -286,7 +298,10 @@ Users' automations and dashboards depend on what the integration exposes.
 - Changing the shape of entry data needs a migration and a new `MINOR_VERSION`,
   and so does the data of the phones (subentry `extension`) and the options
   (`rtp_parser`, `video_source`, whose values are aiohikvision's `RtpParser` and
-  `VideoSource`; `card`, whose keys are those of the card's configuration).
+  `VideoSource`; `card`, whose keys are those of the card's configuration;
+  `hidden_groups`, the keys of `ENTITY_GROUPS`: never rename a group, and a new
+  entity key goes in a group or in `ALWAYS_SHOWN`, which `tests/test_groups.py`
+  checks).
 - Never change the panel's path (`/hikvision-indoor-station`) nor its query
   (`entry`, `call`, `answer`): notifications already on phones open it.
 - Supported Home Assistant: from the `homeassistant` version in `hacs.json`

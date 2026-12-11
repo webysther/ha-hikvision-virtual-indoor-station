@@ -158,7 +158,7 @@ Assistant、你的仪表盘和手机都会响铃：你可以接听、通话、�
 
 门口机条目上的 **配置** 会打开它的选项菜单，每一项单独保存：
 **通话的声音和视频**（如何处理它的通话）、它的[**留言**](#留言)（默认关闭）、
-它的 **图表** 以及它的 **卡片** 的默认值。默认选项使用 Home Assistant 自带的组件；
+它的 **图表**、它的 **卡片** 的默认值，以及它显示的[**实体**](#实体分组)。默认选项使用 Home Assistant 自带的组件；
 更改从下一次通话起生效，进行中的通话不受影响。
 
 | 选项 | 可选项 |
@@ -175,6 +175,30 @@ aiortc 不随 Home Assistant 安装：选择它就会安装它，方式与 Home 
 将无法安装它，进而根本无法加载本集成。如果它之后不见了（例如 Home Assistant
 更新后），门口机加载时会重新安装它，无法安装时会有修复问题提示；在此期间，
 通话以默认方式处理。
+
+### 实体分组
+
+**配置 → 实体** 选择门口机显示的实体分组：默认全部显示。
+每个分组对应门口机网页中的一个部分，或 Home Assistant 保存的一段历史。
+取消勾选一个分组会将其实体从 Home Assistant 中移除，再次勾选则会恢复；
+门口机会重新加载以应用更改，进行中的通话将结束。
+门口机的基本功能不属于任何分组，始终显示：通话、门铃、门禁、移动、摄像头、VoIP，以及门和通话的按钮。
+
+| 分组 | 实体 | 图片 |
+| --- | --- | --- |
+| 图像 | 日夜模式、日夜转换灵敏度、亮度、对比度、饱和度、锐度、WDR、WDR 等级、背光补偿、背光补偿区域、电源频率、视频显示日期、视频显示名称 | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/image.png" alt="图像分组的实体" width="240"> |
+| 视频 | 主码流视频编码、主码流分辨率、主码流帧率、主码流码率类型、主码流图像质量、主码流码率上限、主码流 I-frame 间隔 (其他每路码流同样如此) | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/video.png" alt="视频分组的实体" width="240"> |
+| 音频 | 主码流音频编码 (其他每路码流同样如此)；麦克风音量、扬声器音量、通话音量 | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/audio.png" alt="音频分组的实体" width="240"> |
+| 通话设置 | 最长通话时长、最长留言时长、最长振铃时长 | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_settings.png" alt="通话设置分组的实体" width="240"> |
+| 通话优先级 | SIP 振铃时长 | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_priority.png" alt="通话优先级分组的实体" width="240"> |
+| 按键呼叫 | 呼叫按键号码、按键背光 | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_buttons.png" alt="按键呼叫分组的实体" width="240"> |
+| 门 | 开门时长、门名称、门常开 (每扇门一个)；开门时语音提示、开门语音提示 | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/doors.png" alt="门分组的实体" width="240"> |
+| 移动侦测 | 移动侦测、移动侦测灵敏度 | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_detection.png" alt="移动侦测分组的实体" width="240"> |
+| 触摸屏 | 亮度、按键音、主页、主题、当前图片、文字、显示文字 | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/touch_screen.png" alt="触摸屏分组的实体" width="240"> |
+| 设备状态 | 人员、人员容量、卡片、卡片容量、指纹、指纹容量、门禁记录、门禁记录容量、在线的关联门口机、离线的关联门口机、在线的关联室内机、离线的关联室内机、有线网络、Hik-Connect | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/status.png" alt="设备状态分组的实体" width="240"> |
+| 系统 | 型号、序列号、固件、时钟偏差、CPU 使用率、视频会话、输入 N、输出 N、事件连接、重启 | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/system.png" alt="系统分组的实体" width="240"> |
+| 来访 | 来访、未接来访、本小时来访、今日来访、按小时来访、按天来访 | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="来访分组的实体" width="240"> |
+| 移动历史 | 移动事件、本小时移动、今日移动、按小时移动、按天移动 | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_history.png" alt="移动历史分组的实体" width="240"> |
 
 从门口机到仪表盘和手机的分步说明：
 [教程](https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/docs/tutorial.md)（英文）。

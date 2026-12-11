@@ -63,6 +63,7 @@ from .coordinator import (
     read_settings,
 )
 from .dashboard import async_offer_the_frontend
+from .groups import hidden_groups
 from .motion import MotionLog
 from .phones import Phones
 from .screen import ScreenCoordinator, ScreenCopies, read_screen
@@ -200,6 +201,8 @@ async def async_setup_entry(
     entry.async_on_unload(await Phones(hass, station).async_start())
     # The voicemail's messages older than the visits are deleted, now and every day
     entry.async_on_unload(station.voicemail.async_start())
+    # The groups its options hide have no entities: those of before go
+    station.async_remove_hidden()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _LOGGER.debug("%s", "\n  ".join(station.summary()))
     return True
@@ -288,9 +291,13 @@ async def _async_entry_updated(
 ) -> None:
     """Answer the next calls, and show the cards, as the options now say.
 
-    A phone changed too: harmless.
+    A phone changed too: harmless. Groups of entities shown or hidden reload the entry,
+    which creates the entities as they now are.
     """
     station = entry.runtime_data
+    if hidden_groups(entry.options) != station.hidden_groups:
+        hass.config_entries.async_schedule_reload(entry.entry_id)
+        return
     if station.sip is not None:  # pragma: no branch  # attached before this listener
         station.sip.update(station)
     # The cards take the defaults of the cards at once

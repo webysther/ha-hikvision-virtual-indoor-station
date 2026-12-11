@@ -779,7 +779,8 @@
                     "calls": "Som e vídeo das chamadas",
                     "voicemail": "Correio de voz",
                     "charts": "Gráficos",
-                    "card": "Cartões"
+                    "card": "Cartões",
+                    "entities": "Entidades"
                 }
             },
             "calls": {
@@ -831,6 +832,13 @@
                     "show": "Mostrar",
                     "columns": "Colunas",
                     "rows": "Linhas"
+                }
+            },
+            "entities": {
+                "title": "Entidades",
+                "description": "Cada grupo segue uma secção da página web da estação de porta, ou um histórico que o Home Assistant guarda. Desmarcar um grupo remove as entidades dele do Home Assistant, e marcá-lo de novo trá-las de volta; a estação de porta é recarregada para aplicar a alteração, o que termina uma chamada em curso. A chamada, a campainha, o acesso, o movimento, as câmaras e os botões das portas e da chamada aparecem sempre.",
+                "data": {
+                    "groups": "Grupos mostrados"
                 }
             }
         },
@@ -915,6 +923,23 @@
                 "show_monitor": "Tecla Monitorizar",
                 "show_talk": "Tecla Falar",
                 "show_ringer": "Tecla da campainha"
+            }
+        },
+        "entity_groups": {
+            "options": {
+                "image": "Imagem",
+                "video": "Vídeo",
+                "audio": "Áudio",
+                "call_settings": "Definições de chamada",
+                "call_priority": "Prioridade de chamada",
+                "call_buttons": "Botão de chamada",
+                "doors": "Portas",
+                "motion_detection": "Deteção de movimento",
+                "touch_screen": "Ecrã tátil",
+                "status": "Estado do dispositivo",
+                "system": "Sistema",
+                "visits": "Visitas",
+                "motion_history": "Histórico de movimento"
             }
         }
     }

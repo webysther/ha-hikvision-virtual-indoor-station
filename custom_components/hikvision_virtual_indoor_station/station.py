@@ -9,7 +9,7 @@ answers, when its options want it (voicemail.py).
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import replace
 from datetime import datetime, timedelta
 import hashlib
@@ -45,6 +45,8 @@ from homeassistant.helpers import (
     issue_registry as ir,
 )
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
+from homeassistant.helpers.entity import Entity
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -59,6 +61,7 @@ from .const import (
     SIP_KEEPALIVE_TIMEOUT,
     SIP_UNHEARD_GRACE,
 )
+from .groups import group_of, hidden_groups
 from .motion import MotionLog
 from .screen import ScreenCopies
 from .visits import VisitLog
@@ -146,6 +149,8 @@ class IndoorStation:
         self.door = door
         self.info = info
         self.door_ip = door_ip
+        # The groups of entities its options hide: a change reloads the entry
+        self.hidden_groups = hidden_groups(entry.options)
         self.sip: SipServer | None = None
         self.call: Call | None = None
         self.registration: Registration | None = None
@@ -184,6 +189,47 @@ class IndoorStation:
     def unique_id(self) -> str:
         """The serial of the door station, as identifiers take it."""
         return self.info.identity.stable_id
+
+    def hides(self, unique_id: str | None) -> bool:
+        """Whether an entity of this door station is in a group its options hide."""
+        prefix = f"{self.unique_id}_"
+        return (
+            unique_id is not None
+            and unique_id.startswith(prefix)
+            and group_of(unique_id.removeprefix(prefix)) in self.hidden_groups
+        )
+
+    def adding(
+        self, add: AddConfigEntryEntitiesCallback
+    ) -> AddConfigEntryEntitiesCallback:
+        """Return a platform's way to add entities that leaves out the hidden ones."""
+
+        def add_shown(
+            new_entities: Iterable[Entity],
+            update_before_add: bool = False,
+            *,
+            config_subentry_id: str | None = None,
+        ) -> None:
+            add(
+                [entity for entity in new_entities if not self.hides(entity.unique_id)],
+                update_before_add,
+                config_subentry_id=config_subentry_id,
+            )
+
+        return add_shown
+
+    @callback
+    def async_remove_hidden(self) -> None:
+        """Take the entities of the hidden groups out of the entity registry.
+
+        Those created before their group was hidden: the platforms create none.
+        """
+        registry = er.async_get(self.hass)
+        for registered in er.async_entries_for_config_entry(
+            registry, self.entry.entry_id
+        ):
+            if self.hides(registered.unique_id):
+                registry.async_remove(registered.entity_id)
 
     @property
     def device_info(self) -> DeviceInfo:

@@ -779,7 +779,8 @@
                     "calls": "Son et vidéo des appels",
                     "voicemail": "Répondeur",
                     "charts": "Graphiques",
-                    "card": "Cartes"
+                    "card": "Cartes",
+                    "entities": "Entités"
                 }
             },
             "calls": {
@@ -831,6 +832,13 @@
                     "show": "Afficher",
                     "columns": "Colonnes",
                     "rows": "Lignes"
+                }
+            },
+            "entities": {
+                "title": "Entités",
+                "description": "Chaque groupe suit une section de la page web de la platine de rue, ou un historique que garde Home Assistant. Décocher un groupe retire ses entités de Home Assistant, et le cocher à nouveau les fait revenir ; la platine de rue est rechargée pour prendre la modification, ce qui met fin à un appel en cours. L'appel, la sonnette, l'accès, le mouvement, les caméras et les boutons des portes et de l'appel sont toujours affichés.",
+                "data": {
+                    "groups": "Groupes affichés"
                 }
             }
         },
@@ -915,6 +923,23 @@
                 "show_monitor": "Touche Surveiller",
                 "show_talk": "Touche Parler",
                 "show_ringer": "Touche de la sonnerie"
+            }
+        },
+        "entity_groups": {
+            "options": {
+                "image": "Image",
+                "video": "Vidéo",
+                "audio": "Audio",
+                "call_settings": "Paramètres d'appel",
+                "call_priority": "Priorité d'appel",
+                "call_buttons": "Appel par bouton",
+                "doors": "Portes",
+                "motion_detection": "Détection de mouvement",
+                "touch_screen": "Écran tactile",
+                "status": "État de l'appareil",
+                "system": "Système",
+                "visits": "Visites",
+                "motion_history": "Historique des mouvements"
             }
         }
     }

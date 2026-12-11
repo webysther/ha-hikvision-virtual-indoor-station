@@ -175,8 +175,8 @@ with **Reconfigure**.
 
 **Configure** on the door station's entry opens a menu of its options, each
 saved on its own: **Call sound and video** (how its calls are read), its
-[**Voicemail**](#voicemail) (off by default), its **Charts** and the defaults of
-its **Cards**. The defaults use what Home Assistant ships; a change applies from
+[**Voicemail**](#voicemail) (off by default), its **Charts**, the defaults of
+its **Cards** and the [**Entities**](#entity-groups) it shows. The defaults use what Home Assistant ships; a change applies from
 the next call, and a call in progress goes on.
 
 | Option | Choices |
@@ -194,6 +194,32 @@ it holds PyAV back: a newer Home Assistant could not install it, and would then
 not load the integration at all. If it goes away later (an update of Home
 Assistant), it is installed again when the door station loads, and a repair issue
 says so when it cannot be; the calls are read with the defaults meanwhile.
+
+### Entity groups
+
+**Configure → Entities** chooses the groups of entities the door station shows:
+all of them by default. Each group follows a section of the door station's web
+page, or a history Home Assistant keeps. Unchecking a group removes its entities
+from Home Assistant, and checking it again brings them back; the door station
+reloads to take the change, which ends a call in progress. What the door station
+is for is in no group, and always shows: the call, the doorbell, the access, the
+motion, the cameras, VoIP, and the buttons of the doors and of the call.
+
+| Group | Entities | Picture |
+| --- | --- | --- |
+| Image | Day/night mode, Day/night sensitivity, Brightness, Contrast, Saturation, Sharpness, WDR, WDR level, Backlight compensation, Backlight compensation area, Power line frequency, Date on video, Name on video | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/image.png" alt="The entities of the group Image" width="240"> |
+| Video | Main stream video codec, Main stream resolution, Main stream frame rate, Main stream bitrate control, Main stream video quality, Main stream maximum bitrate, Main stream I-frame interval (the same for each other stream) | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/video.png" alt="The entities of the group Video" width="240"> |
+| Audio | Main stream audio codec (the same for each other stream); Microphone volume, Speaker volume, Call volume | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/audio.png" alt="The entities of the group Audio" width="240"> |
+| Call settings | Maximum call duration, Maximum message duration, Maximum ring duration | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_settings.png" alt="The entities of the group Call settings" width="240"> |
+| Call priority | SIP ring duration | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_priority.png" alt="The entities of the group Call priority" width="240"> |
+| Press button to call | Call button number, Button backlight | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_buttons.png" alt="The entities of the group Press button to call" width="240"> |
+| Doors | Door open time, Door name, Hold door open (one per door); Voice prompt when a door opens, Door voice prompt | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/doors.png" alt="The entities of the group Doors" width="240"> |
+| Motion detection | Motion detection, Motion sensitivity | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_detection.png" alt="The entities of the group Motion detection" width="240"> |
+| Touch screen | Brightness, Key tone, Home page, Theme, Picture shown, Text, Show text | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/touch_screen.png" alt="The entities of the group Touch screen" width="240"> |
+| Device status | Persons, Person capacity, Cards, Card capacity, Fingerprints, Fingerprint capacity, Access log entries, Access log capacity, Linked door stations online, Linked door stations offline, Linked indoor stations online, Linked indoor stations offline, Wired network, Hik-Connect | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/status.png" alt="The entities of the group Device status" width="240"> |
+| System | Model, Serial number, Firmware, Clock offset, CPU usage, Video sessions, Input N, Output N, Event connection, Restart | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/system.png" alt="The entities of the group System" width="240"> |
+| Visits | Visits, Missed visits, Visits this hour, Visits today, Visits by hour, Visits by day | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="The entities of the group Visits" width="240"> |
+| Motion history | Motion events, Motion this hour, Motion today, Motion by hour, Motion by day | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_history.png" alt="The entities of the group Motion history" width="240"> |
 
 Step by step, from the door station to the dashboard and the phones:
 [the tutorial](https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/docs/tutorial.md).

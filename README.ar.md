@@ -167,7 +167,7 @@ Station**، ثم:
 يفتح **تهيئة** على إدخال محطة الباب قائمة بخياراتها، يُحفظ كلٌّ منها على حدة:
 **صوت وفيديو المكالمات** (كيف تُقرأ مكالماتها)، و[**البريد
 الصوتي**](#البريد-الصوتي) (معطّل افتراضيًا)، و**الرسوم البيانية**، والقيم
-الافتراضية لـ**البطاقات**. تستخدم القيم الافتراضية ما يأتي مع Home Assistant؛
+الافتراضية لـ**البطاقات**، و[**الكيانات**](#مجموعات-الكيانات) المعروضة. تستخدم القيم الافتراضية ما يأتي مع Home Assistant؛
 ويسري التغيير من المكالمة التالية، وتستمر المكالمة الجارية.
 
 | الخيار | الاختيارات |
@@ -184,6 +184,31 @@ Station**، ثم:
 يُحمِّل التكامل عندئذ إطلاقًا. وإن اختفى لاحقًا (بتحديث لـ Home Assistant)، يُثبَّت من
 جديد حين تُحمَّل محطة الباب، وتُعلِن مشكلة إصلاح ذلك حين يتعذّر تثبيته؛ وفي الأثناء تُقرأ
 المكالمات بالقيم الافتراضية.
+
+### مجموعات الكيانات
+
+يختار **تهيئة ← الكيانات** مجموعات الكيانات التي تعرضها محطة الباب: جميعها
+افتراضيًا. تتبع كل مجموعة قسمًا من صفحة الويب لمحطة الباب، أو سجلًا يحتفظ به
+Home Assistant. إلغاء تحديد مجموعة يزيل كياناتها من Home Assistant، وتحديدها
+مجددًا يعيدها؛ تُعاد تهيئة محطة الباب لتطبيق التغيير، مما ينهي المكالمة الجارية.
+ما وُجدت محطة الباب من أجله لا ينتمي إلى أي مجموعة ويظهر دائمًا: المكالمة وجرس
+الباب والوصول والحركة والكاميرات وVoIP وأزرار الأبواب والمكالمة.
+
+| المجموعة | الكيانات | الصورة |
+| --- | --- | --- |
+| الصورة | وضع النهار/الليل، حساسية النهار/الليل، السطوع، التباين، التشبع، الحدة، WDR، مستوى WDR، تعويض الإضاءة الخلفية، منطقة تعويض الإضاءة الخلفية، تردد خط الكهرباء، التاريخ على الفيديو، الاسم على الفيديو | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/image.png" alt="كيانات مجموعة الصورة" width="240"> |
+| الفيديو | ترميز الفيديو للبث الرئيسي، دقة البث الرئيسي، معدل إطارات البث الرئيسي، التحكم في معدل بت البث الرئيسي، جودة فيديو البث الرئيسي، أقصى معدل بت للبث الرئيسي، فاصل I-frame للبث الرئيسي (والأمر نفسه لكل بث آخر) | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/video.png" alt="كيانات مجموعة الفيديو" width="240"> |
+| الصوت | ترميز الصوت للبث الرئيسي (والأمر نفسه لكل بث آخر)؛ مستوى الميكروفون، مستوى السماعة، مستوى صوت المكالمة | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/audio.png" alt="كيانات مجموعة الصوت" width="240"> |
+| إعدادات المكالمة | أقصى مدة للمكالمة، أقصى مدة للرسالة، أقصى مدة للرنين | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_settings.png" alt="كيانات مجموعة إعدادات المكالمة" width="240"> |
+| أولوية المكالمة | مدة رنين SIP | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_priority.png" alt="كيانات مجموعة أولوية المكالمة" width="240"> |
+| الضغط على الزر للاتصال | رقم زر الاتصال، إضاءة الأزرار الخلفية | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_buttons.png" alt="كيانات مجموعة الضغط على الزر للاتصال" width="240"> |
+| الأبواب | مدة فتح الباب، اسم الباب، إبقاء الباب مفتوحًا (واحد لكل باب)؛ تنبيه صوتي عند فتح الباب، التنبيه الصوتي للباب | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/doors.png" alt="كيانات مجموعة الأبواب" width="240"> |
+| كشف الحركة | اكتشاف الحركة، حساسية الحركة | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_detection.png" alt="كيانات مجموعة كشف الحركة" width="240"> |
+| شاشة اللمس | السطوع، نغمة المفاتيح، الصفحة الرئيسية، السمة، الصورة المعروضة، النص، عرض النص | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/touch_screen.png" alt="كيانات مجموعة شاشة اللمس" width="240"> |
+| حالة الجهاز | الأشخاص، سعة الأشخاص، البطاقات، سعة البطاقات، بصمات الأصابع، سعة البصمات، إدخالات سجل الوصول، سعة سجل الوصول، محطات الباب المرتبطة المتصلة، محطات الباب المرتبطة غير المتصلة، المحطات الداخلية المرتبطة المتصلة، المحطات الداخلية المرتبطة غير المتصلة، الشبكة السلكية، Hik-Connect | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/status.png" alt="كيانات مجموعة حالة الجهاز" width="240"> |
+| النظام | الطراز، الرقم التسلسلي، البرنامج الثابت، فرق الساعة، استخدام المعالج، جلسات الفيديو، المدخل N، المخرج N، اتصال الأحداث، إعادة التشغيل | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/system.png" alt="كيانات مجموعة النظام" width="240"> |
+| الزيارات | الزيارات، الزيارات الفائتة، الزيارات في هذه الساعة، الزيارات اليوم، الزيارات حسب الساعة، الزيارات حسب اليوم | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="كيانات مجموعة الزيارات" width="240"> |
+| سجل الحركة | أحداث الحركة، الحركة في هذه الساعة، الحركة اليوم، الحركة حسب الساعة، الحركة حسب اليوم | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_history.png" alt="كيانات مجموعة سجل الحركة" width="240"> |
 
 خطوة بخطوة، من محطة الباب إلى لوحة التحكم والهواتف:
 [الدليل التعليمي](https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/docs/tutorial.md) (بالإنجليزية).

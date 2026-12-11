@@ -779,7 +779,8 @@
                     "calls": "Âm thanh và video cuộc gọi",
                     "voicemail": "Hộp thư thoại",
                     "charts": "Biểu đồ",
-                    "card": "Thẻ"
+                    "card": "Thẻ",
+                    "entities": "Thực thể"
                 }
             },
             "calls": {
@@ -831,6 +832,13 @@
                     "show": "Hiển thị",
                     "columns": "Cột",
                     "rows": "Hàng"
+                }
+            },
+            "entities": {
+                "title": "Thực thể",
+                "description": "Mỗi nhóm theo một mục trong trang web của trạm cửa, hoặc một lịch sử mà Home Assistant lưu giữ. Bỏ chọn một nhóm sẽ xóa các thực thể của nhóm khỏi Home Assistant, và chọn lại sẽ đưa chúng trở lại; trạm cửa được tải lại để áp dụng thay đổi, việc này kết thúc cuộc gọi đang diễn ra. Cuộc gọi, chuông cửa, ra vào, chuyển động, camera và các nút của cửa và cuộc gọi luôn được hiển thị.",
+                "data": {
+                    "groups": "Nhóm được hiển thị"
                 }
             }
         },
@@ -915,6 +923,23 @@
                 "show_monitor": "Phím Giám sát",
                 "show_talk": "Phím Nói",
                 "show_ringer": "Phím chuông"
+            }
+        },
+        "entity_groups": {
+            "options": {
+                "image": "Hình ảnh",
+                "video": "Video",
+                "audio": "Âm thanh",
+                "call_settings": "Cài đặt cuộc gọi",
+                "call_priority": "Ưu tiên cuộc gọi",
+                "call_buttons": "Nhấn nút để gọi",
+                "doors": "Cửa",
+                "motion_detection": "Phát hiện chuyển động",
+                "touch_screen": "Màn hình cảm ứng",
+                "status": "Trạng thái thiết bị",
+                "system": "Hệ thống",
+                "visits": "Lượt ghé thăm",
+                "motion_history": "Lịch sử chuyển động"
             }
         }
     }

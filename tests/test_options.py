@@ -176,7 +176,13 @@ async def test_the_options_are_a_menu(
     result = await hass.config_entries.options.async_init(loaded.entry_id)
 
     assert result["type"] is FlowResultType.MENU
-    assert result["menu_options"] == ["calls", "voicemail", "charts", "card"]
+    assert result["menu_options"] == [
+        "calls",
+        "voicemail",
+        "charts",
+        "card",
+        "entities",
+    ]
 
 
 @pytest.mark.usefixtures("with_aiortc")

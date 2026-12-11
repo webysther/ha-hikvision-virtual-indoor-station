@@ -189,8 +189,8 @@ avec **Reconfigurer**.
 
 **Configurer** sur l'entrée de la platine de rue ouvre un menu de ses options,
 chacune enregistrée à part : **Son et vidéo des appels** (comment ses appels sont
-lus), son [**Répondeur**](#répondeur) (désactivé par défaut), ses **Graphiques**
-et les valeurs par défaut de ses **Cartes**. Les choix par défaut utilisent ce que
+lus), son [**Répondeur**](#répondeur) (désactivé par défaut), ses **Graphiques**,
+les valeurs par défaut de ses **Cartes** et les [**Entités**](#groupes-dentités) affichées. Les choix par défaut utilisent ce que
 fournit Home Assistant ; une modification s'applique dès l'appel suivant, et un
 appel en cours continue.
 
@@ -211,6 +211,33 @@ tout l'intégration. S'il disparaît plus tard (une mise à jour de Home Assista
 il est réinstallé au chargement de la platine de rue, et une réparation le
 signale quand il ne peut pas l'être ; en attendant, les appels sont lus avec les
 choix par défaut.
+
+### Groupes d'entités
+
+**Configurer → Entités** choisit les groupes d'entités que la platine de rue
+affiche : tous, par défaut. Chaque groupe suit une section de la page web de la
+platine de rue, ou un historique que garde Home Assistant. Décocher un groupe
+retire ses entités de Home Assistant, et le cocher à nouveau les fait revenir ;
+la platine de rue est rechargée pour prendre la modification, ce qui met fin à
+un appel en cours. Ce qui fait la raison d'être de la platine de rue n'est dans
+aucun groupe et s'affiche toujours : l'appel, la sonnette, l'accès, le
+mouvement, les caméras, VoIP, et les boutons des portes et de l'appel.
+
+| Groupe | Entités | Image |
+| --- | --- | --- |
+| Image | Mode jour/nuit, Sensibilité jour/nuit, Luminosité, Contraste, Saturation, Netteté, WDR, Niveau WDR, Compensation de contre-jour, Zone de compensation de contre-jour, Fréquence du secteur, Date sur la vidéo, Nom sur la vidéo | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/image.png" alt="Les entités du groupe Image" width="240"> |
+| Vidéo | Codec vidéo du flux principal, Résolution du flux principal, Fréquence d'images du flux principal, Contrôle du débit du flux principal, Qualité vidéo du flux principal, Débit maximal du flux principal, Intervalle des I-frames du flux principal (de même pour chaque autre flux) | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/video.png" alt="Les entités du groupe Vidéo" width="240"> |
+| Audio | Codec audio du flux principal (de même pour chaque autre flux) ; Volume du microphone, Volume du haut-parleur, Volume d'appel | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/audio.png" alt="Les entités du groupe Audio" width="240"> |
+| Paramètres d'appel | Durée maximale d'appel, Durée maximale de message, Durée maximale de sonnerie | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_settings.png" alt="Les entités du groupe Paramètres d'appel" width="240"> |
+| Priorité d'appel | Durée de sonnerie SIP | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_priority.png" alt="Les entités du groupe Priorité d'appel" width="240"> |
+| Appel par bouton | Numéro du bouton d'appel, Rétroéclairage des boutons | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_buttons.png" alt="Les entités du groupe Appel par bouton" width="240"> |
+| Portes | Durée d'ouverture de la porte, Nom de la porte, Maintenir la porte ouverte (une par porte) ; Annonce vocale à l'ouverture d'une porte, Annonce vocale de la porte | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/doors.png" alt="Les entités du groupe Portes" width="240"> |
+| Détection de mouvement | Détection de mouvement, Sensibilité de détection de mouvement | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_detection.png" alt="Les entités du groupe Détection de mouvement" width="240"> |
+| Écran tactile | Luminosité, Bip des touches, Page d'accueil, Thème, Image affichée, Texte, Afficher le texte | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/touch_screen.png" alt="Les entités du groupe Écran tactile" width="240"> |
+| État de l'appareil | Personnes, Capacité de personnes, Badges, Capacité de badges, Empreintes digitales, Capacité d'empreintes digitales, Entrées du journal d'accès, Capacité du journal d'accès, Platines de rue liées en ligne, Platines de rue liées hors ligne, Moniteurs intérieurs liés en ligne, Moniteurs intérieurs liés hors ligne, Réseau filaire, Hik-Connect | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/status.png" alt="Les entités du groupe État de l'appareil" width="240"> |
+| Système | Modèle, Numéro de série, Firmware, Décalage d'horloge, Utilisation du processeur, Sessions vidéo, Entrée N, Sortie N, Connexion des événements, Redémarrer | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/system.png" alt="Les entités du groupe Système" width="240"> |
+| Visites | Visites, Visites manquées, Visites cette heure-ci, Visites aujourd’hui, Visites par heure, Visites par jour | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="Les entités du groupe Visites" width="240"> |
+| Historique des mouvements | Événements de mouvement, Mouvements cette heure-ci, Mouvements aujourd’hui, Mouvements par heure, Mouvements par jour | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_history.png" alt="Les entités du groupe Historique des mouvements" width="240"> |
 
 Pas à pas, de la platine de rue au tableau de bord et aux téléphones :
 [le tutoriel](https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/docs/tutorial.md) (en anglais).

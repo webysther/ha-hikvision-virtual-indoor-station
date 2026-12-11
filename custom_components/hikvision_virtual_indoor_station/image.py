@@ -161,6 +161,8 @@ async def async_setup_entry(
 ) -> None:
     """Add the charts of the visits, and of the motion when it notifies motion."""
     station = entry.runtime_data
+    # The entities of the groups its options hide are left out
+    async_add_entities = station.adding(async_add_entities)
     charts = VISIT_CHARTS + (MOTION_CHARTS if station.motion is not None else ())
     async_add_entities(ChartImage(hass, station, description) for description in charts)
     if station.screen is not None:

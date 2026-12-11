@@ -85,6 +85,7 @@ from .const import (
     MOTION_PERIODS,
     SUBENTRY_EXTENSION,
 )
+from .groups import CONF_HIDDEN_GROUPS, ENTITY_GROUPS, hidden_groups
 from .sip import (
     DEFAULT_RTP_PARSER,
     DEFAULT_VIDEO_SOURCE,
@@ -139,8 +140,10 @@ EXTENSION_SCHEMA = probatio.Schema(
 EXTENSION_SETTINGS_SCHEMA = probatio.Schema(EXTENSION_SETTINGS)
 
 # The steps of the options, each saved on its own: how the calls' sound and video are
-# read, the voicemail, the charts and the defaults of the cards
-OPTIONS_MENU = ["calls", "voicemail", "charts", CONF_CARD]
+# read, the voicemail, the charts, the defaults of the cards, and the groups of entities
+OPTIONS_MENU = ["calls", "voicemail", "charts", CONF_CARD, "entities"]
+# The field of the groups of entities shown: each one checked, in a list
+GROUPS = "groups"
 
 
 def _numbers(numbers: range, translation_key: str) -> SelectSelector:
@@ -265,6 +268,21 @@ VOICEMAIL_KEYS = (
     CONF_VOICEMAIL_DELAY,
     CONF_VOICEMAIL_TTS,
     CONF_VOICEMAIL_GREETING,
+)
+
+# The groups of entities shown, each a section of the door station's web page: saved as
+# those hidden (groups.py)
+ENTITIES_SCHEMA = probatio.Schema(
+    {
+        probatio.Required(GROUPS, default=list(ENTITY_GROUPS)): SelectSelector(
+            SelectSelectorConfig(
+                options=list(ENTITY_GROUPS),
+                multiple=True,
+                translation_key="entity_groups",
+                mode=SelectSelectorMode.LIST,
+            )
+        ),
+    }
 )
 
 # The charts: the days they cover and the motion's periods, saved as numbers
@@ -601,6 +619,29 @@ class IndoorStationOptionsFlow(OptionsFlow):
             step_id=CONF_CARD,
             data_schema=self.add_suggested_values_to_schema(
                 CARD_SCHEMA, card_form(self.config_entry.options.get(CONF_CARD, {}))
+            ),
+            last_step=True,
+        )
+
+    async def async_step_entities(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Choose the groups of entities shown; the door station reloads for them."""
+        if user_input is not None:
+            shown = user_input[GROUPS]
+            return self._saved(
+                {
+                    CONF_HIDDEN_GROUPS: [
+                        group for group in ENTITY_GROUPS if group not in shown
+                    ]
+                }
+            )
+        hidden = hidden_groups(self.config_entry.options)
+        return self.async_show_form(
+            step_id="entities",
+            data_schema=self.add_suggested_values_to_schema(
+                ENTITIES_SCHEMA,
+                {GROUPS: [group for group in ENTITY_GROUPS if group not in hidden]},
             ),
             last_step=True,
         )

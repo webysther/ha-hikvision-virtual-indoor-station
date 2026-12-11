@@ -58,6 +58,8 @@ async def async_setup_entry(
 ) -> None:
     """Add a button per door that opens, the call buttons, and the restart."""
     station = entry.runtime_data
+    # The entities of the groups its options hide are left out
+    async_add_entities = station.adding(async_add_entities)
     doors = station.info.doors or (1,)
     # Without doors listed, door 1 is taken to open
     locks = station.info.locks if station.info.doors else doors

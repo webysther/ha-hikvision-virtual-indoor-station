@@ -779,7 +779,8 @@
                     "calls": "Call sound and video",
                     "voicemail": "Voicemail",
                     "charts": "Charts",
-                    "card": "Cards"
+                    "card": "Cards",
+                    "entities": "Entities"
                 }
             },
             "calls": {
@@ -831,6 +832,13 @@
                     "show": "Show",
                     "columns": "Columns",
                     "rows": "Rows"
+                }
+            },
+            "entities": {
+                "title": "Entities",
+                "description": "Each group follows a section of the door station's web page, or a history Home Assistant keeps. Unchecking a group removes its entities from Home Assistant, and checking it again brings them back; the door station reloads to take the change, which ends a call in progress. The call, the doorbell, the access, the motion, the cameras and the buttons of the doors and of the call are always shown.",
+                "data": {
+                    "groups": "Groups shown"
                 }
             }
         },
@@ -915,6 +923,23 @@
                 "show_monitor": "Monitor key",
                 "show_talk": "Talk key",
                 "show_ringer": "Ringer key"
+            }
+        },
+        "entity_groups": {
+            "options": {
+                "image": "Image",
+                "video": "Video",
+                "audio": "Audio",
+                "call_settings": "Call settings",
+                "call_priority": "Call priority",
+                "call_buttons": "Press button to call",
+                "doors": "Doors",
+                "motion_detection": "Motion detection",
+                "touch_screen": "Touch screen",
+                "status": "Device status",
+                "system": "System",
+                "visits": "Visits",
+                "motion_history": "Motion history"
             }
         }
     }

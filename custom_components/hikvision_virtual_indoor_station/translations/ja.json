@@ -779,7 +779,8 @@
                     "calls": "通話の音声と映像",
                     "voicemail": "留守録",
                     "charts": "グラフ",
-                    "card": "カード"
+                    "card": "カード",
+                    "entities": "エンティティ"
                 }
             },
             "calls": {
@@ -831,6 +832,13 @@
                     "show": "表示",
                     "columns": "列",
                     "rows": "行"
+                }
+            },
+            "entities": {
+                "title": "エンティティ",
+                "description": "各グループはドアステーションの Web ページの項目、または Home Assistant が記録する履歴に対応します。グループのチェックを外すとそのエンティティが Home Assistant から削除され、再びチェックすると戻ります。変更を反映するためにドアステーションが再読み込みされ、通話中の通話は終了します。通話、ドアベル、アクセス、動体、カメラ、ドアと通話のボタンは常に表示されます。",
+                "data": {
+                    "groups": "表示するグループ"
                 }
             }
         },
@@ -915,6 +923,23 @@
                 "show_monitor": "モニターキー",
                 "show_talk": "「話す」キー",
                 "show_ringer": "着信音キー"
+            }
+        },
+        "entity_groups": {
+            "options": {
+                "image": "画像",
+                "video": "映像",
+                "audio": "音声",
+                "call_settings": "通話設定",
+                "call_priority": "通話の優先順位",
+                "call_buttons": "ボタンで呼び出し",
+                "doors": "ドア",
+                "motion_detection": "動体検知",
+                "touch_screen": "タッチスクリーン",
+                "status": "デバイスの状態",
+                "system": "システム",
+                "visits": "来訪",
+                "motion_history": "動体の履歴"
             }
         }
     }

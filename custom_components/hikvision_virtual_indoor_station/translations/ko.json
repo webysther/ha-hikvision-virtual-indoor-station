@@ -779,7 +779,8 @@
                     "calls": "통화 소리와 영상",
                     "voicemail": "음성 메시지",
                     "charts": "차트",
-                    "card": "카드"
+                    "card": "카드",
+                    "entities": "엔터티"
                 }
             },
             "calls": {
@@ -831,6 +832,13 @@
                     "show": "표시",
                     "columns": "열",
                     "rows": "행"
+                }
+            },
+            "entities": {
+                "title": "엔터티",
+                "description": "각 그룹은 도어 스테이션 웹 페이지의 한 섹션, 또는 Home Assistant가 보관하는 기록을 따릅니다. 그룹의 선택을 해제하면 해당 엔터티가 Home Assistant에서 제거되고, 다시 선택하면 돌아옵니다. 변경 사항을 적용하기 위해 도어 스테이션을 다시 불러오며, 진행 중인 통화는 종료됩니다. 통화, 초인종, 출입, 움직임, 카메라, 문과 통화의 버튼은 항상 표시됩니다.",
+                "data": {
+                    "groups": "표시할 그룹"
                 }
             }
         },
@@ -915,6 +923,23 @@
                 "show_monitor": "모니터 키",
                 "show_talk": "말하기 키",
                 "show_ringer": "벨소리 키"
+            }
+        },
+        "entity_groups": {
+            "options": {
+                "image": "이미지",
+                "video": "비디오",
+                "audio": "오디오",
+                "call_settings": "통화 설정",
+                "call_priority": "통화 우선순위",
+                "call_buttons": "버튼으로 호출",
+                "doors": "문",
+                "motion_detection": "움직임 감지",
+                "touch_screen": "터치스크린",
+                "status": "장치 상태",
+                "system": "시스템",
+                "visits": "방문",
+                "motion_history": "움직임 기록"
             }
         }
     }

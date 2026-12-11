@@ -184,7 +184,7 @@ cambiare in seguito con **Riconfigura**.
 **Configura** sulla voce del citofono apre un menu delle sue opzioni, ognuna
 salvata a parte: **Audio e video delle chiamate** (come si leggono le sue
 chiamate), la sua [**Segreteria**](#segreteria) (spenta in modo predefinito), i
-suoi **Grafici** e i valori predefiniti delle sue **Schede**. Le scelte
+suoi **Grafici**, i valori predefiniti delle sue **Schede** e le [**Entità**](#gruppi-di-entità) mostrate. Le scelte
 predefinite usano ciò che Home Assistant include; una modifica vale dalla
 prossima chiamata, e una chiamata in corso continua.
 
@@ -205,6 +205,33 @@ l'integrazione. Se poi sparisce (con un aggiornamento di Home Assistant), viene
 installato di nuovo quando il citofono si carica, e un problema da riparare lo
 dice quando non può esserlo; nel frattempo le chiamate sono lette con le scelte
 predefinite.
+
+### Gruppi di entità
+
+**Configura → Entità** sceglie i gruppi di entità che il citofono mostra: tutti,
+in modo predefinito. Ogni gruppo segue una sezione della pagina web del
+citofono, o una cronologia che Home Assistant conserva. Togliere la spunta a un
+gruppo rimuove le sue entità da Home Assistant, e rimetterla le riporta; il
+citofono viene ricaricato per applicare la modifica, il che termina una chiamata
+in corso. Ciò per cui il citofono esiste non è in nessun gruppo e si vede
+sempre: la chiamata, il campanello, l'accesso, il movimento, le telecamere, VoIP
+e i pulsanti delle porte e della chiamata.
+
+| Gruppo | Entità | Immagine |
+| --- | --- | --- |
+| Immagine | Modalità giorno/notte, Sensibilità giorno/notte, Luminosità, Contrasto, Saturazione, Nitidezza, WDR, Livello WDR, Compensazione del controluce, Area della compensazione del controluce, Frequenza di rete, Data sul video, Nome sul video | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/image.png" alt="Le entità del gruppo Immagine" width="240"> |
+| Video | Codec video del flusso principale, Risoluzione del flusso principale, Frequenza fotogrammi del flusso principale, Controllo bitrate del flusso principale, Qualità video del flusso principale, Bitrate massimo del flusso principale, Intervallo I-frame del flusso principale (lo stesso per ogni altro flusso) | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/video.png" alt="Le entità del gruppo Video" width="240"> |
+| Audio | Codec audio del flusso principale (lo stesso per ogni altro flusso); Volume del microfono, Volume dell'altoparlante, Volume in chiamata | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/audio.png" alt="Le entità del gruppo Audio" width="240"> |
+| Impostazioni di chiamata | Durata massima della chiamata, Durata massima del messaggio, Durata massima dello squillo | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_settings.png" alt="Le entità del gruppo Impostazioni di chiamata" width="240"> |
+| Priorità di chiamata | Durata dello squillo SIP | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_priority.png" alt="Le entità del gruppo Priorità di chiamata" width="240"> |
+| Chiamata con pulsante | Numero del pulsante di chiamata, Retroilluminazione dei pulsanti | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_buttons.png" alt="Le entità del gruppo Chiamata con pulsante" width="240"> |
+| Porte | Tempo di apertura della porta, Nome della porta, Tieni aperta la porta (una per porta); Messaggio vocale all'apertura di una porta, Messaggio vocale della porta | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/doors.png" alt="Le entità del gruppo Porte" width="240"> |
+| Rilevamento del movimento | Rilevamento del movimento, Sensibilità al movimento | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_detection.png" alt="Le entità del gruppo Rilevamento del movimento" width="240"> |
+| Schermo touch | Luminosità, Suono dei tasti, Pagina iniziale, Tema, Immagine mostrata, Testo, Mostra il testo | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/touch_screen.png" alt="Le entità del gruppo Schermo touch" width="240"> |
+| Stato del dispositivo | Persone, Capacità di persone, Tessere, Capacità di tessere, Impronte digitali, Capacità di impronte digitali, Voci del registro accessi, Capacità del registro accessi, Citofoni collegati online, Citofoni collegati offline, Posti interni collegati online, Posti interni collegati offline, Rete cablata, Hik-Connect | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/status.png" alt="Le entità del gruppo Stato del dispositivo" width="240"> |
+| Sistema | Modello, Numero di serie, Firmware, Scarto dell'orologio, Utilizzo della CPU, Sessioni video, Ingresso N, Uscita N, Connessione eventi, Riavvia | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/system.png" alt="Le entità del gruppo Sistema" width="240"> |
+| Visite | Visite, Visite perse, Visite in quest’ora, Visite oggi, Visite per ora, Visite per giorno | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="Le entità del gruppo Visite" width="240"> |
+| Cronologia del movimento | Eventi di movimento, Movimento in quest’ora, Movimento oggi, Movimento per ora, Movimento per giorno | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_history.png" alt="Le entità del gruppo Cronologia del movimento" width="240"> |
 
 Passo dopo passo, dal citofono alla plancia e ai telefoni:
 [il tutorial](https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/docs/tutorial.md) (in inglese).
