@@ -471,9 +471,9 @@ async def test_diagnostics(
     call = server.ring()
     await server.answer(call.id)
     sip_server: sip.SipServer = hass.data[sip.DATA_SIP]
-    sip_server._registered(
-        Registration("100", DOOR_IP, 5060, "sip:100@door", 1e12, "HKVS/2.0"), True
-    )
+    registration = Registration("100", DOOR_IP, 5060, "sip:100@door", 1e12, "HKVS/2.0")
+    sip_server.registrar._registrations[(DOOR_IP, "100")] = registration
+    sip_server._registered(registration, True)
     hass.config_entries.async_add_subentry(
         loaded,
         ConfigSubentry(

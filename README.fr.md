@@ -770,6 +770,7 @@ firmware.
 | Modèle | Firmware | État |
 | --- | --- | --- |
 | DS-KD8003-IME1(B) | V3.7.3 | Testée : appels, conversation, portes, vidéo, réglages |
+| DS-KV6113-WPE1(C) | V2.2.65 | Signalée par un utilisateur : appels, répondeur, vidéo, réglages |
 | Autres modèles de la série DS-KD8003 | V3.7.1 build250709 ou plus récent | Prise en charge, pas encore testée |
 | Autres platines de rue DS-KD et DS-KV avec une ligne VoIP | Avec SIP standard | Devrait fonctionner, pas encore testée |
 | Module d'écran tactile DS-KD-TDM (sur une DS-KD8003) | V1.0.3 | Testé : réglages, images, texte |

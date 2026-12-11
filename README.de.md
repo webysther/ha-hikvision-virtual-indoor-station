@@ -775,6 +775,7 @@ Firmware.
 | Modell | Firmware | Status |
 | --- | --- | --- |
 | DS-KD8003-IME1(B) | V3.7.3 | Getestet: Anrufe, Sprechen, Türen, Video, Einstellungen |
+| DS-KV6113-WPE1(C) | V2.2.65 | Von einem Nutzer gemeldet: Anrufe, Anrufbeantworter, Video, Einstellungen |
 | Andere Modelle der Serie DS-KD8003 | V3.7.1 build250709 oder neuer | Unterstützt, noch nicht getestet |
 | Andere DS-KD- und DS-KV-Türstationen mit einer VoIP-Leitung | Mit Standard-SIP | Sollte funktionieren, noch nicht getestet |
 | Touchscreen-Modul DS-KD-TDM (an einer DS-KD8003) | V1.0.3 | Getestet: Einstellungen, Bilder, Text |

@@ -42,7 +42,10 @@ async def async_get_config_entry_diagnostics(
         for setting in station.settings.settings
         if setting.spec.kind is SettingKind.TEXT
     }
-    registration = station.registration
+    assert station.sip is not None  # attached with the entry (__init__.py)
+    # The registrar's own: a renewal from the same contact does not tell the station,
+    # whose copy keeps the end of the first registration
+    registration = station.sip.registrar.registration(station.door_ip)
     call = station.call
     sound = call.sound if call is not None else None
     assert station.device is not None

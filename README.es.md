@@ -760,6 +760,7 @@ su firmware.
 | Modelo | Firmware | Estado |
 | --- | --- | --- |
 | DS-KD8003-IME1(B) | V3.7.3 | Probado: llamadas, conversación, puertas, vídeo, ajustes |
+| DS-KV6113-WPE1(C) | V2.2.65 | Informado por un usuario: llamadas, contestador, vídeo, ajustes |
 | Otros modelos de la serie DS-KD8003 | V3.7.1 build250709 o posterior | Compatible, aún no probado |
 | Otras estaciones de puerta DS-KD y DS-KV con línea VoIP | Con SIP estándar | Debería funcionar, aún no probado |
 | Módulo de pantalla táctil DS-KD-TDM (en una DS-KD8003) | V1.0.3 | Probado: ajustes, imágenes, texto |

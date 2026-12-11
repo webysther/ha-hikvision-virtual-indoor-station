@@ -742,6 +742,7 @@ Citofoni video Hikvision con SIP standard (una linea VoIP) nel firmware.
 | Modello | Firmware | Stato |
 | --- | --- | --- |
 | DS-KD8003-IME1(B) | V3.7.3 | Provato: chiamate, conversazione, porte, video, impostazioni |
+| DS-KV6113-WPE1(C) | V2.2.65 | Segnalato da un utente: chiamate, segreteria, video, impostazioni |
 | Altri modelli della serie DS-KD8003 | V3.7.1 build250709 o più recente | Supportato, non ancora provato |
 | Altri citofoni DS-KD e DS-KV con una linea VoIP | Con SIP standard | Dovrebbe funzionare, non ancora provato |
 | Modulo schermo touch DS-KD-TDM (su un DS-KD8003) | V1.0.3 | Provato: impostazioni, immagini, testo |

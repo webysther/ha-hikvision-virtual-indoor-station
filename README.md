@@ -699,6 +699,7 @@ Hikvision video door stations with standard SIP (a VoIP line) in their firmware.
 | Model | Firmware | State |
 | --- | --- | --- |
 | DS-KD8003-IME1(B) | V3.7.3 | Tested: calls, talk, doors, video, settings |
+| DS-KV6113-WPE1(C) | V2.2.65 | Reported by a user: calls, voicemail, video, settings |
 | Other models of the DS-KD8003 series | V3.7.1 build250709 or newer | Supported, not tested yet |
 | Other DS-KD and DS-KV door stations with a VoIP line | With standard SIP | Expected to work, not tested yet |
 | DS-KD-TDM touch screen module (on a DS-KD8003) | V1.0.3 | Tested: settings, pictures, text |

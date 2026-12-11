@@ -6,6 +6,16 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+### Added
+
+- The DS-KV6113-WPE1(C), firmware V2.2.65, joins the supported devices: a user
+  reports its calls, voicemail, video and settings working.
+
+### Fixed
+
+- The diagnostics show when the door station's VoIP registration ends: they showed
+  the end of its first registration, long past, once the door station had renewed it.
+
 ## [2026.12.9] - 2026-12-11
 
 ### Added

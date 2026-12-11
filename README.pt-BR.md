@@ -715,6 +715,7 @@ Porteiros eletrônicos Hikvision com SIP padrão (uma linha VoIP) no firmware.
 | Modelo | Firmware | Situação |
 | --- | --- | --- |
 | DS-KD8003-IME1(B) | V3.7.3 | Testado: chamadas, conversa, portas, vídeo, ajustes |
+| DS-KV6113-WPE1(C) | V2.2.65 | Relatado por um usuário: chamadas, caixa postal, vídeo, ajustes |
 | Outros modelos da série DS-KD8003 | V3.7.1 build250709 ou mais novo | Suportado, ainda não testado |
 | Outros porteiros DS-KD e DS-KV com linha VoIP | Com SIP padrão | Deve funcionar, ainda não testado |
 | Módulo de tela touch DS-KD-TDM (num DS-KD8003) | V1.0.3 | Testado: configurações, fotos, texto |
