@@ -29,8 +29,10 @@ from custom_components.hikvision_virtual_indoor_station.const import DOMAIN
 from custom_components.hikvision_virtual_indoor_station.diagnostics import (
     async_get_config_entry_diagnostics,
 )
+from custom_components.hikvision_virtual_indoor_station.groups import ENTITY_GROUPS
 
 from .conftest import (
+    ALL_SHOWN,
     DOOR_IP,
     ENTRY_DATA,
     HA_IP,
@@ -184,6 +186,11 @@ async def test_the_picture_takes_the_shape_of_the_stream(
     assert image.content == b"\xff\xd8jpeg\xff\xd9"
 
 
+# What an entry of before 1.6 shows, with no touch screen: every group
+AS_BEFORE = {"shown_groups": list(ENTITY_GROUPS), "read_sub_modules": []}
+ALL_BUT_IMAGE = [group for group in ENTITY_GROUPS if group != "image"]
+
+
 @pytest.mark.usefixtures("door")
 async def test_the_webhook_id_of_2026_12_6_is_dropped(hass: HomeAssistant) -> None:
     """An entry of 1.2 kept a webhook's id: 1.3 has none."""
@@ -197,7 +204,7 @@ async def test_the_webhook_id_of_2026_12_6_is_dropped(hass: HomeAssistant) -> No
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.LOADED
-    assert entry.minor_version == 5
+    assert entry.minor_version == 6
     assert dict(entry.data) == ENTRY_DATA
 
 
@@ -205,9 +212,9 @@ async def test_the_webhook_id_of_2026_12_6_is_dropped(hass: HomeAssistant) -> No
 @pytest.mark.parametrize(
     ("saved", "migrated"),
     [
-        ({"motion_period": 1}, {"motion_period": 4}),
-        ({"motion_period": 8}, {"motion_period": 8}),
-        ({}, {}),
+        ({"motion_period": 1}, {"motion_period": 4, **AS_BEFORE}),
+        ({"motion_period": 8}, {"motion_period": 8, **AS_BEFORE}),
+        ({}, AS_BEFORE),
     ],
 )
 async def test_the_motion_periods_of_2026_12_7b3(
@@ -225,31 +232,50 @@ async def test_the_motion_periods_of_2026_12_7b3(
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.LOADED
-    assert entry.minor_version == 5
+    assert entry.minor_version == 6
     assert dict(entry.options) == migrated
 
 
 @pytest.mark.usefixtures("door")
 @pytest.mark.parametrize(
-    ("saved", "migrated"),
+    ("minor_version", "saved", "migrated"),
     [
         (
+            4,
             {"hidden_groups": ["image", "touch_screen"]},
-            {"hidden_groups": ["image"], "hidden_sub_modules": ["1"]},
+            {"shown_groups": ALL_BUT_IMAGE, "read_sub_modules": []},
         ),
-        ({"hidden_groups": ["image"]}, {"hidden_groups": ["image"]}),
-        ({}, {}),
+        (
+            4,
+            {"hidden_groups": ["image"]},
+            {"shown_groups": ALL_BUT_IMAGE, "read_sub_modules": ["1"]},
+        ),
+        (4, {}, {"shown_groups": list(ENTITY_GROUPS), "read_sub_modules": ["1"]}),
+        (
+            5,
+            {"hidden_groups": ["image"], "hidden_sub_modules": ["1"]},
+            {"shown_groups": ALL_BUT_IMAGE, "read_sub_modules": []},
+        ),
+        (
+            5,
+            {"hidden_groups": [], "hidden_sub_modules": [2]},
+            {"shown_groups": list(ENTITY_GROUPS), "read_sub_modules": ["1"]},
+        ),
+        (5, {}, {"shown_groups": list(ENTITY_GROUPS), "read_sub_modules": ["1"]}),
     ],
 )
-async def test_the_touch_screen_group_of_2026_12_8b2(
+async def test_the_groups_and_the_touch_screen_of_before(
     hass: HomeAssistant,
     device_registry: dr.DeviceRegistry,
+    minor_version: int,
     saved: dict[str, list[str]],
     migrated: dict[str, list[str]],
 ) -> None:
-    """A touch screen hidden as a group (1.4) is its sub module removed in 1.5.
+    """1.6 shows what an entry of before showed: the groups and the touch screen.
 
-    Its id is the one of its device, which hiding its group left in place.
+    1.4 hid the touch screen as a group (2026.12.8b2), 1.5 removed it as a sub module
+    (2026.12.8b3): its id is the one of its device, which hiding its group left in
+    place. Another sub module brings no entity: none to read.
     """
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -257,7 +283,7 @@ async def test_the_touch_screen_group_of_2026_12_8b2(
         unique_id=UNIQUE_ID,
         data=ENTRY_DATA,
         options=saved,
-        minor_version=4,
+        minor_version=minor_version,
     )
     entry.add_to_hass(hass)
     device_registry.async_get_or_create(
@@ -268,7 +294,7 @@ async def test_the_touch_screen_group_of_2026_12_8b2(
     )
     await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.LOADED
-    assert entry.minor_version == 5
+    assert entry.minor_version == 6
     assert dict(entry.options) == migrated
 
 
@@ -280,12 +306,12 @@ async def test_an_entry_of_a_later_minor_version(hass: HomeAssistant) -> None:
         title="Door Station",
         unique_id=UNIQUE_ID,
         data=ENTRY_DATA,
-        minor_version=6,
+        minor_version=7,
     )
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.LOADED
-    assert entry.minor_version == 6
+    assert entry.minor_version == 7
 
 
 async def test_a_refused_account_asks_to_sign_in_again(
@@ -463,7 +489,7 @@ async def test_diagnostics(
     assert data["version"] == "develop"  # the release workflow writes the tag
     assert data["entry"]["host"] == "**REDACTED**"
     assert data["entry"]["password"] == "**REDACTED**"
-    assert data["options"] == {}
+    assert data["options"] == ALL_SHOWN
     assert data["device"]["model"] == "DS-KD8003-IME1(B)"
     assert data["doors"] == [1, 2]
     assert data["speaker"] == "G.711ulaw"

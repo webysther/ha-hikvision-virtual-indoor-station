@@ -29,6 +29,8 @@ from custom_components.hikvision_virtual_indoor_station.motion import (
 )
 from custom_components.hikvision_virtual_indoor_station.visits import HISTORY_DAYS
 
+from .conftest import ALL_SHOWN
+
 MOTION = "binary_sensor.door_station_motion"
 CONNECTION = "binary_sensor.door_station_event_connection"
 EVENTS = "sensor.door_station_motion_events"
@@ -276,7 +278,9 @@ async def test_the_periods_follow_the_options(
     assert f">{start}\N{EN DASH}{start + 6}</text>" in await drawn(hass, BY_HOUR)
 
     freezer.tick(timedelta(minutes=1))
-    hass.config_entries.async_update_entry(entry, options={"motion_period": 12})
+    hass.config_entries.async_update_entry(
+        entry, options={**ALL_SHOWN, "motion_period": 12}
+    )
     await hass.async_block_till_done()
     assert hass.states.get(BY_HOUR).state != MORNING.isoformat()  # drawn again
     chart = await drawn(hass, BY_HOUR)

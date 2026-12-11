@@ -215,13 +215,14 @@ choix par défaut.
 ### Groupes d'entités
 
 **Configurer → Entités** choisit les groupes d'entités que la platine de rue
-affiche : tous, par défaut. Chaque groupe suit une section de la page web de la
-platine de rue, ou un historique que garde Home Assistant. Décocher un groupe
-retire ses entités de Home Assistant, et le cocher à nouveau les fait revenir ;
-la platine de rue est rechargée pour prendre la modification, ce qui met fin à
-un appel en cours. Ce qui fait la raison d'être de la platine de rue n'est dans
-aucun groupe et s'affiche toujours : l'appel, la sonnette, l'accès, le
-mouvement, les caméras, VoIP, et les boutons des portes et de l'appel.
+affiche : aucun, par défaut (une platine de rue configurée avant la 2026.12.8
+les garde tous). Chaque groupe suit une section de la page web de la platine de
+rue, ou un historique que garde Home Assistant. Décocher un groupe retire ses
+entités de Home Assistant, et le cocher à nouveau les fait revenir ; la platine
+de rue est rechargée pour prendre la modification, ce qui met fin à un appel en
+cours. Ce qui fait la raison d'être de la platine de rue n'est dans aucun groupe
+et s'affiche toujours : l'appel, la sonnette, l'accès, le mouvement, les
+caméras, VoIP, et les boutons des portes et de l'appel.
 
 | Groupe | Entités | Image |
 | --- | --- | --- |
@@ -393,9 +394,10 @@ sont des entités : **Luminosité**, **Thème** (`dark`, `light`), **Page
 d'accueil** (`dial`, `contacts`, `callbutton`, `card`) et **Bip des touches**.
 
 **Configurer → Sous-modules** liste les modules branchés sur la platine de rue,
-tels que sa page web les liste (modèle et identifiant). Décocher celui de
-l'écran tactile le retire de Home Assistant, avec ses entités, et la platine de
-rue ne le lit plus ; coché à nouveau, il revient.
+tels que sa page web les liste (modèle et identifiant), et lit ceux qui sont
+cochés : aucun, par défaut (une platine de rue configurée avant la 2026.12.8
+continue de lire son écran tactile). Cocher celui de l'écran tactile l'ajoute à
+Home Assistant, avec ses entités ; décoché, la platine de rue ne le lit plus.
 
 Quand personne ne l'utilise, l'écran affiche une des images JPG que la platine de
 rue conserve (5 au maximum sur une DS-KD8003). **Image affichée** (une sélection)

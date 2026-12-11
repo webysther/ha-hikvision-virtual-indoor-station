@@ -215,13 +215,14 @@ werden in der Zwischenzeit mit den Standardwerten gelesen.
 ### Entitätsgruppen
 
 **Konfigurieren → Entitäten** wählt die Gruppen von Entitäten, die die
-Türstation zeigt: standardmäßig alle. Jede Gruppe folgt einem Bereich der
-Weboberfläche der Türstation oder einem Verlauf, den Home Assistant führt. Wird
-eine Gruppe abgewählt, werden ihre Entitäten aus Home Assistant entfernt, und
-erneut ausgewählt kommen sie zurück; die Türstation wird dafür neu geladen, was
-einen laufenden Anruf beendet. Wofür die Türstation da ist, steht in keiner
-Gruppe und wird immer angezeigt: der Anruf, die Türklingel, der Zutritt, die
-Bewegung, die Kameras, VoIP und die Tasten der Türen und des Anrufs.
+Türstation zeigt: standardmäßig keine (eine vor 2026.12.8 eingerichtete
+Türstation behält alle). Jede Gruppe folgt einem Bereich der Weboberfläche der
+Türstation oder einem Verlauf, den Home Assistant führt. Wird eine Gruppe
+abgewählt, werden ihre Entitäten aus Home Assistant entfernt, und erneut
+ausgewählt kommen sie zurück; die Türstation wird dafür neu geladen, was einen
+laufenden Anruf beendet. Wofür die Türstation da ist, steht in keiner Gruppe und
+wird immer angezeigt: der Anruf, die Türklingel, der Zutritt, die Bewegung, die
+Kameras, VoIP und die Tasten der Türen und des Anrufs.
 
 | Gruppe | Entitäten | Bild |
 | --- | --- | --- |
@@ -396,9 +397,11 @@ sind Entitäten: **Helligkeit**, **Design** (`dark`, `light`), **Startseite**
 (`dial`, `contacts`, `callbutton`, `card`) und **Tastenton**.
 
 **Konfigurieren → Untermodule** listet die an die Türstation angeschlossenen
-Module, wie ihre Weboberfläche sie auflistet (Modell und ID). Wird das des
-Touchscreens abgewählt, wird er mit seinen Entitäten aus Home Assistant entfernt
-und von der Türstation nicht mehr gelesen; erneut ausgewählt, kommt er zurück.
+Module, wie ihre Weboberfläche sie auflistet (Modell und ID), und liest die
+ausgewählten: standardmäßig keine (eine vor 2026.12.8 eingerichtete Türstation
+liest ihren Touchscreen weiter). Wird das des Touchscreens ausgewählt, kommt er
+mit seinen Entitäten in Home Assistant; abgewählt, liest die Türstation ihn
+nicht mehr.
 
 Während ihn niemand benutzt, zeigt der Bildschirm eines der JPG-Bilder, die die
 Türstation speichert (höchstens 5 auf einer DS-KD8003). **Angezeigtes Bild** (ein

@@ -208,14 +208,15 @@ predefinite.
 
 ### Gruppi di entità
 
-**Configura → Entità** sceglie i gruppi di entità che il citofono mostra: tutti,
-in modo predefinito. Ogni gruppo segue una sezione della pagina web del
-citofono, o una cronologia che Home Assistant conserva. Togliere la spunta a un
-gruppo rimuove le sue entità da Home Assistant, e rimetterla le riporta; il
-citofono viene ricaricato per applicare la modifica, il che termina una chiamata
-in corso. Ciò per cui il citofono esiste non è in nessun gruppo e si vede
-sempre: la chiamata, il campanello, l'accesso, il movimento, le telecamere, VoIP
-e i pulsanti delle porte e della chiamata.
+**Configura → Entità** sceglie i gruppi di entità che il citofono mostra:
+nessuno, in modo predefinito (un citofono configurato prima della 2026.12.8 li
+mantiene tutti). Ogni gruppo segue una sezione della pagina web del citofono, o
+una cronologia che Home Assistant conserva. Togliere la spunta a un gruppo
+rimuove le sue entità da Home Assistant, e rimetterla le riporta; il citofono
+viene ricaricato per applicare la modifica, il che termina una chiamata in
+corso. Ciò per cui il citofono esiste non è in nessun gruppo e si vede sempre:
+la chiamata, il campanello, l'accesso, il movimento, le telecamere, VoIP e i
+pulsanti delle porte e della chiamata.
 
 | Gruppo | Entità | Immagine |
 | --- | --- | --- |
@@ -384,9 +385,10 @@ entità: **Brightness**, **Theme** (`dark`, `light`), **Home page** (`dial`,
 `contacts`, `callbutton`, `card`) e **Key tone**.
 
 **Configura → Sottomoduli** elenca i moduli collegati al citofono, come li
-elenca la sua pagina web (modello e id). Togliere la spunta a quello dello
-schermo touch lo rimuove da Home Assistant, con le sue entità, e il citofono non
-lo legge più; spuntato di nuovo, torna.
+elenca la sua pagina web (modello e id), e legge quelli spuntati: nessuno, in
+modo predefinito (un citofono configurato prima della 2026.12.8 continua a
+leggere il suo schermo touch). Spuntare quello dello schermo touch lo porta in
+Home Assistant, con le sue entità; senza spunta, il citofono non lo legge più.
 
 Quando nessuno lo usa, lo schermo mostra una delle immagini JPG che il citofono
 conserva (al massimo 5 su un DS-KD8003). **Picture shown** (un select) la sceglie

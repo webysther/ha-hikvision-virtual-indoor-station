@@ -9,7 +9,8 @@ and its registration) is in no group: always shown.
 
 The sub modules plugged into the door station (its touch screen, a keypad...), as it
 lists them, are no group: the options keep or remove each whole, and one removed is
-not read (its settings; the touch screen's pictures and text, and its device).
+not read (its settings; the touch screen's pictures and text, and its device). The
+options show no group and read no sub module until they are checked.
 
 Pure: the groups and the group of an entity's key; the sub modules removed, and which
 one is the touch screen.
@@ -23,12 +24,19 @@ from typing import Any, Final
 
 from aiohikvision import Setting, SubModule
 
-# Whether the options hide groups of entities: the groups hidden (none by default, so
-# that a group added later is shown).
+# The groups of entities the options show: none by default, a group added later too
+CONF_SHOWN_GROUPS: Final = "shown_groups"
+
+# The sub modules the options read, by their ids as the door station lists them: none
+# by default, a module plugged in later too
+CONF_READ_SUB_MODULES: Final = "read_sub_modules"
+
+# What 2026.12.8b2 and b3 saved instead, the groups hidden (none by default): the
+# migration to 1.6 shows the others
 CONF_HIDDEN_GROUPS: Final = "hidden_groups"
 
-# Whether the options remove sub modules: the ids of those removed, as the door station
-# lists them (none by default, so that a module plugged in later is read).
+# What 2026.12.8b3 saved instead, the ids of the sub modules removed (none by default):
+# the migration to 1.6 reads the touch screen's unless it was removed
 CONF_HIDDEN_SUB_MODULES: Final = "hidden_sub_modules"
 
 # The group of the touch screen in 2026.12.8b2: the migration to 1.5 makes the screen
@@ -157,29 +165,29 @@ def group_of(key: str) -> str | None:
     return None
 
 
-def hidden_groups(options: Mapping[str, Any]) -> frozenset[str]:
-    """Return the groups the options hide; only the groups that exist."""
-    hidden: Iterable[str] = options.get(CONF_HIDDEN_GROUPS, ())
-    return frozenset(group for group in hidden if group in ENTITY_GROUPS)
+def shown_groups(options: Mapping[str, Any]) -> frozenset[str]:
+    """Return the groups the options show; only the groups that exist."""
+    shown: Iterable[str] = options.get(CONF_SHOWN_GROUPS, ())
+    return frozenset(group for group in shown if group in ENTITY_GROUPS)
 
 
-def hidden_sub_modules(options: Mapping[str, Any]) -> frozenset[str]:
-    """Return the ids of the sub modules the options remove."""
-    hidden: Iterable[object] = options.get(CONF_HIDDEN_SUB_MODULES, ())
-    return frozenset(str(module) for module in hidden)
+def read_sub_modules(options: Mapping[str, Any]) -> frozenset[str]:
+    """Return the ids of the sub modules the options read."""
+    read: Iterable[object] = options.get(CONF_READ_SUB_MODULES, ())
+    return frozenset(str(module) for module in read)
 
 
 def screen_module(
     modules: Iterable[SubModule],
     settings: Iterable[Setting],
-    hidden: frozenset[str] = frozenset(),
+    read: frozenset[str] | None = None,
 ) -> SubModule | None:
-    """Return the touch screen among the sub modules the options keep, if any.
+    """Return the touch screen among the sub modules read (all, without read), if any.
 
     The sub module that offers the screen's settings; else the first one listed (a door
     station whose settings are not read yet, or a screen that offers none).
     """
-    kept = [module for module in modules if str(module.id) not in hidden]
+    kept = [module for module in modules if read is None or str(module.id) in read]
     offered = {
         setting.channel for setting in settings if setting.spec.source == SCREEN_SOURCE
     }
@@ -188,11 +196,11 @@ def screen_module(
 
 
 def settings_kept(
-    settings: Iterable[Setting], hidden: frozenset[str]
+    settings: Iterable[Setting], read: frozenset[str]
 ) -> tuple[Setting, ...]:
-    """Return the settings the integration reads: none of a sub module removed."""
+    """Return the settings the integration reads: of sub modules, those read only."""
     return tuple(
         setting
         for setting in settings
-        if setting.spec.source != SCREEN_SOURCE or setting.channel not in hidden
+        if setting.spec.source != SCREEN_SOURCE or setting.channel in read
     )

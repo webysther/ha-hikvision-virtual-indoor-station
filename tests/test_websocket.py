@@ -17,7 +17,7 @@ from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 
 from custom_components.hikvision_virtual_indoor_station.const import DOMAIN
 
-from .conftest import INFO, FakeCallServer, FakeTalkback
+from .conftest import ALL_SHOWN, INFO, FakeCallServer, FakeTalkback
 
 FRAME = bytes(range(160))
 
@@ -155,7 +155,7 @@ async def test_the_defaults_of_the_cards(
     assert (await client.receive_json())["event"]["card"] == {}
 
     card = {"talk_mode": "toggle", "show_monitor": False, "columns": 4}
-    hass.config_entries.async_update_entry(loaded, options={"card": card})
+    hass.config_entries.async_update_entry(loaded, options={**ALL_SHOWN, "card": card})
     await hass.async_block_till_done()
     assert (await client.receive_json())["event"]["card"] == card
 

@@ -28,7 +28,7 @@ from custom_components.hikvision_virtual_indoor_station.visits import (
     storage_key,
 )
 
-from .conftest import FakeCallServer
+from .conftest import ALL_SHOWN, FakeCallServer
 
 VISITS = "sensor.door_station_visits"
 MISSED = "sensor.door_station_missed_visits"
@@ -194,7 +194,9 @@ async def test_the_charts_cover_the_days_of_the_options(
     assert answered not in drawn_in(await drawn(hass, BY_DAY), "rect")
     drawn_at = hass.states.get(BY_DAY).state
 
-    hass.config_entries.async_update_entry(entry, options={"chart_days": 84})
+    hass.config_entries.async_update_entry(
+        entry, options={**ALL_SHOWN, "chart_days": 84}
+    )
     await hass.async_block_till_done()
     assert answered in drawn_in(await drawn(hass, BY_HOUR), "path")
     assert answered in drawn_in(await drawn(hass, BY_DAY), "rect")

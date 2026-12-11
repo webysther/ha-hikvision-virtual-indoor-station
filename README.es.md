@@ -211,7 +211,8 @@ predeterminados.
 ### Grupos de entidades
 
 **Configurar → Entidades** elige los grupos de entidades que muestra la estación
-de puerta: todos, por defecto. Cada grupo sigue una sección de la página web de
+de puerta: ninguno, por defecto (una estación de puerta configurada antes de la
+2026.12.8 los conserva todos). Cada grupo sigue una sección de la página web de
 la estación de puerta, o un historial que guarda Home Assistant. Desmarcar un
 grupo quita sus entidades de Home Assistant, y marcarlo de nuevo las devuelve;
 la estación de puerta se recarga para aplicar el cambio, lo que termina una
@@ -391,9 +392,10 @@ puerta. Sus ajustes son entidades: **Brillo**, **Tema** (`dark`, `light`),
 teclas**.
 
 **Configurar → Submódulos** lista los módulos conectados a la estación de
-puerta, como los lista su página web (modelo e id). Desmarcar el de la pantalla
-táctil la quita de Home Assistant, con sus entidades, y la estación de puerta
-deja de leerla; marcado de nuevo, vuelve.
+puerta, como los lista su página web (modelo e id), y lee los marcados: ninguno,
+por defecto (una estación de puerta configurada antes de la 2026.12.8 sigue
+leyendo su pantalla táctil). Marcar el de la pantalla táctil la trae a Home
+Assistant, con sus entidades; desmarcado, la estación de puerta deja de leerla.
 
 Mientras nadie la usa, la pantalla muestra una de las imágenes JPG que guarda la
 estación de puerta (5 como máximo en una DS-KD8003). **Imagen mostrada** (un

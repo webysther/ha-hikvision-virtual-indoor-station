@@ -201,13 +201,13 @@ lidas com o padrão enquanto isso.
 ### Grupos de entidades
 
 **Configurar → Entidades** escolhe os grupos de entidades que o porteiro mostra:
-todos, por padrão. Cada grupo segue uma seção da página web do porteiro, ou um
-histórico que o Home Assistant guarda. Desmarcar um grupo remove as entidades
-dele do Home Assistant, e marcar de novo as traz de volta; o porteiro é
-recarregado para aplicar a mudança, o que encerra uma chamada em andamento. O
-que é a razão de ser do porteiro não está em grupo nenhum e aparece sempre: a
-chamada, a campainha, o acesso, o movimento, as câmeras, o VoIP e os botões das
-portas e da chamada.
+nenhum, por padrão (um porteiro configurado antes da 2026.12.8 mantém todos).
+Cada grupo segue uma seção da página web do porteiro, ou um histórico que o Home
+Assistant guarda. Desmarcar um grupo remove as entidades dele do Home Assistant,
+e marcar de novo as traz de volta; o porteiro é recarregado para aplicar a
+mudança, o que encerra uma chamada em andamento. O que é a razão de ser do
+porteiro não está em grupo nenhum e aparece sempre: a chamada, a campainha, o
+acesso, o movimento, as câmeras, o VoIP e os botões das portas e da chamada.
 
 | Grupo | Entidades | Imagem |
 | --- | --- | --- |
@@ -372,9 +372,10 @@ Um porteiro com módulo de tela touch (DS-KD-TDM) tem um segundo dispositivo, a
 `callbutton`, `card`) e **Key tone**.
 
 **Configurar → Sub módulos** lista os módulos ligados ao porteiro, como a página
-web dele os lista (modelo e id). Desmarcar o da tela touch a remove do Home
-Assistant, com as entidades dela, e o porteiro deixa de lê-la; marcado de novo,
-ela volta.
+web dele os lista (modelo e id), e lê os marcados: nenhum, por padrão (um
+porteiro configurado antes da 2026.12.8 continua lendo a tela touch). Marcar o
+da tela touch a traz para o Home Assistant, com as entidades dela; desmarcado, o
+porteiro deixa de lê-la.
 
 Enquanto ninguém a usa, a tela mostra uma das fotos JPG que o porteiro guarda (no
 máximo 5 num DS-KD8003). **Picture shown** (um select) escolhe qual delas;

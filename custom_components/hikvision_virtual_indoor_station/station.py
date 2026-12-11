@@ -61,7 +61,7 @@ from .const import (
     SIP_KEEPALIVE_TIMEOUT,
     SIP_UNHEARD_GRACE,
 )
-from .groups import group_of, hidden_groups, hidden_sub_modules, screen_module
+from .groups import group_of, read_sub_modules, screen_module, shown_groups
 from .motion import MotionLog
 from .screen import ScreenCopies
 from .visits import VisitLog
@@ -149,10 +149,10 @@ class IndoorStation:
         self.door = door
         self.info = info
         self.door_ip = door_ip
-        # The groups of entities its options hide: a change reloads the entry
-        self.hidden_groups = hidden_groups(entry.options)
-        # The sub modules its options remove (their ids): not read at all
-        self.hidden_sub_modules = hidden_sub_modules(entry.options)
+        # The groups of entities its options show: a change reloads the entry
+        self.shown_groups = shown_groups(entry.options)
+        # The sub modules its options read (their ids); the others are not read at all
+        self.read_sub_modules = read_sub_modules(entry.options)
         self.sip: SipServer | None = None
         self.call: Call | None = None
         self.registration: Registration | None = None
@@ -193,13 +193,10 @@ class IndoorStation:
         return self.info.identity.stable_id
 
     def hides(self, unique_id: str | None) -> bool:
-        """Whether an entity of this door station is in a group its options hide."""
-        prefix = f"{self.unique_id}_"
-        return (
-            unique_id is not None
-            and unique_id.startswith(prefix)
-            and group_of(unique_id.removeprefix(prefix)) in self.hidden_groups
-        )
+        """Whether an entity is in a group the options do not show."""
+        # <serial>_<key>: a key in no group (or no unique ID) is always shown
+        group = group_of((unique_id or "").removeprefix(f"{self.unique_id}_"))
+        return group is not None and group not in self.shown_groups
 
     def adding(
         self, add: AddConfigEntryEntitiesCallback
@@ -235,12 +232,13 @@ class IndoorStation:
             if self.hides(registered.unique_id):
                 registry.async_remove(registered.entity_id)
         devices = dr.async_get(self.hass)
-        removed = {
-            f"{self.unique_id}_screen_{module}" for module in self.hidden_sub_modules
-        }
+        screen = f"{self.unique_id}_screen_"
+        read = {f"{screen}{module}" for module in self.read_sub_modules}
         for device in dr.async_entries_for_config_entry(devices, self.entry.entry_id):
             if any(
-                domain == DOMAIN and identifier in removed
+                domain == DOMAIN
+                and identifier.startswith(screen)
+                and identifier not in read
                 for domain, identifier in device.identifiers
             ):
                 devices.async_remove_device(device.id)
@@ -291,7 +289,7 @@ class IndoorStation:
         return screen_module(
             self.info.sub_modules,
             self.settings.settings if self.settings else (),
-            self.hidden_sub_modules,
+            self.read_sub_modules,
         )
 
     @property

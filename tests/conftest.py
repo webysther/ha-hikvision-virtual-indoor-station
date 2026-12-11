@@ -44,7 +44,11 @@ from homeassistant.core import HomeAssistant
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.hikvision_virtual_indoor_station.config_flow import (
+    IndoorStationConfigFlow,
+)
 from custom_components.hikvision_virtual_indoor_station.const import DOMAIN
+from custom_components.hikvision_virtual_indoor_station.groups import ENTITY_GROUPS
 
 # Documentation addresses (RFC 5737): no real network is described here
 DOOR_IP = "192.0.2.10"
@@ -96,6 +100,12 @@ STREAMS = (
     ),
 )
 UNIQUE_ID = IDENTITY.stable_id
+# Every group of entities shown, and the touch screen's sub module read (that of
+# tests/test_screen.py; none are by default): the entities the tests check
+ALL_SHOWN: dict[str, Any] = {
+    "shown_groups": list(ENTITY_GROUPS),
+    "read_sub_modules": ["1"],
+}
 ENTRY_DATA = {
     CONF_HOST: DOOR_IP,
     CONF_USERNAME: "admin",
@@ -323,7 +333,12 @@ def door(streaming: MagicMock) -> Generator[MagicMock]:
 def entry() -> MockConfigEntry:
     """Return the entry of the door station."""
     return MockConfigEntry(
-        domain=DOMAIN, title="Door Station", unique_id=UNIQUE_ID, data=ENTRY_DATA
+        domain=DOMAIN,
+        title="Door Station",
+        unique_id=UNIQUE_ID,
+        data=ENTRY_DATA,
+        options=ALL_SHOWN,
+        minor_version=IndoorStationConfigFlow.MINOR_VERSION,
     )
 
 

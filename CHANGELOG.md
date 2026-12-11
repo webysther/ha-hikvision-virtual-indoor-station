@@ -24,18 +24,19 @@ are `YEAR.MONTH.PATCH`.
 - **Entities** in the door station's options chooses the groups of entities it
   shows, each a section of its web page (Image, Video, Audio, Call settings, Call
   priority, Press button to call, Doors, Motion detection, Device status, System)
-  or a history Home Assistant keeps (Visits, Motion history). All
-  are shown by default; an unchecked group's entities leave Home Assistant until it
-  is checked again, and the door station reloads for it, which ends a call in
-  progress. The call, the doorbell, the access, the motion, the cameras, VoIP and
+  or a history Home Assistant keeps (Visits, Motion history). None
+  is shown by default, and a door station set up before keeps them all; an unchecked
+  group's entities leave Home Assistant until it is checked again, and the door
+  station reloads for it, which ends a call in progress. The call, the doorbell, the access, the motion, the cameras, VoIP and
   the buttons of the doors and of the call are always shown. The README shows each
   group's entities.
 - **Sub modules** in the door station's options lists the modules plugged into it
-  (touch screen, keypad, card reader...), as its web page lists them, and keeps or
-  removes each: a sub module removed is not read, its settings leave Home
+  (touch screen, keypad, card reader...), as its web page lists them, and reads
+  those checked: none by default, and a door station set up before keeps reading
+  its touch screen. A sub module unchecked is not read, its settings leave Home
   Assistant, and the touch screen's device leaves with its pictures and text. In
-  2026.12.8b2 the touch screen was a group of entities: one hidden there is a sub
-  module removed here.
+  2026.12.8b2 the touch screen was a group of entities: one hidden there stays
+  unchecked here, as do the groups and sub modules 2026.12.8b2 and b3 left out.
 
 ### Changed
 

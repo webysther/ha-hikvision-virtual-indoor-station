@@ -25,7 +25,14 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 import pytest_socket
 
+from custom_components.hikvision_virtual_indoor_station.config_flow import (
+    IndoorStationConfigFlow,
+)
 from custom_components.hikvision_virtual_indoor_station.const import DOMAIN
+from custom_components.hikvision_virtual_indoor_station.groups import (
+    CONF_SHOWN_GROUPS,
+    ENTITY_GROUPS,
+)
 
 from ..conftest import LOCALHOST
 
@@ -111,7 +118,8 @@ def read_only(monkeypatch: pytest.MonkeyPatch) -> None:
 def device_entry(account: Account, socket_enabled: None) -> MockConfigEntry:
     """Return the entry of the door station of ``.env``, which only it is reached for.
 
-    Without a unique ID: setting up gives the door station's device its serial.
+    Without a unique ID: setting up gives the door station's device its serial. Every
+    group shown, no sub module read: the tests look at the card, not at the screen.
     """
     pytest_socket.socket_allow_hosts([LOCALHOST, account.host])
     return MockConfigEntry(
@@ -123,6 +131,8 @@ def device_entry(account: Account, socket_enabled: None) -> MockConfigEntry:
             CONF_PASSWORD: account.password,
             CONF_PORT: account.port,
         },
+        options={CONF_SHOWN_GROUPS: list(ENTITY_GROUPS)},
+        minor_version=IndoorStationConfigFlow.MINOR_VERSION,
     )
 
 

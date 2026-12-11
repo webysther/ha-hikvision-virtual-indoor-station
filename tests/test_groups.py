@@ -11,19 +11,22 @@ from homeassistant.helpers import entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.hikvision_virtual_indoor_station.config_flow import (
+    IndoorStationConfigFlow,
+)
 from custom_components.hikvision_virtual_indoor_station.const import DOMAIN
 from custom_components.hikvision_virtual_indoor_station.groups import (
     ALWAYS_SHOWN,
     ENTITY_GROUPS,
     group_of,
-    hidden_groups,
+    shown_groups,
 )
 from custom_components.hikvision_virtual_indoor_station.setting import (
     SCREEN_SOURCE,
     SETTING_KEYS,
 )
 
-from .conftest import ENTRY_DATA, UNIQUE_ID
+from .conftest import ALL_SHOWN, ENTRY_DATA, UNIQUE_ID
 from .test_options import options_step, schema_values
 from .test_settings import SETTINGS, VALUES
 
@@ -97,10 +100,10 @@ def test_the_group_of_a_key(key: str, group: str | None) -> None:
     assert group_of(key) == group
 
 
-def test_only_the_groups_that_exist_are_hidden() -> None:
-    """A group the options name that no longer exists hides nothing."""
-    assert hidden_groups({}) == frozenset()
-    assert hidden_groups({"hidden_groups": ["image", "gone"]}) == {"image"}
+def test_only_the_groups_that_exist_are_shown() -> None:
+    """None by default; a group the options name that no longer exists shows nothing."""
+    assert shown_groups({}) == frozenset()
+    assert shown_groups({"shown_groups": ["image", "gone"]}) == {"image"}
 
 
 async def test_every_entity_is_in_a_group_or_always_shown(
@@ -145,7 +148,7 @@ async def test_the_options_choose_the_groups_shown(
     shown = [group for group in ENTITY_GROUPS if group not in ("image", "status")]
     await _show(hass, entry, shown)
 
-    assert entry.options == {"hidden_groups": ["image", "status"]}
+    assert entry.options == {**ALL_SHOWN, "shown_groups": shown}
     # Reloaded: connected again
     assert settings.read_info.call_count == 2
     assert entity_registry.async_get(BRIGHTNESS) is None
@@ -158,7 +161,7 @@ async def test_the_options_choose_the_groups_shown(
 
     await _show(hass, entry, list(ENTITY_GROUPS))
 
-    assert entry.options == {"hidden_groups": []}
+    assert entry.options == ALL_SHOWN
     assert hass.states.get(BRIGHTNESS) is not None
 
 
@@ -170,24 +173,30 @@ async def test_the_other_options_do_not_reload(
 
     await _show(hass, entry, list(ENTITY_GROUPS))
 
-    assert entry.options == {"hidden_groups": []}
+    assert entry.options == ALL_SHOWN
     assert settings.read_info.call_count == 1
 
 
-async def test_a_hidden_group_is_never_created(
+async def test_no_group_is_shown_by_default(
     hass: HomeAssistant,
     entity_registry: er.EntityRegistry,
     settings: MagicMock,
 ) -> None:
-    """Hidden from the start, a group's entities are not created at all."""
+    """A door station set up shows what it is for only: no group is created at all.
+
+    The options suggest none.
+    """
     entry = MockConfigEntry(
         domain=DOMAIN,
         title="Door Station",
         unique_id=UNIQUE_ID,
         data=ENTRY_DATA,
-        options={"hidden_groups": ["image"]},
+        minor_version=IndoorStationConfigFlow.MINOR_VERSION,
     )
     await _set_up(hass, entry)
 
     assert entity_registry.async_get(BRIGHTNESS) is None
-    assert hass.states.get(TALK_TIME) is not None
+    assert entity_registry.async_get(TALK_TIME) is None
+    assert hass.states.get(CALL) is not None
+    result = await options_step(hass, entry, "entities")
+    assert schema_values(result["data_schema"].schema) == {"groups": []}

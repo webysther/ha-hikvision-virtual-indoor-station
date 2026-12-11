@@ -87,11 +87,11 @@ from .const import (
     SUBENTRY_EXTENSION,
 )
 from .groups import (
-    CONF_HIDDEN_GROUPS,
-    CONF_HIDDEN_SUB_MODULES,
+    CONF_READ_SUB_MODULES,
+    CONF_SHOWN_GROUPS,
     ENTITY_GROUPS,
-    hidden_groups,
-    hidden_sub_modules,
+    read_sub_modules,
+    shown_groups,
 )
 from .sip import (
     DEFAULT_RTP_PARSER,
@@ -285,7 +285,7 @@ VOICEMAIL_KEYS = (
 # those hidden (groups.py)
 ENTITIES_SCHEMA = probatio.Schema(
     {
-        probatio.Required(GROUPS, default=list(ENTITY_GROUPS)): SelectSelector(
+        probatio.Required(GROUPS, default=[]): SelectSelector(
             SelectSelectorConfig(
                 options=list(ENTITY_GROUPS),
                 multiple=True,
@@ -330,8 +330,10 @@ class IndoorStationConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
     # 1.3: no webhook id (async_migrate_entry drops the one 1.2 kept); 1.4: periods of
     # the motion of 4 hours at least (async_migrate_entry makes those of 1 hour 4); 1.5:
-    # the touch screen a device, no group (the migration moves the one hidden)
-    MINOR_VERSION = 5
+    # the touch screen a sub module, no longer a group; 1.6: the groups shown and the
+    # sub modules read, none by default (the migration keeps an entry of before as it
+    # was)
+    MINOR_VERSION = 6
 
     @staticmethod
     @callback
@@ -649,20 +651,20 @@ class IndoorStationOptionsFlow(OptionsFlow):
     ) -> ConfigFlowResult:
         """Choose the groups of entities shown; the door station reloads for them."""
         if user_input is not None:
-            shown = user_input[GROUPS]
+            checked = user_input[GROUPS]
             return self._saved(
                 {
-                    CONF_HIDDEN_GROUPS: [
-                        group for group in ENTITY_GROUPS if group not in shown
+                    CONF_SHOWN_GROUPS: [
+                        group for group in ENTITY_GROUPS if group in checked
                     ]
                 }
             )
-        hidden = hidden_groups(self.config_entry.options)
+        shown = shown_groups(self.config_entry.options)
         return self.async_show_form(
             step_id="entities",
             data_schema=self.add_suggested_values_to_schema(
                 ENTITIES_SCHEMA,
-                {GROUPS: [group for group in ENTITY_GROUPS if group not in hidden]},
+                {GROUPS: [group for group in ENTITY_GROUPS if group in shown]},
             ),
             last_step=True,
         )
@@ -670,24 +672,24 @@ class IndoorStationOptionsFlow(OptionsFlow):
     async def async_step_sub_modules(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Keep or remove its sub modules; the door station reloads for them."""
+        """Choose the sub modules read; the door station reloads for them."""
         modules = [str(module.id) for module in self._sub_modules()]
         if user_input is not None:
-            kept = user_input[SUB_MODULES]
+            checked = user_input[SUB_MODULES]
             return self._saved(
                 {
-                    CONF_HIDDEN_SUB_MODULES: [
-                        module for module in modules if module not in kept
+                    CONF_READ_SUB_MODULES: [
+                        module for module in modules if module in checked
                     ]
                 }
             )
-        hidden = hidden_sub_modules(self.config_entry.options)
+        read = read_sub_modules(self.config_entry.options)
         return self.async_show_form(
             step_id=SUB_MODULES_STEP,
             data_schema=self.add_suggested_values_to_schema(
                 probatio.Schema(
                     {
-                        probatio.Required(SUB_MODULES, default=modules): SelectSelector(
+                        probatio.Required(SUB_MODULES, default=[]): SelectSelector(
                             SelectSelectorConfig(
                                 options=[
                                     SelectOptionDict(
@@ -701,7 +703,7 @@ class IndoorStationOptionsFlow(OptionsFlow):
                         ),
                     }
                 ),
-                {SUB_MODULES: [module for module in modules if module not in hidden]},
+                {SUB_MODULES: [module for module in modules if module in read]},
             ),
             last_step=True,
         )

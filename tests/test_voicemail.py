@@ -35,6 +35,9 @@ from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 
 from custom_components.hikvision_virtual_indoor_station.audio import wav
 from custom_components.hikvision_virtual_indoor_station.charts import COLORS
+from custom_components.hikvision_virtual_indoor_station.config_flow import (
+    IndoorStationConfigFlow,
+)
 from custom_components.hikvision_virtual_indoor_station.const import (
     CONF_RTP_PARSER,
     CONF_VOICEMAIL,
@@ -50,7 +53,14 @@ from custom_components.hikvision_virtual_indoor_station.voicemail import (
     delete_older,
 )
 
-from .conftest import DOOR_IP, ENTRY_DATA, UNIQUE_ID, FakeCallServer, FakeTalkback
+from .conftest import (
+    ALL_SHOWN,
+    DOOR_IP,
+    ENTRY_DATA,
+    UNIQUE_ID,
+    FakeCallServer,
+    FakeTalkback,
+)
 from .test_options import options_step
 from .test_phones import extension, phone
 from .test_websocket import start_talk
@@ -92,7 +102,8 @@ def entry(options: dict[str, Any]) -> MockConfigEntry:
         title="Door Station",
         unique_id=UNIQUE_ID,
         data=ENTRY_DATA,
-        options=options,
+        options={**ALL_SHOWN, **options},
+        minor_version=IndoorStationConfigFlow.MINOR_VERSION,
     )
 
 
@@ -352,7 +363,7 @@ async def test_voicemail_off(
     hass: HomeAssistant, loaded: MockConfigEntry, server: FakeCallServer
 ) -> None:
     """Off (the default), the door rings until it gives up."""
-    hass.config_entries.async_update_entry(loaded, options={})
+    hass.config_entries.async_update_entry(loaded, options=ALL_SHOWN)
     await hass.async_block_till_done()
     call = server.ring()
     await later(hass, 120)
@@ -637,7 +648,7 @@ async def test_turning_voicemail_on(
         result["flow_id"], user_input=OPTIONS
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert loaded.options == OPTIONS
+    assert loaded.options == {**ALL_SHOWN, **OPTIONS}
     # The form shows the voicemail as it is
     form = await options_step(hass, loaded, "voicemail")
     suggested = {
@@ -652,13 +663,17 @@ async def test_turning_voicemail_off(
     hass: HomeAssistant, loaded: MockConfigEntry
 ) -> None:
     """Off, the voicemail is saved whatever its delay, with nothing else to check."""
-    hass.config_entries.async_update_entry(loaded, options=OPTIONS)
+    hass.config_entries.async_update_entry(loaded, options={**ALL_SHOWN, **OPTIONS})
     form = await options_step(hass, loaded, "voicemail")
     result = await hass.config_entries.options.async_configure(
         form["flow_id"], user_input={CONF_VOICEMAIL: False, CONF_VOICEMAIL_DELAY: 30}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert loaded.options == {CONF_VOICEMAIL: False, CONF_VOICEMAIL_DELAY: 30}
+    assert loaded.options == {
+        **ALL_SHOWN,
+        CONF_VOICEMAIL: False,
+        CONF_VOICEMAIL_DELAY: 30,
+    }
 
 
 async def test_a_voice_left_empty_is_unset(
@@ -666,7 +681,7 @@ async def test_a_voice_left_empty_is_unset(
 ) -> None:
     """The voice and the greeting a form leaves empty are no longer saved."""
     hass.config_entries.async_update_entry(
-        loaded, options={**OPTIONS, CONF_RTP_PARSER: "stdlib"}
+        loaded, options={**ALL_SHOWN, **OPTIONS, CONF_RTP_PARSER: "stdlib"}
     )
     form = await options_step(hass, loaded, "voicemail")
     result = await hass.config_entries.options.async_configure(
@@ -674,6 +689,7 @@ async def test_a_voice_left_empty_is_unset(
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert loaded.options == {
+        **ALL_SHOWN,
         CONF_RTP_PARSER: "stdlib",
         CONF_VOICEMAIL: True,
         CONF_VOICEMAIL_DELAY: 20,

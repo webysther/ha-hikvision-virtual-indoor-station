@@ -69,11 +69,14 @@ from .dashboard import async_offer_the_frontend
 from .groups import (
     CONF_HIDDEN_GROUPS,
     CONF_HIDDEN_SUB_MODULES,
+    CONF_READ_SUB_MODULES,
+    CONF_SHOWN_GROUPS,
+    ENTITY_GROUPS,
     TOUCH_SCREEN_GROUP,
-    hidden_groups,
-    hidden_sub_modules,
+    read_sub_modules,
     screen_module,
     settings_kept,
+    shown_groups,
 )
 from .motion import MotionLog
 from .phones import Phones
@@ -223,13 +226,13 @@ def _sub_modules_kept(
 ) -> tuple[tuple[Setting, ...], bool]:
     """Return the settings read, and whether the touch screen is, as the options say.
 
-    The settings of a sub module removed are not read; nor is the touch screen when its
-    sub module is removed (a door station that lists none keeps it).
+    The settings of a sub module the options do not read are not read; nor is the touch
+    screen then (one of a door station that lists no sub module is).
     """
-    hidden = hidden_sub_modules(entry.options)
+    read = read_sub_modules(entry.options)
     screen = screen_module(modules, settings)
-    screen_kept = screen is None or str(screen.id) not in hidden
-    return settings_kept(settings, hidden), screen_kept
+    screen_kept = screen is None or str(screen.id) in read
+    return settings_kept(settings, read), screen_kept
 
 
 async def _touch_screen(
@@ -351,8 +354,8 @@ async def _async_entry_updated(
     """
     station = entry.runtime_data
     if (
-        hidden_groups(entry.options) != station.hidden_groups
-        or hidden_sub_modules(entry.options) != station.hidden_sub_modules
+        shown_groups(entry.options) != station.shown_groups
+        or read_sub_modules(entry.options) != station.read_sub_modules
     ):
         hass.config_entries.async_schedule_reload(entry.entry_id)
         return
@@ -376,6 +379,10 @@ async def async_migrate_entry(
 
     1.5 keeps the touch screen removed where 2026.12.8b2 hid its group: the options keep
     or remove sub modules, the screen's among them, no longer a group of entities.
+
+    1.6 saves the groups shown, and the sub modules read, none by default: an entry of
+    before shows every group but those it hid, and reads the touch screen's sub module
+    unless it removed it.
     """
     # Home Assistant refuses an entry of a later major version before asking here; one
     # of a later minor version reads as this one
@@ -392,7 +399,27 @@ async def async_migrate_entry(
         hass.config_entries.async_update_entry(
             entry, options=_screen_as_sub_module(hass, entry), minor_version=5
         )
+    if entry.minor_version < 6:
+        hass.config_entries.async_update_entry(
+            entry, options=_shown_as_before(hass, entry), minor_version=6
+        )
     return True
+
+
+def _screen_devices(hass: HomeAssistant, entry: IndoorStationConfigEntry) -> list[str]:
+    """Return the ids of the sub modules whose touch screen has a device.
+
+    The device of a screen is <serial>_screen_<id>.
+    """
+    screen = f"{entry.unique_id}_screen_"
+    return [
+        identifier.removeprefix(screen)
+        for device in dr.async_entries_for_config_entry(
+            dr.async_get(hass), entry.entry_id
+        )
+        for domain, identifier in device.identifiers
+        if domain == DOMAIN and identifier.startswith(screen)
+    ]
 
 
 def _screen_as_sub_module(
@@ -400,8 +427,8 @@ def _screen_as_sub_module(
 ) -> dict[str, Any]:
     """Return options whose touch screen hidden as a group (2026.12.8b2) is removed.
 
-    Its sub module is the one its device names (<serial>_screen_<id>): hiding its group
-    left the device in place.
+    Its sub module is the one its device names: hiding its group left the device in
+    place.
     """
     options = dict(entry.options)
     groups = list(options.get(CONF_HIDDEN_GROUPS, ()))
@@ -409,14 +436,26 @@ def _screen_as_sub_module(
         return options
     groups.remove(TOUCH_SCREEN_GROUP)
     options[CONF_HIDDEN_GROUPS] = groups
-    screen = f"{entry.unique_id}_screen_"
-    options[CONF_HIDDEN_SUB_MODULES] = [
-        identifier.removeprefix(screen)
-        for device in dr.async_entries_for_config_entry(
-            dr.async_get(hass), entry.entry_id
-        )
-        for domain, identifier in device.identifiers
-        if domain == DOMAIN and identifier.startswith(screen)
+    options[CONF_HIDDEN_SUB_MODULES] = _screen_devices(hass, entry)
+    return options
+
+
+def _shown_as_before(
+    hass: HomeAssistant, entry: IndoorStationConfigEntry
+) -> dict[str, Any]:
+    """Return the options of an entry of before 1.6, showing what it showed.
+
+    Every group but those it hid; the touch screen's sub module unless it removed it
+    (only the screen's sub module brings entities: another one has nothing to read).
+    """
+    options = dict(entry.options)
+    hidden = set(options.pop(CONF_HIDDEN_GROUPS, ()))
+    removed = {str(module) for module in options.pop(CONF_HIDDEN_SUB_MODULES, ())}
+    options[CONF_SHOWN_GROUPS] = [
+        group for group in ENTITY_GROUPS if group not in hidden
+    ]
+    options[CONF_READ_SUB_MODULES] = [
+        module for module in _screen_devices(hass, entry) if module not in removed
     ]
     return options
 

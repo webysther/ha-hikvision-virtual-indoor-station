@@ -24,7 +24,7 @@ from custom_components.hikvision_virtual_indoor_station.const import (
 )
 from custom_components.hikvision_virtual_indoor_station.sip import extra_requirements
 
-from .conftest import DOOR_IP, ENTRY_DATA, UNIQUE_ID, FakeCallServer
+from .conftest import ALL_SHOWN, DOOR_IP, ENTRY_DATA, UNIQUE_ID, FakeCallServer
 
 AIORTC = {CONF_RTP_PARSER: "aiortc", CONF_VIDEO_SOURCE: "aiortc"}
 DEFAULTS = {CONF_RTP_PARSER: "stdlib", CONF_VIDEO_SOURCE: "pyav"}
@@ -202,7 +202,7 @@ async def test_choosing_how_the_calls_are_read(
     await hass.async_block_till_done()
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert loaded.options == AIORTC
+    assert loaded.options == {**ALL_SHOWN, **AIORTC}
     profile = server.profiles[DOOR_IP]
     assert (profile.rtp_parser, profile.video_source) == (
         RtpParser.AIORTC,
@@ -229,7 +229,7 @@ async def test_choosing_the_charts(
     await hass.async_block_till_done()
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert loaded.options == {"chart_days": 84, "motion_period": 4}
+    assert loaded.options == {**ALL_SHOWN, "chart_days": 84, "motion_period": 4}
     result = await options_step(hass, loaded, "charts")
     assert schema_values(result["data_schema"].schema) == chosen
 
@@ -281,7 +281,7 @@ async def test_the_cards_untouched(
     )
     await hass.async_block_till_done()
 
-    assert loaded.options == {"card": CARD_SAVED}
+    assert loaded.options == {**ALL_SHOWN, "card": CARD_SAVED}
 
 
 async def test_a_step_keeps_the_other_options(
@@ -289,7 +289,8 @@ async def test_a_step_keeps_the_other_options(
 ) -> None:
     """Each step saves its own options; those of the other steps stay as they are."""
     hass.config_entries.async_update_entry(
-        loaded, options={**DEFAULTS, "chart_days": 7, "card": {"columns": 3}}
+        loaded,
+        options={**ALL_SHOWN, **DEFAULTS, "chart_days": 7, "card": {"columns": 3}},
     )
     result = await options_step(hass, loaded, "charts")
     await hass.config_entries.options.async_configure(
@@ -298,6 +299,7 @@ async def test_a_step_keeps_the_other_options(
     await hass.async_block_till_done()
 
     assert loaded.options == {
+        **ALL_SHOWN,
         **DEFAULTS,
         "chart_days": 84,
         "motion_period": 6,
@@ -318,7 +320,7 @@ async def test_a_choice_that_is_not_installed_is_refused(
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "aiortc_not_installed"}
     assert schema_values(result["data_schema"].schema)[CONF_VIDEO_SOURCE] == "aiortc"
-    assert loaded.options == {}
+    assert loaded.options == ALL_SHOWN
 
 
 async def test_choosing_aiortc_installs_it(
@@ -353,7 +355,7 @@ async def test_aiortc_that_cannot_be_installed_is_refused(
     )
 
     assert result["errors"] == {"base": "aiortc_not_installed"}
-    assert loaded.options == {}
+    assert loaded.options == ALL_SHOWN
 
 
 def test_the_requirements_of_an_extra_come_from_the_library() -> None:
@@ -422,7 +424,7 @@ async def test_a_removed_door_station_takes_its_issue_away(
     hass: HomeAssistant, loaded: MockConfigEntry
 ) -> None:
     """Removing a door station whose options need aiortc removes its repair issue."""
-    hass.config_entries.async_update_entry(loaded, options=AIORTC)
+    hass.config_entries.async_update_entry(loaded, options={**ALL_SHOWN, **AIORTC})
     await hass.async_block_till_done()
     assert _issue(hass, loaded) is not None
 

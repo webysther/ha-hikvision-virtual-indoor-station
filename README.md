@@ -198,12 +198,13 @@ says so when it cannot be; the calls are read with the defaults meanwhile.
 ### Entity groups
 
 **Configure → Entities** chooses the groups of entities the door station shows:
-all of them by default. Each group follows a section of the door station's web
-page, or a history Home Assistant keeps. Unchecking a group removes its entities
-from Home Assistant, and checking it again brings them back; the door station
-reloads to take the change, which ends a call in progress. What the door station
-is for is in no group, and always shows: the call, the doorbell, the access, the
-motion, the cameras, VoIP, and the buttons of the doors and of the call.
+none by default (a door station set up before 2026.12.8 keeps them all). Each
+group follows a section of the door station's web page, or a history Home
+Assistant keeps. Unchecking a group removes its entities from Home Assistant,
+and checking it again brings them back; the door station reloads to take the
+change, which ends a call in progress. What the door station is for is in no
+group, and always shows: the call, the doorbell, the access, the motion, the
+cameras, VoIP, and the buttons of the doors and of the call.
 
 | Group | Entities | Picture |
 | --- | --- | --- |
@@ -364,9 +365,10 @@ A door station with a touch screen module (DS-KD-TDM) has a second device, its
 `callbutton`, `card`) and **Key tone**.
 
 **Configure → Sub modules** lists the modules plugged into the door station, as
-its web page lists them (model and id). Unchecking the touch screen's removes it
-from Home Assistant, with its entities, and the door station no longer reads it;
-checked again, it comes back.
+its web page lists them (model and id), and reads those checked: none by default
+(a door station set up before 2026.12.8 keeps reading its touch screen).
+Checking the touch screen's adds it to Home Assistant, with its entities;
+unchecked, the door station no longer reads it.
 
 While nobody uses it, the screen shows one of the JPG pictures the door station
 keeps (5 at most on a DS-KD8003). **Picture shown** (a select) chooses it among

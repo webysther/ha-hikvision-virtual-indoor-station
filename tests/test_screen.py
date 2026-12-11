@@ -46,6 +46,9 @@ from pytest_homeassistant_custom_component.common import (
 )
 from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
 
+from custom_components.hikvision_virtual_indoor_station.config_flow import (
+    IndoorStationConfigFlow,
+)
 from custom_components.hikvision_virtual_indoor_station.const import (
     DOMAIN,
     SETTINGS_INTERVAL,
@@ -57,7 +60,7 @@ from custom_components.hikvision_virtual_indoor_station.screen import (
     screen_picture,
 )
 
-from .conftest import DOOR_IP, INFO, UNIQUE_ID
+from .conftest import ALL_SHOWN, DOOR_IP, ENTRY_DATA, INFO, UNIQUE_ID
 from .test_options import schema_values
 
 # As a DS-KD8003 with a DS-KD-TDM (V1.0.3) answers: five pictures, a 600x1024 window
@@ -247,7 +250,6 @@ async def test_the_touch_screen_is_a_device(
 async def test_the_screen_module_is_the_one_with_settings(
     hass: HomeAssistant,
     device_registry: dr.DeviceRegistry,
-    entry: MockConfigEntry,
     screen: MagicMock,
 ) -> None:
     """Of several sub modules, the screen is the one whose settings it offers."""
@@ -260,6 +262,15 @@ async def test_the_screen_module_is_the_one_with_settings(
     screen.read_setting_values.return_value = {
         (key, "2"): value for (key, _), value in SCREEN_VALUES.items()
     }
+    # Both read: the keypad's id would be the screen's by default
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Door Station",
+        unique_id=UNIQUE_ID,
+        data=ENTRY_DATA,
+        options={**ALL_SHOWN, "read_sub_modules": ["1", "2"]},
+        minor_version=IndoorStationConfigFlow.MINOR_VERSION,
+    )
     await _set_up(hass, entry)
     assert device_registry.async_get_device_by_identifier(
         (DOMAIN, f"{UNIQUE_ID}_screen_2"), entry.entry_id
@@ -633,7 +644,7 @@ async def test_the_options_remove_the_touch_screen(
 
     await _keep(hass, entry, [])
 
-    assert entry.options == {"hidden_sub_modules": ["1"]}
+    assert entry.options == {**ALL_SHOWN, "read_sub_modules": []}
     assert screen.read_info.call_count == 2
     assert (
         device_registry.async_get_device_by_identifier(identifier, entry.entry_id)
@@ -654,7 +665,7 @@ async def test_the_options_remove_the_touch_screen(
 
     await _keep(hass, entry, ["1"])
 
-    assert entry.options == {"hidden_sub_modules": []}
+    assert entry.options == ALL_SHOWN
     assert (
         device_registry.async_get_device_by_identifier(identifier, entry.entry_id)
         is not None
@@ -678,7 +689,7 @@ async def test_each_sub_module_is_kept_or_removed(
 
     await _keep(hass, entry, ["1"])
 
-    assert entry.options == {"hidden_sub_modules": ["2"]}
+    assert entry.options == {**ALL_SHOWN, "read_sub_modules": ["1"]}
     assert hass.states.get(SELECT) is not None
     assert hass.states.get("number.door_station_touch_screen_brightness") is not None
 
