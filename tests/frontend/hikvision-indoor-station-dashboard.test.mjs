@@ -135,8 +135,8 @@ describe("generateDashboard", () => {
     assert.equal(motion.cards[0].heading, "Motion");
     assert.equal(visits.cards[0].heading, "Visits");
     assert.equal(views[1].sections.length, 4);
-    // Four columns on a wide screen: the card, what it sees now, the motion, the visits
-    assert.equal(views[1].max_columns, 4);
+    // Three columns at most, as the dashboards of Home Assistant: the visits below
+    assert.equal(views[1].max_columns, 3);
   });
 
   it("shows beside the card what the door station sees now, two a row", () => {

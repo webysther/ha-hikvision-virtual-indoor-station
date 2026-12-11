@@ -1871,6 +1871,12 @@ export function glanceSections(station) {
 }
 
 /**
+ * The most columns of the view of a door station: three, as the dashboards of Home Assistant
+ * (its home, areas and energy strategies), rather than the four of a sections view by default.
+ */
+const MAX_VIEW_COLUMNS = 3;
+
+/**
  * Return the view of a door station: the card and what it sees now beside it, then its
  * motion and its visits; on a phone, one under the other.
  * Its tab shows its name: a tab with an icon shows the icon alone.
@@ -1891,7 +1897,7 @@ export function stationView(
     title: station.name,
     path,
     type: "sections",
-    max_columns: 4,
+    max_columns: MAX_VIEW_COLUMNS,
     sections: [
       { type: "grid", cards: [{ type: `custom:${CARD}`, device_id: station.device_id }] },
       ...glanceSections(station),

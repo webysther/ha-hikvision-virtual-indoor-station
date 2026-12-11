@@ -6,6 +6,12 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+### Changed
+
+- The dashboard has three columns at most, as the dashboards of Home Assistant,
+  rather than four on a wide screen: the card and what the door station sees now,
+  then the motion, with the visits below them.
+
 ## [2026.12.11] - 2026-12-11
 
 ### Fixed
