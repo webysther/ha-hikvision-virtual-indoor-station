@@ -805,6 +805,7 @@
                             "talk_mode": "Talk key",
                             "mute_while_talking": "Mute the door while you talk",
                             "video": "Video while ringing and in a call",
+                            "always_live": "Always live (Monitor on while idle)",
                             "shortcuts": "Shortcuts (lights, scenes, other doors…)",
                             "show_name": "Show name",
                             "show_state": "Show state",

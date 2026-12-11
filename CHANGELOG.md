@@ -6,6 +6,16 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+### Added
+
+- The card can keep the camera live while the line is idle, for a screen on the
+  wall: `always_live: true`, or **Always live** in its editor or in the door
+  station's options (**Cards** section). It shows the door without its sound, with
+  **Monitor** lit: a tap on Monitor turns the live video off until the next call is
+  over (or the page is opened again), and a tap again monitors with the sound. It
+  does not keep the screen awake, and stops while the page is out of sight, as
+  monitoring does.
+
 ## [2026.12.7] - 2026-12-11
 
 ### Added

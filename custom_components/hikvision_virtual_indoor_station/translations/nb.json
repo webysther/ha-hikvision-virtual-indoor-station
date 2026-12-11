@@ -805,6 +805,7 @@
                             "talk_mode": "Snakk-knappen",
                             "mute_while_talking": "Demp døren mens du snakker",
                             "video": "Video når det ringer og under samtaler",
+                            "always_live": "Alltid direkte (Overvåk på i hvile)",
                             "shortcuts": "Snarveier (lys, scener, andre dører…)",
                             "show_name": "Vis navn",
                             "show_state": "Vis tilstand",

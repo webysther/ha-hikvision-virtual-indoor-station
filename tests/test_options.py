@@ -36,6 +36,7 @@ CARD_SAVED = {
     "talk_mode": "hold",
     "mute_while_talking": True,
     "video": "webcodecs",
+    "always_live": False,
     **dict.fromkeys(
         (
             "show_name",

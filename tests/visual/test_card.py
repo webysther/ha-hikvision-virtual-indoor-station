@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 from io import BytesIO
-from typing import Any
-from unittest.mock import MagicMock
+from typing import Any, Self
+from unittest.mock import MagicMock, patch
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
@@ -13,6 +14,7 @@ from playwright.async_api import Browser
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from tests.conftest import PACKAGE
 from tests.visual import LAPTOP, PHONE, card_screenshot, differs, opened
 
 pytestmark = pytest.mark.visual
@@ -24,6 +26,36 @@ def picture(streaming: MagicMock) -> None:
     jpeg = BytesIO()
     Image.new("RGB", (1280, 720), "#56606b").save(jpeg, "JPEG")
     streaming.snapshot.return_value = jpeg.getvalue()
+
+
+class SilentView:
+    """A viewer of a stream that brings nothing until it is left: no RTSP is opened."""
+
+    async def __aenter__(self) -> Self:
+        """Join the stream."""
+        return self
+
+    async def __aexit__(self, *exc: object) -> None:
+        """Leave the stream."""
+
+    def __aiter__(self) -> Self:
+        """Read the stream."""
+        return self
+
+    async def __anext__(self) -> Any:
+        """Wait: the stream brings nothing."""
+        await asyncio.Event().wait()
+
+
+class SilentHub:
+    """The live sessions of the door station, none of which brings a picture."""
+
+    def view(self, url: Any, **kwargs: Any) -> SilentView:
+        """Return a viewer of a stream."""
+        return SilentView()
+
+    async def close(self) -> None:
+        """End every session."""
 
 
 async def _set_up(
@@ -152,3 +184,27 @@ async def test_the_defaults_of_the_cards(
         )
 
     assert problem is None, problem
+
+
+async def test_a_card_always_live(
+    hass: HomeAssistant,
+    frontend_url: str,
+    browser: Browser,
+    hass_access_token: str,
+    entry: MockConfigEntry,
+    door: MagicMock,
+) -> None:
+    """A card always live monitors while idle, until Monitor is tapped off."""
+    await _set_up(hass, entry, {"card": {"always_live": True}})
+
+    with patch(f"{PACKAGE}.station.LiveHub", return_value=SilentHub()):
+        async with opened(
+            browser, frontend_url, "/lovelace/door", hass_access_token, PHONE
+        ) as page:
+            # Monitor is lit: a tap stops the live video
+            stop = page.get_by_role("button", name="Stop monitoring")
+            await stop.wait_for()
+            await page.get_by_text("Live", exact=True).wait_for()
+            await stop.click()
+            await page.get_by_role("button", name="Monitor", exact=True).wait_for()
+            await page.get_by_text("Live", exact=True).wait_for(state="hidden")

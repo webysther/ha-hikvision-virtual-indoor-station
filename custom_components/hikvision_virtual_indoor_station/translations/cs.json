@@ -805,6 +805,7 @@
                             "talk_mode": "Tlačítko Mluvit",
                             "mute_while_talking": "Ztlumit dveře, když mluvíte",
                             "video": "Video při zvonění a během hovoru",
+                            "always_live": "Vždy živě (Sledovat zapnuto v klidu)",
                             "shortcuts": "Zkratky (světla, scény, další dveře…)",
                             "show_name": "Zobrazit název",
                             "show_state": "Zobrazit stav",

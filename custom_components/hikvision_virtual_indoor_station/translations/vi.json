@@ -805,6 +805,7 @@
                             "talk_mode": "Phím Nói",
                             "mute_while_talking": "Tắt tiếng cửa khi bạn nói",
                             "video": "Video khi đổ chuông và trong cuộc gọi",
+                            "always_live": "Luôn trực tiếp (Giám sát bật khi rảnh)",
                             "shortcuts": "Phím tắt (đèn, cảnh, cửa khác…)",
                             "show_name": "Hiển thị tên",
                             "show_state": "Hiển thị trạng thái",

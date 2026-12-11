@@ -267,6 +267,10 @@ mute_while_talking: true
 # propia llamada, una vez contestada). Cada uno recurre al siguiente si falla.
 # Monitorizar siempre decodifica la transmisión con su sonido
 video: webcodecs
+# true: la cámara sigue en directo con la línea libre (una pantalla en la
+# pared), sin sonido, con Monitorizar encendida; tocarla la apaga hasta la
+# próxima llamada
+always_live: false
 # Otras entidades: los botones se pulsan, las escenas y los scripts se
 # activan, las automatizaciones se disparan, el resto se alterna
 shortcuts:

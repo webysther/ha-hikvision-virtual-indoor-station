@@ -805,6 +805,7 @@
                             "talk_mode": "Knappen Prata",
                             "mute_while_talking": "Tysta dörren medan du pratar",
                             "video": "Video när det ringer och under samtal",
+                            "always_live": "Alltid live (Övervaka på i viloläge)",
                             "shortcuts": "Genvägar (lampor, scener, andra dörrar…)",
                             "show_name": "Visa namn",
                             "show_state": "Visa tillstånd",

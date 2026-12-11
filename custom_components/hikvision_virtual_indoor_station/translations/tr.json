@@ -805,6 +805,7 @@
                             "talk_mode": "Konuş tuşu",
                             "mute_while_talking": "Siz konuşurken kapının sesini kapat",
                             "video": "Çalarken ve çağrı sırasında video",
+                            "always_live": "Her zaman canlı (Beklemedeyken İzle açık)",
                             "shortcuts": "Kısayollar (ışıklar, sahneler, diğer kapılar…)",
                             "show_name": "Adı göster",
                             "show_state": "Durumu göster",

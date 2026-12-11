@@ -805,6 +805,7 @@
                             "talk_mode": "Tombol Bicara",
                             "mute_while_talking": "Bisukan pintu saat Anda berbicara",
                             "video": "Video saat berdering dan dalam panggilan",
+                            "always_live": "Selalu langsung (Pantau aktif saat siaga)",
                             "shortcuts": "Pintasan (lampu, adegan, pintu lain…)",
                             "show_name": "Tampilkan nama",
                             "show_state": "Tampilkan status",

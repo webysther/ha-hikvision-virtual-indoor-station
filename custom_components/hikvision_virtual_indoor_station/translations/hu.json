@@ -805,6 +805,7 @@
                             "talk_mode": "Beszéd gomb",
                             "mute_while_talking": "Ajtó némítása, amíg beszél",
                             "video": "Videó csengetéskor és hívás közben",
+                            "always_live": "Mindig élő (Figyelés bekapcsolva nyugalomban)",
                             "shortcuts": "Gyorsgombok (lámpák, jelenetek, más ajtók…)",
                             "show_name": "Név megjelenítése",
                             "show_state": "Állapot megjelenítése",

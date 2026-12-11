@@ -805,6 +805,7 @@
                             "talk_mode": "Puhu-painike",
                             "mute_while_talking": "Mykistä ovi puhuessasi",
                             "video": "Video soiton ja puhelun aikana",
+                            "always_live": "Aina suorana (Valvo päällä levossa)",
                             "shortcuts": "Pikavalinnat (valot, tilanteet, muut ovet…)",
                             "show_name": "Näytä nimi",
                             "show_state": "Näytä tila",

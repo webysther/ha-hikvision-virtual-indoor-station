@@ -272,6 +272,10 @@ mute_while_talking: true
 # Jede Variante weicht auf die nächste aus. Das Überwachen dekodiert den
 # Stream immer mit seinem Ton
 video: webcodecs
+# true: die Kamera bleibt live, solange die Leitung frei ist (ein Bildschirm
+# an der Wand), ohne Ton, mit leuchtendem „Überwachen“; ein Tippen darauf
+# schaltet sie bis zum nächsten Anruf ab
+always_live: false
 # Andere Entitäten: Tasten werden gedrückt, Szenen und Skripte aktiviert,
 # Automationen ausgelöst, der Rest umgeschaltet
 shortcuts:

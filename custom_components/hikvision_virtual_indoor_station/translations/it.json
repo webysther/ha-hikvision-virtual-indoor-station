@@ -805,6 +805,7 @@
                             "talk_mode": "Tasto Parla",
                             "mute_while_talking": "Silenzia il citofono mentre parli",
                             "video": "Video durante lo squillo e la chiamata",
+                            "always_live": "Sempre dal vivo (Monitora attivo a riposo)",
                             "shortcuts": "Scorciatoie (luci, scene, altre porte…)",
                             "show_name": "Mostra il nome",
                             "show_state": "Mostra lo stato",

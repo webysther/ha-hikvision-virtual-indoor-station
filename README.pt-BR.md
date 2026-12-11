@@ -256,6 +256,9 @@ mute_while_talking: true
 # WebRTC ou HLS) ou sip (o vídeo da própria chamada, depois de atender). Cada
 # um cai para o seguinte. Monitorar sempre decodifica o stream com o som
 video: webcodecs
+# true: a câmera fica ao vivo com a linha livre (uma tela na parede), sem
+# som, com Monitorar aceso; tocar em Monitorar desliga até a próxima chamada
+always_live: false
 # Outras entidades: botões são pressionados, cenas e scripts ligados,
 # automações disparadas, o resto alternado
 shortcuts:

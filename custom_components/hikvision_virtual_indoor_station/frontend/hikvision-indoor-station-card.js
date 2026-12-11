@@ -11,7 +11,8 @@
  *
  * The camera plays live only while the door rings, a call is answered or someone
  * monitors: a door station serves few streams at once, and every open dashboard would
- * hold one. Otherwise the card shows the camera's picture. The door's sound plays once
+ * hold one. Otherwise the card shows the camera's picture, unless it is set to monitor
+ * whenever the line is idle (`always_live`, for a screen on the wall). The door's sound plays once
  * the call is answered or the monitoring starts, both taps, which browsers require
  * before a page plays sound; it is muted while you talk, as the door station hears
  * and speaks by turns.
@@ -76,7 +77,8 @@ export { CARD };
  *   door's stream (RTSP), the video of the answered call (SIP), or the door's stream with
  *   its sound (monitoring).
  * @typedef {{ type: string, device_id?: string, talk_mode?: TalkMode,
- *   mute_while_talking?: boolean, video?: VideoChoice, shortcuts?: Array<string | Shortcut>, show_name?: boolean, show_state?: boolean,
+ *   mute_while_talking?: boolean, video?: VideoChoice, always_live?: boolean,
+ *   shortcuts?: Array<string | Shortcut>, show_name?: boolean, show_state?: boolean,
  *   show_answer?: boolean, show_hang_up?: boolean, show_monitor?: boolean,
  *   show_talk?: boolean, show_ringer?: boolean, columns?: number | "auto",
  *   rows?: number | "auto" }} CardConfig
@@ -230,6 +232,7 @@ export const CARD_OPTIONS = /** @type {const} */ ([
   "talk_mode",
   "mute_while_talking",
   "video",
+  "always_live",
   "shortcuts",
   ...SHOW_OPTIONS,
 ]);
@@ -631,21 +634,28 @@ export function keyName(hass, key) {
  * plays nothing.
  *
  * @param {CallState} state
- * @param {boolean} monitoring
+ * @param {boolean} monitoring Whether someone monitors the door, with its sound.
  * @param {{ talking?: boolean, away?: boolean, elsewhere?: boolean,
- *   muteWhileTalking?: boolean }} [now] Whether you talk; whether the page is out of
- *   sight; whether the call was answered on another device; whether talking mutes the door.
+ *   muteWhileTalking?: boolean, watching?: boolean }} [now] Whether you talk; whether the
+ *   page is out of sight; whether the call was answered on another device; whether
+ *   talking mutes the door; whether the screen is live without the sound (`always_live`).
  * @returns {{ live: boolean, audible: boolean, source: "call" | "camera" | null }}
  */
 export function screenOf(
   state,
   monitoring,
-  { talking = false, away = false, elsewhere = false, muteWhileTalking = true } = {},
+  {
+    talking = false,
+    away = false,
+    elsewhere = false,
+    muteWhileTalking = true,
+    watching = false,
+  } = {},
 ) {
   if (away) return { live: false, audible: false, source: null };
   const source = state === "answered" ? "call" : monitoring ? "camera" : null;
   return {
-    live: state !== "idle" || monitoring,
+    live: state !== "idle" || monitoring || watching,
     audible: source !== null && !(source === "call" && elsewhere) && !(talking && muteWhileTalking),
     source,
   };
@@ -852,7 +862,7 @@ export function checkConfig(config) {
   if (config.video !== undefined && !VIDEO_CHOICES.includes(config.video)) {
     throw new Error(`video must be one of ${VIDEO_CHOICES.join(", ")}`);
   }
-  for (const option of [...SHOW_OPTIONS, "mute_while_talking"]) {
+  for (const option of [...SHOW_OPTIONS, "mute_while_talking", "always_live"]) {
     if (config[option] !== undefined && typeof config[option] !== "boolean") {
       throw new Error(`${option} must be true or false`);
     }
@@ -1007,6 +1017,7 @@ export function editorData(given, defaults = null) {
     talk_mode: config.talk_mode ?? "hold",
     mute_while_talking: config.mute_while_talking ?? true,
     video: config.video ?? "webcodecs",
+    always_live: config.always_live ?? false,
     shortcuts: shortcutsOf(config).map((shortcut) => shortcut.entity),
     ...Object.fromEntries(SHOW_OPTIONS.map((option) => [option, config[option] ?? true])),
     columns: typeof config.columns === "number" ? String(config.columns) : AUTO,
@@ -1030,7 +1041,7 @@ function chosenNumber(choice) {
  *
  * @param {CardConfig} config
  * @param {{ device_id?: string, talk_mode?: TalkMode, mute_while_talking?: boolean,
- *   video?: VideoChoice, shortcuts?: string[],
+ *   video?: VideoChoice, always_live?: boolean, shortcuts?: string[],
  *   show_name?: boolean, show_state?: boolean, show_answer?: boolean,
  *   show_hang_up?: boolean, show_monitor?: boolean, show_talk?: boolean,
  *   show_ringer?: boolean, columns?: string, rows?: string }} value
@@ -1054,6 +1065,9 @@ export function configFromEditor(config, value, defaults = null) {
     result.mute_while_talking = value.mute_while_talking;
   }
   if (value.video && value.video !== (base.video ?? "webcodecs")) result.video = value.video;
+  if (value.always_live !== undefined && value.always_live !== (base.always_live ?? false)) {
+    result.always_live = value.always_live;
+  }
   const listed = value.shortcuts ?? [];
   const inherited = shortcutsOf(base).map((shortcut) => shortcut.entity);
   const shortcuts = listed.map((entity) => {
@@ -1153,6 +1167,7 @@ export function editorSchema(hass) {
         },
       },
     },
+    { name: "always_live", label: texts.editor_always_live, selector: { boolean: {} } },
     { name: "shortcuts", label: texts.editor_shortcuts, selector: { entity: { multiple: true } } },
     { name: "show_name", label: texts.editor_show_name, selector: { boolean: {} } },
     { name: "show_state", label: texts.editor_show_state, selector: { boolean: {} } },
@@ -1191,6 +1206,26 @@ export function stubConfig(hass) {
   return station
     ? { type: `custom:${CARD}`, device_id: station.device_id }
     : { type: `custom:${CARD}` };
+}
+
+/**
+ * Return how the card monitors the door while the line is idle: `on` (the screen live,
+ * the Monitor key lit) and `sound` (the door's sound too). Monitor tapped on brings both.
+ * A card set to be always live (`always_live`, a screen on the wall) is on by itself,
+ * silent, so that a tap on a shortcut never sets the street's sound playing, until
+ * Monitor is tapped off; a call takes the screen over, and once it is over, or the page
+ * is back in sight, the card is on again.
+ *
+ * @param {CallState} state
+ * @param {{ tapped?: boolean, alwaysLive?: boolean, stopped?: boolean }} how Whether
+ *   Monitor was tapped on; whether the card is always live; whether Monitor was tapped
+ *   off since.
+ * @returns {{ on: boolean, sound: boolean }}
+ */
+export function monitoringOf(state, { tapped = false, alwaysLive = false, stopped = false } = {}) {
+  if (state !== "idle") return { on: false, sound: false };
+  if (tapped) return { on: true, sound: true };
+  return { on: alwaysLive && !stopped, sound: false };
 }
 
 /**
@@ -1530,8 +1565,13 @@ if (typeof customElements !== "undefined") {
     #subscribed = null;
     /** @type {Hass["localize"]} */
     #localize;
-    /** Whether someone monitors the door outside a call. */
+    /** Whether Monitor was tapped on outside a call: the door is heard too. */
     #monitoring = false;
+    /**
+     * Whether Monitor was tapped off on a card that is always live: it stays off until
+     * the next call is over, or the page comes back in sight.
+     */
+    #liveStopped = false;
     /** @type {string | null} The command waiting for its answer: its keys are disabled. */
     #busy = null;
     /** @type {Parts | null} */
@@ -1600,10 +1640,21 @@ if (typeof customElements !== "undefined") {
       return this.#config && withDefaults(this.#config, this.#snapshot?.card);
     }
 
+    /** How the card monitors the door now (see `monitoringOf`). */
+    #monitor() {
+      return monitoringOf(callStateOf(this.#snapshot), {
+        tapped: this.#monitoring,
+        alwaysLive: this.#options()?.always_live === true,
+        stopped: this.#liveStopped,
+      });
+    }
+
     /** What the screen shows now (see `screenOf`). */
     #screen() {
       const state = callStateOf(this.#snapshot);
-      return screenOf(state, this.#monitoring, {
+      const monitor = this.#monitor();
+      return screenOf(state, monitor.sound, {
+        watching: monitor.on,
         talking: this.#microphone !== null,
         away: pageAway(),
         elsewhere: this.#elsewhere(),
@@ -1806,6 +1857,7 @@ if (typeof customElements !== "undefined") {
       this.#ringer.close();
       this.#screenLock.hold(false);
       this.#monitoring = false;
+      this.#liveStopped = false;
       this.#stream?.remove();
       this.#stream = null;
       this.#stopLive();
@@ -1831,8 +1883,11 @@ if (typeof customElements !== "undefined") {
      */
     #visibility = () => {
       if (pageAway()) {
-        if (this.#monitoring || this.#microphone) log("sound", "page out of sight: the door stops");
+        if (this.#monitor().on || this.#microphone) {
+          log("sound", "page out of sight: the door stops");
+        }
         this.#monitoring = false;
+        this.#liveStopped = false;
         this.#stopTalk();
       }
       this.#render();
@@ -1849,7 +1904,10 @@ if (typeof customElements !== "undefined") {
         .subscribeMessage(
           (/** @type {Snapshot} */ snapshot) => {
             // A new call ends the monitoring: its screen takes over
-            if (callStateOf(snapshot) !== "idle") this.#monitoring = false;
+            if (callStateOf(snapshot) !== "idle") {
+              this.#monitoring = false;
+              this.#liveStopped = false;
+            }
             this.#tellChanges(this.#snapshot, snapshot);
             this.#snapshot = snapshot;
             this.#answerIfAsked();
@@ -1971,9 +2029,12 @@ if (typeof customElements !== "undefined") {
       }
       // Within the tap: the sound of an answered or monitored door may start
       if (key === "answer") this.#hearDoor("call");
-      if (key === "monitor" && !this.#monitoring) this.#hearDoor("camera");
+      const monitoring = this.#monitor().on;
+      if (key === "monitor" && !monitoring) this.#hearDoor("camera");
       if (key === "monitor") {
-        this.#monitoring = !this.#monitoring;
+        // On: with the door's sound. Off: a card that is always live too, until the next call
+        this.#monitoring = !monitoring;
+        this.#liveStopped = monitoring;
         this.#render();
       } else if (key === "ring") {
         this.#ringMuted = !this.#ringMuted;
@@ -2141,7 +2202,7 @@ if (typeof customElements !== "undefined") {
       parts.overlay.hidden = options.show_state === false;
       parts.name.textContent = station.name;
       const label = screenLabel(hass, state, {
-        monitoring: this.#monitoring,
+        monitoring: this.#monitor().on,
         answeredAt: this.#snapshot?.call?.answered_at,
       });
       parts.state.hidden = label === null;
@@ -2149,6 +2210,7 @@ if (typeof customElements !== "undefined") {
       parts.state.textContent = label?.text ?? "";
       this.#tick(state === "answered");
       this.#ring(state === "ringing" && !this.#ringMuted);
+      // Monitor tapped on keeps the screen awake; a card always live lets it sleep as usual
       this.#screenLock.hold(keepsAwake(state, this.#monitoring, pageAway()));
       const warnings = [];
       if (this.#snapshot && !this.#snapshot.registered) warnings.push(texts.unregistered);
@@ -2345,7 +2407,7 @@ if (typeof customElements !== "undefined") {
       const hasCall = Boolean(this.#snapshot?.call);
       const keys = deviceKeys({
         state,
-        monitoring: this.#monitoring,
+        monitoring: this.#monitor().on,
         ringMuted: this.#ringMuted,
         talkable,
         talking: this.#microphone !== null,

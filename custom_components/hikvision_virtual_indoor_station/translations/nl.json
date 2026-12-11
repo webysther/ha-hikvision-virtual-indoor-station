@@ -805,6 +805,7 @@
                             "talk_mode": "Toets Spreken",
                             "mute_while_talking": "De deur dempen terwijl je spreekt",
                             "video": "Video tijdens het overgaan en in een oproep",
+                            "always_live": "Altijd live (Meekijken aan in rust)",
                             "shortcuts": "Snelkoppelingen (lampen, scènes, andere deuren…)",
                             "show_name": "Naam tonen",
                             "show_state": "Status tonen",

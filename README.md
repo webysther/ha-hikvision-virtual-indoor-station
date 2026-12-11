@@ -250,6 +250,9 @@ mute_while_talking: true
 # WebRTC or HLS) or sip (the call's own video once answered). Each falls
 # back to the next. Monitoring always decodes the stream with its sound
 video: webcodecs
+# true: the camera stays live while the line is idle (a screen on the wall),
+# silent, with Monitor lit; tapping Monitor turns it off until the next call
+always_live: false
 # Other entities: buttons are pressed, scenes and scripts turned on,
 # automations triggered, the rest toggled
 shortcuts:

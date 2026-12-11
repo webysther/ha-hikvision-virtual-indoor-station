@@ -805,6 +805,7 @@
                             "talk_mode": "Taste „Sprechen“",
                             "mute_while_talking": "Tür stummschalten, während du sprichst",
                             "video": "Video beim Klingeln und während des Anrufs",
+                            "always_live": "Immer live („Überwachen“ im Ruhezustand an)",
                             "shortcuts": "Verknüpfungen (Licht, Szenen, andere Türen…)",
                             "show_name": "Name anzeigen",
                             "show_state": "Zustand anzeigen",

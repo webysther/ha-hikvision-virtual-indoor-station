@@ -805,6 +805,7 @@
                             "talk_mode": "「話す」キー",
                             "mute_while_talking": "話している間は玄関の音をミュート",
                             "video": "呼び出し中と通話中の映像",
+                            "always_live": "常にライブ（待機中はモニターをオン）",
                             "shortcuts": "ショートカット（照明、シーン、他のドア…）",
                             "show_name": "名前を表示",
                             "show_state": "状態を表示",

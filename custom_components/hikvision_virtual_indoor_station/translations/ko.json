@@ -805,6 +805,7 @@
                             "talk_mode": "말하기 키",
                             "mute_while_talking": "말하는 동안 현관 소리 음소거",
                             "video": "호출 중 및 통화 중 영상",
+                            "always_live": "항상 실시간 (대기 중 모니터 켜짐)",
                             "shortcuts": "바로 가기(조명, 장면, 다른 문…)",
                             "show_name": "이름 표시",
                             "show_state": "상태 표시",

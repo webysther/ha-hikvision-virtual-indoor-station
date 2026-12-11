@@ -159,6 +159,7 @@ CARD_DEFAULTS: dict[str, Any] = {
     "talk_mode": CARD_TALK_MODES[0],
     "mute_while_talking": True,
     "video": CARD_VIDEO[0],
+    "always_live": False,
     **dict.fromkeys(CARD_SHOW, True),
 }
 
@@ -183,6 +184,7 @@ CARD_SCHEMA = probatio.Schema(
                 mode=SelectSelectorMode.DROPDOWN,
             )
         ),
+        probatio.Required("always_live", default=False): BooleanSelector(),
         probatio.Optional("shortcuts"): EntitySelector(
             EntitySelectorConfig(multiple=True)
         ),

@@ -805,6 +805,7 @@
                             "talk_mode": "Touche Parler",
                             "mute_while_talking": "Couper le son de la porte pendant que vous parlez",
                             "video": "Vidéo pendant la sonnerie et l'appel",
+                            "always_live": "Toujours en direct (Surveiller actif au repos)",
                             "shortcuts": "Raccourcis (lumières, scènes, autres portes…)",
                             "show_name": "Afficher le nom",
                             "show_state": "Afficher l'état",

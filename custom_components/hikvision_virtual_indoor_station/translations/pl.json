@@ -805,6 +805,7 @@
                             "talk_mode": "Przycisk Mów",
                             "mute_while_talking": "Wyciszaj drzwi, gdy mówisz",
                             "video": "Wideo podczas dzwonienia i rozmowy",
+                            "always_live": "Zawsze na żywo (Podgląd włączony w spoczynku)",
                             "shortcuts": "Skróty (światła, sceny, inne drzwi…)",
                             "show_name": "Pokaż nazwę",
                             "show_state": "Pokaż stan",

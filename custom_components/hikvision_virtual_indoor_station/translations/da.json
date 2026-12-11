@@ -805,6 +805,7 @@
                             "talk_mode": "Tasten Tal",
                             "mute_while_talking": "Gør døren lydløs, mens du taler",
                             "video": "Video, mens det ringer og under et opkald",
+                            "always_live": "Altid live (Overvåg til i hvile)",
                             "shortcuts": "Genveje (lys, scener, andre døre…)",
                             "show_name": "Vis navn",
                             "show_state": "Vis tilstand",

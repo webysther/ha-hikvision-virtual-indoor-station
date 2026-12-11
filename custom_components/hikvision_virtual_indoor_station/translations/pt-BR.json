@@ -805,6 +805,7 @@
                             "talk_mode": "Tecla Falar",
                             "mute_while_talking": "Silenciar o porteiro enquanto você fala",
                             "video": "Vídeo tocando e na chamada",
+                            "always_live": "Sempre ao vivo (Monitorar ligado em repouso)",
                             "shortcuts": "Atalhos (luzes, cenas, outras portas…)",
                             "show_name": "Mostrar nome",
                             "show_state": "Mostrar estado",

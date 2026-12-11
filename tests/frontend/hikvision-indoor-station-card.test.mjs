@@ -14,6 +14,7 @@ import {
   ScreenLock,
   answerFor,
   keepsAwake,
+  monitoringOf,
   callMessage,
   callStateName,
   callStateOf,
@@ -132,6 +133,11 @@ describe("configuration", () => {
       mute_while_talking: false,
     });
     assert.throws(() => checkConfig({ type: CARD, mute_while_talking: "no" }));
+    assert.deepEqual(checkConfig({ type: CARD, always_live: true }), {
+      type: CARD,
+      always_live: true,
+    });
+    assert.throws(() => checkConfig({ type: CARD, always_live: "yes" }));
     for (const columns of [0, 2.5, 13, "4"]) {
       assert.throws(() => checkConfig({ type: CARD, columns }));
     }
@@ -168,6 +174,38 @@ describe("the screen", () => {
     });
     // Answered elsewhere matters only to a call: monitoring is heard
     assert.equal(screenOf("idle", true, { elsewhere: true }).audible, true);
+  });
+
+  it("plays live and silent while a card that is always live watches", () => {
+    assert.deepEqual(screenOf("idle", false, { watching: true }), {
+      live: true,
+      audible: false,
+      source: null,
+    });
+    // Out of sight, nothing plays
+    assert.equal(screenOf("idle", false, { watching: true, away: true }).live, false);
+  });
+});
+
+describe("monitoring", () => {
+  const off = { on: false, sound: false };
+  it("is on, with the door's sound, once Monitor is tapped, and only while idle", () => {
+    assert.deepEqual(monitoringOf("idle"), off);
+    assert.deepEqual(monitoringOf("idle", { tapped: true }), { on: true, sound: true });
+    // A call takes the screen over
+    assert.deepEqual(monitoringOf("ringing", { tapped: true }), off);
+    assert.deepEqual(monitoringOf("answered", { tapped: true }), off);
+  });
+
+  it("is on by itself, silent, on a card that is always live, until tapped off", () => {
+    assert.deepEqual(monitoringOf("idle", { alwaysLive: true }), { on: true, sound: false });
+    assert.deepEqual(monitoringOf("idle", { alwaysLive: true, stopped: true }), off);
+    // Tapped on again, the door is heard too
+    assert.deepEqual(monitoringOf("idle", { alwaysLive: true, tapped: true }), {
+      on: true,
+      sound: true,
+    });
+    assert.deepEqual(monitoringOf("ringing", { alwaysLive: true }), off);
   });
 });
 
@@ -461,6 +499,7 @@ describe("the editor", () => {
       talk_mode: "hold",
       mute_while_talking: true,
       video: "webcodecs",
+      always_live: false,
       shortcuts: ["light.porch", "scene.welcome"],
       show_name: true,
       show_state: true,
@@ -512,6 +551,14 @@ describe("the editor", () => {
       type: CARD,
     });
     assert.equal(editorData({ type: CARD, mute_while_talking: false }).mute_while_talking, false);
+    // The card is live only on demand unless set to be always live
+    assert.deepEqual(configFromEditor({ type: CARD }, { always_live: true }), {
+      type: CARD,
+      always_live: true,
+    });
+    assert.deepEqual(configFromEditor({ type: CARD }, { always_live: false }), { type: CARD });
+    assert.equal(editorData({ type: CARD, always_live: true }).always_live, true);
+    assert.equal(editorData({ type: CARD }, { always_live: true }).always_live, true);
     // The keys that can be hidden, and how many keys a row takes, chosen from a list
     assert.deepEqual(
       configFromEditor(
@@ -642,6 +689,7 @@ describe("the editor", () => {
         "talk_mode",
         "mute_while_talking",
         "video",
+        "always_live",
         "shortcuts",
         "show_name",
         "show_state",
@@ -670,10 +718,12 @@ describe("the editor", () => {
     assert.equal(columns.at(-1), String(MAX_COLUMNS));
     assert.deepEqual(rows, [AUTO, "1", "2", "3", "4"]);
     assert.equal(layout.schema[0].selector.select.options[0].label, "Automático");
-    assert.equal(schema[5].label, "Mostrar nome");
-    assert.equal(schema[6].label, "Mostrar estado");
+    assert.equal(schema[4].label, "Sempre ao vivo (Monitorar ligado em repouso)");
+    assert.deepEqual(schema[4].selector, { boolean: {} });
+    assert.equal(schema[6].label, "Mostrar nome");
+    assert.equal(schema[7].label, "Mostrar estado");
+    assert.deepEqual(schema[7].selector, { boolean: {} });
     assert.deepEqual(schema[6].selector, { boolean: {} });
-    assert.deepEqual(schema[5].selector, { boolean: {} });
     assert.equal(schema[2].label, "Silenciar o porteiro enquanto você fala");
     assert.deepEqual(schema[2].selector, { boolean: {} });
     assert.deepEqual(schema[0].selector.device.filter, {

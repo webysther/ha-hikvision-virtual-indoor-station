@@ -805,6 +805,7 @@
                             "talk_mode": "Tasta Vorbește",
                             "mute_while_talking": "Opriți sunetul ușii cât vorbiți",
                             "video": "Video când sună și în timpul apelului",
+                            "always_live": "Mereu live (Monitorizare pornită în repaus)",
                             "shortcuts": "Scurtături (lumini, scene, alte uși…)",
                             "show_name": "Afișează numele",
                             "show_state": "Afișează starea",

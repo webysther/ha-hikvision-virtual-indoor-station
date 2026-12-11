@@ -264,6 +264,10 @@ mute_while_talking: true
 # ripiega sul successivo. Il monitoraggio decodifica sempre il flusso con il suo
 # suono
 video: webcodecs
+# true: la telecamera resta dal vivo a linea libera (uno schermo a parete),
+# senza audio, con Monitora accesa; toccarla la spegne fino alla prossima
+# chiamata
+always_live: false
 # Altre entità: i pulsanti vengono premuti, le scene e gli script accesi,
 # le automazioni avviate, il resto commutato
 shortcuts:

@@ -224,6 +224,9 @@ mute_while_talking: true
 # player（摄像机播放器，WebRTC 或 HLS）或 sip（接听后通话自带的视频）。
 # 每种方式失败时回退到下一种。监视时总是解码带声音的码流
 video: webcodecs
+# true：线路空闲时摄像头保持实时（墙上的屏幕），无声，“监视”键亮起；
+# 点按“监视”将其关闭，直到下一次通话
+always_live: false
 # 其他实体：按钮会被按下，场景和脚本会被启用，自动化会被触发，
 # 其余的会被切换
 shortcuts:

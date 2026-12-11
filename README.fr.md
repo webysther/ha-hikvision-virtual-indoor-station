@@ -270,6 +270,9 @@ mute_while_talking: true
 # fois pris). Chacune se rabat sur la suivante. La surveillance décode toujours
 # le flux avec son son
 video: webcodecs
+# true : la caméra reste en direct quand la ligne est libre (un écran au mur),
+# sans le son, Surveiller allumée ; la toucher l'éteint jusqu'au prochain appel
+always_live: false
 # D'autres entités : les boutons sont pressés, les scènes et les scripts activés,
 # les automatisations déclenchées, le reste basculé
 shortcuts:
