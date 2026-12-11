@@ -193,14 +193,8 @@
             "visits_by_hour": {
                 "name": "Відвідування за годинами"
             },
-            "visits_by_day": {
-                "name": "Відвідування за днями"
-            },
             "motion_by_hour": {
                 "name": "Рух за годинами"
-            },
-            "motion_by_day": {
-                "name": "Рух за днями"
             },
             "screen_picture": {
                 "name": "Показане зображення"
@@ -424,8 +418,17 @@
             "visits": {
                 "name": "Відвідування"
             },
+            "answered_visits": {
+                "name": "Прийняті відвідування"
+            },
+            "voicemail_visits": {
+                "name": "Відвідування з повідомленням"
+            },
             "missed_visits": {
                 "name": "Пропущені відвідування"
+            },
+            "rejected_visits": {
+                "name": "Відхилені відвідування"
             },
             "visits_this_hour": {
                 "name": "Відвідування за цю годину"

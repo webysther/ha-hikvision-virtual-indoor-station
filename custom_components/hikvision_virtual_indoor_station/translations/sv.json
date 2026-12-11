@@ -193,14 +193,8 @@
             "visits_by_hour": {
                 "name": "Besök per timme"
             },
-            "visits_by_day": {
-                "name": "Besök per dag"
-            },
             "motion_by_hour": {
                 "name": "Rörelse per timme"
-            },
-            "motion_by_day": {
-                "name": "Rörelse per dag"
             },
             "screen_picture": {
                 "name": "Visad bild"
@@ -424,8 +418,17 @@
             "visits": {
                 "name": "Besök"
             },
+            "answered_visits": {
+                "name": "Besvarade besök"
+            },
+            "voicemail_visits": {
+                "name": "Besök med meddelande"
+            },
             "missed_visits": {
                 "name": "Missade besök"
+            },
+            "rejected_visits": {
+                "name": "Avvisade besök"
             },
             "visits_this_hour": {
                 "name": "Besök denna timme"

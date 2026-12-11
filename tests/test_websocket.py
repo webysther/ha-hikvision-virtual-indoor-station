@@ -175,6 +175,29 @@ async def test_the_defaults_of_the_cards(
     assert (await client.receive_json())["error"]["code"] == "not_found"
 
 
+async def test_the_dashboard_reads_the_days_of_the_history(
+    hass: HomeAssistant,
+    hass_ws_client: WebSocketGenerator,
+    loaded: MockConfigEntry,
+) -> None:
+    """Its statistics graphs cover the days of the clocks: those of the options."""
+    client = await hass_ws_client(hass)
+    message = {"type": f"{DOMAIN}/dashboard_options", "entry_id": loaded.entry_id}
+    await client.send_json_auto_id(message)
+    assert (await client.receive_json())["result"] == {"chart_days": 28}
+
+    hass.config_entries.async_update_entry(
+        loaded, options={**ALL_SHOWN, "chart_days": 84}
+    )
+    await hass.async_block_till_done()
+    # Loaded or not
+    assert await hass.config_entries.async_unload(loaded.entry_id)
+    await client.send_json_auto_id(message)
+    assert (await client.receive_json())["result"] == {"chart_days": 84}
+    await client.send_json_auto_id({**message, "entry_id": "unknown"})
+    assert (await client.receive_json())["error"]["code"] == "not_found"
+
+
 async def test_unknown_entries(
     hass: HomeAssistant, hass_ws_client: WebSocketGenerator, loaded: MockConfigEntry
 ) -> None:

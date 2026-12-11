@@ -83,7 +83,10 @@ async def async_setup_entry(
     entities: list[SensorEntity] = [
         CallSensor(station),
         VisitsSensor(station, "visits", None),
-        VisitsSensor(station, "missed_visits", Outcome.MISSED),
+        *(
+            VisitsSensor(station, f"{outcome.value}_visits", outcome)
+            for outcome in Outcome
+        ),
         SinceSensor(station, "visits_this_hour", station.visits, start_of_hour),
         SinceSensor(
             station, "visits_today", station.visits, dt_util.start_of_local_day
@@ -283,10 +286,11 @@ class VideoSessionsSensor(IndoorStationEntity, SensorEntity):
 
 
 class VisitsSensor(IndoorStationEntity, SensorEntity):
-    """How many visits ever came, or were missed: a counter for the statistics.
+    """How many visits ever came, or ended in an outcome: a counter for the statistics.
 
     Home Assistant's long-term statistics keep its change by hour, so a statistics
-    graph shows the visits of each day, week or month.
+    graph shows the visits of each day, week or month; the counters of the outcomes
+    (answered, voicemail, missed, rejected) add up to all of them, stacked by outcome.
     """
 
     _attr_state_class = SensorStateClass.TOTAL_INCREASING

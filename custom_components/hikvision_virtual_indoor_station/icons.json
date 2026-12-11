@@ -106,14 +106,8 @@
             "visits_by_hour": {
                 "default": "mdi:clock-time-four-outline"
             },
-            "visits_by_day": {
-                "default": "mdi:chart-bar"
-            },
             "motion_by_hour": {
                 "default": "mdi:clock-time-four-outline"
-            },
-            "motion_by_day": {
-                "default": "mdi:chart-bar"
             },
             "screen_picture": {
                 "default": "mdi:image-outline"
@@ -299,8 +293,17 @@
             "visits": {
                 "default": "mdi:account-group"
             },
+            "answered_visits": {
+                "default": "mdi:phone-check"
+            },
+            "voicemail_visits": {
+                "default": "mdi:voicemail"
+            },
             "missed_visits": {
                 "default": "mdi:phone-missed"
+            },
+            "rejected_visits": {
+                "default": "mdi:phone-cancel"
             },
             "visits_this_hour": {
                 "default": "mdi:account-clock"

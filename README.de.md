@@ -79,7 +79,7 @@ die Einstellungen und die Diagnose der Türstation.
 - **Sieh Bewegung** vor der Tür: ein Bewegungssensor, den die Türstation meldet,
   sobald sie passiert, und ihre Bewegungserkennung, von Home Assistant aus
   geschaltet und eingestellt; wie oft sie vorkommt, wird gezählt und wie die
-  Besuche nach Stunde und nach Tag als Diagramm gezeigt.
+  Besuche nach Stunde als Diagramm und nach Tag als Statistikgrafik gezeigt.
 - **Verwalte ihren Touchscreen** (ein DS-KD-TDM-Modul): Helligkeit, Design,
   Startseite und Tastenton; die Bilder, die er zeigt, während ihn niemand
   benutzt (füge eines aus einer Datei hinzu, wähle das angezeigte und sieh es in
@@ -106,9 +106,10 @@ die Einstellungen und die Diagnose der Türstation.
   Kabelnetzwerk und Hik-Connect, die mit ihr verknüpften Geräte; und ihr Modell,
   ihre Seriennummer und Firmware, als Entitäten.
 - **Sieh, wann Besucher kommen**: Jeder Besuch wird gezählt (angenommen,
-  Nachricht hinterlassen, verpasst, abgelehnt), und zwei Diagramme zeigen die
-  Stunden, zu denen die Tür klingelt, und die Besuche jedes Tages, in den letzten
-  4 Wochen (die Optionen wählen von 1 Woche bis 1 Quartal).
+  Nachricht hinterlassen, verpasst, abgelehnt); eine 24-Stunden-Uhr zeigt die
+  Stunden, zu denen die Tür klingelt, in den letzten 4 Wochen (die Optionen
+  wählen von 1 Woche bis 1 Quartal), und die Statistiken von Home Assistant
+  zeigen die Besuche jedes Tages als Grafik, gestapelt danach, wie sie endeten.
 
 ## Anwendungsfälle
 
@@ -198,7 +199,7 @@ laufender Anruf geht weiter.
 | --- | --- |
 | Ton des Anrufs | Was den Ton der Tür während eines Anrufs liest: die Python-Standardbibliothek (Standard) oder aiortc |
 | Video des Anrufs | Was das Video der Tür bei einem Anruf empfängt, wenn eine Karte es beim Annehmen anfordert (`video: sip`): PyAV (Standard) oder aiortc |
-| Zeitraum | Die Tage, die die Diagramme der Besuche und der Bewegung zeigen, heute als letzter: 1 Woche, 2 Wochen, 1 Monat (4 Wochen, Standard), 2 Monate oder 1 Quartal (12 Wochen) |
+| Zeitraum | Die Tage, die die Diagramme der Besuche und der Bewegung abdecken (ihre Uhren und die Tage des Dashboards), heute als letzter: 1 Woche, 2 Wochen, 1 Monat (4 Wochen, Standard), 2 Monate oder 1 Quartal (12 Wochen) |
 | Bewegungszeiträume | Wie lang jeder Zeitraum des Tages im Bewegungsdiagramm ist, ab Mitternacht gezählt: 4, 6 (Standard), 8 oder 12 Stunden |
 | Karten | Die Standards der Karten der Türstation, sofort angewendet: Jede Karte folgt ihnen für das, was ihre eigene Konfiguration auslässt |
 
@@ -215,8 +216,9 @@ werden in der Zwischenzeit mit den Standardwerten gelesen.
 ### Entitätsgruppen
 
 **Konfigurieren → Entitäten** wählt die Gruppen von Entitäten, die die
-Türstation zeigt: standardmäßig keine (eine vor 2026.12.8 eingerichtete
-Türstation behält alle). Jede Gruppe folgt einem Bereich der Weboberfläche der
+Türstation zeigt: solange keine gewählt sind, Gerätestatus, System, Besuche und
+Bewegungsverlauf, also das, was das Dashboard zeigt (eine vor 2026.12.8
+eingerichtete Türstation behält alle). Jede Gruppe folgt einem Bereich der Weboberfläche der
 Türstation oder einem Verlauf, den Home Assistant führt. Wird eine Gruppe
 abgewählt, werden ihre Entitäten aus Home Assistant entfernt, und erneut
 ausgewählt kommen sie zurück; die Türstation wird dafür neu geladen, was einen
@@ -236,8 +238,8 @@ Kameras, VoIP und die Tasten der Türen und des Anrufs.
 | Bewegungserkennung | Bewegungserkennung, Bewegungsempfindlichkeit | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_detection.png" alt="Die Entitäten der Gruppe Bewegungserkennung" width="240"> |
 | Gerätestatus | Personen, Personenkapazität, Karten, Kartenkapazität, Fingerabdrücke, Fingerabdruckkapazität, Einträge im Zutrittsprotokoll, Kapazität des Zutrittsprotokolls, Verknüpfte Türstationen online, Verknüpfte Türstationen offline, Verknüpfte Innenstationen online, Verknüpfte Innenstationen offline, Kabelnetzwerk, Hik-Connect | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/status.png" alt="Die Entitäten der Gruppe Gerätestatus" width="240"> |
 | System | Modell, Seriennummer, Firmware, Uhrabweichung, CPU-Auslastung, Videositzungen, Eingang N, Ausgang N, Ereignisverbindung, Neu starten | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/system.png" alt="Die Entitäten der Gruppe System" width="240"> |
-| Besuche | Besuche, Verpasste Besuche, Besuche in dieser Stunde, Besuche heute, Besuche nach Stunde, Besuche nach Tag | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="Die Entitäten der Gruppe Besuche" width="240"> |
-| Bewegungsverlauf | Bewegungsereignisse, Bewegung in dieser Stunde, Bewegung heute, Bewegung nach Stunde, Bewegung nach Tag | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_history.png" alt="Die Entitäten der Gruppe Bewegungsverlauf" width="240"> |
+| Besuche | Besuche, Angenommene Besuche, Besuche mit Nachricht, Verpasste Besuche, Abgelehnte Besuche, Besuche in dieser Stunde, Besuche heute, Besuche nach Stunde | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="Die Entitäten der Gruppe Besuche" width="240"> |
+| Bewegungsverlauf | Bewegungsereignisse, Bewegung in dieser Stunde, Bewegung heute, Bewegung nach Stunde | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_history.png" alt="Die Entitäten der Gruppe Bewegungsverlauf" width="240"> |
 
 Schritt für Schritt, von der Türstation bis zum Dashboard und zu den Handys:
 [das Tutorial](https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/docs/tutorial.md) (auf Englisch).
@@ -249,13 +251,19 @@ nichts weiter zu installieren.
 
 - **Das Dashboard**: **Einstellungen → Dashboards → Dashboard hinzufügen →
   Hikvision Virtual Indoor Station**. Es hat eine Ansicht für jede Türstation:
-  ihre Karte, dann ihre Bewegung und ihre Besuche, nebeneinander. Die Bewegung,
+  ihre Karte und daneben, was die Türstation gerade sieht (die Besuche und die
+  Bewegung dieser Stunde und von heute) und ob sie erreichbar ist (VoIP, die
+  Ereignisverbindung, das Kabelnetzwerk, Hik-Connect); dann ihre Bewegung und
+  ihre Besuche, nebeneinander auf einem breiten Bildschirm, untereinander auf
+  einem Handy. Die Bewegung,
   in Blau, gibt es für eine Türstation, die sie meldet: wann ihre Kamera sie
-  sieht, ihre Bewegung in jedem Zeitraum des Tages (standardmäßig je 6 Stunden), und wie oft an jedem Tag und in jeder
-  Woche. Die Besuche: wann die Tür klingelt (eine 24-Stunden-Uhr) und die
-  Besuche jedes Tages (Wochenenden schattiert), standardmäßig in den letzten 4
-  Wochen, und die jeder Woche des letzten Quartals. Grün ist angenommen, Bernstein verpasst
-  und Rot abgelehnt, wie die Tasten der Karte.
+  sieht, ihre Bewegung in jedem Zeitraum des Tages (standardmäßig je 6 Stunden), und wie oft an jedem Tag.
+  Die Besuche: wann die Tür klingelt (eine 24-Stunden-Uhr) und die Besuche jedes
+  Tages, gestapelt danach, wie sie endeten, beide im Zeitraum der Optionen
+  (standardmäßig 4 Wochen). Grün ist angenommen, Blau Nachricht hinterlassen, Bernstein verpasst
+  und Rot abgelehnt, wie die Tasten der Karte. Die Tage sind eine
+  Statistikgrafik von Home Assistant, aus den Langzeitstatistiken der Zähler:
+  Sie beginnen an dem Tag, an dem die Zähler beginnen.
 - **Die Karte**: **Hikvision Virtual Indoor Station** in der Kartenauswahl
   jedes Dashboards, mit einem visuellen Editor. Sie ist wie der Bildschirm einer
   Innenstation aufgebaut:
@@ -277,8 +285,8 @@ nichts weiter zu installieren.
     während du überwachst (über HTTPS, wo der Browser es erlaubt).
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/visits.png" alt="Die Besuche einer Türstation: wann die Tür klingelt, die Besuche jedes Tages und die jeder Woche" width="360">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/motion.png" alt="Die Bewegung einer Türstation: wann sie gesehen wird, die Bewegung jedes Tages und ihre Summe im Zeitverlauf" width="360">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/visits.png" alt="Die Besuche einer Türstation: wann die Tür klingelt, und die Besuche jedes Tages danach, wie sie endeten" width="360">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/motion.png" alt="Die Bewegung einer Türstation: wann sie gesehen wird, und die Bewegung jedes Tages" width="360">
 </p>
 
 <p align="center">
@@ -548,7 +556,7 @@ Wie jeder Teil der Türstation Home Assistant erreicht:
 │   Bewegung sieht)                                             │  │
 │   └ EventMonitor ─► Bewegung (an; aus, wenn Frames ausbleiben)│  │
 │                       └ MotionLog: zählt jedes "an" je 15 Min.│  │
-│                         ─► Bewegungsereignisse / Stunde / Tag │  │
+│                         ─► Bewegungsereignisse / Stunde       │  │
 │                                                               │  │
 │ Abfragen (ISAPI GET):                                         │  │
 │   HealthCoordinator    1 min  Ausgänge, CPU, Sitzungen ◄──────┼──┤
@@ -802,12 +810,12 @@ kommt in die Tabelle.
 | Ausgang (Diagnose) | Was ein änderbarer Ausgang steuert: `electric_lock`, `doorbell`, `disabled` |
 | Eingang (Diagnose) | Wofür ein änderbarer Eingang verdrahtet ist: `door_contact`, `exit_button`, `disabled` |
 | CPU-Auslastung, Videositzungen (Diagnose) | Wie ausgelastet die Türstation ist: ihre CPU, und wie viele Clients ihr Video streamen. CPU-Auslastung ist standardmäßig deaktiviert: Jedes Lesen der CPU (jede Minute, solange sie aktiviert ist) schreibt einen Eintrag in das Zutrittsprotokoll der Türstation, das nur seine letzten Einträge behält und die echten verlieren würde |
-| Besuche, Verpasste Besuche (Sensoren) | Wie viele Besuche kamen und verpasst wurden: Zähler, deren Statistiken die Besuche jedes Tages, jeder Woche oder jedes Monats liefern |
+| Besuche, Angenommene Besuche, Besuche mit Nachricht, Verpasste Besuche, Abgelehnte Besuche (Sensoren) | Wie viele Besuche kamen und wie viele auf welche Weise endeten (angenommen, Nachricht hinterlassen, verpasst, abgelehnt): Zähler, deren Statistiken die Besuche jedes Tages, jeder Woche oder jedes Monats liefern; die vier Arten ergeben zusammen alle Besuche |
 | Besuche in dieser Stunde, Besuche heute (Sensoren) | Wie viele Besuche seit Beginn der Stunde und des Tages (in der Zeitzone von Home Assistant) geklingelt haben; ein Besuch zählt, sobald sein Anruf endet, zur Stunde, in der er klingelte |
-| Besuche nach Stunde, Besuche nach Tag (Bilder) | Diagramme: wann die Tür klingelt (24 Stunden), und die Besuche jedes Tages, beide im Zeitraum der Optionen (standardmäßig die letzten 4 Wochen); grün angenommen, bernstein verpasst, rot abgelehnt |
+| Besuche nach Stunde (Bild) | Ein Diagramm: wann die Tür klingelt (24 Stunden), im Zeitraum der Optionen (standardmäßig die letzten 4 Wochen); grün angenommen, blau Nachricht hinterlassen, bernstein verpasst, rot abgelehnt |
 | Bewegungsereignisse (Sensor) | Wie oft die Kamera eine Bewegung beginnen sah: ein Zähler, dessen Statistiken die Bewegung jedes Tages, jeder Woche oder jedes Monats liefern; nur wenn die Türstation Bewegung meldet |
 | Bewegung in dieser Stunde, Bewegung heute (Sensoren) | Wie oft die Kamera seit Beginn der Stunde und des Tages (in der Zeitzone von Home Assistant) eine Bewegung beginnen sah; nur wenn die Türstation Bewegung meldet |
-| Bewegung nach Stunde, Bewegung nach Tag (Bilder) | Diagramme: wann die Kamera Bewegung sieht (24 Stunden, mit ihrer Bewegung in jedem Zeitraum des Tages), und wie oft an jedem Tag, beide im Zeitraum der Optionen (standardmäßig die letzten 4 Wochen); nur wenn die Türstation Bewegung meldet |
+| Bewegung nach Stunde (Bild) | Ein Diagramm: wann die Kamera Bewegung sieht (24 Stunden, mit ihrer Bewegung in jedem Zeitraum des Tages), im Zeitraum der Optionen (standardmäßig die letzten 4 Wochen); nur wenn die Türstation Bewegung meldet |
 | Annehmen, Auflegen, Ablehnen (Tasten) | Wirken auf den aktuellen Anruf |
 | Neu starten (Taste, Konfiguration, standardmäßig deaktiviert) | Startet die Türstation neu: Sie ist ein bis zwei Minuten nicht erreichbar, und ein laufender Anruf endet. Den Namen gibt Home Assistant, in seiner Sprache |
 | Mikrofonlautstärke, Lautsprecherlautstärke, Gesprächslautstärke (Konfiguration) | Die Lautstärken der Türstation |

@@ -193,14 +193,8 @@
             "visits_by_hour": {
                 "name": "Saate göre ziyaretler"
             },
-            "visits_by_day": {
-                "name": "Güne göre ziyaretler"
-            },
             "motion_by_hour": {
                 "name": "Saate göre hareket"
-            },
-            "motion_by_day": {
-                "name": "Güne göre hareket"
             },
             "screen_picture": {
                 "name": "Gösterilen resim"
@@ -424,8 +418,17 @@
             "visits": {
                 "name": "Ziyaretler"
             },
+            "answered_visits": {
+                "name": "Yanıtlanan ziyaretler"
+            },
+            "voicemail_visits": {
+                "name": "Mesajlı ziyaretler"
+            },
             "missed_visits": {
                 "name": "Cevapsız ziyaretler"
+            },
+            "rejected_visits": {
+                "name": "Reddedilen ziyaretler"
             },
             "visits_this_hour": {
                 "name": "Bu saatteki ziyaretler"

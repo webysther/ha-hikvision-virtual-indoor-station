@@ -1,10 +1,13 @@
-"""The charts of the visits and the motion of a door station, and its screen's picture.
+"""The clocks of the visits and the motion of a door station, and its screen's picture.
 
 A chart (as in ha-arpa-piemonte) is drawn when it is asked for, from the visits or the
 motion kept (a few kilobytes of SVG, no request to the door). A dashboard asks again
 when its state changes, at each visit or detection, and when its access token is
 renewed (every 5 minutes): its days move on soon after midnight without a timer of its
 own. Its state is when the last visit or detection came.
+
+What the days counted is no chart here: the counters' statistics show it (sensor.py),
+in a statistics graph of the dashboard.
 
 The door station never gives its pictures back: the picture shown is the copy kept when
 Home Assistant added it (ScreenCopies); one added on its web page has none.
@@ -26,20 +29,17 @@ from homeassistant.util import dt as dt_util
 
 from . import IndoorStationConfigEntry
 from .charts import (
-    days_chart,
     first_day,
     hours_chart,
-    motion_days_chart,
     motion_hours_chart,
     quarters_since,
     since,
 )
 from .const import (
-    CONF_CHART_DAYS,
     CONF_MOTION_PERIOD,
-    DEFAULT_CHART_DAYS,
     DEFAULT_MOTION_PERIOD,
     DOMAIN,
+    chart_days,
 )
 from .entity import IndoorStationEntity, ScreenEntity
 from .station import IndoorStation
@@ -87,19 +87,11 @@ VISIT_CHARTS: Final = (
         draw_fn=lambda station, now, zone, names: hours_chart(
             since(
                 station.visits.recent(),
-                first_day(now.date(), chart_days(station.entry)),
+                first_day(now.date(), chart_days(station.entry.options)),
                 zone,
             ),
             zone,
             names,
-        ),
-    ),
-    ChartDescription(
-        key="visits_by_day",
-        translation_key="visits_by_day",
-        history_fn=lambda station: station.visits,
-        draw_fn=lambda station, now, zone, _names: days_chart(
-            station.visits.recent(), now.date(), zone, chart_days(station.entry)
         ),
     ),
 )
@@ -111,27 +103,14 @@ MOTION_CHARTS: Final = (
         draw_fn=lambda station, now, zone, _names: motion_hours_chart(
             quarters_since(
                 station.motion_log.recent(),
-                first_day(now.date(), chart_days(station.entry)),
+                first_day(now.date(), chart_days(station.entry.options)),
                 zone,
             ),
             zone,
             motion_period(station.entry),
         ),
     ),
-    ChartDescription(
-        key="motion_by_day",
-        translation_key="motion_by_day",
-        history_fn=lambda station: station.motion_log,
-        draw_fn=lambda station, now, zone, _names: motion_days_chart(
-            station.motion_log.recent(), now.date(), zone, chart_days(station.entry)
-        ),
-    ),
 )
-
-
-def chart_days(entry: ConfigEntry) -> int:
-    """Return the days the charts cover, today the last (its options)."""
-    return int(entry.options.get(CONF_CHART_DAYS, DEFAULT_CHART_DAYS))
 
 
 def motion_period(entry: ConfigEntry) -> int:

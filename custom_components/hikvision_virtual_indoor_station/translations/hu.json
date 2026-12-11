@@ -193,14 +193,8 @@
             "visits_by_hour": {
                 "name": "Látogatások óránként"
             },
-            "visits_by_day": {
-                "name": "Látogatások naponként"
-            },
             "motion_by_hour": {
                 "name": "Mozgás óránként"
-            },
-            "motion_by_day": {
-                "name": "Mozgás naponként"
             },
             "screen_picture": {
                 "name": "Megjelenített kép"
@@ -424,8 +418,17 @@
             "visits": {
                 "name": "Látogatások"
             },
+            "answered_visits": {
+                "name": "Fogadott látogatások"
+            },
+            "voicemail_visits": {
+                "name": "Üzenetes látogatások"
+            },
             "missed_visits": {
                 "name": "Nem fogadott látogatások"
+            },
+            "rejected_visits": {
+                "name": "Elutasított látogatások"
             },
             "visits_this_hour": {
                 "name": "Látogatások ebben az órában"

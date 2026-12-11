@@ -74,7 +74,7 @@ and the diagnostics of the door station.
   a whole picture, within the ranges it reports.
 - **See motion** in front of the door: a motion sensor, pushed by the door station
   as it happens, and its motion detection switched and tuned from Home Assistant;
-  how often it comes is counted, and charted by hour and by day as the visits.
+  how often it comes is counted, charted by hour and graphed by day as the visits.
 - **Manage its touch screen** (a DS-KD-TDM module): its brightness, theme, home
   page and key tone; the pictures it shows while nobody uses it (add one from a
   file, choose the one shown and see it in Home Assistant); and the text over them.
@@ -96,8 +96,9 @@ and the diagnostics of the door station.
   the devices linked to it; and its model, serial number and firmware, as
   entities.
 - **See when visitors come**: every visit is counted (answered, a message left,
-  missed, refused), and two charts show the hours the door rings and the visits
-  of each day, over the last 4 weeks (the options choose from 1 week to a quarter).
+  missed, refused); a 24-hour clock shows the hours the door rings, over the last 4
+  weeks (the options choose from 1 week to a quarter), and Home Assistant's
+  statistics graph the visits of each day, stacked by how they ended.
 
 ## Use cases
 
@@ -183,7 +184,7 @@ the next call, and a call in progress goes on.
 | --- | --- |
 | Call sound | What reads the door's sound during a call: Python's standard library (default) or aiortc |
 | Call video | What receives the door's video of a call, when a card asks for it on answering (`video: sip`): PyAV (default) or aiortc |
-| Period | The days the charts of the visits and of the motion cover, today the last: 1 week, 2 weeks, 1 month (4 weeks, the default), 2 months or 1 quarter (12 weeks) |
+| Period | The days the charts of the visits and of the motion cover (their clocks, and the days of the dashboard), today the last: 1 week, 2 weeks, 1 month (4 weeks, the default), 2 months or 1 quarter (12 weeks) |
 | Motion periods | How many hours each period of the motion chart's day lasts, counted from midnight: 4, 6 (default), 8 or 12 hours |
 | Cards | The defaults of the door station's [cards](#dashboard-and-card), applied at once: each card follows them for what its own configuration leaves out |
 
@@ -198,7 +199,8 @@ says so when it cannot be; the calls are read with the defaults meanwhile.
 ### Entity groups
 
 **Configure → Entities** chooses the groups of entities the door station shows:
-none by default (a door station set up before 2026.12.8 keeps them all). Each
+until they are chosen, Device status, System, Visits and Motion history, what the
+dashboard shows (a door station set up before 2026.12.8 keeps them all). Each
 group follows a section of the door station's web page, or a history Home
 Assistant keeps. Unchecking a group removes its entities from Home Assistant,
 and checking it again brings them back; the door station reloads to take the
@@ -218,8 +220,8 @@ cameras, VoIP, and the buttons of the doors and of the call.
 | Motion detection | Motion detection, Motion sensitivity | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_detection.png" alt="The entities of the group Motion detection" width="240"> |
 | Device status | Persons, Person capacity, Cards, Card capacity, Fingerprints, Fingerprint capacity, Access log entries, Access log capacity, Linked door stations online, Linked door stations offline, Linked indoor stations online, Linked indoor stations offline, Wired network, Hik-Connect | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/status.png" alt="The entities of the group Device status" width="240"> |
 | System | Model, Serial number, Firmware, Clock offset, CPU usage, Video sessions, Input N, Output N, Event connection, Restart | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/system.png" alt="The entities of the group System" width="240"> |
-| Visits | Visits, Missed visits, Visits this hour, Visits today, Visits by hour, Visits by day | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="The entities of the group Visits" width="240"> |
-| Motion history | Motion events, Motion this hour, Motion today, Motion by hour, Motion by day | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_history.png" alt="The entities of the group Motion history" width="240"> |
+| Visits | Visits, Answered visits, Visits with a message, Missed visits, Rejected visits, Visits this hour, Visits today, Visits by hour | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="The entities of the group Visits" width="240"> |
+| Motion history | Motion events, Motion this hour, Motion today, Motion by hour | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_history.png" alt="The entities of the group Motion history" width="240"> |
 
 Step by step, from the door station to the dashboard and the phones:
 [the tutorial](https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/docs/tutorial.md).
@@ -230,13 +232,18 @@ The integration brings its own card and dashboard: there is nothing else to
 install.
 
 - **The dashboard**: **Settings → Dashboards → Add dashboard → Hikvision Virtual
-  Indoor Station**. It has a view for each door station: its card, then its
-  motion and its visits, side by side. The motion, in blue, is for a door station
+  Indoor Station**. It has a view for each door station: its card, and beside it
+  what the door station sees now (the visits and the motion of this hour and of
+  today) and whether it is reached (VoIP, the event connection, the wired network,
+  Hik-Connect); then its motion and its visits, side by side on a wide screen, one
+  under the other on a phone. The motion, in blue, is for a door station
   that notifies it: when its camera sees it, its motion in each period of the day (of 6 hours by default), and how
-  often on each day and week. The visits: when the door rings (a 24-hour clock) and
-  the visits of each day (weekends shaded), over the last 4 weeks by default, and
-  those of each week of the last quarter. Green is answered, amber missed and red
-  refused, as the keys of the card.
+  often on each day. The visits: when the door rings (a 24-hour clock), and the
+  visits of each day, stacked by how they ended, both over the period of the
+  options (4 weeks by default). Green is answered, blue a message left, amber missed
+  and red refused, as the keys of the card. The days are a statistics graph of Home
+  Assistant, from the counters' long-term statistics: they start the day the
+  counters do.
 - **The card**: **Hikvision Virtual Indoor Station** in the card picker of any
   dashboard, with a visual editor. It is laid out like the screen of an indoor
   station:
@@ -255,8 +262,8 @@ install.
     monitor (over HTTPS, where the browser allows it).
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/visits.png" alt="The visits of a door station: when the door rings, the visits of each day and those of each week" width="360">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/motion.png" alt="The motion of a door station: when it is seen, the motion of each day and its total over time" width="360">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/visits.png" alt="The visits of a door station: when the door rings, and the visits of each day by how they ended" width="360">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/motion.png" alt="The motion of a door station: when it is seen, and the motion of each day" width="360">
 </p>
 
 <p align="center">
@@ -504,7 +511,7 @@ How each part of the door station reaches Home Assistant:
 │   "active" frame every few seconds while it sees motion)      │  │
 │   └ EventMonitor ─► Motion (on; off when the frames stop)     │  │
 │                       └ MotionLog: counts each "on" per 15 min│  │
-│                         ─► Motion events / by hour / by day   │  │
+│                         ─► Motion events / by hour            │  │
 │                                                               │  │
 │ Polls (ISAPI GET):                                            │  │
 │   HealthCoordinator    1 min  outputs, CPU, sessions ◄────────┼──┤
@@ -725,12 +732,12 @@ with its model and firmware, whether it worked or not, and it joins the table.
 | Output (diagnostic) | What a changeable output drives: `electric_lock`, `doorbell`, `disabled` |
 | Input (diagnostic) | What a changeable input is wired for: `door_contact`, `exit_button`, `disabled` |
 | CPU usage, Video sessions (diagnostic) | How loaded the door station is: its CPU, and how many clients stream its video. CPU usage is disabled by default: each read of the CPU (every minute while it is enabled) writes an entry to the door station's access log, which keeps only its latest entries and would lose the real ones |
-| Visits, Missed visits (sensors) | How many visits came, and were missed: counters whose statistics give the visits of each day, week or month |
+| Visits, Answered visits, Visits with a message, Missed visits, Rejected visits (sensors) | How many visits came, and how many ended in each way (answered, a message left, missed, refused): counters whose statistics give the visits of each day, week or month; the four ways add up to all the visits |
 | Visits this hour, Visits today (sensors) | How many visits rang since the hour, and the day, began (in Home Assistant's time zone); a visit counts once its call is over, at the hour it rang |
-| Visits by hour, Visits by day (images) | Charts: when the door rings (24 hours), and the visits of each day, both over the period of the options (the last 4 weeks by default); green answered, amber missed, red refused |
+| Visits by hour (image) | A chart: when the door rings (24 hours), over the period of the options (the last 4 weeks by default); green answered, blue a message left, amber missed, red refused |
 | Motion events (sensor) | How many times the camera saw motion start: a counter whose statistics give the motion of each day, week or month; only when the door station notifies motion |
 | Motion this hour, Motion today (sensors) | How many times the camera saw motion start since the hour, and the day, began (in Home Assistant's time zone); only when the door station notifies motion |
-| Motion by hour, Motion by day (images) | Charts: when the camera sees motion (24 hours, with its motion in each period of the day), and how often on each day, both over the period of the options (the last 4 weeks by default); only when the door station notifies motion |
+| Motion by hour (image) | A chart: when the camera sees motion (24 hours, with its motion in each period of the day), over the period of the options (the last 4 weeks by default); only when the door station notifies motion |
 | Answer, Hang up, Reject (buttons) | Act on the current call |
 | Restart (button, configuration, disabled by default) | Restarts the door station: it is unreachable for a minute or two, and a call in progress ends. Named by Home Assistant, in its language |
 | Microphone volume, Speaker volume, Call volume (configuration) | The volumes of the door station |

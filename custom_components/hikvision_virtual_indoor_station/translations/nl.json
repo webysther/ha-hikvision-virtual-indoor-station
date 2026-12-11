@@ -193,14 +193,8 @@
             "visits_by_hour": {
                 "name": "Bezoeken per uur"
             },
-            "visits_by_day": {
-                "name": "Bezoeken per dag"
-            },
             "motion_by_hour": {
                 "name": "Beweging per uur"
-            },
-            "motion_by_day": {
-                "name": "Beweging per dag"
             },
             "screen_picture": {
                 "name": "Getoonde afbeelding"
@@ -424,8 +418,17 @@
             "visits": {
                 "name": "Bezoeken"
             },
+            "answered_visits": {
+                "name": "Opgenomen bezoeken"
+            },
+            "voicemail_visits": {
+                "name": "Bezoeken met bericht"
+            },
             "missed_visits": {
                 "name": "Gemiste bezoeken"
+            },
+            "rejected_visits": {
+                "name": "Geweigerde bezoeken"
             },
             "visits_this_hour": {
                 "name": "Bezoeken dit uur"

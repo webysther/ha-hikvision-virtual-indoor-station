@@ -193,14 +193,8 @@
             "visits_by_hour": {
                 "name": "Kunjungan per jam"
             },
-            "visits_by_day": {
-                "name": "Kunjungan per hari"
-            },
             "motion_by_hour": {
                 "name": "Gerakan per jam"
-            },
-            "motion_by_day": {
-                "name": "Gerakan per hari"
             },
             "screen_picture": {
                 "name": "Gambar yang ditampilkan"
@@ -424,8 +418,17 @@
             "visits": {
                 "name": "Kunjungan"
             },
+            "answered_visits": {
+                "name": "Kunjungan dijawab"
+            },
+            "voicemail_visits": {
+                "name": "Kunjungan dengan pesan"
+            },
             "missed_visits": {
                 "name": "Kunjungan tak terjawab"
+            },
+            "rejected_visits": {
+                "name": "Kunjungan ditolak"
             },
             "visits_this_hour": {
                 "name": "Kunjungan jam ini"

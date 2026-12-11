@@ -193,14 +193,8 @@
             "visits_by_hour": {
                 "name": "بازدیدها بر اساس ساعت"
             },
-            "visits_by_day": {
-                "name": "بازدیدها بر اساس روز"
-            },
             "motion_by_hour": {
                 "name": "حرکت بر اساس ساعت"
-            },
-            "motion_by_day": {
-                "name": "حرکت بر اساس روز"
             },
             "screen_picture": {
                 "name": "تصویر نمایش‌داده‌شده"
@@ -424,8 +418,17 @@
             "visits": {
                 "name": "بازدیدها"
             },
+            "answered_visits": {
+                "name": "بازدیدهای پاسخ‌داده‌شده"
+            },
+            "voicemail_visits": {
+                "name": "بازدیدهای با پیام"
+            },
             "missed_visits": {
                 "name": "بازدیدهای بی‌پاسخ"
+            },
+            "rejected_visits": {
+                "name": "بازدیدهای ردشده"
             },
             "visits_this_hour": {
                 "name": "بازدیدها در این ساعت"

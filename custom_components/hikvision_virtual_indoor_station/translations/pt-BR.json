@@ -193,14 +193,8 @@
             "visits_by_hour": {
                 "name": "Visitas por hora"
             },
-            "visits_by_day": {
-                "name": "Visitas por dia"
-            },
             "motion_by_hour": {
                 "name": "Movimento por hora"
-            },
-            "motion_by_day": {
-                "name": "Movimento por dia"
             },
             "screen_picture": {
                 "name": "Foto exibida"
@@ -424,8 +418,17 @@
             "visits": {
                 "name": "Visitas"
             },
+            "answered_visits": {
+                "name": "Visitas atendidas"
+            },
+            "voicemail_visits": {
+                "name": "Visitas com recado"
+            },
             "missed_visits": {
                 "name": "Visitas perdidas"
+            },
+            "rejected_visits": {
+                "name": "Visitas recusadas"
             },
             "visits_this_hour": {
                 "name": "Visitas nesta hora"

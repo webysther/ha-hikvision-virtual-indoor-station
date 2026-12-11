@@ -78,8 +78,8 @@ les réglages et le diagnostic de la platine de rue.
   laquelle ses flux envoient une image complète, dans les plages qu'elle indique.
 - **Voyez le mouvement** devant la porte : un capteur de mouvement, que la platine
   de rue signale à l'instant même, et sa détection de mouvement activée et réglée
-  depuis Home Assistant ; sa fréquence est comptée, et tracée par heure et par
-  jour comme les visites.
+  depuis Home Assistant ; sa fréquence est comptée, tracée par heure et mise en
+  graphique par jour comme les visites.
 - **Gérez son écran tactile** (un module DS-KD-TDM) : sa luminosité, son thème, sa
   page d'accueil et le bip de ses touches ; les images qu'il affiche quand
   personne ne l'utilise (ajoutez-en une depuis un fichier, choisissez celle
@@ -106,9 +106,10 @@ les réglages et le diagnostic de la platine de rue.
   contenir, son réseau filaire et Hik-Connect, les appareils qui lui sont liés ;
   et son modèle, son numéro de série et son firmware, sous forme d'entités.
 - **Voyez quand viennent les visiteurs** : chaque visite est comptée (prise, un
-  message laissé, manquée, refusée), et deux graphiques montrent les heures où la
-  porte sonne et les visites de chaque jour, sur les 4 dernières semaines (les
-  options choisissent de 1 semaine à 1 trimestre).
+  message laissé, manquée, refusée) ; une horloge de 24 heures montre les heures
+  où la porte sonne, sur les 4 dernières semaines (les options choisissent de 1
+  semaine à 1 trimestre), et les statistiques de Home Assistant mettent en
+  graphique les visites de chaque jour, empilées selon leur fin.
 
 ## Cas d'usage
 
@@ -198,7 +199,7 @@ appel en cours continue.
 | --- | --- |
 | Son de l'appel | Ce qui lit le son de la porte pendant un appel : la bibliothèque standard de Python (par défaut) ou aiortc |
 | Vidéo de l'appel | Ce qui reçoit la vidéo de la porte pendant un appel, quand une carte la demande en répondant (`video: sip`) : PyAV (par défaut) ou aiortc |
-| Période | Les jours que couvrent les graphiques des visites et des mouvements, aujourd'hui en dernier : 1 semaine, 2 semaines, 1 mois (4 semaines, par défaut), 2 mois ou 1 trimestre (12 semaines) |
+| Période | Les jours que couvrent les graphiques des visites et des mouvements (leurs horloges, et les jours du tableau de bord), aujourd'hui en dernier : 1 semaine, 2 semaines, 1 mois (4 semaines, par défaut), 2 mois ou 1 trimestre (12 semaines) |
 | Périodes de mouvement | La durée de chaque période de la journée du graphique des mouvements, comptée depuis minuit : 4, 6 (par défaut), 8 ou 12 heures |
 | Cartes | Les valeurs par défaut des cartes de la platine de rue, appliquées aussitôt : chaque carte les suit pour ce que sa propre configuration omet |
 
@@ -215,8 +216,9 @@ choix par défaut.
 ### Groupes d'entités
 
 **Configurer → Entités** choisit les groupes d'entités que la platine de rue
-affiche : aucun, par défaut (une platine de rue configurée avant la 2026.12.8
-les garde tous). Chaque groupe suit une section de la page web de la platine de
+affiche : tant qu'ils ne sont pas choisis, État de l'appareil, Système, Visites
+et Historique des mouvements, ce que montre le tableau de bord (une platine de
+rue configurée avant la 2026.12.8 les garde tous). Chaque groupe suit une section de la page web de la platine de
 rue, ou un historique que garde Home Assistant. Décocher un groupe retire ses
 entités de Home Assistant, et le cocher à nouveau les fait revenir ; la platine
 de rue est rechargée pour prendre la modification, ce qui met fin à un appel en
@@ -236,8 +238,8 @@ caméras, VoIP, et les boutons des portes et de l'appel.
 | Détection de mouvement | Détection de mouvement, Sensibilité de détection de mouvement | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_detection.png" alt="Les entités du groupe Détection de mouvement" width="240"> |
 | État de l'appareil | Personnes, Capacité de personnes, Badges, Capacité de badges, Empreintes digitales, Capacité d'empreintes digitales, Entrées du journal d'accès, Capacité du journal d'accès, Platines de rue liées en ligne, Platines de rue liées hors ligne, Moniteurs intérieurs liés en ligne, Moniteurs intérieurs liés hors ligne, Réseau filaire, Hik-Connect | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/status.png" alt="Les entités du groupe État de l'appareil" width="240"> |
 | Système | Modèle, Numéro de série, Firmware, Décalage d'horloge, Utilisation du processeur, Sessions vidéo, Entrée N, Sortie N, Connexion des événements, Redémarrer | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/system.png" alt="Les entités du groupe Système" width="240"> |
-| Visites | Visites, Visites manquées, Visites cette heure-ci, Visites aujourd’hui, Visites par heure, Visites par jour | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="Les entités du groupe Visites" width="240"> |
-| Historique des mouvements | Événements de mouvement, Mouvements cette heure-ci, Mouvements aujourd’hui, Mouvements par heure, Mouvements par jour | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_history.png" alt="Les entités du groupe Historique des mouvements" width="240"> |
+| Visites | Visites, Visites répondues, Visites avec message, Visites manquées, Visites refusées, Visites cette heure-ci, Visites aujourd’hui, Visites par heure | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="Les entités du groupe Visites" width="240"> |
+| Historique des mouvements | Événements de mouvement, Mouvements cette heure-ci, Mouvements aujourd’hui, Mouvements par heure | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_history.png" alt="Les entités du groupe Historique des mouvements" width="240"> |
 
 Pas à pas, de la platine de rue au tableau de bord et aux téléphones :
 [le tutoriel](https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/docs/tutorial.md) (en anglais).
@@ -249,12 +251,19 @@ rien d'autre à installer.
 
 - **Le tableau de bord** : **Paramètres → Tableaux de bord → Ajouter un tableau de
   bord → Hikvision Virtual Indoor Station**. Il a une vue par platine de rue : sa
-  carte, puis son mouvement et ses visites, côte à côte. Le mouvement, en bleu,
-  concerne une platine de rue qui le signale : quand sa caméra le voit, ses mouvements de chaque période de la journée (de 6 heures par défaut), et sa fréquence chaque jour et chaque semaine. Les
-  visites : quand la porte sonne (une horloge de 24 heures) et les visites
-  de chaque jour (week-ends ombrés), sur les 4 dernières semaines par défaut, et
-  celles de chaque semaine du dernier trimestre. Le vert est pris, l'ambre manqué
-  et le rouge refusé, comme les touches de la carte.
+  carte et, à côté, ce que la platine de rue voit en ce moment (les visites et
+  les mouvements de cette heure et d'aujourd'hui) et si elle est joignable (VoIP,
+  la connexion des événements, le réseau filaire, Hik-Connect) ; puis son
+  mouvement et ses visites, côte à côte sur un grand écran, l'un sous l'autre sur
+  un téléphone. Le mouvement, en bleu,
+  concerne une platine de rue qui le signale : quand sa caméra le voit, ses mouvements de chaque période de la journée (de 6 heures par défaut), et sa fréquence chaque jour. Les
+  visites : quand la porte sonne (une horloge de 24 heures), et les visites de
+  chaque jour, empilées selon leur fin, les deux sur la période des options (4
+  semaines par défaut).
+  Le vert est pris, le bleu un message laissé, l'ambre manqué et le rouge refusé,
+  comme les touches de la carte. Les jours sont un graphique de statistiques de
+  Home Assistant, tiré des statistiques à long terme des compteurs : ils
+  commencent le jour où commencent les compteurs.
 - **La carte** : **Hikvision Virtual Indoor Station** dans le sélecteur de cartes
   de n'importe quel tableau de bord, avec un éditeur visuel. Elle est disposée
   comme l'écran d'un moniteur intérieur :
@@ -275,8 +284,8 @@ rien d'autre à installer.
     que vous surveillez (en HTTPS, là où le navigateur le permet).
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/visits.png" alt="Les visites d'une platine de rue : quand la porte sonne, les visites de chaque jour et celles de chaque semaine" width="360">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/motion.png" alt="Le mouvement d'une platine de rue : quand il est vu, le mouvement de chaque jour et son total dans le temps" width="360">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/visits.png" alt="Les visites d'une platine de rue : quand la porte sonne, et les visites de chaque jour selon leur fin" width="360">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/motion.png" alt="Le mouvement d'une platine de rue : quand il est vu, et le mouvement de chaque jour" width="360">
 </p>
 
 <p align="center">
@@ -539,7 +548,7 @@ Comment chaque partie de la platine de rue parvient à Home Assistant :
 │   "active" toutes les quelques secondes pendant un mouvement) │  │
 │   └ EventMonitor ─► Mouvement (on ; off à la fin des trames)  │  │
 │                       └ MotionLog : compte les "on" / 15 min  │  │
-│                         ─► événements / par heure / par jour  │  │
+│                         ─► événements / par heure             │  │
 │                                                               │  │
 │ Lectures (ISAPI GET) :                                        │  │
 │   HealthCoordinator    1 min  sorties, CPU, sessions ◄────────┼──┤
@@ -798,12 +807,12 @@ le tableau.
 | Sortie (diagnostic) | Ce que commande une sortie configurable : `electric_lock`, `doorbell`, `disabled` |
 | Entrée (diagnostic) | Ce à quoi est câblée une entrée configurable : `door_contact`, `exit_button`, `disabled` |
 | Utilisation du processeur, Sessions vidéo (diagnostic) | La charge de la platine de rue : son processeur, et le nombre de clients qui diffusent sa vidéo. Utilisation du processeur est désactivée par défaut : chaque lecture du processeur (chaque minute tant qu'elle est activée) écrit une entrée dans le journal d'accès de la platine de rue, qui ne garde que ses dernières entrées et perdrait les vraies |
-| Visites, Visites manquées (capteurs) | Combien de visites sont venues, et ont été manquées : des compteurs dont les statistiques donnent les visites de chaque jour, semaine ou mois |
+| Visites, Visites répondues, Visites avec message, Visites manquées, Visites refusées (capteurs) | Combien de visites sont venues, et combien se sont terminées de chaque façon (prise, un message laissé, manquée, refusée) : des compteurs dont les statistiques donnent les visites de chaque jour, semaine ou mois ; les quatre façons font ensemble toutes les visites |
 | Visites cette heure-ci, Visites aujourd’hui (capteurs) | Combien de visites ont sonné depuis le début de l'heure, et du jour (dans le fuseau horaire de Home Assistant) ; une visite compte une fois son appel terminé, à l'heure où elle a sonné |
-| Visites par heure, Visites par jour (images) | Des graphiques : quand la porte sonne (24 heures), et les visites de chaque jour, tous deux sur la période des options (les 4 dernières semaines par défaut) ; vert pris, ambre manqué, rouge refusé |
+| Visites par heure (image) | Un graphique : quand la porte sonne (24 heures), sur la période des options (les 4 dernières semaines par défaut) ; vert pris, bleu un message laissé, ambre manqué, rouge refusé |
 | Événements de mouvement (capteur) | Combien de fois la caméra a vu un mouvement commencer : un compteur dont les statistiques donnent le mouvement de chaque jour, semaine ou mois ; seulement quand la platine de rue signale le mouvement |
 | Mouvements cette heure-ci, Mouvements aujourd’hui (capteurs) | Combien de fois la caméra a vu un mouvement commencer depuis le début de l'heure, et du jour (dans le fuseau horaire de Home Assistant) ; seulement quand la platine de rue signale le mouvement |
-| Mouvements par heure, Mouvements par jour (images) | Des graphiques : quand la caméra voit du mouvement (24 heures, avec ses mouvements de chaque période de la journée), et sa fréquence chaque jour, tous deux sur la période des options (les 4 dernières semaines par défaut) ; seulement quand la platine de rue signale le mouvement |
+| Mouvements par heure (image) | Un graphique : quand la caméra voit du mouvement (24 heures, avec ses mouvements de chaque période de la journée), sur la période des options (les 4 dernières semaines par défaut) ; seulement quand la platine de rue signale le mouvement |
 | Répondre, Raccrocher, Refuser (boutons) | Agissent sur l'appel en cours |
 | Redémarrer (bouton, configuration, désactivé par défaut) | Redémarre la platine de rue : elle est injoignable une ou deux minutes, et un appel en cours se termine. Nommé par Home Assistant, dans sa langue |
 | Volume du microphone, Volume du haut-parleur, Volume d'appel (configuration) | Les volumes de la platine de rue |

@@ -1,11 +1,13 @@
 """The charts of the visits and of the motion of a door station, as SVG (pure: no I/O).
 
-When the door rings, or its camera sees motion, as a 24-hour clock, and how often on
-each of the last days. As the charts of ha-arpa-piemonte, they carry numbers, not
-words, so they read the same in every language; only the outcomes of the visits are
-named, in the words they are given (the doorbell's, in Home Assistant's language).
-Their colours are those of the keys of the card (answered green, rejected red, active
-blue) and of a missed call (amber), and read on a light or a dark background.
+When the door rings, or its camera sees motion, as a 24-hour clock: what Home
+Assistant's own cards do not draw (the days are the counters' statistics). As the
+charts of ha-arpa-piemonte, they carry numbers, not words, so they read the same in
+every language; only the outcomes of the visits are named, in the words they are
+given (the doorbell's, in Home Assistant's language). Their colours are those of the
+keys of the card (answered green, rejected red, active blue) and of a missed call
+(amber), and read on a light or a dark background; the dashboard's statistics graphs
+take the same.
 """
 
 from __future__ import annotations
@@ -47,7 +49,6 @@ HOURS_A_DAY: Final = 24
 
 STYLE: Final = (
     "text{fill:#888}.grid{stroke:#888;stroke-opacity:.25;fill:none}"
-    ".weekend{fill:#888;fill-opacity:.08}"
     "@media (prefers-color-scheme:light){text{fill:#555}}"
     "@media (prefers-color-scheme:dark){text{fill:#bbb}}"
 )
@@ -94,21 +95,6 @@ GLYPH_WIDTH: Final = 0.56
 """The width of a letter of a sans-serif font, in ems (a little over most)."""
 WIDE_GLYPH_WIDTH: Final = 1.0
 """The width of a wide (East Asian) character, in ems: a square."""
-
-DAYS_BETWEEN_LABELS: Final = 7
-"""A label each week, counted back from today; each day in a chart of one week."""
-LEFT: Final = 36
-"""Room on the left of the plot, for the counts."""
-RIGHT: Final = 8
-TOP: Final = 14
-BOTTOM: Final = 24
-"""Room under the plot, for the days of the month."""
-BAR_GAP: Final = 0.25
-"""The share of a day left empty between two bars."""
-COUNT_TICKS: Final = 4
-"""At most this many steps on the axis of the counts."""
-SATURDAY: Final = 5
-"""``date.weekday()`` of Saturday; Sunday follows."""
 
 
 def hours_chart(
@@ -209,102 +195,6 @@ def quarters_since(
         for quarter, count in quarters.items()
         if quarter.astimezone(zone).date() >= first
     }
-
-
-def days_chart(visits: Iterable[Visit], today: date, zone: tzinfo, days: int) -> str:
-    """Return the visits of each of the last ``days`` days, today the last, by outcome.
-
-    The weekends are shaded; under the bars, the day of the month once a week.
-    """
-    by_day: Counter[tuple[date, str]] = Counter()
-    for visit in visits:
-        by_day[visit.rang_at.astimezone(zone).date(), COLORS[visit.outcome]] += 1
-    return _bars(by_day, LAYERS, today, days)
-
-
-def motion_days_chart(
-    quarters: Mapping[datetime, int], today: date, zone: tzinfo, days: int
-) -> str:
-    """Return the detections of motion of each of the last ``days`` days, today last.
-
-    The weekends are shaded; under the bars, the day of the month once a week.
-    """
-    by_day: Counter[tuple[date, str]] = Counter()
-    for quarter, count in quarters.items():
-        by_day[quarter.astimezone(zone).date(), MOTION_COLOR] += count
-    return _bars(by_day, (MOTION_COLOR,), today, days)
-
-
-def _bars(
-    by_day: Counter[tuple[date, str]], layers: Sequence[str], today: date, length: int
-) -> str:
-    """Draw a bar for each of the last ``length`` days, stacked by layer.
-
-    ``by_day`` counts by day and layer (the colour it is drawn in); the days before
-    the chart are left out. A week names each of its days, longer charts one a week.
-    """
-    first = first_day(today, length)
-    days = [first + timedelta(days=offset) for offset in range(length)]
-    between = 1 if length <= DAYS_BETWEEN_LABELS else DAYS_BETWEEN_LABELS
-    busiest = max(sum(by_day[day, layer] for layer in layers) for day in days)
-    ticks = count_ticks(busiest)
-    top = ticks[-1]
-    plot_width = WIDTH - LEFT - RIGHT
-    plot_height = HEIGHT - TOP - BOTTOM
-    step = plot_width / length
-    bottom = TOP + plot_height
-
-    def y_of(count: float) -> float:
-        return bottom - plot_height * count / top
-
-    parts = [_open()]
-    for index, day in enumerate(days):
-        x = LEFT + index * step
-        if day.weekday() >= SATURDAY:
-            parts.append(
-                f'<rect class="weekend" x="{x:.1f}" y="{TOP}" '
-                f'width="{step:.1f}" height="{plot_height}"/>'
-            )
-    for tick in ticks:
-        y = y_of(tick)
-        parts.append(_line(LEFT, y, WIDTH - RIGHT, y))
-        parts.append(_text(LEFT - 6, y + FONT_SIZE / 3, str(tick), "end"))
-    for index, day in enumerate(days):
-        x = LEFT + (index + BAR_GAP / 2) * step
-        reached = 0
-        for layer in layers:
-            count = by_day[day, layer]
-            if not count:
-                continue
-            low, high = y_of(reached), y_of(reached + count)
-            reached += count
-            parts.append(
-                f'<rect x="{x:.1f}" y="{high:.1f}" width="{step * (1 - BAR_GAP):.1f}" '
-                f'height="{low - high:.1f}" fill="{layer}"/>'
-            )
-        if (length - 1 - index) % between == 0:
-            parts.append(
-                _text(x + step * (1 - BAR_GAP) / 2, HEIGHT - 8, str(day.day), "middle")
-            )
-    parts.append("</svg>")
-    return "".join(parts)
-
-
-def count_ticks(busiest: int) -> list[int]:
-    """Return the counts the axis marks: 0 to at least the busiest, in round steps."""
-    step = 1
-    while math.ceil(busiest / step) > COUNT_TICKS:
-        step = _next_step(step)
-    top = max(math.ceil(busiest / step), 1) * step
-    return list(range(0, top + 1, step))
-
-
-def _next_step(step: int) -> int:
-    """Return the round step after a step: 1, 2, 5, 10, 20, 50, ..."""
-    magnitude = 1
-    while magnitude * 10 <= step:
-        magnitude *= 10
-    return next(lead * magnitude for lead in (2, 5, 10) if lead * magnitude > step)
 
 
 def _shares(totals: Counter[Outcome], names: Mapping[Outcome, str]) -> Sequence[str]:
@@ -420,12 +310,6 @@ def _slice(hour: int, inner: float, outer: float, color: str) -> str:
         f'<path d="M{x1:.1f},{y1:.1f}A{outer:.1f},{outer:.1f} 0 0 1 {x2:.1f},{y2:.1f}'
         f"L{x3:.1f},{y3:.1f}A{inner:.1f},{inner:.1f} 0 0 0 {x4:.1f},{y4:.1f}Z"
         f'" fill="{color}"/>'
-    )
-
-
-def _line(x1: float, y1: float, x2: float, y2: float) -> str:
-    return (
-        f'<line class="grid" x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}"/>'
     )
 
 

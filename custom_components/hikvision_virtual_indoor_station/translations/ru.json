@@ -193,14 +193,8 @@
             "visits_by_hour": {
                 "name": "Посещения по часам"
             },
-            "visits_by_day": {
-                "name": "Посещения по дням"
-            },
             "motion_by_hour": {
                 "name": "Движение по часам"
-            },
-            "motion_by_day": {
-                "name": "Движение по дням"
             },
             "screen_picture": {
                 "name": "Показываемое изображение"
@@ -424,8 +418,17 @@
             "visits": {
                 "name": "Посещения"
             },
+            "answered_visits": {
+                "name": "Принятые посещения"
+            },
+            "voicemail_visits": {
+                "name": "Посещения с сообщением"
+            },
             "missed_visits": {
                 "name": "Пропущенные посещения"
+            },
+            "rejected_visits": {
+                "name": "Отклонённые посещения"
             },
             "visits_this_hour": {
                 "name": "Посещения за этот час"

@@ -67,7 +67,7 @@ Assistant、你的仪表盘和手机都会响铃：你可以接听、通话、�
   以及码流发送完整画面的频率，均在它报告的范围之内。
 - **查看门前的移动**：一个移动传感器，由门口机在移动发生时即时推送；
   它的移动侦测也可以在 Home Assistant 中开关和调校；移动出现的次数会被统计，
-  并像来访一样按小时和按天绘制成图表。
+  并像来访一样按小时绘制成图表、按天绘制成统计图。
 - **管理它的触摸屏**（DS-KD-TDM 模块）：亮度、主题、主页和按键音；
   无人使用时显示的图片（从文件添加、选择当前显示的图片并在 Home Assistant
   中查看）；以及图片上方的文字。
@@ -85,8 +85,9 @@ Assistant、你的仪表盘和手机都会响铃：你可以接听、通话、�
 - **显示它主页上的内容**：它已存储和最多能存储多少人员、卡片、指纹和门禁记录，
   它的有线网络和 Hik-Connect，与它关联的设备；以及它的型号、序列号和固件，
   均以实体形式呈现。
-- **查看访客何时来访**：每次来访都会被统计（已接听、已留言、未接、已拒接），
-  两张图表分别显示门铃响起的时段和每天的来访，范围为过去 4 周（选项中可选 1 周到 1 个季度）。
+- **查看访客何时来访**：每次来访都会被统计（已接听、已留言、未接、已拒接）；
+  24 小时钟面图显示门铃响起的时段，范围为过去 4 周（选项中可选 1 周到 1 个季度），
+  Home Assistant 的统计图则显示每天的来访，按结束方式堆叠。
 
 ## 使用场景
 
@@ -165,7 +166,7 @@ Assistant、你的仪表盘和手机都会响铃：你可以接听、通话、�
 | --- | --- |
 | 通话声音 | 通话期间由什么读取门口的声音：Python 标准库（默认）或 aiortc |
 | 通话视频 | 当卡片在接听时请求通话视频（`video: sip`）时，由什么接收门口的视频：PyAV（默认）或 aiortc |
-| 时间范围 | 访客和移动图表覆盖的天数，今天在最后：1 周、2 周、1 个月（4 周，默认）、2 个月或 1 个季度（12 周） |
+| 时间范围 | 访客和移动图表覆盖的天数（它们的钟面图，以及仪表盘中的每天），今天在最后：1 周、2 周、1 个月（4 周，默认）、2 个月或 1 个季度（12 周） |
 | 移动时段 | 移动图表把一天分成的每个时段的长度，从午夜起算：4、6（默认）、8 或 12 小时 |
 | 卡片 | 门口机所有卡片的默认值，立即生效：每张卡片在自身配置未设置的项上遵循它们 |
 
@@ -178,7 +179,7 @@ aiortc 不随 Home Assistant 安装：选择它就会安装它，方式与 Home 
 
 ### 实体分组
 
-**配置 → 实体** 选择门口机显示的实体分组：默认不显示任何分组（2026.12.8 之前配置的门口机保留全部分组）。
+**配置 → 实体** 选择门口机显示的实体分组：在选择之前，显示设备状态、系统、来访和移动历史，即仪表盘显示的内容（2026.12.8 之前配置的门口机保留全部分组）。
 每个分组对应门口机网页中的一个部分，或 Home Assistant 保存的一段历史。
 取消勾选一个分组会将其实体从 Home Assistant 中移除，再次勾选则会恢复；
 门口机会重新加载以应用更改，进行中的通话将结束。
@@ -196,8 +197,8 @@ aiortc 不随 Home Assistant 安装：选择它就会安装它，方式与 Home 
 | 移动侦测 | 移动侦测、移动侦测灵敏度 | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_detection.png" alt="移动侦测分组的实体" width="240"> |
 | 设备状态 | 人员、人员容量、卡片、卡片容量、指纹、指纹容量、门禁记录、门禁记录容量、在线的关联门口机、离线的关联门口机、在线的关联室内机、离线的关联室内机、有线网络、Hik-Connect | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/status.png" alt="设备状态分组的实体" width="240"> |
 | 系统 | 型号、序列号、固件、时钟偏差、CPU 使用率、视频会话、输入 N、输出 N、事件连接、重启 | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/system.png" alt="系统分组的实体" width="240"> |
-| 来访 | 来访、未接来访、本小时来访、今日来访、按小时来访、按天来访 | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="来访分组的实体" width="240"> |
-| 移动历史 | 移动事件、本小时移动、今日移动、按小时移动、按天移动 | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_history.png" alt="移动历史分组的实体" width="240"> |
+| 来访 | 来访、已接听来访、留言来访、未接来访、已拒接来访、本小时来访、今日来访、按小时来访 | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="来访分组的实体" width="240"> |
+| 移动历史 | 移动事件、本小时移动、今日移动、按小时移动 | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_history.png" alt="移动历史分组的实体" width="240"> |
 
 从门口机到仪表盘和手机的分步说明：
 [教程](https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/docs/tutorial.md)（英文）。
@@ -207,11 +208,14 @@ aiortc 不随 Home Assistant 安装：选择它就会安装它，方式与 Home 
 本集成自带卡片和仪表盘：无需再安装其他东西。
 
 - **仪表盘**：**设置 → 仪表盘 → 添加仪表盘 → Hikvision Virtual Indoor
-  Station**。每台门口机有一个视图：它的卡片，旁边并排是它的移动和来访。
+  Station**。每台门口机有一个视图：它的卡片，旁边是门口机此刻看到的情况（本小时和今天的来访与移动）
+  以及它是否可达（VoIP、事件连接、有线网络、Hik-Connect）；然后是它的移动和来访，
+  宽屏上并排，手机上上下排列。
   蓝色的移动适用于会推送移动的门口机：它的摄像机何时看到移动、一天中每个时段的移动（默认每段 6 小时），
-  以及每天和每周的次数。来访：门铃何时响起（24 小时钟面图）和每天的来访（周末带阴影），
-  默认为过去 4 周，以及上一季度每周的来访。绿色为已接听，
-  琥珀色为未接，红色为已拒接，与卡片按键的颜色一致。
+  以及每天的次数。来访：门铃何时响起（24 小时钟面图），
+  以及每天的来访，按结束方式堆叠，两者都覆盖选项中的时间范围（默认 4 周）。绿色为已接听，蓝色为已留言，
+  琥珀色为未接，红色为已拒接，与卡片按键的颜色一致。每天的来访是 Home Assistant
+  的统计图，取自计数器的长期统计数据：从计数器开始的那天开始。
 - **卡片**：在任意仪表盘的卡片选择器中选择 **Hikvision Virtual Indoor
   Station**，带可视化编辑器。它的布局如同室内机的屏幕：
   - 门口的摄像机画面：门铃响起时、通话期间或你监视时为实时画面，其他时候为抓图；
@@ -227,8 +231,8 @@ aiortc 不随 Home Assistant 安装：选择它就会安装它，方式与 Home 
     且浏览器允许时）。
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/visits.png" alt="一台门口机的来访：门铃何时响起、每天的来访和每周的来访" width="360">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/motion.png" alt="一台门口机的移动：何时看到移动、每天的移动及其随时间变化的总数" width="360">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/visits.png" alt="一台门口机的来访：门铃何时响起，以及按结束方式划分的每天来访" width="360">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/motion.png" alt="一台门口机的移动：何时看到移动，以及每天的移动" width="360">
 </p>
 
 <p align="center">
@@ -452,7 +456,7 @@ services:
 │   写入一个 VMD "active" 帧)                                   │  │
 │   └ EventMonitor ─► 移动 (on；帧停止后 off)                   │  │
 │                       └ MotionLog：每 15 分钟统计每次 "on"    │  │
-│                         ─► 移动事件 / 按小时 / 按天           │  │
+│                         ─► 移动事件 / 按小时                  │  │
 │                                                               │  │
 │ 轮询 (ISAPI GET)：                                            │  │
 │   HealthCoordinator    1 min  输出、CPU、会话 ◄───────────────┼──┤
@@ -644,12 +648,12 @@ DS-KD8003 系列较旧的固件只支持 Hikvision 自有的呼叫方式（P2P�
 | 输出（诊断） | 可更改的输出控制什么：`electric_lock`、`doorbell`、`disabled` |
 | 输入（诊断） | 可更改的输入接的是什么：`door_contact`、`exit_button`、`disabled` |
 | CPU 使用率、视频会话（诊断） | 门口机的负载：它的 CPU，以及有多少客户端在拉取它的视频流。CPU 使用率默认禁用：每次读取 CPU（启用时每分钟一次）都会在门口机的门禁记录中写入一条记录，而门禁记录只保留最新的记录，真正的记录会因此丢失 |
-| 来访、未接来访（传感器） | 来了多少次访客，以及其中有多少次未接：计数器，其统计数据给出每天、每周或每月的来访 |
+| 来访、已接听来访、留言来访、未接来访、已拒接来访（传感器） | 来了多少次访客，以及其中各有多少次以哪种方式结束（已接听、已留言、未接、已拒接）：计数器，其统计数据给出每天、每周或每月的来访；四种方式相加即为全部来访 |
 | 本小时来访、今日来访（传感器） | 自本小时、本日开始以来响铃的来访次数（按 Home Assistant 的时区）；来访在通话结束后计入其响铃的那个小时 |
-| 按小时来访、按天来访（图像） | 图表：门铃何时响起（24 小时），以及每天的来访，两者均为选项中的时间范围（默认过去 4 周）；绿色为已接听，琥珀色为未接，红色为已拒接 |
+| 按小时来访（图像） | 图表：门铃何时响起（24 小时），范围为选项中的时间范围（默认过去 4 周）；绿色为已接听，蓝色为已留言，琥珀色为未接，红色为已拒接 |
 | 移动事件（传感器） | 摄像机看到移动开始的次数：计数器，其统计数据给出每天、每周或每月的移动；仅当门口机推送移动时提供 |
 | 本小时移动、今日移动（传感器） | 自本小时、本日开始以来摄像机看到移动开始的次数（按 Home Assistant 的时区）；仅当门口机推送移动时提供 |
-| 按小时移动、按天移动（图像） | 图表：摄像机何时看到移动（24 小时，并标出一天中每个时段的移动），以及每天的次数，两者均为选项中的时间范围（默认过去 4 周）；仅当门口机推送移动时提供 |
+| 按小时移动（图像） | 图表：摄像机何时看到移动（24 小时，并标出一天中每个时段的移动），范围为选项中的时间范围（默认过去 4 周）；仅当门口机推送移动时提供 |
 | 接听、挂断、拒接（按钮） | 作用于当前通话 |
 | 重启（按钮，配置，默认禁用） | 重启门口机：它会有一两分钟无法访问，进行中的通话会结束。名称由 Home Assistant 以其语言给出 |
 | 麦克风音量、扬声器音量、通话音量（配置） | 门口机的音量 |

@@ -9,6 +9,7 @@ import {
   dashboardSuggestion,
   findStations,
   generateDashboard,
+  historyDays,
   stationOf,
   textsIn,
   translated,
@@ -118,7 +119,7 @@ describe("viewPath", () => {
 });
 
 describe("generateDashboard", () => {
-  it("has a view for each door station: the card, its motion and its visits", () => {
+  it("has a view for each door station: the card, what it sees now, its motion and its visits", () => {
     const { views } = generateDashboard(homeAssistant(["front", "back"]));
     assert.deepEqual(
       views.map((view) => view.title),
@@ -128,39 +129,87 @@ describe("generateDashboard", () => {
       views.map((view) => view.path),
       ["back-gate", "front-door"],
     );
-    const [card, motion, visits] = views[1].sections;
+    const [card, glance, motion, visits] = views[1].sections;
     assert.deepEqual(card.cards, [{ type: `custom:${CARD}`, device_id: STATIONS.front.device }]);
+    assert.equal(glance.cards[0].type, "tile");
     assert.equal(motion.cards[0].heading, "Motion");
     assert.equal(visits.cards[0].heading, "Visits");
-    assert.equal(views[1].sections.length, 3);
+    assert.equal(views[1].sections.length, 4);
+    // Four columns on a wide screen: the card, what it sees now, the motion, the visits
+    assert.equal(views[1].max_columns, 4);
   });
 
-  it("shows the visits of a door station: its charts and the weeks of its counters", () => {
-    const { views } = generateDashboard(homeAssistant(["front", "back"]));
-    const visits = views[1].sections[2];
+  it("shows beside the card what the door station sees now, two a row", () => {
+    const { entities } = STATIONS.front;
+    const glance = generateDashboard(homeAssistant(["front", "back"])).views[1].sections[1];
     assert.deepEqual(
-      visits.cards.slice(1, 3).map((card) => [card.type, card.entity, card.show_name]),
+      glance.cards,
       [
-        ["picture-entity", STATIONS.front.entities.visits_by_hour, false],
-        ["picture-entity", STATIONS.front.entities.visits_by_day, false],
-      ],
+        // In pairs: the visits, the motion, its call and its events, its network
+        entities.visits_this_hour,
+        entities.visits_today,
+        entities.motion_this_hour,
+        entities.motion_today,
+        entities.sip_registered,
+        entities.event_connection,
+        entities.wired_network,
+        entities.hik_connect,
+      ].map((entity) => ({ type: "tile", entity, name: { type: "entity" } })),
     );
-    assert.deepEqual(visits.cards[3], {
-      type: "statistics-graph",
-      entities: [STATIONS.front.entities.visits, STATIONS.front.entities.missed_visits],
-      period: "week",
-      stat_types: ["change"],
-      chart_type: "bar",
-      days_to_show: 91,
-      grid_options: { columns: 12 },
-    });
-    // A door station whose visits and motion the frontend does not have yet: the card alone
-    assert.equal(views[0].sections.length, 1);
+    // A door station with none of it: no section beside the card
+    const bare = homeAssistant(["back"]);
+    delete bare.entities[STATIONS.back.entities.sip_registered];
+    assert.equal(generateDashboard(bare).views[0].sections.length, 1);
   });
 
-  it("shows the motion of a door station next to its card: its charts and the weeks of its counter", () => {
+  it("covers the days of each door station's options", () => {
+    const hass = homeAssistant(["front", "back"]);
+    const { views } = generateDashboard(hass, { [STATIONS.front.entry]: 84 });
+    const front = views[1].sections;
+    assert.equal(front[2].cards[2].days_to_show, 84);
+    assert.equal(front[3].cards[2].days_to_show, 84);
+  });
+
+  it("shows the visits of a door station: its clock and its days, stacked by outcome", () => {
     const { views } = generateDashboard(homeAssistant(["front", "back"]));
-    const motion = views[1].sections[1];
+    const { entities } = STATIONS.front;
+    const visits = views[1].sections[3];
+    assert.deepEqual(visits.cards.slice(1), [
+      {
+        type: "picture-entity",
+        entity: entities.visits_by_hour,
+        show_name: false,
+        show_state: false,
+        grid_options: { columns: 12 },
+      },
+      {
+        type: "statistics-graph",
+        // From the bottom of a bar as from the centre of the clock, in its colours; the
+        // legend names each without the door station's name, the section's heading
+        entities: [
+          { entity: entities.answered_visits, color: "#43a047", name: { type: "entity" } },
+          { entity: entities.voicemail_visits, color: "#039be5", name: { type: "entity" } },
+          { entity: entities.missed_visits, color: "#ffa600", name: { type: "entity" } },
+          { entity: entities.rejected_visits, color: "#db4437", name: { type: "entity" } },
+        ],
+        period: "day",
+        stat_types: ["change"],
+        chart_type: "bar-stack",
+        days_to_show: 28,
+        grid_options: { columns: 12 },
+      },
+    ]);
+    // A door station whose visits and motion the frontend does not have yet: the card,
+    // and its registration beside it
+    assert.deepEqual(
+      views[0].sections.map((section) => section.cards[0].type),
+      [`custom:${CARD}`, "tile"],
+    );
+  });
+
+  it("shows the motion of a door station next to its card: its clock and its days", () => {
+    const { views } = generateDashboard(homeAssistant(["front", "back"]));
+    const motion = views[1].sections[2];
     assert.deepEqual(motion.cards, [
       { type: "heading", heading: "Motion" },
       {
@@ -171,36 +220,43 @@ describe("generateDashboard", () => {
         grid_options: { columns: 12 },
       },
       {
-        type: "picture-entity",
-        entity: STATIONS.front.entities.motion_by_day,
-        show_name: false,
-        show_state: false,
-        grid_options: { columns: 12 },
-      },
-      {
         type: "statistics-graph",
-        entities: [STATIONS.front.entities.motion_events],
-        period: "week",
+        entities: [
+          {
+            entity: STATIONS.front.entities.motion_events,
+            color: "#03a9f4",
+            name: { type: "entity" },
+          },
+        ],
+        period: "day",
         stat_types: ["change"],
-        chart_type: "bar",
-        days_to_show: 91,
+        chart_type: "bar-stack",
+        days_to_show: 28,
         grid_options: { columns: 12 },
       },
     ]);
     // In the language of the user
     const italian = generateDashboard({ ...homeAssistant(["front"]), language: "it" });
-    assert.equal(italian.views[0].sections[1].cards[0].heading, "Movimento");
+    assert.equal(italian.views[0].sections[2].cards[0].heading, "Movimento");
   });
 
-  it("shows the charts alone when the counters are not there", () => {
+  it("stacks the counters there are, and shows the clock alone without any", () => {
     const hass = homeAssistant(["front"]);
-    for (const key of ["visits", "missed_visits"]) {
+    delete hass.entities[STATIONS.front.entities.voicemail_visits];
+    const stacked = generateDashboard(hass).views[0].sections[3].cards[2];
+    assert.deepEqual(
+      stacked.entities.map((/** @type {{ entity: string }} */ item) => item.entity),
+      ["answered_visits", "missed_visits", "rejected_visits"].map(
+        (key) => STATIONS.front.entities[key],
+      ),
+    );
+    for (const key of ["answered_visits", "missed_visits", "rejected_visits"]) {
       delete hass.entities[STATIONS.front.entities[key]];
     }
-    const visits = generateDashboard(hass).views[0].sections[2];
+    const visits = generateDashboard(hass).views[0].sections[3];
     assert.deepEqual(
       visits.cards.map((card) => card.type),
-      ["heading", "picture-entity", "picture-entity"],
+      ["heading", "picture-entity"],
     );
   });
 
@@ -211,14 +267,44 @@ describe("generateDashboard", () => {
 
   it("leaves the touch screen out of the view", () => {
     const { views } = generateDashboard(withScreen(homeAssistant(["front", "back"])));
-    assert.deepEqual(
-      views[1].sections.map((section) => section.cards[0].type),
-      [`custom:${CARD}`, "heading", "heading"],
+    assert.equal(views.length, 2);
+    assert.ok(
+      views[1].sections.every((section) =>
+        section.cards.every(
+          (/** @type {{ entity?: string }} */ card) =>
+            card.entity !== SCREEN.picture && card.entity !== SCREEN.image,
+        ),
+      ),
     );
   });
 
   it("says how to add a door station when there is none", () => {
     const { views } = generateDashboard({ ...homeAssistant([]), language: "pt-BR" });
     assert.match(views[0].cards[0].content, /Nenhum porteiro/);
+  });
+});
+
+describe("historyDays", () => {
+  it("reads the days of each door station from its options, the default without them", async () => {
+    const stations = findStations(homeAssistant(["front", "back"]));
+    /** @type {Record<string, any>[]} */
+    const asked = [];
+    const hass = {
+      ...homeAssistant(["front", "back"]),
+      callWS: async (/** @type {Record<string, any>} */ message) => {
+        asked.push(message);
+        if (message.entry_id === STATIONS.back.entry) throw new Error("not_found");
+        return { chart_days: 56 };
+      },
+    };
+    assert.deepEqual(await historyDays(hass, stations), { [STATIONS.front.entry]: 56 });
+    assert.deepEqual(asked[0], {
+      type: "hikvision_virtual_indoor_station/dashboard_options",
+      entry_id: STATIONS.back.entry,
+    });
+    // A frontend without a connection yet, or a door station without its entry
+    assert.deepEqual(await historyDays(homeAssistant(["front"]), stations), {});
+    const orphan = [{ ...stations[0], entry_id: null }];
+    assert.deepEqual(await historyDays(hass, orphan), {});
   });
 });

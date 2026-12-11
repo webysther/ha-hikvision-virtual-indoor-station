@@ -1,5 +1,8 @@
 """The commands of the cards: the state of the door, the call, the doors, and talking.
 
+The dashboard reads what it takes from a door station's options too (the days of its
+history).
+
 Talking goes where the door station plays it: during an answered call, with the call
 (SIP, in 40 ms packets; in a call voicemail answered, it takes the call over); otherwise
 through its speaker (ISAPI two-way audio). The
@@ -33,7 +36,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 import probatio
 
-from .const import CONF_CARD, DOMAIN
+from .const import CONF_CARD, DOMAIN, chart_days
 from .station import IndoorStation
 
 ACTIONS = ("answer", "hangup", "reject")
@@ -53,6 +56,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
     """Register the commands."""
     websocket_api.async_register_command(hass, ws_subscribe)
     websocket_api.async_register_command(hass, ws_card_options)
+    websocket_api.async_register_command(hass, ws_dashboard_options)
     websocket_api.async_register_command(hass, ws_call)
     websocket_api.async_register_command(hass, ws_open_door)
     websocket_api.async_register_command(hass, ws_talk)
@@ -125,6 +129,30 @@ def ws_card_options(
         )
         return
     connection.send_result(msg["id"], dict(entry.options.get(CONF_CARD, {})))
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): f"{DOMAIN}/dashboard_options",
+        probatio.Required("entry_id"): str,
+    }
+)
+@callback
+def ws_dashboard_options(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Send what the dashboard takes from a door station's options, loaded or not.
+
+    The days of its history (``chart_days``): its statistics graphs cover the days its
+    clocks do.
+    """
+    entry = hass.config_entries.async_get_entry(msg["entry_id"])
+    if entry is None or entry.domain != DOMAIN:
+        connection.send_error(
+            msg["id"], websocket_api.ERR_NOT_FOUND, "No such door station"
+        )
+        return
+    connection.send_result(msg["id"], {"chart_days": chart_days(entry.options)})
 
 
 def _one_line(text: str) -> str:

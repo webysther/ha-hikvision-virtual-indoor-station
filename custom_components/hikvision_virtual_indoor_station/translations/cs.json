@@ -193,14 +193,8 @@
             "visits_by_hour": {
                 "name": "Návštěvy podle hodin"
             },
-            "visits_by_day": {
-                "name": "Návštěvy podle dnů"
-            },
             "motion_by_hour": {
                 "name": "Pohyb podle hodin"
-            },
-            "motion_by_day": {
-                "name": "Pohyb podle dnů"
             },
             "screen_picture": {
                 "name": "Zobrazený obrázek"
@@ -424,8 +418,17 @@
             "visits": {
                 "name": "Návštěvy"
             },
+            "answered_visits": {
+                "name": "Přijaté návštěvy"
+            },
+            "voicemail_visits": {
+                "name": "Návštěvy se vzkazem"
+            },
             "missed_visits": {
                 "name": "Zmeškané návštěvy"
+            },
+            "rejected_visits": {
+                "name": "Odmítnuté návštěvy"
             },
             "visits_this_hour": {
                 "name": "Návštěvy tuto hodinu"

@@ -193,14 +193,8 @@
             "visits_by_hour": {
                 "name": "按小时来访"
             },
-            "visits_by_day": {
-                "name": "按天来访"
-            },
             "motion_by_hour": {
                 "name": "按小时移动"
-            },
-            "motion_by_day": {
-                "name": "按天移动"
             },
             "screen_picture": {
                 "name": "当前图片"
@@ -424,8 +418,17 @@
             "visits": {
                 "name": "来访"
             },
+            "answered_visits": {
+                "name": "已接听来访"
+            },
+            "voicemail_visits": {
+                "name": "留言来访"
+            },
             "missed_visits": {
                 "name": "未接来访"
+            },
+            "rejected_visits": {
+                "name": "已拒接来访"
             },
             "visits_this_hour": {
                 "name": "本小时来访"

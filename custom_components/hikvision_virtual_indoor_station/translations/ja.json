@@ -193,14 +193,8 @@
             "visits_by_hour": {
                 "name": "時間帯別の来訪"
             },
-            "visits_by_day": {
-                "name": "日別の来訪"
-            },
             "motion_by_hour": {
                 "name": "時間帯別の動き"
-            },
-            "motion_by_day": {
-                "name": "日別の動き"
             },
             "screen_picture": {
                 "name": "表示中の画像"
@@ -424,8 +418,17 @@
             "visits": {
                 "name": "来訪"
             },
+            "answered_visits": {
+                "name": "応答した来訪"
+            },
+            "voicemail_visits": {
+                "name": "伝言ありの来訪"
+            },
             "missed_visits": {
                 "name": "不在時の来訪"
+            },
+            "rejected_visits": {
+                "name": "拒否した来訪"
             },
             "visits_this_hour": {
                 "name": "この1時間の来訪"

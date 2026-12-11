@@ -75,8 +75,8 @@ eventi, le impostazioni e la diagnostica del citofono.
   suoi flussi mandano un'immagine intera, entro gli intervalli che indica.
 - **Vedi il movimento** davanti alla porta: un sensore di movimento, che il
   citofono segnala all'istante, e il suo rilevamento del movimento acceso e
-  regolato da Home Assistant; ogni movimento è contato e appare in grafici per
-  ora e per giorno, come le visite.
+  regolato da Home Assistant; ogni movimento è contato e appare in un grafico per
+  ora e, per giorno, in un grafico delle statistiche, come le visite.
 - **Gestisci il suo schermo touch** (un modulo DS-KD-TDM): luminosità, tema,
   pagina iniziale e suono dei tasti; le immagini che mostra quando nessuno lo usa
   (aggiungine una da un file, scegli quella mostrata e vedila in Home Assistant);
@@ -101,9 +101,10 @@ eventi, le impostazioni e la diagnostica del citofono.
   rete cablata e Hik-Connect, i dispositivi collegati; e il suo modello, numero di
   serie e firmware, come entità.
 - **Vedi quando arrivano le visite**: ogni visita è contata (risposta, un
-  messaggio lasciato, persa, rifiutata), e due grafici mostrano le ore in cui
-  suona la porta e le visite di ogni giorno, nelle ultime 4 settimane (le
-  opzioni scelgono da 1 settimana a 1 trimestre).
+  messaggio lasciato, persa, rifiutata); un orologio di 24 ore mostra le ore in
+  cui suona la porta, nelle ultime 4 settimane (le opzioni scelgono da 1
+  settimana a 1 trimestre), e le statistiche di Home Assistant mostrano in un
+  grafico le visite di ogni giorno, impilate secondo come sono finite.
 
 ## Casi d'uso
 
@@ -192,7 +193,7 @@ prossima chiamata, e una chiamata in corso continua.
 | --- | --- |
 | Audio della chiamata | Cosa legge l'audio della porta durante una chiamata: la libreria standard di Python (predefinita) o aiortc |
 | Video della chiamata | Cosa riceve il video della porta in una chiamata, quando una scheda lo chiede rispondendo (`video: sip`): PyAV (predefinito) o aiortc |
-| Periodo | I giorni che coprono i grafici delle visite e del movimento, oggi per ultimo: 1 settimana, 2 settimane, 1 mese (4 settimane, predefinito), 2 mesi o 1 trimestre (12 settimane) |
+| Periodo | I giorni che coprono i grafici delle visite e del movimento (i loro orologi, e i giorni della plancia), oggi per ultimo: 1 settimana, 2 settimane, 1 mese (4 settimane, predefinito), 2 mesi o 1 trimestre (12 settimane) |
 | Periodi di movimento | Quanto dura ciascun periodo della giornata del grafico del movimento, contato dalla mezzanotte: 4, 6 (predefinito), 8 o 12 ore |
 | Schede | I valori predefiniti delle schede del citofono, applicati subito: ogni scheda li segue per ciò che la sua configurazione tralascia |
 
@@ -209,8 +210,9 @@ predefinite.
 ### Gruppi di entità
 
 **Configura → Entità** sceglie i gruppi di entità che il citofono mostra:
-nessuno, in modo predefinito (un citofono configurato prima della 2026.12.8 li
-mantiene tutti). Ogni gruppo segue una sezione della pagina web del citofono, o
+finché non sono scelti, Stato del dispositivo, Sistema, Visite e Cronologia del
+movimento, ciò che mostra la plancia (un citofono configurato prima della
+2026.12.8 li mantiene tutti). Ogni gruppo segue una sezione della pagina web del citofono, o
 una cronologia che Home Assistant conserva. Togliere la spunta a un gruppo
 rimuove le sue entità da Home Assistant, e rimetterla le riporta; il citofono
 viene ricaricato per applicare la modifica, il che termina una chiamata in
@@ -230,8 +232,8 @@ pulsanti delle porte e della chiamata.
 | Rilevamento del movimento | Rilevamento del movimento, Sensibilità al movimento | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_detection.png" alt="Le entità del gruppo Rilevamento del movimento" width="240"> |
 | Stato del dispositivo | Persone, Capacità di persone, Tessere, Capacità di tessere, Impronte digitali, Capacità di impronte digitali, Voci del registro accessi, Capacità del registro accessi, Citofoni collegati online, Citofoni collegati offline, Posti interni collegati online, Posti interni collegati offline, Rete cablata, Hik-Connect | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/status.png" alt="Le entità del gruppo Stato del dispositivo" width="240"> |
 | Sistema | Modello, Numero di serie, Firmware, Scarto dell'orologio, Utilizzo della CPU, Sessioni video, Ingresso N, Uscita N, Connessione eventi, Riavvia | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/system.png" alt="Le entità del gruppo Sistema" width="240"> |
-| Visite | Visite, Visite perse, Visite in quest’ora, Visite oggi, Visite per ora, Visite per giorno | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="Le entità del gruppo Visite" width="240"> |
-| Cronologia del movimento | Eventi di movimento, Movimento in quest’ora, Movimento oggi, Movimento per ora, Movimento per giorno | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_history.png" alt="Le entità del gruppo Cronologia del movimento" width="240"> |
+| Visite | Visite, Visite con risposta, Visite con messaggio, Visite perse, Visite rifiutate, Visite in quest’ora, Visite oggi, Visite per ora | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="Le entità del gruppo Visite" width="240"> |
+| Cronologia del movimento | Eventi di movimento, Movimento in quest’ora, Movimento oggi, Movimento per ora | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_history.png" alt="Le entità del gruppo Cronologia del movimento" width="240"> |
 
 Passo dopo passo, dal citofono alla plancia e ai telefoni:
 [il tutorial](https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/docs/tutorial.md) (in inglese).
@@ -242,14 +244,18 @@ L'integrazione porta la sua scheda e la sua plancia: non c'è nient'altro da
 installare.
 
 - **La plancia**: **Impostazioni → Plance → Aggiungi plancia → Hikvision Virtual
-  Indoor Station**. Ha una vista per ogni citofono: la sua scheda e, accanto, il
-  suo movimento e le sue visite. Il movimento, in blu, c'è per un citofono che lo
+  Indoor Station**. Ha una vista per ogni citofono: la sua scheda e, accanto, ciò
+  che il citofono vede ora (le visite e il movimento di quest'ora e di oggi) e se
+  è raggiungibile (VoIP, la connessione eventi, la rete cablata, Hik-Connect);
+  poi il suo movimento e le sue visite, affiancati su uno schermo largo, uno
+  sotto l'altro su un telefono. Il movimento, in blu, c'è per un citofono che lo
   segnala: quando la sua telecamera lo vede, il movimento di ciascun periodo della giornata (di 6 ore, per impostazione predefinita), e
-  quanti in ogni giorno e settimana. Le visite: quando suona la porta (un orologio
-  di 24 ore) e le visite di ogni giorno (con i fine settimana in ombra), nelle
-  ultime 4 settimane per impostazione predefinita, e quelle di ogni settimana
-  dell'ultimo trimestre. Verde è risposta, ambra persa e rosso rifiutata, come i tasti della
-  scheda.
+  quanti in ogni giorno. Le visite: quando suona la porta (un orologio di 24 ore), e
+  le visite di ogni giorno, impilate secondo come sono finite, entrambi nel
+  periodo delle opzioni (4 settimane per impostazione predefinita). Verde è risposta, blu un messaggio
+  lasciato, ambra persa e rosso rifiutata, come i tasti della scheda. I giorni
+  sono un grafico delle statistiche di Home Assistant, dalle statistiche a lungo
+  termine dei contatori: iniziano il giorno in cui iniziano i contatori.
 - **La scheda**: **Hikvision Virtual Indoor Station** nella scelta delle schede
   di qualsiasi plancia, con un editor visuale. È disegnata come lo schermo di un
   posto interno:
@@ -269,8 +275,8 @@ installare.
     monitori (in HTTPS, dove il browser lo permette).
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/visits.png" alt="Le visite di un citofono: quando suona la porta, le visite di ogni giorno e quelle di ogni settimana" width="360">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/motion.png" alt="Il movimento di un citofono: quando viene visto, il movimento di ogni giorno e il suo totale nel tempo" width="360">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/visits.png" alt="Le visite di un citofono: quando suona la porta, e le visite di ogni giorno secondo come sono finite" width="360">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/motion.png" alt="Il movimento di un citofono: quando viene visto, e il movimento di ogni giorno" width="360">
 </p>
 
 <p align="center">
@@ -529,7 +535,7 @@ Come ogni parte del citofono arriva a Home Assistant:
 │   VMD "active" ogni pochi secondi mentre vede movimento)      │  │
 │   └ EventMonitor ─► Motion (on; off quando i frame smettono)  │  │
 │                       └ MotionLog: conta ogni "on" per 15 min │  │
-│                         ─► Motion events / ora / giorno       │  │
+│                         ─► Motion events / ora                │  │
 │                                                               │  │
 │ Letture (ISAPI GET):                                          │  │
 │   HealthCoordinator    1 min  uscite, CPU, sessioni ◄─────────┼──┤
@@ -768,12 +774,12 @@ con il modello e il firmware, che abbia funzionato o no, ed entra nella tabella.
 | Output (diagnostica) | Cosa comanda un'uscita configurabile: `electric_lock`, `doorbell`, `disabled` |
 | Input (diagnostica) | A cosa è collegato un ingresso configurabile: `door_contact`, `exit_button`, `disabled` |
 | CPU usage, Video sessions (diagnostica) | Quanto è carico il citofono: la sua CPU, e quanti client trasmettono il suo video. CPU usage è disattivato di default: ogni lettura della CPU (ogni minuto finché è attivo) scrive una voce nel registro degli accessi del citofono, che tiene solo le ultime e perderebbe quelle vere |
-| Visits, Missed visits (sensori) | Quante visite sono arrivate, e quante perse: contatori le cui statistiche danno le visite di ogni giorno, settimana o mese |
+| Visits, Answered visits, Visits with a message, Missed visits, Rejected visits (sensori) | Quante visite sono arrivate, e quante sono finite in ciascun modo (risposta, un messaggio lasciato, persa, rifiutata): contatori le cui statistiche danno le visite di ogni giorno, settimana o mese; i quattro modi sommati danno tutte le visite |
 | Visits this hour, Visits today (sensori) | Quante visite hanno suonato dall'inizio dell'ora, e del giorno (nel fuso orario di Home Assistant); una visita conta quando la sua chiamata finisce, all'ora in cui ha suonato |
-| Visits by hour, Visits by day (immagini) | Grafici: quando suona la porta (24 ore), e le visite di ogni giorno, entrambi nel periodo delle opzioni (le ultime 4 settimane per impostazione predefinita); verde risposta, ambra persa, rosso rifiutata |
+| Visits by hour (immagine) | Un grafico: quando suona la porta (24 ore), nel periodo delle opzioni (le ultime 4 settimane per impostazione predefinita); verde risposta, blu un messaggio lasciato, ambra persa, rosso rifiutata |
 | Motion events (sensore) | Quante volte la telecamera ha visto iniziare un movimento: un contatore le cui statistiche danno il movimento di ogni giorno, settimana o mese; solo quando il citofono segnala il movimento |
 | Motion this hour, Motion today (sensori) | Quante volte la telecamera ha visto iniziare un movimento dall'inizio dell'ora, e del giorno (nel fuso orario di Home Assistant); solo quando il citofono segnala il movimento |
-| Motion by hour, Motion by day (immagini) | Grafici: quando la telecamera vede movimento (24 ore, con il movimento di ciascun periodo della giornata), e quanti in ogni giorno, entrambi nel periodo delle opzioni (le ultime 4 settimane per impostazione predefinita); solo quando il citofono segnala il movimento |
+| Motion by hour (immagine) | Un grafico: quando la telecamera vede movimento (24 ore, con il movimento di ciascun periodo della giornata), nel periodo delle opzioni (le ultime 4 settimane per impostazione predefinita); solo quando il citofono segnala il movimento |
 | Answer, Hang up, Reject (pulsanti) | Agiscono sulla chiamata in corso |
 | Riavvia (pulsante, configurazione, disattivato di default) | Riavvia il citofono: resta irraggiungibile per un minuto o due, e una chiamata in corso termina. Lo nomina Home Assistant, nella sua lingua |
 | Microphone volume, Speaker volume, Call volume (configurazione) | I volumi del citofono |

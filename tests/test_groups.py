@@ -33,6 +33,9 @@ from .test_settings import SETTINGS, VALUES
 BRIGHTNESS = "number.door_station_brightness"
 TALK_TIME = "number.door_station_maximum_call_duration"
 CALL = "sensor.door_station_call"
+VISITS_TODAY = "sensor.door_station_visits_today"
+VISITS_THIS_HOUR = "sensor.door_station_visits_this_hour"
+MODEL = "sensor.door_station_model"
 
 
 @pytest.fixture
@@ -88,7 +91,8 @@ def test_a_key_is_in_one_group() -> None:
         ("call_button_number_1", "call_buttons"),
         ("input_2", "system"),
         ("output_1", "system"),
-        ("visits_by_day", "visits"),
+        ("answered_visits", "visits"),
+        ("visits_by_day", None),
         ("call", None),
         ("open_door_1", None),
         ("camera_102", None),
@@ -101,8 +105,9 @@ def test_the_group_of_a_key(key: str, group: str | None) -> None:
 
 
 def test_only_the_groups_that_exist_are_shown() -> None:
-    """None by default; a group the options name that no longer exists shows nothing."""
-    assert shown_groups({}) == frozenset()
+    """The default ones until chosen; a group that no longer exists shows nothing."""
+    assert shown_groups({}) == {"status", "system", "visits", "motion_history"}
+    assert shown_groups({"shown_groups": []}) == frozenset()
     assert shown_groups({"shown_groups": ["image", "gone"]}) == {"image"}
 
 
@@ -177,14 +182,14 @@ async def test_the_other_options_do_not_reload(
     assert settings.read_info.call_count == 1
 
 
-async def test_no_group_is_shown_by_default(
+async def test_the_default_groups_are_shown(
     hass: HomeAssistant,
     entity_registry: er.EntityRegistry,
     settings: MagicMock,
 ) -> None:
-    """A door station set up shows what it is for only: no group is created at all.
+    """A door station set up shows what it is for, its status and system, its history.
 
-    The options suggest none.
+    What the dashboard shows beside the card; no setting. The options suggest them.
     """
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -198,5 +203,9 @@ async def test_no_group_is_shown_by_default(
     assert entity_registry.async_get(BRIGHTNESS) is None
     assert entity_registry.async_get(TALK_TIME) is None
     assert hass.states.get(CALL) is not None
+    for shown in (VISITS_TODAY, VISITS_THIS_HOUR, MODEL):
+        assert hass.states.get(shown) is not None, shown
     result = await options_step(hass, entry, "entities")
-    assert schema_values(result["data_schema"].schema) == {"groups": []}
+    assert schema_values(result["data_schema"].schema) == {
+        "groups": ["status", "system", "visits", "motion_history"]
+    }

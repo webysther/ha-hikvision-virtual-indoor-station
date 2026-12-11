@@ -75,8 +75,8 @@ as configurações e o diagnóstico do porteiro.
   fluxos mandam uma imagem inteira, dentro das faixas que ele informa.
 - **Veja o movimento** na frente da porta: um sensor de movimento, que o porteiro
   avisa na hora, e a detecção de movimento dele ligada e ajustada pelo Home
-  Assistant; cada movimento é contado e aparece em gráficos por hora e por dia,
-  como as visitas.
+  Assistant; cada movimento é contado, aparece num gráfico por hora e, por dia,
+  num gráfico de estatísticas, como as visitas.
 - **Gerencie a tela touch dele** (um módulo DS-KD-TDM): brilho, tema, página
   inicial e som das teclas; as fotos que ela mostra quando ninguém a usa
   (adicione uma a partir de um arquivo, escolha a exibida e veja-a no Home
@@ -99,8 +99,10 @@ as configurações e o diagnóstico do porteiro.
   o Hik-Connect, os dispositivos vinculados; e o modelo, o número de série e o
   firmware, como entidades.
 - **Veja quando as visitas chegam**: cada visita é contada (atendida, um
-  recado deixado, perdida, recusada), e dois gráficos mostram as horas em que a
-  porta toca e as visitas de cada dia, nas últimas 4 semanas (as opções escolhem de 1 semana a 1 trimestre).
+  recado deixado, perdida, recusada); um relógio de 24 horas mostra as horas em
+  que a porta toca, nas últimas 4 semanas (as opções escolhem de 1 semana a 1
+  trimestre), e as estatísticas do Home Assistant mostram num gráfico as visitas
+  de cada dia, empilhadas pelo jeito como terminaram.
 
 ## Casos de uso
 
@@ -185,7 +187,7 @@ vale a partir da próxima chamada, e uma chamada em andamento continua.
 | --- | --- |
 | Som da chamada | O que lê o som da porta durante uma chamada: a biblioteca padrão do Python (padrão) ou o aiortc |
 | Vídeo da chamada | O que recebe o vídeo da porta numa chamada, quando um card o pede ao atender (`video: sip`): PyAV (padrão) ou aiortc |
-| Período | Os dias que os gráficos das visitas e do movimento cobrem, o de hoje por último: 1 semana, 2 semanas, 1 mês (4 semanas, o padrão), 2 meses ou 1 trimestre (12 semanas) |
+| Período | Os dias que os gráficos das visitas e do movimento cobrem (os relógios deles e os dias do dashboard), o de hoje por último: 1 semana, 2 semanas, 1 mês (4 semanas, o padrão), 2 meses ou 1 trimestre (12 semanas) |
 | Períodos de movimento | Quanto dura cada período do dia do gráfico do movimento, contado a partir da meia-noite: 4, 6 (padrão), 8 ou 12 horas |
 | Cards | Os padrões dos cards do porteiro, aplicados na hora: cada card os segue no que a sua própria configuração deixa de fora |
 
@@ -201,7 +203,9 @@ lidas com o padrão enquanto isso.
 ### Grupos de entidades
 
 **Configurar → Entidades** escolhe os grupos de entidades que o porteiro mostra:
-nenhum, por padrão (um porteiro configurado antes da 2026.12.8 mantém todos).
+enquanto não são escolhidos, Status do dispositivo, Sistema, Visitas e Histórico
+de movimento, o que o dashboard mostra (um porteiro configurado antes da
+2026.12.8 mantém todos).
 Cada grupo segue uma seção da página web do porteiro, ou um histórico que o Home
 Assistant guarda. Desmarcar um grupo remove as entidades dele do Home Assistant,
 e marcar de novo as traz de volta; o porteiro é recarregado para aplicar a
@@ -221,8 +225,8 @@ acesso, o movimento, as câmeras, o VoIP e os botões das portas e da chamada.
 | Detecção de movimento | Detecção de movimento, Sensibilidade ao movimento | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_detection.png" alt="As entidades do grupo Detecção de movimento" width="240"> |
 | Status do dispositivo | Pessoas, Capacidade de pessoas, Cartões, Capacidade de cartões, Digitais, Capacidade de digitais, Registros de acesso, Capacidade do registro de acesso, Porteiros vinculados online, Porteiros vinculados offline, Monitores internos vinculados online, Monitores internos vinculados offline, Rede cabeada, Hik-Connect | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/status.png" alt="As entidades do grupo Status do dispositivo" width="240"> |
 | Sistema | Modelo, Número de série, Firmware, Diferença do relógio, Uso da CPU, Sessões de vídeo, Entrada N, Saída N, Conexão de eventos, Reiniciar | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/system.png" alt="As entidades do grupo Sistema" width="240"> |
-| Visitas | Visitas, Visitas perdidas, Visitas nesta hora, Visitas hoje, Visitas por hora, Visitas por dia | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="As entidades do grupo Visitas" width="240"> |
-| Histórico de movimento | Eventos de movimento, Movimento nesta hora, Movimento hoje, Movimento por hora, Movimento por dia | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_history.png" alt="As entidades do grupo Histórico de movimento" width="240"> |
+| Visitas | Visitas, Visitas atendidas, Visitas com recado, Visitas perdidas, Visitas recusadas, Visitas nesta hora, Visitas hoje, Visitas por hora | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="As entidades do grupo Visitas" width="240"> |
+| Histórico de movimento | Eventos de movimento, Movimento nesta hora, Movimento hoje, Movimento por hora | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_history.png" alt="As entidades do grupo Histórico de movimento" width="240"> |
 
 Passo a passo, do porteiro ao dashboard e aos celulares:
 [o tutorial](https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/docs/tutorial.md) (em inglês).
@@ -234,12 +238,17 @@ instalar.
 
 - **O dashboard**: **Configurações → Painéis → Adicionar painel → Hikvision
   Virtual Indoor Station**. Ele tem uma aba para cada porteiro: o card e, ao
-  lado, o movimento e as visitas. O movimento, em azul, aparece num porteiro que
+  lado, o que o porteiro vê agora (as visitas e o movimento desta hora e de hoje)
+  e se ele está acessível (VoIP, a conexão de eventos, a rede cabeada, o
+  Hik-Connect); depois o movimento e as visitas, lado a lado numa tela larga, um
+  embaixo do outro no celular. O movimento, em azul, aparece num porteiro que
   o avisa: quando a câmera o vê, o movimento de cada período do dia (de 6 horas, por padrão), e quantos em
-  cada dia e semana. As visitas: quando a porta toca (um relógio de 24 horas)
-  e as visitas de cada dia (com os fins de semana sombreados), nas últimas 4
-  semanas por padrão, e as de cada semana do último trimestre. Verde é atendida,
-  âmbar perdida e vermelho recusada, como as teclas do card.
+  cada dia. As visitas: quando a porta toca (um relógio de 24 horas) e as
+  visitas de cada dia, empilhadas pelo jeito como terminaram, os dois no período
+  das opções (4 semanas, por padrão). Verde é atendida, azul um recado deixado, âmbar perdida e vermelho
+  recusada, como as teclas do card. Os dias são um gráfico de estatísticas do
+  Home Assistant, feito com as estatísticas de longo prazo dos contadores:
+  começam no dia em que os contadores começam.
 - **O card**: **Hikvision Virtual Indoor Station** no seletor de cards de
   qualquer dashboard, com editor visual. Ele tem a cara da tela de um monitor
   interno:
@@ -260,8 +269,8 @@ instalar.
     você monitora (em HTTPS, onde o navegador permite).
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/visits.png" alt="As visitas de um porteiro: quando a porta toca, as visitas de cada dia e as de cada semana" width="360">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/motion.png" alt="O movimento de um porteiro: quando é visto, o movimento de cada dia e o seu total ao longo do tempo" width="360">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/visits.png" alt="As visitas de um porteiro: quando a porta toca, e as visitas de cada dia pelo jeito como terminaram" width="360">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/motion.png" alt="O movimento de um porteiro: quando é visto, e o movimento de cada dia" width="360">
 </p>
 
 <p align="center">
@@ -512,7 +521,7 @@ Como cada parte do porteiro chega ao Home Assistant:
 │   VMD "active" a cada poucos segundos enquanto vê movimento)  │  │
 │   └ EventMonitor ─► Motion (on; off quando os frames param)   │  │
 │                       └ MotionLog: conta cada "on" por 15 min │  │
-│                         ─► Motion events / por hora / por dia │  │
+│                         ─► Motion events / por hora           │  │
 │                                                               │  │
 │ Leituras (ISAPI GET):                                         │  │
 │   HealthCoordinator    1 min  saídas, CPU, sessões ◄──────────┼──┤
@@ -741,12 +750,12 @@ com o modelo e o firmware, tendo funcionado ou não, e ele entra na tabela.
 | Output (diagnóstico) | O que uma saída configurável aciona: `electric_lock`, `doorbell`, `disabled` |
 | Input (diagnóstico) | Para que serve uma entrada configurável: `door_contact`, `exit_button`, `disabled` |
 | CPU usage, Video sessions (diagnóstico) | O quanto o porteiro está carregado: a CPU, e quantos clientes transmitem o vídeo dele. O CPU usage vem desativado: cada leitura da CPU (a cada minuto enquanto ele estiver ativo) grava uma entrada no registro de acessos do porteiro, que guarda só as últimas e perderia as de verdade |
-| Visits, Missed visits (sensores) | Quantas visitas chegaram, e quantas foram perdidas: contadores cujas estatísticas dão as visitas de cada dia, semana ou mês |
+| Visits, Answered visits, Visits with a message, Missed visits, Rejected visits (sensores) | Quantas visitas chegaram, e quantas terminaram de cada jeito (atendida, um recado deixado, perdida, recusada): contadores cujas estatísticas dão as visitas de cada dia, semana ou mês; os quatro jeitos somam todas as visitas |
 | Visits this hour, Visits today (sensores) | Quantas visitas tocaram desde o início da hora, e do dia (no fuso horário do Home Assistant); uma visita conta quando a chamada termina, na hora em que tocou |
-| Visits by hour, Visits by day (imagens) | Gráficos: quando a porta toca (24 horas) e as visitas de cada dia, ambos no período das opções (as últimas 4 semanas, por padrão); verde atendida, âmbar perdida, vermelho recusada |
+| Visits by hour (imagem) | Um gráfico: quando a porta toca (24 horas), no período das opções (as últimas 4 semanas, por padrão); verde atendida, azul recado deixado, âmbar perdida, vermelho recusada |
 | Motion events (sensor) | Quantas vezes a câmera viu um movimento começar: um contador cujas estatísticas dão o movimento de cada dia, semana ou mês; só quando o porteiro avisa o movimento |
 | Motion this hour, Motion today (sensores) | Quantas vezes a câmera viu um movimento começar desde o início da hora, e do dia (no fuso horário do Home Assistant); só quando o porteiro avisa o movimento |
-| Motion by hour, Motion by day (imagens) | Gráficos: quando a câmera vê movimento (24 horas, com o movimento de cada período do dia) e quantos em cada dia, ambos no período das opções (as últimas 4 semanas, por padrão); só quando o porteiro avisa o movimento |
+| Motion by hour (imagem) | Um gráfico: quando a câmera vê movimento (24 horas, com o movimento de cada período do dia), no período das opções (as últimas 4 semanas, por padrão); só quando o porteiro avisa o movimento |
 | Answer, Hang up, Reject (botões) | Agem na chamada atual |
 | Reiniciar (botão, configuração, desativado por padrão) | Reinicia o porteiro: ele fica fora do ar por um ou dois minutos, e uma chamada em andamento termina. O nome vem do Home Assistant, no idioma dele |
 | Microphone volume, Speaker volume, Call volume (configuração) | Os volumes do porteiro |

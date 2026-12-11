@@ -193,14 +193,8 @@
             "visits_by_hour": {
                 "name": "Vizite pe oră"
             },
-            "visits_by_day": {
-                "name": "Vizite pe zi"
-            },
             "motion_by_hour": {
                 "name": "Mișcare pe oră"
-            },
-            "motion_by_day": {
-                "name": "Mișcare pe zi"
             },
             "screen_picture": {
                 "name": "Imagine afișată"
@@ -424,8 +418,17 @@
             "visits": {
                 "name": "Vizite"
             },
+            "answered_visits": {
+                "name": "Vizite preluate"
+            },
+            "voicemail_visits": {
+                "name": "Vizite cu mesaj"
+            },
             "missed_visits": {
                 "name": "Vizite ratate"
+            },
+            "rejected_visits": {
+                "name": "Vizite respinse"
             },
             "visits_this_hour": {
                 "name": "Vizite în această oră"

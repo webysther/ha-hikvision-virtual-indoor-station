@@ -193,14 +193,8 @@
             "visits_by_hour": {
                 "name": "시간대별 방문"
             },
-            "visits_by_day": {
-                "name": "일별 방문"
-            },
             "motion_by_hour": {
                 "name": "시간대별 동작"
-            },
-            "motion_by_day": {
-                "name": "일별 동작"
             },
             "screen_picture": {
                 "name": "표시 중인 사진"
@@ -424,8 +418,17 @@
             "visits": {
                 "name": "방문"
             },
+            "answered_visits": {
+                "name": "응답한 방문"
+            },
+            "voicemail_visits": {
+                "name": "메시지를 남긴 방문"
+            },
             "missed_visits": {
                 "name": "놓친 방문"
+            },
+            "rejected_visits": {
+                "name": "거절한 방문"
             },
             "visits_this_hour": {
                 "name": "이번 시간 방문"

@@ -61,7 +61,13 @@ from .const import (
     SIP_KEEPALIVE_TIMEOUT,
     SIP_UNHEARD_GRACE,
 )
-from .groups import group_of, read_sub_modules, screen_module, shown_groups
+from .groups import (
+    REMOVED,
+    group_of,
+    read_sub_modules,
+    screen_module,
+    shown_groups,
+)
 from .motion import MotionLog
 from .screen import ScreenCopies
 from .visits import VisitLog
@@ -219,17 +225,19 @@ class IndoorStation:
 
     @callback
     def async_remove_hidden(self) -> None:
-        """Take what the options hide out of the registries.
+        """Take what the options hide, and what is gone, out of the registries.
 
         The entities of the hidden groups, created before their group was hidden (the
         platforms create none), and the touch screen's device when they remove its sub
-        module, which takes its entities with it.
+        module, which takes its entities with it; and the entities this integration no
+        longer creates (groups.REMOVED).
         """
         registry = er.async_get(self.hass)
+        removed = {f"{self.unique_id}_{key}" for key in REMOVED}
         for registered in er.async_entries_for_config_entry(
             registry, self.entry.entry_id
         ):
-            if self.hides(registered.unique_id):
+            if self.hides(registered.unique_id) or registered.unique_id in removed:
                 registry.async_remove(registered.entity_id)
         devices = dr.async_get(self.hass)
         screen = f"{self.unique_id}_screen_"

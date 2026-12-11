@@ -77,8 +77,8 @@ los ajustes y los diagnósticos de la estación de puerta.
   indica.
 - **Ve el movimiento** delante de la puerta: un sensor de movimiento, que la
   estación de puerta notifica al momento, y su detección de movimiento activada y
-  ajustada desde Home Assistant; cada movimiento se cuenta y aparece en gráficos
-  por hora y por día, como las visitas.
+  ajustada desde Home Assistant; cada movimiento se cuenta y aparece en un
+  gráfico por hora y, por día, en un gráfico de estadísticas, como las visitas.
 - **Gestiona su pantalla táctil** (un módulo DS-KD-TDM): su brillo, tema, página
   de inicio y tono de las teclas; las imágenes que muestra mientras nadie la usa
   (añade una desde un archivo, elige la que se muestra y mírala en Home
@@ -103,9 +103,10 @@ los ajustes y los diagnósticos de la estación de puerta.
   su red cableada y Hik-Connect, los dispositivos vinculados; y su modelo, número
   de serie y firmware, como entidades.
 - **Ve cuándo llegan las visitas**: cada visita se cuenta (contestada, con un
-  mensaje dejado, perdida, rechazada), y dos gráficos muestran las horas en que
-  suena la puerta y las visitas de cada día, en las últimas 4 semanas (las
-  opciones eligen de 1 semana a 1 trimestre).
+  mensaje dejado, perdida, rechazada); un reloj de 24 horas muestra las horas en
+  que suena la puerta, en las últimas 4 semanas (las opciones eligen de 1 semana
+  a 1 trimestre), y las estadísticas de Home Assistant muestran en un gráfico las
+  visitas de cada día, apiladas según cómo terminaron.
 
 ## Casos de uso
 
@@ -194,7 +195,7 @@ la siguiente llamada, y una llamada en curso continúa.
 | --- | --- |
 | Sonido de la llamada | Qué lee el sonido de la puerta durante una llamada: la biblioteca estándar de Python (predeterminado) o aiortc |
 | Vídeo de la llamada | Qué recibe el vídeo de la puerta en una llamada, cuando una tarjeta lo pide al contestar (`video: sip`): PyAV (predeterminado) o aiortc |
-| Período | Los días que cubren los gráficos de las visitas y del movimiento, hoy el último: 1 semana, 2 semanas, 1 mes (4 semanas, predeterminado), 2 meses o 1 trimestre (12 semanas) |
+| Período | Los días que cubren los gráficos de las visitas y del movimiento (sus relojes y los días del panel), hoy el último: 1 semana, 2 semanas, 1 mes (4 semanas, predeterminado), 2 meses o 1 trimestre (12 semanas) |
 | Periodos de movimiento | Cuánto dura cada periodo del día del gráfico de movimiento, contado desde medianoche: 4, 6 (predeterminado), 8 o 12 horas |
 | Tarjetas | Los valores predeterminados de las tarjetas de la estación de puerta, aplicados al momento: cada tarjeta los sigue en lo que su propia configuración omite |
 
@@ -211,8 +212,9 @@ predeterminados.
 ### Grupos de entidades
 
 **Configurar → Entidades** elige los grupos de entidades que muestra la estación
-de puerta: ninguno, por defecto (una estación de puerta configurada antes de la
-2026.12.8 los conserva todos). Cada grupo sigue una sección de la página web de
+de puerta: mientras no se eligen, Estado del dispositivo, Sistema, Visitas e
+Historial de movimiento, lo que muestra el panel (una estación de puerta
+configurada antes de la 2026.12.8 los conserva todos). Cada grupo sigue una sección de la página web de
 la estación de puerta, o un historial que guarda Home Assistant. Desmarcar un
 grupo quita sus entidades de Home Assistant, y marcarlo de nuevo las devuelve;
 la estación de puerta se recarga para aplicar el cambio, lo que termina una
@@ -232,8 +234,8 @@ movimiento, las cámaras, VoIP y los botones de las puertas y de la llamada.
 | Detección de movimiento | Detección de movimiento, Sensibilidad de movimiento | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_detection.png" alt="Las entidades del grupo Detección de movimiento" width="240"> |
 | Estado del dispositivo | Personas, Capacidad de personas, Tarjetas, Capacidad de tarjetas, Huellas dactilares, Capacidad de huellas dactilares, Entradas del registro de accesos, Capacidad del registro de accesos, Estaciones de puerta vinculadas en línea, Estaciones de puerta vinculadas sin conexión, Monitores interiores vinculados en línea, Monitores interiores vinculados sin conexión, Red cableada, Hik-Connect | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/status.png" alt="Las entidades del grupo Estado del dispositivo" width="240"> |
 | Sistema | Modelo, Número de serie, Firmware, Desfase del reloj, Uso de CPU, Sesiones de vídeo, Entrada N, Salida N, Conexión de eventos, Reiniciar | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/system.png" alt="Las entidades del grupo Sistema" width="240"> |
-| Visitas | Visitas, Visitas perdidas, Visitas esta hora, Visitas hoy, Visitas por hora, Visitas por día | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="Las entidades del grupo Visitas" width="240"> |
-| Historial de movimiento | Eventos de movimiento, Movimiento esta hora, Movimiento hoy, Movimiento por hora, Movimiento por día | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_history.png" alt="Las entidades del grupo Historial de movimiento" width="240"> |
+| Visitas | Visitas, Visitas contestadas, Visitas con mensaje, Visitas perdidas, Visitas rechazadas, Visitas esta hora, Visitas hoy, Visitas por hora | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="Las entidades del grupo Visitas" width="240"> |
+| Historial de movimiento | Eventos de movimiento, Movimiento esta hora, Movimiento hoy, Movimiento por hora | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_history.png" alt="Las entidades del grupo Historial de movimiento" width="240"> |
 
 Paso a paso, de la estación de puerta al panel y a los teléfonos:
 [el tutorial](https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/docs/tutorial.md) (en inglés).
@@ -245,13 +247,20 @@ instalar.
 
 - **El panel**: **Configuración → Paneles de control → Añadir panel de control →
   Hikvision Virtual Indoor Station**. Tiene una vista por cada estación de
-  puerta: su tarjeta y, al lado, su movimiento y sus visitas. El movimiento, en
+  puerta: su tarjeta y, al lado, lo que la estación de puerta ve ahora (las
+  visitas y el movimiento de esta hora y de hoy) y si está accesible (VoIP, la
+  conexión de eventos, la red cableada, Hik-Connect); después, su movimiento y
+  sus visitas, lado a lado en una pantalla ancha, uno debajo del otro en un
+  teléfono. El movimiento, en
   azul, aparece en una estación de puerta que lo notifica: cuándo lo ve su
-  cámara, su movimiento en cada periodo del día (de 6 horas por defecto), y cuánto cada día y cada semana. Las
-  visitas: cuándo suena la puerta (un reloj de 24 horas) y
-  las visitas de cada día (con los fines de semana sombreados), en las últimas 4
-  semanas por defecto, y las de cada semana del último trimestre. Verde es
-  contestada, ámbar perdida y rojo rechazada, como las teclas de la tarjeta.
+  cámara, su movimiento en cada periodo del día (de 6 horas por defecto), y cuánto cada día. Las
+  visitas: cuándo suena la puerta (un reloj de 24 horas) y las visitas de cada
+  día, apiladas según cómo terminaron, ambos en el período de las opciones (4
+  semanas por defecto). Verde
+  es contestada, azul con un mensaje dejado, ámbar perdida y rojo rechazada, como
+  las teclas de la tarjeta. Los días son un gráfico de estadísticas de Home
+  Assistant, a partir de las estadísticas a largo plazo de los contadores:
+  empiezan el día en que empiezan los contadores.
 - **La tarjeta**: **Hikvision Virtual Indoor Station** en el selector de tarjetas
   de cualquier panel, con un editor visual. Tiene la disposición de la pantalla
   de un monitor interior:
@@ -272,8 +281,8 @@ instalar.
     llamada y mientras monitorizas (por HTTPS, donde el navegador lo permite).
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/visits.png" alt="Las visitas de una estación de puerta: cuándo suena la puerta, las visitas de cada día y las de cada semana" width="360">
-  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/motion.png" alt="El movimiento de una estación de puerta: cuándo se ve, el movimiento de cada día y su total a lo largo del tiempo" width="360">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/visits.png" alt="Las visitas de una estación de puerta: cuándo suena la puerta, y las visitas de cada día según cómo terminaron" width="360">
+  <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/motion.png" alt="El movimiento de una estación de puerta: cuándo se ve, y el movimiento de cada día" width="360">
 </p>
 
 <p align="center">
@@ -536,7 +545,7 @@ Cómo llega cada parte de la estación de puerta a Home Assistant:
 │   VMD "active" cada pocos segundos mientras ve movimiento)    │  │
 │   └ EventMonitor ─► Movimiento (on; off al cesar los frames)  │  │
 │                       └ MotionLog: cuenta cada "on" por 15 min│  │
-│                         ─► Eventos de movimiento / hora / día │  │
+│                         ─► Eventos de movimiento / hora       │  │
 │                                                               │  │
 │ Lecturas (ISAPI GET):                                         │  │
 │   HealthCoordinator    1 min  salidas, CPU, sesiones ◄────────┼──┤
@@ -786,12 +795,12 @@ con su modelo y su firmware, haya funcionado o no, y se añadirá a la tabla.
 | Salida (diagnóstico) | Qué acciona una salida configurable: `electric_lock`, `doorbell`, `disabled` |
 | Entrada (diagnóstico) | Para qué está conectada una entrada configurable: `door_contact`, `exit_button`, `disabled` |
 | Uso de CPU, Sesiones de vídeo (diagnóstico) | Lo cargada que está la estación de puerta: su CPU, y cuántos clientes transmiten su vídeo. Uso de CPU está desactivado por defecto: cada lectura de la CPU (cada minuto mientras está activado) escribe una entrada en el registro de accesos de la estación de puerta, que solo guarda sus últimas entradas y perdería las reales |
-| Visitas, Visitas perdidas (sensores) | Cuántas visitas llegaron, y cuántas se perdieron: contadores cuyas estadísticas dan las visitas de cada día, semana o mes |
+| Visitas, Visitas contestadas, Visitas con mensaje, Visitas perdidas, Visitas rechazadas (sensores) | Cuántas visitas llegaron, y cuántas terminaron de cada manera (contestada, con un mensaje dejado, perdida, rechazada): contadores cuyas estadísticas dan las visitas de cada día, semana o mes; las cuatro maneras suman todas las visitas |
 | Visitas esta hora, Visitas hoy (sensores) | Cuántas visitas llamaron desde que empezó la hora, y el día (en la zona horaria de Home Assistant); una visita cuenta cuando termina su llamada, en la hora en que llamó |
-| Visitas por hora, Visitas por día (imágenes) | Gráficos: cuándo suena la puerta (24 horas), y las visitas de cada día, ambos en el período de las opciones (las últimas 4 semanas por defecto); verde contestada, ámbar perdida, rojo rechazada |
+| Visitas por hora (imagen) | Un gráfico: cuándo suena la puerta (24 horas), en el período de las opciones (las últimas 4 semanas por defecto); verde contestada, azul con un mensaje dejado, ámbar perdida, rojo rechazada |
 | Eventos de movimiento (sensor) | Cuántas veces la cámara vio empezar un movimiento: un contador cuyas estadísticas dan el movimiento de cada día, semana o mes; solo cuando la estación de puerta notifica el movimiento |
 | Movimiento esta hora, Movimiento hoy (sensores) | Cuántas veces la cámara vio empezar un movimiento desde que empezó la hora, y el día (en la zona horaria de Home Assistant); solo cuando la estación de puerta notifica el movimiento |
-| Movimiento por hora, Movimiento por día (imágenes) | Gráficos: cuándo ve movimiento la cámara (24 horas, con su movimiento en cada periodo del día), y cuánto en cada día, ambos en el período de las opciones (las últimas 4 semanas por defecto); solo cuando la estación de puerta notifica el movimiento |
+| Movimiento por hora (imagen) | Un gráfico: cuándo ve movimiento la cámara (24 horas, con su movimiento en cada periodo del día), en el período de las opciones (las últimas 4 semanas por defecto); solo cuando la estación de puerta notifica el movimiento |
 | Contestar, Colgar, Rechazar (botones) | Actúan sobre la llamada en curso |
 | Reiniciar (botón, configuración, desactivado por defecto) | Reinicia la estación de puerta: queda inaccesible uno o dos minutos, y una llamada en curso termina. Lo nombra Home Assistant, en su idioma |
 | Volumen del micrófono, Volumen del altavoz, Volumen de llamada (configuración) | Los volúmenes de la estación de puerta |

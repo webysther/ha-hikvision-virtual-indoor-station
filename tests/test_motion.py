@@ -35,7 +35,6 @@ MOTION = "binary_sensor.door_station_motion"
 CONNECTION = "binary_sensor.door_station_event_connection"
 EVENTS = "sensor.door_station_motion_events"
 BY_HOUR = "image.door_station_motion_by_hour"
-BY_DAY = "image.door_station_motion_by_day"
 THIS_HOUR = "sensor.door_station_motion_this_hour"
 TODAY = "sensor.door_station_motion_today"
 VMD = EventSource("vmd")
@@ -144,7 +143,7 @@ async def test_no_motion_sensor(
     assert hass.states.get(CONNECTION) is None
     assert entry.runtime_data.events is None
     # Nor its counter and charts
-    for entity_id in (EVENTS, BY_HOUR, BY_DAY):
+    for entity_id in (EVENTS, BY_HOUR):
         assert hass.states.get(entity_id) is None
 
 
@@ -213,7 +212,6 @@ async def test_each_detection_is_counted_drawn_and_kept(
     hours = await drawn(hass, BY_HOUR)
     assert f'fill="{MOTION_COLOR}"' in hours
     assert ">2</text>" in hours  # the detections, in the middle of the clock
-    assert f'fill="{MOTION_COLOR}"' in await drawn(hass, BY_DAY)
     assert hass.states.get(BY_HOUR).state == MORNING.isoformat()  # changed then
 
     freezer.tick(timedelta(seconds=SAVE_DELAY + 1))

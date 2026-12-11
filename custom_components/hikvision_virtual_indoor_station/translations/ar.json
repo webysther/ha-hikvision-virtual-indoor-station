@@ -193,14 +193,8 @@
             "visits_by_hour": {
                 "name": "الزيارات حسب الساعة"
             },
-            "visits_by_day": {
-                "name": "الزيارات حسب اليوم"
-            },
             "motion_by_hour": {
                 "name": "الحركة حسب الساعة"
-            },
-            "motion_by_day": {
-                "name": "الحركة حسب اليوم"
             },
             "screen_picture": {
                 "name": "الصورة المعروضة"
@@ -424,8 +418,17 @@
             "visits": {
                 "name": "الزيارات"
             },
+            "answered_visits": {
+                "name": "الزيارات المُجاب عليها"
+            },
+            "voicemail_visits": {
+                "name": "الزيارات مع رسالة"
+            },
             "missed_visits": {
                 "name": "الزيارات الفائتة"
+            },
+            "rejected_visits": {
+                "name": "الزيارات المرفوضة"
             },
             "visits_this_hour": {
                 "name": "الزيارات في هذه الساعة"

@@ -10,6 +10,35 @@ are `YEAR.MONTH.PATCH`.
 
 - The DS-KV6113-WPE1(C), firmware V2.2.65, joins the supported devices: a user
   reports its calls, voicemail, video and settings working.
+- **Answered visits**, **Visits with a message** and **Rejected visits** count the
+  visits that ended each way, next to **Missed visits** (group **Visits**): the four
+  add up to **Visits**, and their statistics give a statistics graph the visits of
+  each day by how they ended. They count from the first visit kept, not from today;
+  their statistics, as any counter's, start the day they come.
+
+### Changed
+
+- The dashboard shows the days of the visits and of the motion as a statistics
+  graph of Home Assistant: a bar a day over the **Period** of the options (4 weeks
+  by default), the visits stacked by how they ended in the colours of the clock
+  above it. It no longer shows the visits and the motion of each week.
+- Beside the card, the dashboard shows what the door station sees now and whether
+  it is reached: the visits and the motion of this hour and of today, VoIP, the
+  event connection, the wired network and Hik-Connect, two a row (under the card on
+  a phone). On a wide screen it has four columns: the card, these, the motion and
+  the visits. A dashboard made from it before is built again when it opens.
+- Until the options choose them, a door station shows the groups **Device status**,
+  **System**, **Visits** and **Motion history**, what the dashboard shows, instead
+  of none. One whose groups were chosen keeps its choice.
+
+### Removed
+
+- **Breaking:** the images **Visits by day** and **Motion by day** are gone, and
+  leave the entity registry when the integration starts. A dashboard of your own
+  that shows them shows an error instead: use a **Statistics graph** card with the
+  counters (**Answered visits**, **Visits with a message**, **Missed visits**,
+  **Rejected visits**, or **Motion events**), `period: day`, `stat_types: [change]`
+  and `chart_type: bar-stack`.
 
 ### Fixed
 

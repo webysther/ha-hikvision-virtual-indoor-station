@@ -71,7 +71,7 @@ addopts = "-m 'not visual and not device and not docs'"
 markers = [
   "visual: the card in a browser, compared with its screenshots",
   "device: the card in a browser, with the real door station of .env (read-only)",
-  "docs: the README's pictures of the entity groups, written again",
+  "docs: the README's pictures (the entity groups, the motion and the visits), written again",
 ]
 
 [tool.coverage.run]

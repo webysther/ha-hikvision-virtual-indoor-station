@@ -11,6 +11,7 @@ from aiohikvision import EndReason
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.image import async_get_image
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
@@ -19,6 +20,7 @@ from pytest_homeassistant_custom_component.common import (
 from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
 
 from custom_components.hikvision_virtual_indoor_station.charts import COLORS
+from custom_components.hikvision_virtual_indoor_station.const import DOMAIN
 from custom_components.hikvision_virtual_indoor_station.visits import (
     HISTORY_DAYS,
     SAVE_DELAY,
@@ -31,11 +33,13 @@ from custom_components.hikvision_virtual_indoor_station.visits import (
 from .conftest import ALL_SHOWN, FakeCallServer
 
 VISITS = "sensor.door_station_visits"
+ANSWERED = "sensor.door_station_answered_visits"
+VOICEMAIL = "sensor.door_station_visits_with_a_message"
 MISSED = "sensor.door_station_missed_visits"
+REJECTED = "sensor.door_station_rejected_visits"
 THIS_HOUR = "sensor.door_station_visits_this_hour"
 TODAY = "sensor.door_station_visits_today"
 BY_HOUR = "image.door_station_visits_by_hour"
-BY_DAY = "image.door_station_visits_by_day"
 
 
 async def chart(hass_client: ClientSessionGenerator, entity_id: str) -> str:
@@ -100,7 +104,10 @@ async def test_each_visit_is_counted_and_drawn(
     server: FakeCallServer,
     hass_client: ClientSessionGenerator,
 ) -> None:
-    """A visit counts once its call is over, as answered, rejected or missed."""
+    """A visit counts once its call is over, as answered, rejected or missed.
+
+    The counter of each outcome too: stacked, they are all the visits.
+    """
     assert hass.states.get(VISITS).state == "0"
     assert "<path" not in await chart(hass_client, BY_HOUR)
 
@@ -112,14 +119,15 @@ async def test_each_visit_is_counted_and_drawn(
     await hass.async_block_till_done()
 
     assert hass.states.get(VISITS).state == "3"
-    assert hass.states.get(MISSED).state == "1"
+    for entity_id, count in ((ANSWERED, "1"), (MISSED, "1"), (REJECTED, "1")):
+        state = hass.states.get(entity_id)
+        assert state.state == count
+        assert state.attributes["state_class"] == "total_increasing"
+    assert hass.states.get(VOICEMAIL).state == "0"
     hours = await chart(hass_client, BY_HOUR)
-    days = await chart(hass_client, BY_DAY)
     assert '<path d="' in hours
     for outcome in (Outcome.ANSWERED, Outcome.REJECTED, Outcome.MISSED):
-        color = COLORS[outcome]
-        assert color in hours
-        assert color in days
+        assert COLORS[outcome] in hours
     assert ">3</text>" in hours  # the number of visits, in the middle of the clock
     # Each outcome named as the doorbell names its events, in Home Assistant's language
     for name in ("Answered", "Message left", "Missed", "Rejected"):
@@ -155,7 +163,10 @@ async def test_the_visits_are_kept_across_restarts(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert hass.states.get(VISITS).state == "14"
+    # Each outcome counted since the first visit, not since its counter came
+    assert hass.states.get(ANSWERED).state == "9"
     assert hass.states.get(MISSED).state == "5"
+    assert hass.states.get(REJECTED).state == "0"
     assert len(entry.runtime_data.visits.recent()) == 1
 
     await visit(hass, call_server.instances[-1], "call-1", Outcome.ANSWERED)
@@ -191,17 +202,15 @@ async def test_the_charts_cover_the_days_of_the_options(
     await hass.async_block_till_done()
     answered = COLORS[Outcome.ANSWERED]
     assert answered not in drawn_in(await drawn(hass, BY_HOUR), "path")
-    assert answered not in drawn_in(await drawn(hass, BY_DAY), "rect")
-    drawn_at = hass.states.get(BY_DAY).state
+    drawn_at = hass.states.get(BY_HOUR).state
 
     hass.config_entries.async_update_entry(
         entry, options={**ALL_SHOWN, "chart_days": 84}
     )
     await hass.async_block_till_done()
     assert answered in drawn_in(await drawn(hass, BY_HOUR), "path")
-    assert answered in drawn_in(await drawn(hass, BY_DAY), "rect")
-    # A dashboard asks for them again
-    assert hass.states.get(BY_DAY).state != drawn_at
+    # A dashboard asks for it again
+    assert hass.states.get(BY_HOUR).state != drawn_at
 
 
 async def test_the_charts_move_on_at_midnight(
@@ -210,18 +219,46 @@ async def test_the_charts_move_on_at_midnight(
     entry: MockConfigEntry,
     door: MagicMock,
 ) -> None:
-    """A chart is drawn when it is asked for: its days move on at midnight."""
+    """A chart is drawn when it is asked for: its first day leaves it at midnight."""
     zone = dt_util.get_default_time_zone()
     freezer.move_to(datetime(2026, 11, 27, 23, 59, 50, tzinfo=zone))
     entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(
+        entry, options={**ALL_SHOWN, "chart_days": 7}
+    )
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert ">27</text>" in await drawn(hass, BY_DAY)
+    # The first day of the week the clock covers
+    rang_at = datetime(2026, 11, 21, 10, 0, tzinfo=zone)
+    entry.runtime_data.visits.add(Visit(rang_at, Outcome.ANSWERED))
+    assert ">1</text>" in await drawn(hass, BY_HOUR)
 
     freezer.move_to(datetime(2026, 11, 28, 0, 0, 10, tzinfo=zone))
-    days = await drawn(hass, BY_DAY)
-    assert ">28</text>" in days
-    assert ">27</text>" not in days
+    assert ">0</text>" in await drawn(hass, BY_HOUR)
+
+
+async def test_the_charts_of_the_days_leave_the_registry(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    door: MagicMock,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """The images of the days (until 2026.12.9) are gone: the counters' statistics."""
+    entry.add_to_hass(hass)
+    for key in ("visits_by_day", "motion_by_day"):
+        entity_registry.async_get_or_create(
+            "image", DOMAIN, f"{entry.unique_id}_{key}", config_entry=entry
+        )
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    keys = {
+        registered.unique_id.removeprefix(f"{entry.unique_id}_")
+        for registered in er.async_entries_for_config_entry(
+            entity_registry, entry.entry_id
+        )
+    }
+    assert "visits_by_hour" in keys
+    assert not keys & {"visits_by_day", "motion_by_day"}
 
 
 async def test_the_visits_of_this_hour_and_of_today(

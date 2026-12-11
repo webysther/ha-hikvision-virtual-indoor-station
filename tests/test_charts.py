@@ -12,11 +12,8 @@ from custom_components.hikvision_virtual_indoor_station.charts import (
     COUNT_FONT_SIZE,
     MOTION_COLOR,
     TOTAL_FONT_SIZE,
-    count_ticks,
-    days_chart,
     first_day,
     hours_chart,
-    motion_days_chart,
     motion_hours_chart,
     quarters_since,
     since,
@@ -52,22 +49,6 @@ def texts(svg: str) -> list[str]:
 def fills(svg: str, tag: str) -> list[str]:
     """Return the fill of each element of a kind, in order."""
     return [node.get("fill", "") for node in ET.fromstring(svg).iter(f"{SVG}{tag}")]
-
-
-@pytest.mark.parametrize(
-    ("busiest", "ticks"),
-    [
-        (0, [0, 1]),
-        (3, [0, 1, 2, 3]),
-        (5, [0, 2, 4, 6]),
-        (9, [0, 5, 10]),
-        (30, [0, 10, 20, 30]),
-        (250, [0, 100, 200, 300]),
-    ],
-)
-def test_the_counts_of_the_axis(busiest: int, ticks: list[int]) -> None:
-    """The axis counts in round steps, from 0 to at least the busiest."""
-    assert count_ticks(busiest) == ticks
 
 
 def test_a_clock_without_visits() -> None:
@@ -134,27 +115,6 @@ def test_the_outcomes_named() -> None:
     assert 'textLength="66"' in wide
 
 
-def test_the_days_of_the_visits() -> None:
-    """The last 28 days, today the last; the weekends shaded, a label each week."""
-    visits = [
-        at(TODAY, 10),
-        at(TODAY, 11, Outcome.MISSED),
-        at(TODAY - timedelta(days=3), 10, Outcome.REJECTED),
-        at(TODAY - timedelta(days=DAYS), 10),  # a day before the chart
-    ]
-    svg = days_chart(visits, TODAY, ROME, DAYS)
-    root = ET.fromstring(svg)
-    rects = list(root.iter(f"{SVG}rect"))
-    assert sum(rect.get("class") == "weekend" for rect in rects) == 8
-    assert [rect.get("fill") for rect in rects if rect.get("fill")] == [
-        COLORS[Outcome.REJECTED],
-        COLORS[Outcome.ANSWERED],
-        COLORS[Outcome.MISSED],
-    ]
-    days = [text for text in texts(svg) if text not in {"0", "1", "2"}]
-    assert days == ["6", "13", "20", "27"]
-
-
 def quarter(day: date, hour: int) -> datetime:
     """Return the quarter from half past an hour of a day in Rome, in UTC."""
     return datetime(day.year, day.month, day.day, hour, 30, tzinfo=ROME).astimezone(UTC)
@@ -193,20 +153,6 @@ def test_the_clock_of_the_motion() -> None:
         "5",
         "18\N{EN DASH}24",
     ]
-
-
-def test_the_days_of_the_motion() -> None:
-    """The detections of each of the last 28 days, in the days of Rome."""
-    quarters = {
-        quarter(TODAY, 10): 4,
-        quarter(TODAY, 11): 3,
-        quarter(TODAY - timedelta(days=3), 10): 2,
-        quarter(TODAY - timedelta(days=DAYS), 10): 9,  # a day before the chart
-    }
-    svg = motion_days_chart(quarters, TODAY, ROME, DAYS)
-    bars = [rect for rect in ET.fromstring(svg).iter(f"{SVG}rect") if rect.get("fill")]
-    assert [rect.get("fill") for rect in bars] == [MOTION_COLOR, MOTION_COLOR]
-    assert texts(svg)[:5] == ["0", "2", "4", "6", "8"]  # the axis: up to today's 7
 
 
 def test_a_large_total_fits_in_the_middle() -> None:
@@ -265,24 +211,6 @@ def test_a_large_count_fits_in_its_column() -> None:
     counts = [node for node in root.iter(f"{SVG}text") if node.text == "268680"]
     assert len(counts) == 2  # the total and its period
     assert int(counts[1].get("font-size", "0")) < COUNT_FONT_SIZE
-
-
-@pytest.mark.parametrize(
-    ("days", "labels", "weekends"),
-    [
-        # A week names each of its days
-        (7, ["21", "22", "23", "24", "25", "26", "27"], 2),
-        (14, ["20", "27"], 4),
-        # A quarter of 12 weeks: a label a week, back from today (from September 11)
-        (84, ["11", "18", "25", "2", "9", "16", "23", "30", "6", "13", "20", "27"], 24),
-    ],
-)
-def test_the_days_a_chart_covers(days: int, labels: list[str], weekends: int) -> None:
-    """The bars of the days chosen, today the last; whole weeks, so whole weekends."""
-    svg = motion_days_chart({quarter(TODAY, 10): 1}, TODAY, ROME, days)
-    rects = list(ET.fromstring(svg).iter(f"{SVG}rect"))
-    assert sum(rect.get("class") == "weekend" for rect in rects) == weekends
-    assert [text for text in texts(svg) if text not in {"0", "1"}] == labels
 
 
 def test_the_clocks_count_the_days_of_the_charts() -> None:

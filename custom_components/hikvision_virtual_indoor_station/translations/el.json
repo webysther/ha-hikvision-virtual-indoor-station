@@ -193,14 +193,8 @@
             "visits_by_hour": {
                 "name": "Επισκέψεις ανά ώρα"
             },
-            "visits_by_day": {
-                "name": "Επισκέψεις ανά ημέρα"
-            },
             "motion_by_hour": {
                 "name": "Κίνηση ανά ώρα"
-            },
-            "motion_by_day": {
-                "name": "Κίνηση ανά ημέρα"
             },
             "screen_picture": {
                 "name": "Εικόνα που εμφανίζεται"
@@ -424,8 +418,17 @@
             "visits": {
                 "name": "Επισκέψεις"
             },
+            "answered_visits": {
+                "name": "Απαντημένες επισκέψεις"
+            },
+            "voicemail_visits": {
+                "name": "Επισκέψεις με μήνυμα"
+            },
             "missed_visits": {
                 "name": "Αναπάντητες επισκέψεις"
+            },
+            "rejected_visits": {
+                "name": "Απορριφθείσες επισκέψεις"
             },
             "visits_this_hour": {
                 "name": "Επισκέψεις αυτή την ώρα"

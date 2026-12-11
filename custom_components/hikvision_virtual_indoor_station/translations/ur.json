@@ -193,14 +193,8 @@
             "visits_by_hour": {
                 "name": "گھنٹے کے لحاظ سے آمد"
             },
-            "visits_by_day": {
-                "name": "دن کے لحاظ سے آمد"
-            },
             "motion_by_hour": {
                 "name": "گھنٹے کے لحاظ سے حرکت"
-            },
-            "motion_by_day": {
-                "name": "دن کے لحاظ سے حرکت"
             },
             "screen_picture": {
                 "name": "دکھائی گئی تصویر"
@@ -424,8 +418,17 @@
             "visits": {
                 "name": "آمد"
             },
+            "answered_visits": {
+                "name": "جواب دی گئی آمد"
+            },
+            "voicemail_visits": {
+                "name": "پیغام والی آمد"
+            },
             "missed_visits": {
                 "name": "چھوٹی ہوئی آمد"
+            },
+            "rejected_visits": {
+                "name": "مسترد کی گئی آمد"
             },
             "visits_this_hour": {
                 "name": "اس گھنٹے کی آمد"

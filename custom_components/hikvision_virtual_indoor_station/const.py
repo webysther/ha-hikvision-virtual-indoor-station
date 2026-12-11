@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import timedelta
-from typing import Final
+from typing import Any, Final
 
 from .version import __version__
 
@@ -139,9 +140,17 @@ DEFAULT_MOTION_PERIOD: Final = 6
 # The days the charts of the visits and of the motion cover (their options), today the
 # last: whole weeks, so that each day of the week counts as often in the clocks (1 and 2
 # weeks, a month of 4, 2 months and a quarter of 12). The last 4 weeks by default.
+# The dashboard's statistics graphs cover the same days.
 CONF_CHART_DAYS: Final = "chart_days"
 CHART_DAYS: Final = (7, 14, 28, 56, 84)
 DEFAULT_CHART_DAYS: Final = 28
+
+
+def chart_days(options: Mapping[str, Any]) -> int:
+    """Return the days the charts cover, today the last: those of the options."""
+    return int(options.get(CONF_CHART_DAYS, DEFAULT_CHART_DAYS))
+
+
 # The defaults of the cards of a door station, in its options (their section "card",
 # saved as one mapping the cards get): a card's own configuration overrides each. The
 # keys and values of the card's configuration (the card's TalkMode, VIDEO_CHOICES,

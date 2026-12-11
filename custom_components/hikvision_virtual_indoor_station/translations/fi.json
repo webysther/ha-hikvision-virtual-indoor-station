@@ -193,14 +193,8 @@
             "visits_by_hour": {
                 "name": "Käynnit tunneittain"
             },
-            "visits_by_day": {
-                "name": "Käynnit päivittäin"
-            },
             "motion_by_hour": {
                 "name": "Liike tunneittain"
-            },
-            "motion_by_day": {
-                "name": "Liike päivittäin"
             },
             "screen_picture": {
                 "name": "Näytettävä kuva"
@@ -424,8 +418,17 @@
             "visits": {
                 "name": "Käynnit"
             },
+            "answered_visits": {
+                "name": "Vastatut käynnit"
+            },
+            "voicemail_visits": {
+                "name": "Käynnit viestillä"
+            },
             "missed_visits": {
                 "name": "Vastaamattomat käynnit"
+            },
+            "rejected_visits": {
+                "name": "Hylätyt käynnit"
             },
             "visits_this_hour": {
                 "name": "Käynnit tällä tunnilla"

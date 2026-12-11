@@ -193,14 +193,8 @@
             "visits_by_hour": {
                 "name": "Lượt khách theo giờ"
             },
-            "visits_by_day": {
-                "name": "Lượt khách theo ngày"
-            },
             "motion_by_hour": {
                 "name": "Chuyển động theo giờ"
-            },
-            "motion_by_day": {
-                "name": "Chuyển động theo ngày"
             },
             "screen_picture": {
                 "name": "Ảnh đang hiển thị"
@@ -424,8 +418,17 @@
             "visits": {
                 "name": "Lượt khách"
             },
+            "answered_visits": {
+                "name": "Lượt khách đã trả lời"
+            },
+            "voicemail_visits": {
+                "name": "Lượt khách để lại lời nhắn"
+            },
             "missed_visits": {
                 "name": "Lượt khách bị nhỡ"
+            },
+            "rejected_visits": {
+                "name": "Lượt khách bị từ chối"
             },
             "visits_this_hour": {
                 "name": "Lượt khách giờ này"

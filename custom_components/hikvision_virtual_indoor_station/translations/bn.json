@@ -193,14 +193,8 @@
             "visits_by_hour": {
                 "name": "ঘণ্টা অনুযায়ী ভিজিট"
             },
-            "visits_by_day": {
-                "name": "দিন অনুযায়ী ভিজিট"
-            },
             "motion_by_hour": {
                 "name": "ঘণ্টা অনুযায়ী গতি"
-            },
-            "motion_by_day": {
-                "name": "দিন অনুযায়ী গতি"
             },
             "screen_picture": {
                 "name": "দেখানো ছবি"
@@ -424,8 +418,17 @@
             "visits": {
                 "name": "ভিজিট"
             },
+            "answered_visits": {
+                "name": "উত্তর দেওয়া ভিজিট"
+            },
+            "voicemail_visits": {
+                "name": "বার্তা রাখা ভিজিট"
+            },
             "missed_visits": {
                 "name": "মিসড ভিজিট"
+            },
+            "rejected_visits": {
+                "name": "প্রত্যাখ্যাত ভিজিট"
             },
             "visits_this_hour": {
                 "name": "এই ঘণ্টার ভিজিট"

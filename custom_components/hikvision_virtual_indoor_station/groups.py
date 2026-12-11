@@ -10,7 +10,8 @@ and its registration) is in no group: always shown.
 The sub modules plugged into the door station (its touch screen, a keypad...), as it
 lists them, are no group: the options keep or remove each whole, and one removed is
 not read (its settings; the touch screen's pictures and text, and its device). The
-options show no group and read no sub module until they are checked.
+options show the groups of DEFAULT_SHOWN_GROUPS and read no sub module until they are
+checked.
 
 Pure: the groups and the group of an entity's key; the sub modules removed, and which
 one is the touch screen.
@@ -24,7 +25,8 @@ from typing import Any, Final
 
 from aiohikvision import Setting, SubModule
 
-# The groups of entities the options show: none by default, a group added later too
+# The groups of entities the options show: those of DEFAULT_SHOWN_GROUPS until they are
+# chosen, a group added later not
 CONF_SHOWN_GROUPS: Final = "shown_groups"
 
 # The sub modules the options read, by their ids as the door station lists them: none
@@ -117,20 +119,26 @@ ENTITY_GROUPS: Final[dict[str, tuple[str, ...]]] = {
     ),
     "visits": (
         "visits",
+        "answered_visits",
+        "voicemail_visits",
         "missed_visits",
+        "rejected_visits",
         "visits_this_hour",
         "visits_today",
         "visits_by_hour",
-        "visits_by_day",
     ),
     "motion_history": (
         "motion_events",
         "motion_this_hour",
         "motion_today",
         "motion_by_hour",
-        "motion_by_day",
     ),
 }
+# The groups shown until the options choose them: what the dashboard shows beside the
+# card (the visits and the motion of now, whether the door station is reached: its
+# status and system) and the history its charts draw.
+DEFAULT_SHOWN_GROUPS: Final = ("status", "system", "visits", "motion_history")
+
 # The keys of the entities in no group: what the door station is for, always shown
 # (a door's button, a stream's camera: numbered as above).
 ALWAYS_SHOWN: Final = (
@@ -145,6 +153,11 @@ ALWAYS_SHOWN: Final = (
     "reject",
     "sip_registered",
 )
+
+# The keys of the entities this integration no longer creates: those left in the entity
+# registry leave it at setup. The charts of the days (images, until 2026.12.9) are the
+# counters' statistics now.
+REMOVED: Final = ("visits_by_day", "motion_by_day")
 
 _GROUP_OF_KEY: Final = {
     key: group for group, keys in ENTITY_GROUPS.items() for key in keys
@@ -166,8 +179,11 @@ def group_of(key: str) -> str | None:
 
 
 def shown_groups(options: Mapping[str, Any]) -> frozenset[str]:
-    """Return the groups the options show; only the groups that exist."""
-    shown: Iterable[str] = options.get(CONF_SHOWN_GROUPS, ())
+    """Return the groups the options show; only the groups that exist.
+
+    Until they are chosen, the default ones (DEFAULT_SHOWN_GROUPS).
+    """
+    shown: Iterable[str] = options.get(CONF_SHOWN_GROUPS, DEFAULT_SHOWN_GROUPS)
     return frozenset(group for group in shown if group in ENTITY_GROUPS)
 
 

@@ -98,7 +98,8 @@ custom_components/hikvision_virtual_indoor_station/
                    the door's SipPeerProfile from the next call, without a
                    reload; voicemail (voicemail, voicemail_delay,
                    voicemail_tts, voicemail_greeting), read at each ring;
-                   charts (chart_days: the days they cover, 7 to 84;
+                   charts (chart_days: the days the clocks and the dashboard's
+                   statistics graphs cover, 7 to 84;
                    motion_period: the hours of the periods the motion's day is
                    split into; saved as numbers), read at each drawing; card
                    (the defaults of the door station's cards, the keys of a
@@ -107,8 +108,9 @@ custom_components/hikvision_virtual_indoor_station/
                    show), sent
                    to the cards at once in the snapshot (`card`), which a
                    card's own configuration overrides; entities
-                   (shown_groups: the groups of groups.py shown, none when
-                   absent; a change reloads the entry); sub_modules, in the
+                   (shown_groups: the groups of groups.py shown,
+                   DEFAULT_SHOWN_GROUPS when absent; a change reloads the
+                   entry); sub_modules, in the
                    menu only when the door station lists any (read_sub_modules:
                    the ids of the sub modules read, as it lists them, none when
                    absent; a change reloads the entry)
@@ -118,7 +120,8 @@ custom_components/hikvision_virtual_indoor_station/
                    (a numbered key is its base key's); station.py's adding()
                    wraps each platform's async_add_entities to leave the hidden
                    ones out, and async_remove_hidden() takes them out of the
-                   registry at setup; and the sub modules, read or not, whole
+                   registry at setup, with the keys no longer created
+                   (REMOVED); and the sub modules, read or not, whole
                    (none by default): one not read brings nothing (none of its
                    settings; the touch screen's, screen_module(), no
                    ScreenCoordinator either) and the screen's device leaves
@@ -167,10 +170,13 @@ custom_components/hikvision_virtual_indoor_station/
   visits.py        VisitLog: each ring once its call is over (when, and how it
                    ended), kept 12 weeks (the longest chart, HISTORY_DAYS) in
                    the storage of Home Assistant, with
-                   the totals the counters read (sensor.py); charts.py draws
-                   them as SVG of numbers (pure; only the visits' outcomes are
-                   named, as the doorbell names its events, in Home Assistant's
-                   language), image.py serves them
+                   the totals the counters read (sensor.py: all the visits,
+                   and those of each outcome); charts.py draws their hours as
+                   a 24-hour clock in SVG of numbers (pure; only the visits'
+                   outcomes are named, as the doorbell names its events, in
+                   Home Assistant's language), image.py serves it; the days
+                   are no image: the dashboard's statistics graph of the
+                   counters, stacked by outcome in the clock's colours
   motion.py        MotionLog: each time the motion sensor turns on, counted by
                    quarter of an hour (UTC) and kept 12 weeks the same way, with
                    the total the counter reads (and those of this hour and of
@@ -190,7 +196,9 @@ custom_components/hikvision_virtual_indoor_station/
                    camera.py (RTSP)
   websocket.py     the commands of the cards: subscribe, call, open_door,
                    card_options (the defaults of a door station's cards, for
-                   the editor, loaded or not), talk
+                   the editor, loaded or not), dashboard_options (what the
+                   dashboard strategy takes from the options: chart_days, the
+                   days of its statistics graphs), talk
                    (binary frames routed to the call or to the speaker), listen
                    (the door's sound of an answered call, base64 G.711), log
                    (the card's console lines into Home Assistant's log, at
@@ -238,7 +246,9 @@ tests/visual/      the card on Home Assistant's frontend, in Chromium (Playwrigh
                    device/ the same with the real door station of .env, read only
                    (pytest -m device, local only); test_groups.py writes
                    docs/images/groups/, the README's picture of each entity
-                   group, from the door station of the tests (pytest -m docs)
+                   group, from the door station of the tests, and
+                   test_history.py docs/images/motion.png and visits.png, the
+                   dashboard's sections, from made-up statistics (pytest -m docs)
 release.sh         releases, run by the maintainer
 docs/images/media_flow.py  draws media-flow*.svg, the README figure of the
                    video and sound, in each README's language
@@ -261,7 +271,7 @@ playwright install chromium            # once, for the visual and device tests
 pytest -m visual                       # the card in Chromium, against its screenshots
 UPDATE_SCREENSHOTS=1 pytest -m visual  # write the references again, then look at them
 pytest -m device -s                    # the card with the real door station of .env
-pytest -m docs                         # the README's pictures of the entity groups
+pytest -m docs                         # the README's pictures: entity groups, motion, visits
 ```
 
 The device tests need a `.env` (copy `.env.example`, ignored by git): its door
@@ -284,8 +294,8 @@ Users' automations and dashboards depend on what the integration exposes.
   (the other streams, `camera_102`), `answer`, `hang_up`,
   `reject`, `open_door_<number>`, `hold_open_<number>`, `access`,
   `output_<number>`, `input_<number>`,
-  `cpu_usage`, `video_sessions`, `clock_offset`, `visits`, `missed_visits`, `visits_this_hour`, `visits_today`, `visits_by_hour`,
-  `visits_by_day`, `motion_events`, `motion_this_hour`, `motion_today`, `motion_by_hour`, `motion_by_day`, `persons`,
+  `cpu_usage`, `video_sessions`, `clock_offset`, `visits`, `answered_visits`, `voicemail_visits`, `missed_visits`, `rejected_visits`, `visits_this_hour`, `visits_today`, `visits_by_hour`,
+  `motion_events`, `motion_this_hour`, `motion_today`, `motion_by_hour`, `persons`,
   `persons_capacity`, `cards`, `cards_capacity`, `fingerprints`,
   `fingerprints_capacity`, `access_log_entries`, `access_log_capacity`,
   `linked_door_stations_online`, `linked_door_stations_offline`,

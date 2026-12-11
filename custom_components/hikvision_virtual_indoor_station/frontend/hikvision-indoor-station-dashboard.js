@@ -36,28 +36,61 @@ export const KEYS = [
   "hang_up",
   "reject",
   "visits",
+  "answered_visits",
+  "voicemail_visits",
   "missed_visits",
+  "rejected_visits",
   "visits_by_hour",
-  "visits_by_day",
+  "visits_this_hour",
+  "visits_today",
   "motion_events",
   "motion_by_hour",
-  "motion_by_day",
+  "motion_this_hour",
+  "motion_today",
+  "event_connection",
+  "wired_network",
+  "hik_connect",
+];
+
+/**
+ * What the view shows beside the card, two a row, by translation key: the visits and
+ * the motion of now, and whether the door station is reached (its call and its events,
+ * its network and Hik-Connect).
+ */
+export const GLANCE = [
+  "visits_this_hour",
+  "visits_today",
+  "motion_this_hour",
+  "motion_today",
+  "sip_registered",
+  "event_connection",
+  "wired_network",
+  "hik_connect",
 ];
 
 /** The charts of the visits (image entities), in the order they are shown. */
-export const CHARTS = ["visits_by_hour", "visits_by_day"];
+export const CHARTS = ["visits_by_hour"];
 
-/** The counters of the visits, whose statistics show the visits of each week. */
-export const COUNTERS = ["visits", "missed_visits"];
+/**
+ * The counters of the visits by outcome, stacked from the bottom of each day's bar in
+ * the colours of the clock (charts.py's ORDER and COLORS): together, all the visits.
+ */
+export const COUNTERS = {
+  answered_visits: "#43a047",
+  voicemail_visits: "#039be5",
+  missed_visits: "#ffa600",
+  rejected_visits: "#db4437",
+};
 
 /** The charts of the motion (image entities), in the order they are shown. */
-export const MOTION_CHARTS = ["motion_by_hour", "motion_by_day"];
+export const MOTION_CHARTS = ["motion_by_hour"];
 
-/** The counter of the motion, whose statistics show the motion of each week. */
-export const MOTION_COUNTERS = ["motion_events"];
+/** The counter of the motion, in the colour of the clock (charts.py's MOTION_COLOR). */
+export const MOTION_COUNTERS = { motion_events: "#03a9f4" };
 
-/** The statistics of the visits and of the motion cover a quarter: 13 weeks. */
-export const STATISTICS_DAYS = 13 * 7;
+/** The days of the counters' statistics without the door station's options: 4 weeks,
+ * the default of their period (`chart_days`). */
+export const STATISTICS_DAYS = 4 * 7;
 
 /**
  * @typedef {{
@@ -1777,35 +1810,40 @@ export function chartPicture(entity) {
 }
 
 /**
- * Return what the counters (of the visits, or of the motion) counted each week of the
- * last quarter, from their statistics.
+ * Return what the counters (of the visits, or of the motion) counted each day, from
+ * their statistics: a bar a day, the counters stacked in their colours. The legend
+ * names each counter without its device's name, which the section's heading says.
  *
- * @param {string[]} entities
+ * @param {{ entity: string, color: string }[]} counters
+ * @param {number} [days] The days shown, today the last: the period of the options.
  */
-export function weeklyStatistics(entities) {
+export function dailyStatistics(counters, days = STATISTICS_DAYS) {
   return {
     type: "statistics-graph",
-    entities,
-    period: "week",
+    entities: counters.map((counter) => ({ ...counter, name: { type: "entity" } })),
+    period: "day",
     stat_types: ["change"],
-    chart_type: "bar",
-    days_to_show: STATISTICS_DAYS,
+    chart_type: "bar-stack",
+    days_to_show: days,
     grid_options: { columns: 12 },
   };
 }
 
 /**
  * Return the section of what a door station keeps (its visits, or its motion): its
- * charts and the weeks of its counters; none without any of them.
+ * clock and its days, from its counters; none without any of them.
  *
  * @param {Station} station
  * @param {string} heading
  * @param {string[]} chartKeys
- * @param {string[]} counterKeys
+ * @param {Record<string, string>} counterColors The colour of each counter, by key.
+ * @param {number} [days] The days of the counters, as the clocks' (the options').
  */
-export function historySections(station, heading, chartKeys, counterKeys) {
+export function historySections(station, heading, chartKeys, counterColors, days) {
   const charts = chartKeys.map((key) => station.entities[key]).filter(Boolean);
-  const counters = counterKeys.map((key) => station.entities[key]).filter(Boolean);
+  const counters = Object.entries(counterColors)
+    .filter(([key]) => station.entities[key])
+    .map(([key, color]) => ({ entity: station.entities[key], color }));
   if (!charts.length && !counters.length) return [];
   return [
     {
@@ -1813,41 +1851,90 @@ export function historySections(station, heading, chartKeys, counterKeys) {
       cards: [
         { type: "heading", heading },
         ...charts.map(chartPicture),
-        ...(counters.length ? [weeklyStatistics(counters)] : []),
+        ...(counters.length ? [dailyStatistics(counters, days)] : []),
       ],
     },
   ];
 }
 
 /**
- * Return the view of a door station: the card, its motion and its visits, side by side.
+ * Return the section beside the card (under it on a phone): what the door station sees
+ * now and whether it is reached, two a row; none without any of it.
+ *
+ * @param {Station} station
+ */
+export function glanceSections(station) {
+  const cards = GLANCE.map((key) => station.entities[key])
+    .filter(Boolean)
+    .map((entity) => ({ type: "tile", entity, name: { type: "entity" } }));
+  return cards.length ? [{ type: "grid", cards }] : [];
+}
+
+/**
+ * Return the view of a door station: the card and what it sees now beside it, then its
+ * motion and its visits; on a phone, one under the other.
  * Its tab shows its name: a tab with an icon shows the icon alone.
  *
  * @param {Station} station
  * @param {Hass} hass
  * @param {string} [path] The path of the view; from the name of the door station by default.
+ * @param {number} [days] The days of the history: the period of its options.
  */
-export function stationView(station, hass, path = viewPath(station.name, new Set())) {
+export function stationView(
+  station,
+  hass,
+  path = viewPath(station.name, new Set()),
+  days = STATISTICS_DAYS,
+) {
   const texts = textsIn(hass.language);
   return {
     title: station.name,
     path,
     type: "sections",
-    max_columns: 3,
+    max_columns: 4,
     sections: [
       { type: "grid", cards: [{ type: `custom:${CARD}`, device_id: station.device_id }] },
-      ...historySections(station, texts.motion, MOTION_CHARTS, MOTION_COUNTERS),
-      ...historySections(station, texts.visits, CHARTS, COUNTERS),
+      ...glanceSections(station),
+      ...historySections(station, texts.motion, MOTION_CHARTS, MOTION_COUNTERS, days),
+      ...historySections(station, texts.visits, CHARTS, COUNTERS, days),
     ],
   };
+}
+
+/**
+ * Return the days the history of each door station covers, by config entry: the
+ * period of its options; the default where they cannot be read.
+ *
+ * @param {Hass} hass
+ * @param {Station[]} stations
+ * @returns {Promise<Record<string, number>>}
+ */
+export async function historyDays(hass, stations) {
+  /** @type {Record<string, number>} */
+  const days = {};
+  if (!hass.callWS) return days;
+  for (const station of stations) {
+    if (!station.entry_id) continue;
+    try {
+      const options = await hass.callWS({
+        type: `${PLATFORM}/dashboard_options`,
+        entry_id: station.entry_id,
+      });
+      if (Number.isInteger(options?.chart_days)) days[station.entry_id] = options.chart_days;
+    } catch {
+      // A door station not loaded: its default
+    }
+  }
+  return days;
 }
 
 /**
  * Return the dashboard: a view for each door station.
  *
  * @param {Hass} hass
+ * @param {Record<string, number>} [days] The days of each one's history, by config entry.
  */
-export function generateDashboard(hass) {
+export function generateDashboard(hass, days = {}) {
   const stations = findStations(hass);
   if (!stations.length) {
     const texts = textsIn(hass.language);
@@ -1855,7 +1942,14 @@ export function generateDashboard(hass) {
   }
   const taken = new Set();
   return {
-    views: stations.map((station) => stationView(station, hass, viewPath(station.name, taken))),
+    views: stations.map((station) =>
+      stationView(
+        station,
+        hass,
+        viewPath(station.name, taken),
+        days[station.entry_id ?? ""] ?? STATISTICS_DAYS,
+      ),
+    ),
   };
 }
 
@@ -1868,7 +1962,8 @@ if (typeof customElements !== "undefined") {
 
     /** @param {object} _config @param {Hass} hass */
     static async generate(_config, hass) {
-      return generateDashboard(await withTexts(hass));
+      const withNames = await withTexts(hass);
+      return generateDashboard(withNames, await historyDays(hass, findStations(hass)));
     }
 
     static getCreateSuggestions() {
@@ -1883,9 +1978,14 @@ if (typeof customElements !== "undefined") {
     /** @param {{ device_id?: string }} config @param {Hass} hass */
     static async generate(config, hass) {
       const station = stationOf(findStations(hass), config);
-      return station
-        ? stationView(station, await withTexts(hass))
-        : generateDashboard(hass).views[0];
+      if (!station) return generateDashboard(hass).views[0];
+      const days = await historyDays(hass, [station]);
+      return stationView(
+        station,
+        await withTexts(hass),
+        undefined,
+        days[station.entry_id ?? ""] ?? STATISTICS_DAYS,
+      );
     }
   }
 
