@@ -9,6 +9,7 @@ import {
   dashboardSuggestion,
   findStations,
   generateDashboard,
+  glanceCards,
   historyDays,
   stationOf,
   textsIn,
@@ -130,7 +131,7 @@ describe("generateDashboard", () => {
       ["back-gate", "front-door"],
     );
     const [card, glance, motion, visits] = views[1].sections;
-    assert.deepEqual(card.cards, [{ type: `custom:${CARD}`, device_id: STATIONS.front.device }]);
+    assert.deepEqual(card.cards[0], { type: `custom:${CARD}`, device_id: STATIONS.front.device });
     assert.equal(glance.cards[0].type, "tile");
     assert.equal(motion.cards[0].heading, "Motion");
     assert.equal(visits.cards[0].heading, "Visits");
@@ -146,6 +147,51 @@ describe("generateDashboard", () => {
     const { views } = generateDashboard(homeAssistant(["front", "back"]));
 
     assert.equal(views[1].max_columns, 3);
+    // What the door station sees now under its card: the motion and the visits beside,
+    // rather than the visits alone on a row of their own
+    const [card, motion, visits, ...rest] = views[1].sections;
+    assert.deepEqual(card.cards, [
+      { type: `custom:${CARD}`, device_id: STATIONS.front.device },
+      ...glanceCards(
+        findStations(homeAssistant(["front"])).find(
+          (station) => station.device_id === STATIONS.front.device,
+        ),
+      ),
+    ]);
+    assert.deepEqual(
+      [motion, visits].map((section) => section.cards[0].heading),
+      ["Motion", "Visits"],
+    );
+    assert.deepEqual(rest, []);
+  });
+
+  it("shows what the door station sees now beside its card where every section fits a row", () => {
+    for (const [sidebar, width] of [
+      [{}, 1696],
+      [{ dockedSidebar: "docked" }, 1696],
+      [{ dockedSidebar: "auto" }, 1496],
+      [{ dockedSidebar: "always_hidden" }, 1440],
+      [{ kioskMode: true }, 1440],
+    ]) {
+      const hass = { ...homeAssistant(["front", "back"]), ...sidebar };
+      const [card, glance] = generateDashboard(hass).views[1].sections;
+      const wide = `(min-width: ${width}px)`;
+
+      assert.deepEqual(glance.visibility, [{ condition: "screen", media_query: wide }]);
+      // Under the card elsewhere: the card, the motion, the visits
+      assert.deepEqual(
+        card.cards.slice(1),
+        glance.cards.map((tile) => ({
+          ...tile,
+          visibility: [{ condition: "screen", media_query: `not all and ${wide}` }],
+        })),
+      );
+    }
+    // A door station without its motion and its visits: the tiles beside on two columns
+    const [, glance] = generateDashboard(homeAssistant(["front", "back"])).views[0].sections;
+    assert.deepEqual(glance.visibility, [
+      { condition: "screen", media_query: "(min-width: 992px)" },
+    ]);
   });
 
   it("shows beside the card what the door station sees now, two a row", () => {

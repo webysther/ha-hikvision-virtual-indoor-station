@@ -250,6 +250,11 @@ tests/frontend/    node --test of the card and the strategy (fixtures.mjs: door
                    stations as the frontend has them)
 tests/visual/      the card on Home Assistant's frontend, in Chromium (Playwright):
                    screenshots compared with screenshots/ (pytest -m visual, CI);
+                   test_layouts.py the dashboard's columns on every screen of
+                   devices.py (Chrome DevTools' devices, desktops, a tablet
+                   zoomed out), each sidebar, with a mouse (4 at most) and
+                   on a touch screen (3), every section in one row from 3;
+                   test_dashboard.py the dashboard on an iPad zoomed out;
                    device/ the same with the real door station of .env, read only
                    (pytest -m device, local only); test_groups.py writes
                    docs/images/groups/, the README's picture of each entity

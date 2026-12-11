@@ -119,6 +119,8 @@ export const STATISTICS_DAYS = 4 * 7;
  *   callWS?: (message: Record<string, any>) => Promise<any>,
  *   hassUrl?: (path?: string) => string,
  *   callService?: (domain: string, service: string, data?: Record<string, any>) => Promise<any>,
+ *   dockedSidebar?: "docked" | "auto" | "always_hidden",
+ *   kioskMode?: boolean,
  * }} Hass The part of the `hass` object of the frontend these modules read.
  * @typedef {{
  *   device_id: string,
@@ -1858,16 +1860,58 @@ export function historySections(station, heading, chartKeys, counterColors, days
 }
 
 /**
- * Return the section beside the card (under it on a phone): what the door station sees
- * now and whether it is reached, two a row; none without any of it.
+ * Return what the door station sees now and whether it is reached, as tiles two a row;
+ * none without any of it.
  *
  * @param {Station} station
  */
-export function glanceSections(station) {
-  const cards = GLANCE.map((key) => station.entities[key])
+export function glanceCards(station) {
+  return GLANCE.map((key) => station.entities[key])
     .filter(Boolean)
     .map((entity) => ({ type: "tile", entity, name: { type: "entity" } }));
-  return cards.length ? [{ type: "grid", cards }] : [];
+}
+
+/**
+ * The narrowest column of a sections view, in px: its `--column-min-width`
+ * (hui-sections-view.ts).
+ */
+const COLUMN_MIN_WIDTH = 320;
+
+/**
+ * The space between the columns of a sections view, and at its edges, in px: its
+ * `--column-gap` (hui-sections-view.ts).
+ */
+const VIEW_GAP = 32;
+
+/**
+ * The width of the sidebar of Home Assistant by its state, in px (home-assistant-main.ts):
+ * open, collapsed to its icons, hidden.
+ */
+const SIDEBAR_WIDTHS = { docked: 256, auto: 56, always_hidden: 0 };
+
+/**
+ * Return the width of the sidebar of the user, as the dashboard is generated: none in kiosk
+ * mode. Below 871 px the sidebar is a drawer, but so narrow a screen has fewer columns than
+ * any query of the dashboard asks.
+ *
+ * @param {Hass} hass
+ */
+function sidebarWidth(hass) {
+  if (hass.kioskMode) return 0;
+  return SIDEBAR_WIDTHS[hass.dockedSidebar ?? "docked"] ?? SIDEBAR_WIDTHS.docked;
+}
+
+/**
+ * Return the media query of the screens on which a sections view has a number of columns,
+ * as Home Assistant counts them: the width of the view, without the sidebar, less its
+ * edges, plus a gap, by the narrowest column plus a gap.
+ *
+ * @param {Hass} hass
+ * @param {number} columns
+ */
+export function screenFor(hass, columns) {
+  const width = columns * (COLUMN_MIN_WIDTH + VIEW_GAP) + VIEW_GAP + sidebarWidth(hass);
+  return `(min-width: ${width}px)`;
 }
 
 /**
@@ -1898,8 +1942,39 @@ export function onTouchScreen() {
 }
 
 /**
- * Return the view of a door station: the card and what it sees now beside it, then its
- * motion and its visits; on a phone, one under the other.
+ * Return the sections of the card and of what the door station sees now: beside the card
+ * where every section of the view fits in a row, under it elsewhere, so that the motion
+ * and the visits take the other columns rather than one of them a row of its own (three
+ * columns on a tablet: the card and the tiles, the motion, the visits).
+ *
+ * @param {Hass} hass
+ * @param {object} card The card of the door station.
+ * @param {object[]} glance The tiles of what it sees now.
+ * @param {number} following The sections after them: its motion and its visits.
+ * @param {number} maxColumns The most columns of the view.
+ */
+function cardSections(hass, card, glance, following, maxColumns) {
+  if (!glance.length) return [{ type: "grid", cards: [card] }];
+  const inRow = 2 + following;
+  if (inRow > maxColumns) return [{ type: "grid", cards: [card, ...glance] }];
+  const wide = screenFor(hass, inRow);
+  const narrow = [{ condition: "screen", media_query: `not all and ${wide}` }];
+  return [
+    {
+      type: "grid",
+      cards: [card, ...glance.map((tile) => ({ ...tile, visibility: narrow }))],
+    },
+    {
+      type: "grid",
+      cards: glance,
+      visibility: [{ condition: "screen", media_query: wide }],
+    },
+  ];
+}
+
+/**
+ * Return the view of a door station: the card and what it sees now beside it (or under
+ * it), then its motion and its visits; on a phone, one under the other.
  * Its tab shows its name: a tab with an icon shows the icon alone.
  *
  * @param {Station} station
@@ -1914,17 +1989,19 @@ export function stationView(
   days = STATISTICS_DAYS,
 ) {
   const texts = textsIn(hass.language);
+  const maxColumns = onTouchScreen() ? TOUCH_MAX_COLUMNS : MAX_VIEW_COLUMNS;
+  const card = { type: `custom:${CARD}`, device_id: station.device_id };
+  const glance = glanceCards(station);
+  const history = [
+    ...historySections(station, texts.motion, MOTION_CHARTS, MOTION_COUNTERS, days),
+    ...historySections(station, texts.visits, CHARTS, COUNTERS, days),
+  ];
   return {
     title: station.name,
     path,
     type: "sections",
-    max_columns: onTouchScreen() ? TOUCH_MAX_COLUMNS : MAX_VIEW_COLUMNS,
-    sections: [
-      { type: "grid", cards: [{ type: `custom:${CARD}`, device_id: station.device_id }] },
-      ...glanceSections(station),
-      ...historySections(station, texts.motion, MOTION_CHARTS, MOTION_COUNTERS, days),
-      ...historySections(station, texts.visits, CHARTS, COUNTERS, days),
-    ],
+    max_columns: maxColumns,
+    sections: [...cardSections(hass, card, glance, history.length, maxColumns), ...history],
   };
 }
 

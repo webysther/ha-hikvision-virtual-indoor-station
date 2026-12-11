@@ -19,7 +19,7 @@ from io import BytesIO
 import json
 import os
 from pathlib import Path
-from typing import Final
+from typing import Any, Final
 
 from PIL import Image, ImageChops
 from playwright.async_api import Browser, ConsoleMessage, Page, Response, Route
@@ -65,12 +65,18 @@ async def opened(
     token: str,
     width: int,
     console: Callable[[ConsoleMessage], None] | None = None,
+    *,
+    stored: dict[str, Any] | None = None,
+    touch: bool = False,
 ) -> AsyncGenerator[Page]:
     """Open a page of Home Assistant at a width, until its card is drawn.
 
-    Logged in with the token, in English, with the dark theme. Only Home Assistant
-    answers. A console error, or an error of Home Assistant (500), fails the test;
-    ``console`` hears every line of the console (the card tells its first picture).
+    Logged in with the token, in English, with the dark theme, with the preferences of
+    the frontend ``stored`` in the browser (as ``dockedSidebar``), on a touch screen
+    with ``touch`` (its main pointer a finger: ``(pointer: coarse)``). Only Home
+    Assistant answers. A console error, or an error of Home Assistant (500), fails the
+    test; ``console`` hears every line of the console (the card tells its first
+    picture).
     """
     context = await browser.new_context(
         viewport={"width": width, "height": HEIGHT},
@@ -78,6 +84,7 @@ async def opened(
         timezone_id="Europe/Rome",
         # The default theme follows the browser: dark, easier on the eyes
         color_scheme="dark",
+        has_touch=touch,
     )
     page = await context.new_page()
     errors: list[str] = []
@@ -111,9 +118,13 @@ async def opened(
         "expires": 4102444800000,
         "refresh_token": "",
     }
-    # As the frontend stores it, in JSON
+    # Each value as the frontend stores it, in JSON
+    storage = {"hassTokens": tokens, **(stored or {})}
     await page.add_init_script(
-        f"localStorage.setItem('hassTokens', {json.dumps(json.dumps(tokens))});"
+        "".join(
+            f"localStorage.setItem({json.dumps(key)}, {json.dumps(json.dumps(value))});"
+            for key, value in storage.items()
+        )
     )
     await page.goto(f"{url}{path}")
     await page.locator(CARD).wait_for()

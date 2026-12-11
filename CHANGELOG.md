@@ -6,6 +6,14 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+### Fixed
+
+- Where the dashboard of a door station has three columns, on a tablet or on a
+  narrower computer screen, what the door station sees now goes under its card,
+  and the motion and the visits take the other two columns: the visits no longer
+  sit alone on a row of their own, under the card. Where four columns fit, on a
+  computer, it stays beside the card.
+
 ## [2026.12.12] - 2026-12-12
 
 ### Added
