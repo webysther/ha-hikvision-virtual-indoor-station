@@ -1,5 +1,7 @@
 """Buttons of the door station: open each door; answer, hang up or refuse its call.
 
+And restart it (configuration, disabled by default, as Hikvision Bridge has it).
+
 A door has its button while its output drives a lock: a door station's web page can
 make an output ring a mechanical doorbell instead (COM2 of a DS-KD8003), and then the
 door does not open. The station reloads the entry when a door gains or loses its lock.
@@ -10,7 +12,12 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
-from homeassistant.components.button import ButtonEntity, ButtonEntityDescription
+from homeassistant.components.button import (
+    ButtonDeviceClass,
+    ButtonEntity,
+    ButtonEntityDescription,
+)
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -49,7 +56,7 @@ async def async_setup_entry(
     entry: IndoorStationConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add a button per door that opens, and the call buttons."""
+    """Add a button per door that opens, the call buttons, and the restart."""
     station = entry.runtime_data
     doors = station.info.doors or (1,)
     # Without doors listed, door 1 is taken to open
@@ -67,6 +74,7 @@ async def async_setup_entry(
         if door in locks
     ]
     entities.extend(CallButton(station, description) for description in CALL_BUTTONS)
+    entities.append(RestartButton(station))
     async_add_entities(entities)
 
 
@@ -107,3 +115,20 @@ class CallButton(IndoorStationEntity, ButtonEntity):
     async def async_press(self) -> None:
         """Act on the call."""
         await self.entity_description.press(self.station)
+
+
+class RestartButton(IndoorStationEntity, ButtonEntity):
+    """Restart the door station; named by its device class, in the user's language."""
+
+    _attr_device_class = ButtonDeviceClass.RESTART
+    _attr_entity_category = EntityCategory.CONFIG
+    # A restart drops a call and the door station for a minute or two: asked for
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(self, station: IndoorStation) -> None:
+        """Create the restart button of a station."""
+        super().__init__(station, "restart")
+
+    async def async_press(self) -> None:
+        """Restart the door station."""
+        await self.station.async_restart()

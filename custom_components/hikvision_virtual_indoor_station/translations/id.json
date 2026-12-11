@@ -106,6 +106,9 @@
             "motion": {
                 "name": "Gerakan"
             },
+            "event_connection": {
+                "name": "Koneksi peristiwa"
+            },
             "wired_network": {
                 "name": "Jaringan kabel"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "Stasiun pintu tidak mengubah pintu {door}: {error}"
+        },
+        "restart_failed": {
+            "message": "Stasiun pintu tidak memulai ulang: {error}"
         }
     },
     "issues": {

@@ -771,6 +771,7 @@ le tableau.
 | Mouvements cette heure-ci, Mouvements aujourd’hui (capteurs) | Combien de fois la caméra a vu un mouvement commencer depuis le début de l'heure, et du jour (dans le fuseau horaire de Home Assistant) ; seulement quand la platine de rue signale le mouvement |
 | Mouvements par heure, Mouvements par jour (images) | Des graphiques : quand la caméra voit du mouvement (24 heures, avec ses mouvements de chaque période de la journée), et sa fréquence chaque jour, tous deux sur la période des options (les 4 dernières semaines par défaut) ; seulement quand la platine de rue signale le mouvement |
 | Répondre, Raccrocher, Refuser (boutons) | Agissent sur l'appel en cours |
+| Redémarrer (bouton, configuration, désactivé par défaut) | Redémarre la platine de rue : elle est injoignable une ou deux minutes, et un appel en cours se termine. Nommé par Home Assistant, dans sa langue |
 | Volume du microphone, Volume du haut-parleur, Volume d'appel (configuration) | Les volumes de la platine de rue |
 | Durée d'ouverture de la porte (configuration) | Combien de temps une porte reste ouverte, en secondes ; une par porte |
 | Nom de la porte (configuration) | Le nom d'une porte, tel que la page web de la platine de rue le fixe (1 à 32 caractères sur une DS-KD8003) ; un par porte. Un nouveau nom, ici ou dans la page web, nomme le bouton **Ouvrir la porte** de la porte, sa touche sur la carte et les notifications des téléphones : l'intégration se recharge pour le prendre |
@@ -792,6 +793,7 @@ le tableau.
 | Personnes, Badges, Empreintes digitales, Entrées du journal d'accès (diagnostic) | Ce que la platine de rue contient, tel que l'affiche la page d'accueil de sa page web (Device Capacity) : des compteurs dont les statistiques donnent l'historique |
 | Capacité de personnes, Capacité de badges, Capacité d'empreintes digitales, Capacité du journal d'accès (diagnostic) | Combien elle peut en contenir (2000 personnes, 6000 badges, 1000 empreintes digitales et 1000 entrées du journal sur une DS-KD8003) : un journal d'accès plein écrase ses entrées les plus anciennes |
 | Réseau filaire, Hik-Connect (diagnostic) | Son Network Status : si son réseau filaire est connecté, et si elle est en ligne sur Hik-Connect (désactivé quand il n'est pas activé) |
+| Connexion des événements (diagnostic) | Activé tant que le flux d'alertes de la platine de rue est ouvert, d'où vient le mouvement : désactivé, le mouvement est inconnu jusqu'à ce que le flux se rouvre de lui-même. Seulement avec le capteur de mouvement |
 | Platines de rue liées en ligne / hors ligne, Moniteurs intérieurs liés en ligne / hors ligne (diagnostic) | Combien d'appareils lui sont liés, tels que les affiche la liste Device de sa page web |
 | Modèle, Numéro de série, Firmware (diagnostic) | Ce qu'est la platine de rue, sous forme d'entités qu'une carte peut afficher ; lus lors de sa configuration |
 

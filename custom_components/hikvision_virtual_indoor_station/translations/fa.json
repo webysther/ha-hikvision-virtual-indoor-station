@@ -106,6 +106,9 @@
             "motion": {
                 "name": "حرکت"
             },
+            "event_connection": {
+                "name": "اتصال رویدادها"
+            },
             "wired_network": {
                 "name": "شبکه سیمی"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "ایستگاه درب وضعیت درب {door} را تغییر نداد: {error}"
+        },
+        "restart_failed": {
+            "message": "ایستگاه درب راه‌اندازی مجدد نشد: {error}"
         }
     },
     "issues": {

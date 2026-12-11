@@ -106,6 +106,9 @@
             "motion": {
                 "name": "Mozgás"
             },
+            "event_connection": {
+                "name": "Eseménykapcsolat"
+            },
             "wired_network": {
                 "name": "Vezetékes hálózat"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "A kaputelefon nem módosította a(z) {door}. ajtót: {error}"
+        },
+        "restart_failed": {
+            "message": "A kaputelefon nem indult újra: {error}"
         }
     },
     "issues": {

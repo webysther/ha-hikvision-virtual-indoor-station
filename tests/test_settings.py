@@ -138,7 +138,10 @@ async def test_the_settings_are_entities(
     brightness = hass.states.get(BRIGHTNESS)
     assert brightness.state == "50.0"
     assert (brightness.attributes["min"], brightness.attributes["max"]) == (0, 100)
+    # A level from 0 to 100 is a percentage; a volume from 0 to 10, steps
+    assert brightness.attributes["unit_of_measurement"] == "%"
     assert hass.states.get(SPEAKER).state == "7.0"
+    assert "unit_of_measurement" not in hass.states.get(SPEAKER).attributes
     door_1 = hass.states.get(DOOR_1_OPEN)
     assert door_1.state == "1.0"
     assert door_1.attributes["unit_of_measurement"] == "s"

@@ -106,6 +106,9 @@
             "motion": {
                 "name": "Bevegelse"
             },
+            "event_connection": {
+                "name": "Hendelsestilkobling"
+            },
             "wired_network": {
                 "name": "Kablet nettverk"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "Dørstasjonen endret ikke dør {door}: {error}"
+        },
+        "restart_failed": {
+            "message": "Dørstasjonen startet ikke på nytt: {error}"
         }
     },
     "issues": {

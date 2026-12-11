@@ -106,6 +106,9 @@
             "motion": {
                 "name": "Κίνηση"
             },
+            "event_connection": {
+                "name": "Σύνδεση συμβάντων"
+            },
             "wired_network": {
                 "name": "Ενσύρματο δίκτυο"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "Το θυροτηλέφωνο δεν άλλαξε την πόρτα {door}: {error}"
+        },
+        "restart_failed": {
+            "message": "Το θυροτηλέφωνο δεν επανεκκινήθηκε: {error}"
         }
     },
     "issues": {

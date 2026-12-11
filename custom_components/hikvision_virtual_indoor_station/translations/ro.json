@@ -106,6 +106,9 @@
             "motion": {
                 "name": "Mișcare"
             },
+            "event_connection": {
+                "name": "Conexiune evenimente"
+            },
             "wired_network": {
                 "name": "Rețea prin cablu"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "Interfonul nu a modificat ușa {door}: {error}"
+        },
+        "restart_failed": {
+            "message": "Interfonul nu a repornit: {error}"
         }
     },
     "issues": {

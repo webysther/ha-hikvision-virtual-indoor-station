@@ -741,6 +741,7 @@ con il modello e il firmware, che abbia funzionato o no, ed entra nella tabella.
 | Motion this hour, Motion today (sensori) | Quante volte la telecamera ha visto iniziare un movimento dall'inizio dell'ora, e del giorno (nel fuso orario di Home Assistant); solo quando il citofono segnala il movimento |
 | Motion by hour, Motion by day (immagini) | Grafici: quando la telecamera vede movimento (24 ore, con il movimento di ciascun periodo della giornata), e quanti in ogni giorno, entrambi nel periodo delle opzioni (le ultime 4 settimane per impostazione predefinita); solo quando il citofono segnala il movimento |
 | Answer, Hang up, Reject (pulsanti) | Agiscono sulla chiamata in corso |
+| Riavvia (pulsante, configurazione, disattivato di default) | Riavvia il citofono: resta irraggiungibile per un minuto o due, e una chiamata in corso termina. Lo nomina Home Assistant, nella sua lingua |
 | Microphone volume, Speaker volume, Call volume (configurazione) | I volumi del citofono |
 | Door open time (configurazione) | Quanto resta aperta una porta, in secondi; una per porta |
 | Door name (configurazione) | Il nome di una porta, come lo imposta la pagina web del citofono (da 1 a 32 caratteri su un DS-KD8003); uno per porta. Un nome nuovo, qui o nella pagina web, dà il nome al pulsante **Open door** della porta, alla sua chiave nella scheda e alle notifiche dei telefoni: l'integrazione si ricarica per prenderlo |
@@ -762,6 +763,7 @@ con il modello e il firmware, che abbia funzionato o no, ed entra nella tabella.
 | Persons, Cards, Fingerprints, Access log entries (diagnostica) | Ciò che il citofono contiene, come lo mostra la pagina iniziale della sua pagina web (Device Capacity): contatori le cui statistiche ne danno la storia |
 | Person capacity, Card capacity, Fingerprint capacity, Access log capacity (diagnostica) | Quanti ne può contenere (2000 persone, 6000 tessere, 1000 impronte e 1000 voci del registro su un DS-KD8003): un registro degli accessi pieno sovrascrive le voci più vecchie |
 | Wired network, Hik-Connect (diagnostica) | Il suo Network Status: se la sua rete cablata è connessa, e se è online su Hik-Connect (spento quando non è attivato) |
+| Connessione eventi (diagnostica) | Acceso finché il flusso degli allarmi del citofono è aperto, da cui viene il movimento: spento, il movimento è sconosciuto finché il flusso non si riapre da solo. Solo con il sensore di movimento |
 | Linked door stations online / offline, Linked indoor stations online / offline (diagnostica) | Quanti dispositivi gli sono collegati, come li mostra l'elenco Device della sua pagina web |
 | Model, Serial number, Firmware (diagnostica) | Cos'è il citofono, come entità che una scheda può mostrare; letti quando viene configurato |
 

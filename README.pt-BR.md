@@ -715,6 +715,7 @@ com o modelo e o firmware, tendo funcionado ou não, e ele entra na tabela.
 | Motion this hour, Motion today (sensores) | Quantas vezes a câmera viu um movimento começar desde o início da hora, e do dia (no fuso horário do Home Assistant); só quando o porteiro avisa o movimento |
 | Motion by hour, Motion by day (imagens) | Gráficos: quando a câmera vê movimento (24 horas, com o movimento de cada período do dia) e quantos em cada dia, ambos no período das opções (as últimas 4 semanas, por padrão); só quando o porteiro avisa o movimento |
 | Answer, Hang up, Reject (botões) | Agem na chamada atual |
+| Reiniciar (botão, configuração, desativado por padrão) | Reinicia o porteiro: ele fica fora do ar por um ou dois minutos, e uma chamada em andamento termina. O nome vem do Home Assistant, no idioma dele |
 | Microphone volume, Speaker volume, Call volume (configuração) | Os volumes do porteiro |
 | Door open time (configuração) | Quanto tempo uma porta fica aberta, em segundos; uma por porta |
 | Door name (configuração) | O nome de uma porta, como a página web do porteiro o define (1 a 32 caracteres num DS-KD8003); uma por porta. Um nome novo, aqui ou na página web, dá nome ao botão **Open door** da porta, à chave dela no card e às notificações dos celulares: a integração recarrega para pegá-lo |
@@ -736,6 +737,7 @@ com o modelo e o firmware, tendo funcionado ou não, e ele entra na tabela.
 | Persons, Cards, Fingerprints, Access log entries (diagnóstico) | O que o porteiro guarda, como a página inicial da página web dele mostra (Device Capacity): contadores cujas estatísticas dão o histórico |
 | Person capacity, Card capacity, Fingerprint capacity, Access log capacity (diagnóstico) | Quantos ele consegue guardar (2000 pessoas, 6000 cartões, 1000 digitais e 1000 registros de acesso num DS-KD8003): um registro de acesso cheio sobrescreve os mais antigos |
 | Wired network, Hik-Connect (diagnóstico) | O Network Status dele: se a rede cabeada está conectada, e se ele está online no Hik-Connect (desligado quando não está ativado) |
+| Conexão de eventos (diagnóstico) | Ligado enquanto o fluxo de alertas do porteiro está aberto, de onde vem o movimento: desligado, o movimento fica desconhecido até o fluxo abrir de novo sozinho. Só com o sensor de movimento |
 | Linked door stations online / offline, Linked indoor stations online / offline (diagnóstico) | Quantos dispositivos estão vinculados a ele, como a lista Device da página web dele mostra |
 | Model, Serial number, Firmware (diagnóstico) | O que o porteiro é, como entidades que um card pode mostrar; lidos quando ele é configurado |
 

@@ -13,6 +13,12 @@
                     "on": "mdi:motion-sensor"
                 }
             },
+            "event_connection": {
+                "default": "mdi:lan-connect",
+                "state": {
+                    "off": "mdi:lan-disconnect"
+                }
+            },
             "wired_network": {
                 "default": "mdi:ethernet",
                 "state": {
@@ -62,7 +68,7 @@
         },
         "event": {
             "doorbell": {
-                "default": "mdi:doorbell",
+                "default": "mdi:doorbell-video",
                 "state_attributes": {
                     "event_type": {
                         "state": {
@@ -330,7 +336,7 @@
                 }
             },
             "cpu_usage": {
-                "default": "mdi:cpu-32-bit"
+                "default": "mdi:cpu-64-bit"
             },
             "video_sessions": {
                 "default": "mdi:cctv"

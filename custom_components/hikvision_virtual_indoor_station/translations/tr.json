@@ -106,6 +106,9 @@
             "motion": {
                 "name": "Hareket"
             },
+            "event_connection": {
+                "name": "Olay bağlantısı"
+            },
             "wired_network": {
                 "name": "Kablolu ağ"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "Kapı istasyonu {door}. kapıyı değiştirmedi: {error}"
+        },
+        "restart_failed": {
+            "message": "Kapı istasyonu yeniden başlamadı: {error}"
         }
     },
     "issues": {

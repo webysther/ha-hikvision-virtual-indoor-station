@@ -106,6 +106,9 @@
             "motion": {
                 "name": "الحركة"
             },
+            "event_connection": {
+                "name": "اتصال الأحداث"
+            },
             "wired_network": {
                 "name": "الشبكة السلكية"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "لم تغيّر محطة الباب حالة الباب {door}: {error}"
+        },
+        "restart_failed": {
+            "message": "لم تُعِد محطة الباب التشغيل: {error}"
         }
     },
     "issues": {

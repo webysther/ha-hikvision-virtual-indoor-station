@@ -106,6 +106,9 @@
             "motion": {
                 "name": "गति"
             },
+            "event_connection": {
+                "name": "इवेंट कनेक्शन"
+            },
             "wired_network": {
                 "name": "वायर्ड नेटवर्क"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "डोर स्टेशन ने दरवाज़ा {door} नहीं बदला: {error}"
+        },
+        "restart_failed": {
+            "message": "डोर स्टेशन रीस्टार्ट नहीं हुआ: {error}"
         }
     },
     "issues": {

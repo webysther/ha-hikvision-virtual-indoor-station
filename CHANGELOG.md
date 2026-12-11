@@ -17,6 +17,10 @@ are `YEAR.MONTH.PATCH`.
   monitoring does.
 - A tap on the door's picture in the card opens Home Assistant's dialog of the
   camera, with its player; a live screen opens nothing, as it already plays the door.
+- **Event connection** (diagnostic): on while the door station's alert stream is
+  open, which the motion comes from, as Hikvision Bridge has it.
+- **Restart** (button, configuration, disabled by default) restarts the door
+  station, as Hikvision Bridge has it.
 
 ### Changed
 
@@ -27,6 +31,9 @@ are `YEAR.MONTH.PATCH`.
   in the options' **Cards**, rather than a switch each: **Behavior** (mute the door
   while you talk, always live) and **Show** (name, state and each key). The
   configuration is the same: `show_name: false` and the others stay as they are.
+- The levels of the camera's image from 0 to 100 (brightness, contrast,
+  saturation, sharpness...) are in %, and **CPU usage** and **Doorbell** take
+  Hikvision Bridge's icons, so that both integrations look alike.
 
 ## [2026.12.7] - 2026-12-11
 

@@ -106,6 +106,9 @@
             "motion": {
                 "name": "Bewegung"
             },
+            "event_connection": {
+                "name": "Ereignisverbindung"
+            },
             "wired_network": {
                 "name": "Kabelnetzwerk"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "Die Türstation hat Tür {door} nicht geändert: {error}"
+        },
+        "restart_failed": {
+            "message": "Die Türstation hat nicht neu gestartet: {error}"
         }
     },
     "issues": {

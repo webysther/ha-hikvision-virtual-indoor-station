@@ -106,6 +106,9 @@
             "motion": {
                 "name": "Movimento"
             },
+            "event_connection": {
+                "name": "Connessione eventi"
+            },
             "wired_network": {
                 "name": "Rete cablata"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "Il posto esterno non ha cambiato la porta {door}: {error}"
+        },
+        "restart_failed": {
+            "message": "Il posto esterno non si è riavviato: {error}"
         }
     },
     "issues": {

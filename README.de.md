@@ -774,6 +774,7 @@ kommt in die Tabelle.
 | Bewegung in dieser Stunde, Bewegung heute (Sensoren) | Wie oft die Kamera seit Beginn der Stunde und des Tages (in der Zeitzone von Home Assistant) eine Bewegung beginnen sah; nur wenn die Türstation Bewegung meldet |
 | Bewegung nach Stunde, Bewegung nach Tag (Bilder) | Diagramme: wann die Kamera Bewegung sieht (24 Stunden, mit ihrer Bewegung in jedem Zeitraum des Tages), und wie oft an jedem Tag, beide im Zeitraum der Optionen (standardmäßig die letzten 4 Wochen); nur wenn die Türstation Bewegung meldet |
 | Annehmen, Auflegen, Ablehnen (Tasten) | Wirken auf den aktuellen Anruf |
+| Neu starten (Taste, Konfiguration, standardmäßig deaktiviert) | Startet die Türstation neu: Sie ist ein bis zwei Minuten nicht erreichbar, und ein laufender Anruf endet. Den Namen gibt Home Assistant, in seiner Sprache |
 | Mikrofonlautstärke, Lautsprecherlautstärke, Gesprächslautstärke (Konfiguration) | Die Lautstärken der Türstation |
 | Türöffnungszeit (Konfiguration) | Wie lange eine Tür offen bleibt, in Sekunden; eine pro Tür |
 | Türname (Konfiguration) | Der Name einer Tür, wie ihn die Webseite der Türstation festlegt (1 bis 32 Zeichen bei einer DS-KD8003); einer pro Tür. Ein neuer Name, hier oder auf der Webseite, benennt die Schaltfläche **Tür öffnen** der Tür, ihre Taste auf der Karte und die Benachrichtigungen der Telefone: Die Integration lädt neu, um ihn zu übernehmen |
@@ -795,6 +796,7 @@ kommt in die Tabelle.
 | Personen, Karten, Fingerabdrücke, Einträge im Zutrittsprotokoll (Diagnose) | Was die Türstation gespeichert hat, wie es die Startseite ihrer Weboberfläche zeigt (Device Capacity): Zähler, deren Statistiken ihren Verlauf liefern |
 | Personenkapazität, Kartenkapazität, Fingerabdruckkapazität, Kapazität des Zutrittsprotokolls (Diagnose) | Wie viele sie speichern kann (2000 Personen, 6000 Karten, 1000 Fingerabdrücke und 1000 Protokolleinträge auf einer DS-KD8003): Ein volles Zutrittsprotokoll überschreibt seine ältesten Einträge |
 | Kabelnetzwerk, Hik-Connect (Diagnose) | Ihr Network Status: ob ihr Kabelnetzwerk verbunden ist, und ob sie bei Hik-Connect online ist (aus, wenn nicht aktiviert) |
+| Ereignisverbindung (Diagnose) | An, solange der Alarmstrom der Türstation offen ist, aus dem die Bewegung kommt: aus, ist die Bewegung unbekannt, bis sich der Strom von selbst wieder öffnet. Nur mit dem Bewegungssensor |
 | Verknüpfte Türstationen online / offline, Verknüpfte Innenstationen online / offline (Diagnose) | Wie viele Geräte mit ihr verknüpft sind, wie die Device-Liste ihrer Weboberfläche sie zeigt |
 | Modell, Seriennummer, Firmware (Diagnose) | Was die Türstation ist, als Entitäten, die eine Karte zeigen kann; beim Einrichten gelesen |
 

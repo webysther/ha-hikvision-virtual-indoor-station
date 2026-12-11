@@ -106,6 +106,9 @@
             "motion": {
                 "name": "Mouvement"
             },
+            "event_connection": {
+                "name": "Connexion des événements"
+            },
             "wired_network": {
                 "name": "Réseau filaire"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "La platine de rue n'a pas modifié la porte {door} : {error}"
+        },
+        "restart_failed": {
+            "message": "La platine de rue n'a pas redémarré : {error}"
         }
     },
     "issues": {

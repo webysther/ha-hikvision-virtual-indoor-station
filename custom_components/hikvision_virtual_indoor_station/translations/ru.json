@@ -106,6 +106,9 @@
             "motion": {
                 "name": "Движение"
             },
+            "event_connection": {
+                "name": "Подключение событий"
+            },
             "wired_network": {
                 "name": "Проводная сеть"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "Вызывная панель не изменила состояние двери {door}: {error}"
+        },
+        "restart_failed": {
+            "message": "Вызывная панель не перезапустилась: {error}"
         }
     },
     "issues": {

@@ -106,6 +106,9 @@
             "motion": {
                 "name": "Рух"
             },
+            "event_connection": {
+                "name": "Підключення подій"
+            },
             "wired_network": {
                 "name": "Дротова мережа"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "Виклична панель не змінила стан дверей {door}: {error}"
+        },
+        "restart_failed": {
+            "message": "Виклична панель не перезапустилася: {error}"
         }
     },
     "issues": {

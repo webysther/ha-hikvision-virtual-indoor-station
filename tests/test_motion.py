@@ -30,6 +30,7 @@ from custom_components.hikvision_virtual_indoor_station.motion import (
 from custom_components.hikvision_virtual_indoor_station.visits import HISTORY_DAYS
 
 MOTION = "binary_sensor.door_station_motion"
+CONNECTION = "binary_sensor.door_station_event_connection"
 EVENTS = "sensor.door_station_motion_events"
 BY_HOUR = "image.door_station_motion_by_hour"
 BY_DAY = "image.door_station_motion_by_day"
@@ -102,9 +103,13 @@ async def test_motion(
     await _set_up(hass, entry)
     await events.running.wait()
     assert hass.states.get(MOTION).state == STATE_UNAVAILABLE
+    assert hass.states.get(CONNECTION).state == STATE_OFF
     events.tell(connected=True)
     await hass.async_block_till_done()
     assert hass.states.get(MOTION).state == STATE_OFF
+    connection = hass.states.get(CONNECTION)
+    assert connection.state == STATE_ON
+    assert connection.attributes["device_class"] == "connectivity"
     events.tell(active=True)
     await hass.async_block_till_done()
     assert hass.states.get(MOTION).state == STATE_ON
@@ -112,6 +117,8 @@ async def test_motion(
     events.tell(connected=False)
     await hass.async_block_till_done()
     assert hass.states.get(MOTION).state == STATE_UNAVAILABLE
+    # The stream is closed: its sensor says so (it opens again by itself)
+    assert hass.states.get(CONNECTION).state == STATE_OFF
     # The stream ends with the entry
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
@@ -132,6 +139,7 @@ async def test_no_motion_sensor(
     door.hik.events = events
     await _set_up(hass, entry)
     assert hass.states.get(MOTION) is None
+    assert hass.states.get(CONNECTION) is None
     assert entry.runtime_data.events is None
     # Nor its counter and charts
     for entity_id in (EVENTS, BY_HOUR, BY_DAY):

@@ -106,6 +106,9 @@
             "motion": {
                 "name": "Motion"
             },
+            "event_connection": {
+                "name": "Event connection"
+            },
             "wired_network": {
                 "name": "Wired network"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "The door station did not change door {door}: {error}"
+        },
+        "restart_failed": {
+            "message": "The door station did not restart: {error}"
         }
     },
     "issues": {

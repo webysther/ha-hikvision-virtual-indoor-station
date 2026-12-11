@@ -106,6 +106,9 @@
             "motion": {
                 "name": "Bevægelse"
             },
+            "event_connection": {
+                "name": "Hændelsesforbindelse"
+            },
             "wired_network": {
                 "name": "Kablet netværk"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "Dørstationen ændrede ikke dør {door}: {error}"
+        },
+        "restart_failed": {
+            "message": "Dørstationen genstartede ikke: {error}"
         }
     },
     "issues": {

@@ -106,6 +106,9 @@
             "motion": {
                 "name": "動き"
             },
+            "event_connection": {
+                "name": "イベント接続"
+            },
             "wired_network": {
                 "name": "有線ネットワーク"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "ドアステーションがドア{door}を変更できませんでした: {error}"
+        },
+        "restart_failed": {
+            "message": "ドアステーションを再起動できませんでした: {error}"
         }
     },
     "issues": {

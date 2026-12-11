@@ -106,6 +106,9 @@
             "motion": {
                 "name": "Rörelse"
             },
+            "event_connection": {
+                "name": "Händelseanslutning"
+            },
             "wired_network": {
                 "name": "Trådbundet nätverk"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "Dörrstationen ändrade inte dörr {door}: {error}"
+        },
+        "restart_failed": {
+            "message": "Dörrstationen startade inte om: {error}"
         }
     },
     "issues": {

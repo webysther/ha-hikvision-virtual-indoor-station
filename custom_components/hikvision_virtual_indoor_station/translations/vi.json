@@ -106,6 +106,9 @@
             "motion": {
                 "name": "Chuyển động"
             },
+            "event_connection": {
+                "name": "Kết nối sự kiện"
+            },
             "wired_network": {
                 "name": "Mạng có dây"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "Trạm cửa không thay đổi cửa {door}: {error}"
+        },
+        "restart_failed": {
+            "message": "Trạm cửa không khởi động lại: {error}"
         }
     },
     "issues": {

@@ -106,6 +106,9 @@
             "motion": {
                 "name": "Movimento"
             },
+            "event_connection": {
+                "name": "Conexão de eventos"
+            },
             "wired_network": {
                 "name": "Rede cabeada"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "O porteiro não mudou a porta {door}: {error}"
+        },
+        "restart_failed": {
+            "message": "O porteiro não reiniciou: {error}"
         }
     },
     "issues": {

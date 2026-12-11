@@ -106,6 +106,9 @@
             "motion": {
                 "name": "গতি"
             },
+            "event_connection": {
+                "name": "ইভেন্ট সংযোগ"
+            },
             "wired_network": {
                 "name": "তারযুক্ত নেটওয়ার্ক"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "দরজা স্টেশন দরজা {door} পরিবর্তন করেনি: {error}"
+        },
+        "restart_failed": {
+            "message": "দরজা স্টেশন রিস্টার্ট হয়নি: {error}"
         }
     },
     "issues": {

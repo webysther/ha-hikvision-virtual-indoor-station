@@ -823,6 +823,21 @@ class IndoorStation:
             replace(settings, door_modes={**settings.door_modes, door: mode})
         )
 
+    async def async_restart(self) -> None:
+        """Restart the door station: unreachable for a minute or two, then back.
+
+        Its entities are unavailable meanwhile, and a call in progress ends.
+        """
+        assert self.device is not None  # set as the entry is set up
+        try:
+            await self.device.system.reboot()
+        except HikvisionError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="restart_failed",
+                translation_placeholders={"error": str(err)},
+            ) from err
+
     async def async_set_setting(
         self, setting: Setting, value: bool | int | str
     ) -> None:

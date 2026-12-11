@@ -1,7 +1,7 @@
 """Whether the door station's VoIP line is registered here; whether it sees motion.
 
-And its network status, as the home page of its web page shows it: its wired network
-and Hik-Connect.
+Whether its alert stream is open, which the motion comes from. And its network
+status, as the home page of its web page shows it: its wired network and Hik-Connect.
 """
 
 from __future__ import annotations
@@ -38,12 +38,15 @@ async def async_setup_entry(
 ) -> None:
     """Add the registration sensor, and the motion sensor when it notifies motion.
 
+    With the motion, the sensor of the alert stream it comes from.
+
     And a sensor of each network status its home page gives.
     """
     station = entry.runtime_data
     sensors: list[BinarySensorEntity] = [RegisteredSensor(station)]
     if station.events is not None and station.motion is not None:
         sensors.append(MotionSensor(station, station.events, station.motion))
+        sensors.append(EventConnectionSensor(station, station.events, station.motion))
     assert station.settings is not None  # created before the platforms
     # A home page it could not read at setup gives none
     overview = station.settings.data.overview or Overview()
@@ -105,6 +108,37 @@ class MotionSensor(IndoorStationEntity, BinarySensorEntity):
     def is_on(self) -> bool:
         """Whether the camera sees motion now."""
         return self._events.state(self._source).active
+
+
+class EventConnectionSensor(IndoorStationEntity, BinarySensorEntity):
+    """On while the door station's alert stream is open: off, its motion is unknown.
+
+    The stream is opened again by itself when it drops (aiohikvision's EventMonitor).
+    """
+
+    _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_translation_key = "event_connection"
+
+    def __init__(
+        self, station: IndoorStation, events: EventMonitor, source: EventSource
+    ) -> None:
+        """Create the sensor of the stream that brings the motion of a station."""
+        super().__init__(station, "event_connection")
+        self._events = events
+        self._source = source
+
+    async def async_added_to_hass(self) -> None:
+        """Follow the stream: its subscribers hear when it connects or drops."""
+        await super().async_added_to_hass()
+        self.async_on_remove(
+            self._events.subscribe(self.async_write_ha_state, self._source)
+        )
+
+    @property
+    def is_on(self) -> bool:
+        """Whether the alert stream is open."""
+        return self._events.connected
 
 
 class NetworkSensor(OverviewEntity, BinarySensorEntity):

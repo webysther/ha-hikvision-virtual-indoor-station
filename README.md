@@ -699,6 +699,7 @@ with its model and firmware, whether it worked or not, and it joins the table.
 | Motion this hour, Motion today (sensors) | How many times the camera saw motion start since the hour, and the day, began (in Home Assistant's time zone); only when the door station notifies motion |
 | Motion by hour, Motion by day (images) | Charts: when the camera sees motion (24 hours, with its motion in each period of the day), and how often on each day, both over the period of the options (the last 4 weeks by default); only when the door station notifies motion |
 | Answer, Hang up, Reject (buttons) | Act on the current call |
+| Restart (button, configuration, disabled by default) | Restarts the door station: it is unreachable for a minute or two, and a call in progress ends. Named by Home Assistant, in its language |
 | Microphone volume, Speaker volume, Call volume (configuration) | The volumes of the door station |
 | Door open time (configuration) | How long a door stays open, in seconds; one per door |
 | Door name (configuration) | A door's name, as the door station's web page sets it (1 to 32 characters on a DS-KD8003); one per door. A new name, here or in the web page, names the door's **Open door** button, its key on the card and the phones' notifications: the integration reloads to take it |
@@ -720,6 +721,7 @@ with its model and firmware, whether it worked or not, and it joins the table.
 | Persons, Cards, Fingerprints, Access log entries (diagnostic) | What the door station holds, as the home page of its web page shows it (Device Capacity): counters whose statistics give their history |
 | Person capacity, Card capacity, Fingerprint capacity, Access log capacity (diagnostic) | How many it can hold (2000 persons, 6000 cards, 1000 fingerprints and 1000 log entries on a DS-KD8003): a full access log overwrites its oldest entries |
 | Wired network, Hik-Connect (diagnostic) | Its Network Status: whether its wired network is connected, and whether it is online on Hik-Connect (off when not enabled) |
+| Event connection (diagnostic) | On while the door station's alert stream is open, which the motion comes from: off, the motion is unknown until the stream opens again by itself. Only with the motion sensor |
 | Linked door stations online / offline, Linked indoor stations online / offline (diagnostic) | How many devices are linked to it, as its web page's Device list shows them |
 | Model, Serial number, Firmware (diagnostic) | What the door station is, as entities a card can show; read when it is set up |
 

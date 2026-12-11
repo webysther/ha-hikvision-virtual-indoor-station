@@ -6,7 +6,7 @@ from typing import Final
 
 from aiohikvision import Setting, SettingKind
 from homeassistant.components.number import NumberDeviceClass, NumberEntity, NumberMode
-from homeassistant.const import UnitOfDataRate, UnitOfTime
+from homeassistant.const import PERCENTAGE, UnitOfDataRate, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -16,6 +16,9 @@ from .station import IndoorStation
 
 # The level of a stream that is a bitrate: aiohikvision's in kbit/s, as ISAPI writes it
 BITRATE_KEY: Final = "max_bitrate"
+# A level from 0 to 100 is a percentage (the image's brightness, contrast...); the
+# others are steps (a DS-KD8003's volumes go from 0 to 10)
+PERCENT_RANGE: Final = (0, 100)
 
 # The station writes one setting at a time; each write is read back
 PARALLEL_UPDATES = 1
@@ -61,6 +64,8 @@ class SettingNumber(SettingEntity, NumberEntity):
             self._attr_mode = NumberMode.BOX
         else:
             self._attr_mode = NumberMode.SLIDER
+            if (capability.minimum, capability.maximum) == PERCENT_RANGE:
+                self._attr_native_unit_of_measurement = PERCENTAGE
 
     @property
     def native_value(self) -> float | None:

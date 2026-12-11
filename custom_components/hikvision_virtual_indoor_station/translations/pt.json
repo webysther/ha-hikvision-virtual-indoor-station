@@ -106,6 +106,9 @@
             "motion": {
                 "name": "Movimento"
             },
+            "event_connection": {
+                "name": "Ligação de eventos"
+            },
             "wired_network": {
                 "name": "Rede por cabo"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "A estação de porta não alterou a porta {door}: {error}"
+        },
+        "restart_failed": {
+            "message": "A estação de porta não reiniciou: {error}"
         }
     },
     "issues": {

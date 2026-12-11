@@ -106,6 +106,9 @@
             "motion": {
                 "name": "Beweging"
             },
+            "event_connection": {
+                "name": "Gebeurtenisverbinding"
+            },
             "wired_network": {
                 "name": "Bekabeld netwerk"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "Het deurstation heeft deur {door} niet gewijzigd: {error}"
+        },
+        "restart_failed": {
+            "message": "Het deurstation is niet opnieuw opgestart: {error}"
         }
     },
     "issues": {

@@ -106,6 +106,9 @@
             "motion": {
                 "name": "동작"
             },
+            "event_connection": {
+                "name": "이벤트 연결"
+            },
             "wired_network": {
                 "name": "유선 네트워크"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "도어 스테이션이 문 {door}을(를) 변경하지 못했습니다: {error}"
+        },
+        "restart_failed": {
+            "message": "도어 스테이션이 다시 시작되지 않았습니다: {error}"
         }
     },
     "issues": {

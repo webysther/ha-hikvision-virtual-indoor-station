@@ -759,6 +759,7 @@ con su modelo y su firmware, haya funcionado o no, y se añadirá a la tabla.
 | Movimiento esta hora, Movimiento hoy (sensores) | Cuántas veces la cámara vio empezar un movimiento desde que empezó la hora, y el día (en la zona horaria de Home Assistant); solo cuando la estación de puerta notifica el movimiento |
 | Movimiento por hora, Movimiento por día (imágenes) | Gráficos: cuándo ve movimiento la cámara (24 horas, con su movimiento en cada periodo del día), y cuánto en cada día, ambos en el período de las opciones (las últimas 4 semanas por defecto); solo cuando la estación de puerta notifica el movimiento |
 | Contestar, Colgar, Rechazar (botones) | Actúan sobre la llamada en curso |
+| Reiniciar (botón, configuración, desactivado por defecto) | Reinicia la estación de puerta: queda inaccesible uno o dos minutos, y una llamada en curso termina. Lo nombra Home Assistant, en su idioma |
 | Volumen del micrófono, Volumen del altavoz, Volumen de llamada (configuración) | Los volúmenes de la estación de puerta |
 | Tiempo de apertura de la puerta (configuración) | Cuánto tiempo queda abierta una puerta, en segundos; uno por puerta |
 | Nombre de la puerta (configuración) | El nombre de una puerta, como lo fija la página web de la estación de puerta (de 1 a 32 caracteres en una DS-KD8003); uno por puerta. Un nombre nuevo, aquí o en la página web, nombra el botón **Abrir puerta** de la puerta, su tecla en la tarjeta y las notificaciones de los teléfonos: la integración se recarga para tomarlo |
@@ -780,6 +781,7 @@ con su modelo y su firmware, haya funcionado o no, y se añadirá a la tabla.
 | Personas, Tarjetas, Huellas dactilares, Entradas del registro de accesos (diagnóstico) | Lo que guarda la estación de puerta, tal como lo muestra la página de inicio de su página web (Device Capacity): contadores cuyas estadísticas dan su historial |
 | Capacidad de personas, Capacidad de tarjetas, Capacidad de huellas dactilares, Capacidad del registro de accesos (diagnóstico) | Cuántos puede guardar (2000 personas, 6000 tarjetas, 1000 huellas dactilares y 1000 entradas del registro en una DS-KD8003): un registro de accesos lleno sobrescribe sus entradas más antiguas |
 | Red cableada, Hik-Connect (diagnóstico) | Su Network Status: si su red cableada está conectada, y si está en línea en Hik-Connect (desactivado cuando no está habilitado) |
+| Conexión de eventos (diagnóstico) | Activado mientras el flujo de alertas de la estación de puerta está abierto, del que viene el movimiento: desactivado, el movimiento es desconocido hasta que el flujo se abre de nuevo por sí solo. Solo con el sensor de movimiento |
 | Estaciones de puerta vinculadas en línea / sin conexión, Monitores interiores vinculados en línea / sin conexión (diagnóstico) | Cuántos dispositivos tiene vinculados, tal como los muestra la lista Device de su página web |
 | Modelo, Número de serie, Firmware (diagnóstico) | Qué es la estación de puerta, como entidades que una tarjeta puede mostrar; se leen cuando se configura |
 

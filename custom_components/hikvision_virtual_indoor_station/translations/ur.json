@@ -106,6 +106,9 @@
             "motion": {
                 "name": "حرکت"
             },
+            "event_connection": {
+                "name": "ایونٹ کنکشن"
+            },
             "wired_network": {
                 "name": "تار والا نیٹ ورک"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "ڈور اسٹیشن نے دروازہ {door} تبدیل نہیں کیا: {error}"
+        },
+        "restart_failed": {
+            "message": "ڈور اسٹیشن دوبارہ شروع نہیں ہوا: {error}"
         }
     },
     "issues": {

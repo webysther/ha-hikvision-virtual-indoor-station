@@ -106,6 +106,9 @@
             "motion": {
                 "name": "Liike"
             },
+            "event_connection": {
+                "name": "Tapahtumayhteys"
+            },
             "wired_network": {
                 "name": "Langallinen verkko"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "Ovikamera ei muuttanut ovea {door}: {error}"
+        },
+        "restart_failed": {
+            "message": "Ovikamera ei käynnistynyt uudelleen: {error}"
         }
     },
     "issues": {

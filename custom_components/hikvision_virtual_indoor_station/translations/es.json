@@ -106,6 +106,9 @@
             "motion": {
                 "name": "Movimiento"
             },
+            "event_connection": {
+                "name": "Conexión de eventos"
+            },
             "wired_network": {
                 "name": "Red cableada"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "La estación de puerta no cambió la puerta {door}: {error}"
+        },
+        "restart_failed": {
+            "message": "La estación de puerta no se reinició: {error}"
         }
     },
     "issues": {

@@ -106,6 +106,9 @@
             "motion": {
                 "name": "Ruch"
             },
+            "event_connection": {
+                "name": "Połączenie zdarzeń"
+            },
             "wired_network": {
                 "name": "Sieć przewodowa"
             },
@@ -628,6 +631,9 @@
         },
         "hold_door_failed": {
             "message": "Stacja drzwiowa nie zmieniła stanu drzwi {door}: {error}"
+        },
+        "restart_failed": {
+            "message": "Stacja drzwiowa nie uruchomiła się ponownie: {error}"
         }
     },
     "issues": {

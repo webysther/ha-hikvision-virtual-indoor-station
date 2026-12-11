@@ -1,12 +1,13 @@
-"""The camera's overlays, the video and sound of its streams, and its clock."""
+"""The camera's overlays, the video and sound of its streams, its clock, a restart."""
 
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock, MagicMock
 
-from aiohikvision import Clock, Setting, SettingCapability, SettingValue
+from aiohikvision import Clock, HikvisionError, Setting, SettingCapability, SettingValue
 from freezegun.api import FrozenDateTimeFactory
+from homeassistant.components.button import DOMAIN as BUTTON_DOMAIN, SERVICE_PRESS
 from homeassistant.components.number import ATTR_VALUE, SERVICE_SET_VALUE
 from homeassistant.components.select import ATTR_OPTION, SERVICE_SELECT_OPTION
 from homeassistant.const import (
@@ -16,7 +17,9 @@ from homeassistant.const import (
     STATE_UNAVAILABLE,
 )
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
+import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,
@@ -274,3 +277,39 @@ async def test_a_door_station_that_does_not_tell_its_time(
     assert hass.states.get(CLOCK) is None
     assert hass.states.get("sensor.door_station_video_sessions") is not None
     assert hass.states.get(DATE) is None
+
+
+RESTART = "button.door_station_restart"
+
+
+async def test_restarting_the_door_station(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    entry: MockConfigEntry,
+    door: MagicMock,
+) -> None:
+    """Restart is configuration, disabled by default; enabled, it restarts the door."""
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    registered = entity_registry.async_get(RESTART)
+    assert registered is not None
+    assert registered.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    assert registered.entity_category is er.EntityCategory.CONFIG
+
+    entity_registry.async_update_entity(RESTART, disabled_by=None)
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get(RESTART).attributes["device_class"] == "restart"
+    reboot = door.hik.device.system.reboot = AsyncMock()
+    await hass.services.async_call(
+        BUTTON_DOMAIN, SERVICE_PRESS, {ATTR_ENTITY_ID: RESTART}, blocking=True
+    )
+    reboot.assert_awaited_once()
+
+    reboot.side_effect = HikvisionError("refused")
+    with pytest.raises(HomeAssistantError) as raised:
+        await hass.services.async_call(
+            BUTTON_DOMAIN, SERVICE_PRESS, {ATTR_ENTITY_ID: RESTART}, blocking=True
+        )
+    assert raised.value.translation_key == "restart_failed"
