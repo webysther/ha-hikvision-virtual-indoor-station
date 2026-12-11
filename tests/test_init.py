@@ -197,8 +197,36 @@ async def test_the_webhook_id_of_2026_12_6_is_dropped(hass: HomeAssistant) -> No
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.LOADED
-    assert entry.minor_version == 3
+    assert entry.minor_version == 4
     assert dict(entry.data) == ENTRY_DATA
+
+
+@pytest.mark.usefixtures("door")
+@pytest.mark.parametrize(
+    ("saved", "migrated"),
+    [
+        ({"motion_period": 1}, {"motion_period": 4}),
+        ({"motion_period": 8}, {"motion_period": 8}),
+        ({}, {}),
+    ],
+)
+async def test_the_motion_periods_of_2026_12_7b3(
+    hass: HomeAssistant, saved: dict[str, int], migrated: dict[str, int]
+) -> None:
+    """Periods of 1 hour, which 1.3 offered, are of 4 in 1.4: 24 would not fit."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Door Station",
+        unique_id=UNIQUE_ID,
+        data=ENTRY_DATA,
+        options=saved,
+        minor_version=3,
+    )
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.minor_version == 4
+    assert dict(entry.options) == migrated
 
 
 @pytest.mark.usefixtures("door")
@@ -209,12 +237,12 @@ async def test_an_entry_of_a_later_minor_version(hass: HomeAssistant) -> None:
         title="Door Station",
         unique_id=UNIQUE_ID,
         data=ENTRY_DATA,
-        minor_version=4,
+        minor_version=5,
     )
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.LOADED
-    assert entry.minor_version == 4
+    assert entry.minor_version == 5
 
 
 async def test_a_refused_account_asks_to_sign_in_again(

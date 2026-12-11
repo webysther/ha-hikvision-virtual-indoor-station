@@ -8,6 +8,11 @@ are `YEAR.MONTH.PATCH`.
 
 ### Added
 
+- **Door name**: each door's name as a configuration entity (**Door 1 name**,
+  **Door 2 name**), 1 to 32 characters on a DS-KD8003. A new name, given here or in
+  the door station's web page (read again every 5 minutes), names the door's **Open
+  door** button, its key on the card and the phones' notifications: the integration
+  reloads to take it, and the button keeps its entity ID. Requires aiohikvision 0.2.7.
 - The README's Troubleshooting tells why the card can show a configuration error
   after an update or a restart, and that reloading the page brings it back.
 - **Visits this hour** and **Visits today**: how many visits rang since the hour,
@@ -50,9 +55,11 @@ are `YEAR.MONTH.PATCH`.
 
 ### Changed
 
-- The chart of the motion by hour names its three busiest periods of 6 hours
-  (0–6, 6–12, 12–18, 18–24) instead of single hours (the last hour reads 23–24). A door station's options
-  (**Charts** section) choose periods of 1, 4, 6 or 8 hours.
+- The chart of the motion by hour splits the whole day into periods of 6 hours
+  (0–6, 6–12, 12–18, 18–24), each with its motion and in the order of the day,
+  instead of naming its three busiest single hours. A door station's options
+  (**Charts** section, **Motion periods**) choose periods of 4, 6, 8 or 12 hours;
+  periods of 1 hour, which 2026.12.7b3 offered, become periods of 4.
 - The **SIP registration** sensor is named **VoIP**, as the door station's web page
   names its line. A sensor already added keeps its entity ID.
 - A door's key on the card, and on the notifications of the phones, takes the name you

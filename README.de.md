@@ -196,7 +196,7 @@ nächsten Anruf, und ein laufender Anruf geht weiter.
 | --- | --- |
 | Ton des Anrufs | Was den Ton der Tür während eines Anrufs liest: die Python-Standardbibliothek (Standard) oder aiortc |
 | Video des Anrufs | Was das Video der Tür bei einem Anruf empfängt, wenn eine Karte es beim Annehmen anfordert (`video: sip`): PyAV (Standard) oder aiortc |
-| Bewegungsreichste Zeiträume | Wie lang jeder der bewegtesten Zeiträume des Bewegungsdiagramms ist, ab Mitternacht gezählt: 1, 4, 6 (Standard) oder 8 Stunden |
+| Bewegungszeiträume | Wie lang jeder Zeitraum des Tages im Bewegungsdiagramm ist, ab Mitternacht gezählt: 4, 6 (Standard), 8 oder 12 Stunden |
 | Karten | Die Standards der Karten der Türstation, sofort angewendet: Jede Karte folgt ihnen für das, was ihre eigene Konfiguration auslässt |
 
 aiortc wird nicht mit Home Assistant installiert: Wählst du es, wird es
@@ -221,7 +221,7 @@ nichts weiter zu installieren.
   Hikvision Virtual Indoor Station**. Es hat eine Ansicht für jede Türstation:
   ihre Karte, dann ihre Bewegung und ihre Besuche, nebeneinander. Die Bewegung,
   in Blau, gibt es für eine Türstation, die sie meldet: wann ihre Kamera sie
-  sieht, ihre drei bewegtesten Zeiträume (standardmäßig je 6 Stunden), und wie oft an jedem Tag und in jeder
+  sieht, ihre Bewegung in jedem Zeitraum des Tages (standardmäßig je 6 Stunden), und wie oft an jedem Tag und in jeder
   Woche. Die Besuche: wann die Tür klingelt (eine 24-Stunden-Uhr der letzten 8
   Wochen), die Besuche an jedem der letzten 28 Tage (Wochenenden schattiert) und
   die jeder Woche des letzten Quartals. Grün ist angenommen, Bernstein verpasst
@@ -700,7 +700,7 @@ Was sie enthält:
   Agent, wann sie abläuft); ihren letzten Anruf (seinen Zustand, wie er endete,
   seine Zeiten und sein Token, ohne die SIP-Call-ID, den Anrufer oder den
   Angerufenen) und die Pakete seines Tons; ihre Auslastung (CPU,
-  Videositzungen), Eingänge und die Werte ihrer Einstellungen.
+  Videositzungen), Eingänge und die Werte ihrer Einstellungen, ohne die Namen ihrer Türen.
 - Die Handys: ob jedes auf Nicht stören steht, die Tür öffnen darf und eine
   Benachrichtigungsaktion hat; nicht, wer sie sind.
 - Wie viele Besuche und Bewegungserkennungen aufbewahrt werden, nie wann.
@@ -765,10 +765,11 @@ kommt in die Tabelle.
 | Besuche nach Stunde, Besuche nach Tag (Bilder) | Diagramme: wann die Tür klingelt (24 Stunden, die letzten 8 Wochen), und die Besuche an jedem der letzten 28 Tage; grün angenommen, bernstein verpasst, rot abgelehnt |
 | Bewegungsereignisse (Sensor) | Wie oft die Kamera eine Bewegung beginnen sah: ein Zähler, dessen Statistiken die Bewegung jedes Tages, jeder Woche oder jedes Monats liefern; nur wenn die Türstation Bewegung meldet |
 | Bewegung in dieser Stunde, Bewegung heute (Sensoren) | Wie oft die Kamera seit Beginn der Stunde und des Tages (in der Zeitzone von Home Assistant) eine Bewegung beginnen sah; nur wenn die Türstation Bewegung meldet |
-| Bewegung nach Stunde, Bewegung nach Tag (Bilder) | Diagramme: wann die Kamera Bewegung sieht (24 Stunden, die letzten 8 Wochen, mit ihren drei bewegtesten Zeiträumen), und wie oft an jedem der letzten 28 Tage; nur wenn die Türstation Bewegung meldet |
+| Bewegung nach Stunde, Bewegung nach Tag (Bilder) | Diagramme: wann die Kamera Bewegung sieht (24 Stunden, die letzten 8 Wochen, mit ihrer Bewegung in jedem Zeitraum des Tages), und wie oft an jedem der letzten 28 Tage; nur wenn die Türstation Bewegung meldet |
 | Annehmen, Auflegen, Ablehnen (Tasten) | Wirken auf den aktuellen Anruf |
 | Mikrofonlautstärke, Lautsprecherlautstärke, Gesprächslautstärke (Konfiguration) | Die Lautstärken der Türstation |
 | Türöffnungszeit (Konfiguration) | Wie lange eine Tür offen bleibt, in Sekunden; eine pro Tür |
+| Türname (Konfiguration) | Der Name einer Tür, wie ihn die Webseite der Türstation festlegt (1 bis 32 Zeichen bei einer DS-KD8003); einer pro Tür. Ein neuer Name, hier oder auf der Webseite, benennt die Schaltfläche **Tür öffnen** der Tür, ihre Taste auf der Karte und die Benachrichtigungen der Telefone: Die Integration lädt neu, um ihn zu übernehmen |
 | Maximale Gesprächsdauer (Konfiguration) | Wie lange ein angenommener Anruf dauert, bevor die Türstation auflegt, in Sekunden (90 bis 1800 auf einer DS-KD8003) |
 | Bewegungserkennung, Bewegungsempfindlichkeit (Konfiguration) | Ob die Kamera der Türstation Bewegung erkennt, und wie empfindlich (1 bis 6 auf einer DS-KD8003) |
 | Tastenbeleuchtung (Konfiguration) | Wann die Ruftasten leuchten: `on`, `off`, `auto` oder `custom` (die in der Weboberfläche der Türstation eingestellten Zeiten) |

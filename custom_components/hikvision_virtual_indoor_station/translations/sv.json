@@ -545,6 +545,12 @@
             }
         },
         "text": {
+            "door_name": {
+                "name": "Dörrens namn"
+            },
+            "door_name_numbered": {
+                "name": "Namn på dörr {door}"
+            },
             "screen_text": {
                 "name": "Text"
             }
@@ -784,10 +790,10 @@
                     "charts": {
                         "name": "Diagram",
                         "data": {
-                            "motion_period": "Mest rörliga perioder"
+                            "motion_period": "Rörelseperioder"
                         },
                         "data_description": {
-                            "motion_period": "Rörelsediagrammet visar sina mest rörliga perioder på så många timmar, räknat från midnatt."
+                            "motion_period": "Rörelsediagrammet delar dygnet i perioder på så många timmar, räknat från midnatt, och räknar rörelsen i varje."
                         }
                     },
                     "card": {

@@ -260,8 +260,9 @@ class IndoorStationConfigFlow(ConfigFlow, domain=DOMAIN):
     """The config flow of a door station."""
 
     VERSION = 1
-    # 1.3: no webhook id (async_migrate_entry drops the one 1.2 kept)
-    MINOR_VERSION = 3
+    # 1.3: no webhook id (async_migrate_entry drops the one 1.2 kept); 1.4: periods of
+    # the motion of 4 hours at least (async_migrate_entry makes those of 1 hour 4)
+    MINOR_VERSION = 4
 
     @staticmethod
     @callback

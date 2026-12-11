@@ -192,7 +192,7 @@ siguiente llamada, y una llamada en curso continúa.
 | --- | --- |
 | Sonido de la llamada | Qué lee el sonido de la puerta durante una llamada: la biblioteca estándar de Python (predeterminado) o aiortc |
 | Vídeo de la llamada | Qué recibe el vídeo de la puerta en una llamada, cuando una tarjeta lo pide al contestar (`video: sip`): PyAV (predeterminado) o aiortc |
-| Periodos con más movimiento | Cuánto dura cada periodo de más movimiento del gráfico de movimiento, contado desde medianoche: 1, 4, 6 (predeterminado) u 8 horas |
+| Periodos de movimiento | Cuánto dura cada periodo del día del gráfico de movimiento, contado desde medianoche: 4, 6 (predeterminado), 8 o 12 horas |
 | Tarjetas | Los valores predeterminados de las tarjetas de la estación de puerta, aplicados al momento: cada tarjeta los sigue en lo que su propia configuración omite |
 
 aiortc no se instala con Home Assistant: elegirlo lo instala, como Home Assistant
@@ -217,7 +217,7 @@ instalar.
   Hikvision Virtual Indoor Station**. Tiene una vista por cada estación de
   puerta: su tarjeta y, al lado, su movimiento y sus visitas. El movimiento, en
   azul, aparece en una estación de puerta que lo notifica: cuándo lo ve su
-  cámara, sus tres periodos de más movimiento (de 6 horas por defecto), y cuánto cada día y cada semana. Las
+  cámara, su movimiento en cada periodo del día (de 6 horas por defecto), y cuánto cada día y cada semana. Las
   visitas: cuándo suena la puerta (un reloj de 24 horas de las últimas 8
   semanas), las visitas de cada uno de los últimos 28 días (con los fines de
   semana sombreados) y las de cada semana del último trimestre. Verde es
@@ -687,7 +687,7 @@ Qué contienen:
   agent, cuándo caduca); su última llamada (su estado, cómo terminó, sus horas y
   su token, sin el Call-ID SIP, quien llama ni quien recibe la llamada) y los
   paquetes de su sonido; su carga (CPU, sesiones de vídeo), sus entradas y los
-  valores de sus ajustes.
+  valores de sus ajustes, sin los nombres de sus puertas.
 - Los teléfonos: si cada uno está en no molestar, puede abrir la puerta y tiene
   una acción de notificación; no quiénes son.
 - Cuántas visitas y detecciones de movimiento se guardan, nunca cuándo.
@@ -750,10 +750,11 @@ con su modelo y su firmware, haya funcionado o no, y se añadirá a la tabla.
 | Visitas por hora, Visitas por día (imágenes) | Gráficos: cuándo suena la puerta (24 horas, las últimas 8 semanas), y las visitas de cada uno de los últimos 28 días; verde contestada, ámbar perdida, rojo rechazada |
 | Eventos de movimiento (sensor) | Cuántas veces la cámara vio empezar un movimiento: un contador cuyas estadísticas dan el movimiento de cada día, semana o mes; solo cuando la estación de puerta notifica el movimiento |
 | Movimiento esta hora, Movimiento hoy (sensores) | Cuántas veces la cámara vio empezar un movimiento desde que empezó la hora, y el día (en la zona horaria de Home Assistant); solo cuando la estación de puerta notifica el movimiento |
-| Movimiento por hora, Movimiento por día (imágenes) | Gráficos: cuándo ve movimiento la cámara (24 horas, las últimas 8 semanas, con sus tres periodos de más movimiento), y cuánto en cada uno de los últimos 28 días; solo cuando la estación de puerta notifica el movimiento |
+| Movimiento por hora, Movimiento por día (imágenes) | Gráficos: cuándo ve movimiento la cámara (24 horas, las últimas 8 semanas, con su movimiento en cada periodo del día), y cuánto en cada uno de los últimos 28 días; solo cuando la estación de puerta notifica el movimiento |
 | Contestar, Colgar, Rechazar (botones) | Actúan sobre la llamada en curso |
 | Volumen del micrófono, Volumen del altavoz, Volumen de llamada (configuración) | Los volúmenes de la estación de puerta |
 | Tiempo de apertura de la puerta (configuración) | Cuánto tiempo queda abierta una puerta, en segundos; uno por puerta |
+| Nombre de la puerta (configuración) | El nombre de una puerta, como lo fija la página web de la estación de puerta (de 1 a 32 caracteres en una DS-KD8003); uno por puerta. Un nombre nuevo, aquí o en la página web, nombra el botón **Abrir puerta** de la puerta, su tecla en la tarjeta y las notificaciones de los teléfonos: la integración se recarga para tomarlo |
 | Duración máxima de llamada (configuración) | Cuánto dura una llamada contestada antes de que la estación de puerta cuelgue, en segundos (de 90 a 1800 en una DS-KD8003) |
 | Detección de movimiento, Sensibilidad de movimiento (configuración) | Si la cámara de la estación de puerta detecta movimiento, y con qué sensibilidad (de 1 a 6 en una DS-KD8003) |
 | Retroiluminación de los botones (configuración) | Cuándo se iluminan los botones de llamada: `on`, `off`, `auto` o `custom` (el horario establecido en la página web de la estación de puerta) |

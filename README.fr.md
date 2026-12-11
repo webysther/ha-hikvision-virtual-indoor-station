@@ -196,7 +196,7 @@ suivant, et un appel en cours continue.
 | --- | --- |
 | Son de l'appel | Ce qui lit le son de la porte pendant un appel : la bibliothèque standard de Python (par défaut) ou aiortc |
 | Vidéo de l'appel | Ce qui reçoit la vidéo de la porte pendant un appel, quand une carte la demande en répondant (`video: sip`) : PyAV (par défaut) ou aiortc |
-| Périodes les plus actives | La durée de chaque période la plus chargée du graphique des mouvements, comptée depuis minuit : 1, 4, 6 (par défaut) ou 8 heures |
+| Périodes de mouvement | La durée de chaque période de la journée du graphique des mouvements, comptée depuis minuit : 4, 6 (par défaut), 8 ou 12 heures |
 | Cartes | Les valeurs par défaut des cartes de la platine de rue, appliquées aussitôt : chaque carte les suit pour ce que sa propre configuration omet |
 
 aiortc n'est pas installé avec Home Assistant : le choisir l'installe, comme Home
@@ -220,7 +220,7 @@ rien d'autre à installer.
 - **Le tableau de bord** : **Paramètres → Tableaux de bord → Ajouter un tableau de
   bord → Hikvision Virtual Indoor Station**. Il a une vue par platine de rue : sa
   carte, puis son mouvement et ses visites, côte à côte. Le mouvement, en bleu,
-  concerne une platine de rue qui le signale : quand sa caméra le voit, ses trois périodes les plus chargées (de 6 heures par défaut), et sa fréquence chaque jour et chaque semaine. Les
+  concerne une platine de rue qui le signale : quand sa caméra le voit, ses mouvements de chaque période de la journée (de 6 heures par défaut), et sa fréquence chaque jour et chaque semaine. Les
   visites : quand la porte sonne (une horloge de 24 heures sur les 8 dernières
   semaines), les visites de chacun des 28 derniers jours (week-ends ombrés) et
   celles de chaque semaine du dernier trimestre. Le vert est pris, l'ambre manqué
@@ -698,7 +698,7 @@ Ce qu'ils contiennent :
   quand il expire) ; son dernier appel (son état, comment il s'est terminé, ses
   horaires et son jeton, sans le Call-ID SIP, l'appelant ni l'appelé) et les
   paquets de son son ; sa charge (processeur, sessions vidéo), ses entrées et les
-  valeurs de ses réglages.
+  valeurs de ses réglages, sans les noms de ses portes.
 - Les téléphones : si chacun est en ne pas déranger, peut ouvrir la porte et a
   une action de notification ; pas qui ils sont.
 - Combien de visites et de détections de mouvement sont conservées, jamais quand.
@@ -763,10 +763,11 @@ le tableau.
 | Visites par heure, Visites par jour (images) | Des graphiques : quand la porte sonne (24 heures, les 8 dernières semaines), et les visites de chacun des 28 derniers jours ; vert pris, ambre manqué, rouge refusé |
 | Événements de mouvement (capteur) | Combien de fois la caméra a vu un mouvement commencer : un compteur dont les statistiques donnent le mouvement de chaque jour, semaine ou mois ; seulement quand la platine de rue signale le mouvement |
 | Mouvements cette heure-ci, Mouvements aujourd’hui (capteurs) | Combien de fois la caméra a vu un mouvement commencer depuis le début de l'heure, et du jour (dans le fuseau horaire de Home Assistant) ; seulement quand la platine de rue signale le mouvement |
-| Mouvements par heure, Mouvements par jour (images) | Des graphiques : quand la caméra voit du mouvement (24 heures, les 8 dernières semaines, avec ses trois périodes les plus chargées), et sa fréquence chacun des 28 derniers jours ; seulement quand la platine de rue signale le mouvement |
+| Mouvements par heure, Mouvements par jour (images) | Des graphiques : quand la caméra voit du mouvement (24 heures, les 8 dernières semaines, avec ses mouvements de chaque période de la journée), et sa fréquence chacun des 28 derniers jours ; seulement quand la platine de rue signale le mouvement |
 | Répondre, Raccrocher, Refuser (boutons) | Agissent sur l'appel en cours |
 | Volume du microphone, Volume du haut-parleur, Volume d'appel (configuration) | Les volumes de la platine de rue |
 | Durée d'ouverture de la porte (configuration) | Combien de temps une porte reste ouverte, en secondes ; une par porte |
+| Nom de la porte (configuration) | Le nom d'une porte, tel que la page web de la platine de rue le fixe (1 à 32 caractères sur une DS-KD8003) ; un par porte. Un nouveau nom, ici ou dans la page web, nomme le bouton **Ouvrir la porte** de la porte, sa touche sur la carte et les notifications des téléphones : l'intégration se recharge pour le prendre |
 | Durée maximale d'appel (configuration) | Combien de temps dure un appel pris avant que la platine de rue raccroche, en secondes (90 à 1800 sur une DS-KD8003) |
 | Détection de mouvement, Sensibilité de détection de mouvement (configuration) | Si la caméra de la platine de rue détecte le mouvement, et avec quelle sensibilité (1 à 6 sur une DS-KD8003) |
 | Rétroéclairage des boutons (configuration) | Quand les boutons d'appel s'allument : `on`, `off`, `auto`, ou `custom` (les horaires définis dans la page web de la platine de rue) |

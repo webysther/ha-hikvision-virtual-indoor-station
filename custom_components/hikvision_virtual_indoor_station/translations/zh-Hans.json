@@ -545,6 +545,12 @@
             }
         },
         "text": {
+            "door_name": {
+                "name": "门名称"
+            },
+            "door_name_numbered": {
+                "name": "门 {door} 名称"
+            },
             "screen_text": {
                 "name": "文字"
             }
@@ -784,10 +790,10 @@
                     "charts": {
                         "name": "图表",
                         "data": {
-                            "motion_period": "移动最多的时段"
+                            "motion_period": "移动时段"
                         },
                         "data_description": {
-                            "motion_period": "移动图表按从午夜起每段这么多小时，列出移动最多的时段。"
+                            "motion_period": "移动图表从午夜起将一天分成每段这么多小时的时段，并统计每段的移动次数。"
                         }
                     },
                     "card": {

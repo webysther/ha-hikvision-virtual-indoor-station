@@ -545,6 +545,12 @@
             }
         },
         "text": {
+            "door_name": {
+                "name": "Türname"
+            },
+            "door_name_numbered": {
+                "name": "Name Tür {door}"
+            },
             "screen_text": {
                 "name": "Text"
             }
@@ -784,10 +790,10 @@
                     "charts": {
                         "name": "Diagramme",
                         "data": {
-                            "motion_period": "Bewegungsreichste Zeiträume"
+                            "motion_period": "Bewegungszeiträume"
                         },
                         "data_description": {
-                            "motion_period": "Das Bewegungsdiagramm nennt seine bewegungsreichsten Zeiträume mit so vielen Stunden, ab Mitternacht gezählt."
+                            "motion_period": "Das Bewegungsdiagramm teilt den Tag in Zeiträume mit so vielen Stunden, ab Mitternacht gezählt, und zählt die Bewegung in jedem."
                         }
                     },
                     "card": {

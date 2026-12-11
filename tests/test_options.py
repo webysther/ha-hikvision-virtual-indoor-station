@@ -50,8 +50,8 @@ CARD_SAVED = {
     ),
 }
 CARD_FORM = {**CARD_SAVED, "columns": "auto", "rows": "auto"}
-# The sections, as the frontend sends them with their defaults (the motion's busiest
-# periods of 6 hours, the cards'), and as saved
+# The sections, as the frontend sends them with their defaults (the motion's periods of
+# 6 hours, the cards'), and as saved
 SECTIONS_FORM = {"charts": {"motion_period": "6"}, "card": CARD_FORM}
 SECTIONS_SAVED = {"motion_period": 6, "card": CARD_SAVED}
 
@@ -201,7 +201,7 @@ async def test_choosing_how_the_calls_are_read(
 async def test_choosing_the_periods_of_the_motion(
     hass: HomeAssistant, loaded: MockConfigEntry
 ) -> None:
-    """The motion's busiest periods are saved flat, as a number, and suggested back."""
+    """The motion's periods are saved flat, as a number, and suggested back."""
     result = await hass.config_entries.options.async_init(loaded.entry_id)
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],

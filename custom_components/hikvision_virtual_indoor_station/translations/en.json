@@ -545,6 +545,12 @@
             }
         },
         "text": {
+            "door_name": {
+                "name": "Door name"
+            },
+            "door_name_numbered": {
+                "name": "Door {door} name"
+            },
             "screen_text": {
                 "name": "Text"
             }
@@ -784,10 +790,10 @@
                     "charts": {
                         "name": "Charts",
                         "data": {
-                            "motion_period": "Busiest motion periods"
+                            "motion_period": "Motion periods"
                         },
                         "data_description": {
-                            "motion_period": "The motion chart names its busiest periods of this many hours, counted from midnight."
+                            "motion_period": "The motion chart splits the day into periods of this many hours, counted from midnight, and counts the motion of each."
                         }
                     },
                     "card": {

@@ -53,7 +53,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
 from . import live, services, sip, websocket
-from .const import DEFAULT_PORT, DOMAIN
+from .const import CONF_MOTION_PERIOD, DEFAULT_PORT, DOMAIN, MOTION_PERIODS
 from .coordinator import (
     AccessCoordinator,
     Health,
@@ -228,6 +228,9 @@ def _poll(
     station.settings.async_set_updated_data(values)
     entry.async_on_unload(station.settings.async_add_listener(station.inputs_changed))
     entry.async_on_unload(
+        station.settings.async_add_listener(station.door_names_changed)
+    )
+    entry.async_on_unload(
         station.settings.async_add_listener(station.async_check_clock)
     )
     station.async_check_clock()
@@ -302,13 +305,21 @@ async def async_migrate_entry(
 
     1.3 drops the id of the webhook 1.2 kept (2026.12.6), gone: the alert stream brings
     the door station's events, and a DS-KD8003 posted nothing to it.
+
+    1.4 splits the motion's day into periods of 4 hours at least: periods of 1 hour,
+    which 2026.12.7b3 offered, are of 4 (the shortest now), as 24 would not fit.
     """
     # Home Assistant refuses an entry of a later major version before asking here; one
     # of a later minor version reads as this one
-    # 3: the minor version of config_flow.py's MINOR_VERSION
+    # 3 and 4: the minor versions of config_flow.py's MINOR_VERSION
     if entry.minor_version < 3:
         data = {k: v for k, v in entry.data.items() if k != CONF_WEBHOOK_ID}
         hass.config_entries.async_update_entry(entry, data=data, minor_version=3)
+    if entry.minor_version < 4:
+        options = dict(entry.options)
+        if options.get(CONF_MOTION_PERIOD, MOTION_PERIODS[0]) not in MOTION_PERIODS:
+            options[CONF_MOTION_PERIOD] = MOTION_PERIODS[0]
+        hass.config_entries.async_update_entry(entry, options=options, minor_version=4)
     return True
 
 

@@ -545,6 +545,12 @@
             }
         },
         "text": {
+            "door_name": {
+                "name": "Název dveří"
+            },
+            "door_name_numbered": {
+                "name": "Název dveří {door}"
+            },
             "screen_text": {
                 "name": "Text"
             }
@@ -784,10 +790,10 @@
                     "charts": {
                         "name": "Grafy",
                         "data": {
-                            "motion_period": "Nejrušnější období pohybu"
+                            "motion_period": "Období pohybu"
                         },
                         "data_description": {
-                            "motion_period": "Graf pohybu uvádí svá nejrušnější období o tolika hodinách, počítáno od půlnoci."
+                            "motion_period": "Graf pohybu rozdělí den na období o tolika hodinách, počítáno od půlnoci, a u každého spočítá pohyb."
                         }
                     },
                     "card": {

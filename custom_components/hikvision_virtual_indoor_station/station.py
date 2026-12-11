@@ -93,6 +93,8 @@ RING_TIME_SETTING: Final = "voip_ring_time"
 # The names a door station gives its doors until someone changes them in its web page:
 # "Door1" and "Door2" on a DS-KD8003 (aiohikvision's DoorStationInfo.door_names)
 FACTORY_DOOR_NAME: Final = re.compile(r"door\s*\d+", re.IGNORECASE)
+# aiohikvision's setting of a door's name: its channel is the door's number
+DOOR_NAME_KEY: Final = "door_name"
 
 
 def call_token(call_id: str) -> str:
@@ -553,6 +555,30 @@ class IndoorStation:
         self._notify()
         if self.info.locks != locks:
             self.hass.config_entries.async_schedule_reload(self.entry.entry_id)
+
+    @callback
+    def door_names_changed(self) -> None:
+        """Take the doors' names, read again or just written.
+
+        Its buttons, the cards and the phones' notifications name a door by it
+        (door_station_names), whether it changed in Home Assistant or in the door
+        station's web page; a button's name is fixed while it exists, so the entry
+        reloads to name it again. A name left empty is not a name.
+        """
+        assert self.settings is not None  # a listener of the settings
+        names = dict(self.info.door_names)
+        read = {
+            int(channel): name
+            for (key, channel), value in self.settings.data.values.items()
+            if key == DOOR_NAME_KEY and (name := value.value.strip())
+        }
+        if all(names.get(door) == name for door, name in read.items()):
+            return
+        self.info = replace(
+            self.info, door_names=tuple(sorted({**names, **read}.items()))
+        )
+        self._notify()
+        self.hass.config_entries.async_schedule_reload(self.entry.entry_id)
 
     @callback
     def inputs_changed(self) -> None:

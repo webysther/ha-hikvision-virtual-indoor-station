@@ -545,6 +545,12 @@
             }
         },
         "text": {
+            "door_name": {
+                "name": "Nama pintu"
+            },
+            "door_name_numbered": {
+                "name": "Nama pintu {door}"
+            },
             "screen_text": {
                 "name": "Teks"
             }
@@ -784,10 +790,10 @@
                     "charts": {
                         "name": "Grafik",
                         "data": {
-                            "motion_period": "Periode gerakan tersibuk"
+                            "motion_period": "Periode gerakan"
                         },
                         "data_description": {
-                            "motion_period": "Grafik gerakan menyebut periode tersibuknya sepanjang jam ini, dihitung dari tengah malam."
+                            "motion_period": "Grafik gerakan membagi hari menjadi periode sepanjang jam ini, dihitung dari tengah malam, dan menghitung gerakan di tiap periode."
                         }
                     },
                     "card": {

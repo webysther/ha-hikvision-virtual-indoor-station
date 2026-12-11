@@ -1,10 +1,10 @@
 """Diagnostics of a door station: what it is, its registration, its call and its phones.
 
-Masked: no addresses, names, account, nor the SIP Call-ID (it can carry the door's
-address; the call's token stands for it). The phones say what they may do, not who
-they are. The report of the device (aiohikvision's, read with GET only and anonymized)
-holds what it answers and what the library is missing: attached to an issue, it is what
-a fix needs.
+Masked: no addresses, names (the doors' too), account, nor the SIP Call-ID (it can
+carry the door's address; the call's token stands for it). The phones say what they
+may do, not who they are. The report of the device (aiohikvision's, read with GET only
+and anonymized) holds what it answers and what the library is missing: attached to an
+issue, it is what a fix needs.
 """
 
 from __future__ import annotations
@@ -13,8 +13,8 @@ from dataclasses import asdict
 import time
 from typing import Any
 
-from aiohikvision import HikvisionError
-from homeassistant.components.diagnostics import async_redact_data
+from aiohikvision import HikvisionError, SettingKind
+from homeassistant.components.diagnostics import REDACTED, async_redact_data
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 
@@ -37,6 +37,11 @@ async def async_get_config_entry_diagnostics(
     assert station.settings is not None
     info = station.info
     identity = info.identity
+    texts = {
+        setting.ref
+        for setting in station.settings.settings
+        if setting.spec.kind is SettingKind.TEXT
+    }
     registration = station.registration
     call = station.call
     sound = call.sound if call is not None else None
@@ -103,9 +108,10 @@ async def async_get_config_entry_diagnostics(
         ],
         "load": asdict(station.health.data.load),
         "inputs": [item.use.value for item in info.inputs],
-        # The values of its settings (levels and choices, nothing that names anyone)
+        # The values of its settings: levels and choices; its texts (a door's name)
+        # can name someone
         "settings": {
-            f"{key}/{channel}": value.value
+            f"{key}/{channel}": REDACTED if (key, channel) in texts else value.value
             for (key, channel), value in station.settings.data.values.items()
         },
         # How many visits, never when: their times tell the habits of a household

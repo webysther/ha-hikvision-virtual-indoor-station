@@ -545,6 +545,12 @@
             }
         },
         "text": {
+            "door_name": {
+                "name": "Numele ușii"
+            },
+            "door_name_numbered": {
+                "name": "Numele ușii {door}"
+            },
             "screen_text": {
                 "name": "Text"
             }
@@ -784,10 +790,10 @@
                     "charts": {
                         "name": "Grafice",
                         "data": {
-                            "motion_period": "Perioadele cu cea mai multă mișcare"
+                            "motion_period": "Perioade de mișcare"
                         },
                         "data_description": {
-                            "motion_period": "Graficul mișcării numește perioadele cu cea mai multă mișcare, de atâtea ore, numărate de la miezul nopții."
+                            "motion_period": "Graficul mișcării împarte ziua în perioade de atâtea ore, numărate de la miezul nopții, și numără mișcarea din fiecare."
                         }
                     },
                     "card": {

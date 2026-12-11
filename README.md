@@ -182,7 +182,7 @@ and a call in progress goes on.
 | --- | --- |
 | Call sound | What reads the door's sound during a call: Python's standard library (default) or aiortc |
 | Call video | What receives the door's video of a call, when a card asks for it on answering (`video: sip`): PyAV (default) or aiortc |
-| Busiest motion periods | How long each of the motion chart's busiest periods is, counted from midnight: 1, 4, 6 (default) or 8 hours |
+| Motion periods | How many hours each period of the motion chart's day lasts, counted from midnight: 4, 6 (default), 8 or 12 hours |
 | Cards | The defaults of the door station's [cards](#dashboard-and-card), applied at once: each card follows them for what its own configuration leaves out |
 
 aiortc is not installed with Home Assistant: choosing it installs it, as Home
@@ -204,7 +204,7 @@ install.
 - **The dashboard**: **Settings → Dashboards → Add dashboard → Hikvision Virtual
   Indoor Station**. It has a view for each door station: its card, then its
   motion and its visits, side by side. The motion, in blue, is for a door station
-  that notifies it: when its camera sees it, its three busiest periods (of 6 hours by default), and how
+  that notifies it: when its camera sees it, its motion in each period of the day (of 6 hours by default), and how
   often on each day and week. The visits: when the door rings (a 24-hour clock of
   the last 8 weeks), the visits of each of the last 28 days (weekends shaded) and
   those of each week of the last quarter. Green is answered, amber missed and red
@@ -632,7 +632,7 @@ What they hold:
   SIP registration (whether it is registered, its user agent, when it runs out);
   its latest call (its state, how it ended, its times and token, without the SIP
   Call-ID, the caller or the callee) and the packets of its sound; its load (CPU, video
-  sessions), inputs and the values of its settings.
+  sessions), inputs and the values of its settings, without its doors' names.
 - The phones: whether each is in do not disturb, may open the door and has a
   notify action; not who they are.
 - How many visits and motion detections are kept, never when.
@@ -692,10 +692,11 @@ with its model and firmware, whether it worked or not, and it joins the table.
 | Visits by hour, Visits by day (images) | Charts: when the door rings (24 hours, the last 8 weeks), and the visits of each of the last 28 days; green answered, amber missed, red refused |
 | Motion events (sensor) | How many times the camera saw motion start: a counter whose statistics give the motion of each day, week or month; only when the door station notifies motion |
 | Motion this hour, Motion today (sensors) | How many times the camera saw motion start since the hour, and the day, began (in Home Assistant's time zone); only when the door station notifies motion |
-| Motion by hour, Motion by day (images) | Charts: when the camera sees motion (24 hours, the last 8 weeks, with its three busiest periods), and how often on each of the last 28 days; only when the door station notifies motion |
+| Motion by hour, Motion by day (images) | Charts: when the camera sees motion (24 hours, the last 8 weeks, with its motion in each period of the day), and how often on each of the last 28 days; only when the door station notifies motion |
 | Answer, Hang up, Reject (buttons) | Act on the current call |
 | Microphone volume, Speaker volume, Call volume (configuration) | The volumes of the door station |
 | Door open time (configuration) | How long a door stays open, in seconds; one per door |
+| Door name (configuration) | A door's name, as the door station's web page sets it (1 to 32 characters on a DS-KD8003); one per door. A new name, here or in the web page, names the door's **Open door** button, its key on the card and the phones' notifications: the integration reloads to take it |
 | Maximum call duration (configuration) | How long an answered call lasts before the door station hangs it up, in seconds (90 to 1800 on a DS-KD8003) |
 | Motion detection, Motion sensitivity (configuration) | Whether the door station's camera detects motion, and how sensitive it is (1 to 6 on a DS-KD8003) |
 | Button backlight (configuration) | When the call buttons light up: `on`, `off`, `auto`, or `custom` (the hours set on the door station's web page) |

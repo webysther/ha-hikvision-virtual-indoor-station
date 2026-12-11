@@ -1,4 +1,4 @@
-"""The settings of the door station as entities (number, select and switch).
+"""The settings of the door station as entities (number, select, switch and text).
 
 The door station says which settings it offers and their choices or ranges (aiohikvision
 reads its capabilities once, at setup); SettingsCoordinator follows their values. An
@@ -7,7 +7,7 @@ of its camera, its volumes, how long each door stays open, how long its calls la
 what it says when a door opens, its call buttons (the room each one calls, when they
 light up), its touch screen (on the screen's device), what its camera writes over its
 picture and the video and sound of each stream. They are configuration: they change
-the door station itself.
+the door station itself. Its doors' names too: the buttons that open them follow them.
 """
 
 from __future__ import annotations
@@ -42,8 +42,9 @@ SETTING_KEYS: Final = {
     "input_volume": "microphone_volume",
     "output_volume": "speaker_volume",
     "talk_volume": "talk_volume",
-    # How long each door stays open
+    # How long each door stays open, and its name (the buttons that open it say it)
     "open_time": "open_time",
+    "door_name": "door_name",
     # How long its calls last: answered, ringing an indoor station, a message
     "talk_time": "talk_time",
     "max_ring_time": "max_ring_time",

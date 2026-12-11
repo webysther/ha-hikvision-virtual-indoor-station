@@ -545,6 +545,12 @@
             }
         },
         "text": {
+            "door_name": {
+                "name": "Dørens navn"
+            },
+            "door_name_numbered": {
+                "name": "Navn på dør {door}"
+            },
             "screen_text": {
                 "name": "Tekst"
             }
@@ -784,10 +790,10 @@
                     "charts": {
                         "name": "Diagrammer",
                         "data": {
-                            "motion_period": "Travleste bevegelsesperioder"
+                            "motion_period": "Bevegelsesperioder"
                         },
                         "data_description": {
-                            "motion_period": "Bevegelsesdiagrammet viser de travleste periodene på så mange timer, regnet fra midnatt."
+                            "motion_period": "Bevegelsesdiagrammet deler døgnet i perioder på så mange timer, regnet fra midnatt, og teller bevegelsen i hver."
                         }
                     },
                     "card": {

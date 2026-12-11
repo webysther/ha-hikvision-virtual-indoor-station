@@ -130,11 +130,16 @@ def test_every_entity_has_a_name_and_an_icon() -> None:
 def test_every_setting_has_a_name() -> None:
     """Test that each setting that is an entity has a name, on one platform only."""
     entities = STRINGS["entity"]
-    named = [*entities["number"], *entities["select"], *entities["switch"]]
+    named = [
+        *entities["number"],
+        *entities["select"],
+        *entities["switch"],
+        *entities["text"],
+    ]
 
     assert len(named) == len(set(named))
-    # Besides the settings, the picture the touch screen shows and whether its text
-    # does, the doors held open, and each phone's "do not disturb"
+    # Besides the settings, the picture the touch screen shows, its text and whether
+    # it shows, the doors held open, and each phone's "do not disturb"
     # A stream's setting is named after its stream, as its camera is
     stream_keys = {
         "video_codec",
@@ -153,14 +158,17 @@ def test_every_setting_has_a_name() -> None:
         *(key for key in SETTING_KEYS.values() if key not in stream_keys),
         *streams,
         "open_time_numbered",
+        "door_name_numbered",
         "call_button_number_numbered",
         "screen_picture",
+        "screen_text",
         "screen_text_shown",
         "hold_open",
         "hold_open_numbered",
         "do_not_disturb",
     }
     assert "{door}" in entities["number"]["open_time_numbered"]["name"]
+    assert "{door}" in entities["text"]["door_name_numbered"]["name"]
     # The options of the selects are the door station's, in lower case
     for name in entities["select"].values():
         assert all(option == option.lower() for option in name.get("state", {}))

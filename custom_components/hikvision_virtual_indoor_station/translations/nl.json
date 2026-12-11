@@ -545,6 +545,12 @@
             }
         },
         "text": {
+            "door_name": {
+                "name": "Naam deur"
+            },
+            "door_name_numbered": {
+                "name": "Naam deur {door}"
+            },
             "screen_text": {
                 "name": "Tekst"
             }
@@ -784,10 +790,10 @@
                     "charts": {
                         "name": "Grafieken",
                         "data": {
-                            "motion_period": "Drukste bewegingsperioden"
+                            "motion_period": "Bewegingsperioden"
                         },
                         "data_description": {
-                            "motion_period": "De bewegingsgrafiek noemt de drukste perioden van zoveel uur, geteld vanaf middernacht."
+                            "motion_period": "De bewegingsgrafiek verdeelt de dag in perioden van zoveel uur, geteld vanaf middernacht, en telt de beweging in elke periode."
                         }
                     },
                     "card": {

@@ -190,7 +190,7 @@ dalla prossima chiamata, e una chiamata in corso continua.
 | --- | --- |
 | Audio della chiamata | Cosa legge l'audio della porta durante una chiamata: la libreria standard di Python (predefinita) o aiortc |
 | Video della chiamata | Cosa riceve il video della porta in una chiamata, quando una scheda lo chiede rispondendo (`video: sip`): PyAV (predefinito) o aiortc |
-| Periodi con più movimento | Quanto dura ciascun periodo di maggior movimento del grafico, contato dalla mezzanotte: 1, 4, 6 (predefinito) o 8 ore |
+| Periodi di movimento | Quanto dura ciascun periodo della giornata del grafico del movimento, contato dalla mezzanotte: 4, 6 (predefinito), 8 o 12 ore |
 | Schede | I valori predefiniti delle schede del citofono, applicati subito: ogni scheda li segue per ciò che la sua configurazione tralascia |
 
 aiortc non è installato con Home Assistant: sceglierlo lo installa, come Home
@@ -214,7 +214,7 @@ installare.
 - **La plancia**: **Impostazioni → Plance → Aggiungi plancia → Hikvision Virtual
   Indoor Station**. Ha una vista per ogni citofono: la sua scheda e, accanto, il
   suo movimento e le sue visite. Il movimento, in blu, c'è per un citofono che lo
-  segnala: quando la sua telecamera lo vede, i tre periodi di maggior movimento (di 6 ore, per impostazione predefinita), e
+  segnala: quando la sua telecamera lo vede, il movimento di ciascun periodo della giornata (di 6 ore, per impostazione predefinita), e
   quanti in ogni giorno e settimana. Le visite: quando suona la porta (un orologio
   di 24 ore delle ultime 8 settimane), le visite di ciascuno degli ultimi 28 giorni
   (con i fine settimana in ombra) e quelle di ogni settimana dell'ultimo
@@ -672,7 +672,7 @@ Cosa contiene:
   user agent, quando scade); la sua ultima chiamata (lo stato, come è finita, i
   suoi orari e il token, senza il Call-ID SIP, il chiamante né il chiamato) e i
   pacchetti del suo suono; il suo carico (CPU, sessioni video), gli ingressi e i
-  valori delle sue impostazioni.
+  valori delle sue impostazioni, senza i nomi delle sue porte.
 - I telefoni: se ognuno è in non disturbare, può aprire la porta e ha un'azione
   di notifica; non chi sono.
 - Quante visite e quanti rilevamenti di movimento sono conservati, mai quando.
@@ -732,10 +732,11 @@ con il modello e il firmware, che abbia funzionato o no, ed entra nella tabella.
 | Visits by hour, Visits by day (immagini) | Grafici: quando suona la porta (24 ore, le ultime 8 settimane), e le visite di ciascuno degli ultimi 28 giorni; verde risposta, ambra persa, rosso rifiutata |
 | Motion events (sensore) | Quante volte la telecamera ha visto iniziare un movimento: un contatore le cui statistiche danno il movimento di ogni giorno, settimana o mese; solo quando il citofono segnala il movimento |
 | Motion this hour, Motion today (sensori) | Quante volte la telecamera ha visto iniziare un movimento dall'inizio dell'ora, e del giorno (nel fuso orario di Home Assistant); solo quando il citofono segnala il movimento |
-| Motion by hour, Motion by day (immagini) | Grafici: quando la telecamera vede movimento (24 ore, le ultime 8 settimane, con i tre periodi di maggior movimento), e quanti in ciascuno degli ultimi 28 giorni; solo quando il citofono segnala il movimento |
+| Motion by hour, Motion by day (immagini) | Grafici: quando la telecamera vede movimento (24 ore, le ultime 8 settimane, con il movimento di ciascun periodo della giornata), e quanti in ciascuno degli ultimi 28 giorni; solo quando il citofono segnala il movimento |
 | Answer, Hang up, Reject (pulsanti) | Agiscono sulla chiamata in corso |
 | Microphone volume, Speaker volume, Call volume (configurazione) | I volumi del citofono |
 | Door open time (configurazione) | Quanto resta aperta una porta, in secondi; una per porta |
+| Door name (configurazione) | Il nome di una porta, come lo imposta la pagina web del citofono (da 1 a 32 caratteri su un DS-KD8003); uno per porta. Un nome nuovo, qui o nella pagina web, dà il nome al pulsante **Open door** della porta, alla sua chiave nella scheda e alle notifiche dei telefoni: l'integrazione si ricarica per prenderlo |
 | Maximum call duration (configurazione) | Quanto dura una chiamata risposta prima che il citofono riagganci, in secondi (da 90 a 1800 su un DS-KD8003) |
 | Motion detection, Motion sensitivity (configurazione) | Se la telecamera del citofono rileva il movimento, e con quale sensibilità (da 1 a 6 su un DS-KD8003) |
 | Button backlight (configurazione) | Quando si illuminano i pulsanti di chiamata: `on`, `off`, `auto` o `custom` (gli orari impostati nella pagina web del citofono) |

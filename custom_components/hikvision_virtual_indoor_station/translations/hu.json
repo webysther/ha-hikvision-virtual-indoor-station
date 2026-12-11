@@ -545,6 +545,12 @@
             }
         },
         "text": {
+            "door_name": {
+                "name": "Ajtó neve"
+            },
+            "door_name_numbered": {
+                "name": "Ajtó {door} neve"
+            },
             "screen_text": {
                 "name": "Szöveg"
             }
@@ -784,10 +790,10 @@
                     "charts": {
                         "name": "Diagramok",
                         "data": {
-                            "motion_period": "Legforgalmasabb mozgási időszakok"
+                            "motion_period": "Mozgási időszakok"
                         },
                         "data_description": {
-                            "motion_period": "A mozgásdiagram ennyi órás legforgalmasabb időszakait nevezi meg, éjféltől számolva."
+                            "motion_period": "A mozgásdiagram a napot ennyi órás időszakokra osztja, éjféltől számolva, és mindegyikben megszámolja a mozgást."
                         }
                     },
                     "card": {

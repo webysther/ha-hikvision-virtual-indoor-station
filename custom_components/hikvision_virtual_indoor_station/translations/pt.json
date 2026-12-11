@@ -545,6 +545,12 @@
             }
         },
         "text": {
+            "door_name": {
+                "name": "Nome da porta"
+            },
+            "door_name_numbered": {
+                "name": "Nome da porta {door}"
+            },
             "screen_text": {
                 "name": "Texto"
             }
@@ -784,10 +790,10 @@
                     "charts": {
                         "name": "Gráficos",
                         "data": {
-                            "motion_period": "Períodos com mais movimento"
+                            "motion_period": "Períodos de movimento"
                         },
                         "data_description": {
-                            "motion_period": "O gráfico do movimento indica os períodos com mais movimento, destas horas, contadas a partir da meia-noite."
+                            "motion_period": "O gráfico do movimento divide o dia em períodos destas horas, contadas a partir da meia-noite, e conta o movimento de cada um."
                         }
                     },
                     "card": {

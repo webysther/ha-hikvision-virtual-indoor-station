@@ -9,6 +9,7 @@ import pytest
 
 from custom_components.hikvision_virtual_indoor_station.charts import (
     COLORS,
+    COUNT_FONT_SIZE,
     DAYS,
     MOTION_COLOR,
     TOTAL_FONT_SIZE,
@@ -149,14 +150,14 @@ def quarter(day: date, hour: int) -> datetime:
 
 
 def test_a_clock_without_motion() -> None:
-    """No detection: the clock is empty, its middle says 0, no hour is named."""
-    svg = motion_hours_chart({}, ROME)
+    """No detection: the clock is empty, its middle and each period say 0."""
+    svg = motion_hours_chart({}, ROME, period=12)
     assert not fills(svg, "path")
-    assert texts(svg)[8:] == ["0"]
+    assert texts(svg)[8:] == ["0", "0", "0\N{EN DASH}12", "0", "12\N{EN DASH}24"]
 
 
 def test_the_clock_of_the_motion() -> None:
-    """Each hour a slice in the hours of Rome; the busiest hours on the right."""
+    """Each hour a slice in the hours of Rome; the periods of the day on the right."""
     quarters = {
         quarter(TODAY, 0): 2,  # 23:30 UTC the day before: midnight in Rome
         quarter(TODAY, 9): 3,
@@ -164,20 +165,22 @@ def test_the_clock_of_the_motion() -> None:
         quarter(TODAY, 18): 5,
         quarter(TODAY, 13): 1,
     }
-    svg = motion_hours_chart(quarters, ROME)
+    svg = motion_hours_chart(quarters, ROME, period=6)
     assert set(fills(svg, "path")) == {MOTION_COLOR}
     assert len(fills(svg, "path")) == 4  # midnight, 9, 13 and 18
     labels = texts(svg)
     assert labels[:8] == ["0", "3", "6", "9", "12", "15", "18", "21"]
     assert labels[8] == "13"  # the detections
-    # The busiest first; as busy, the earlier first; at most three
+    # Every period, in the order of the day
     assert labels[9:] == [
-        "5",
-        "9\N{EN DASH}10",
-        "5",
-        "18\N{EN DASH}19",
         "2",
-        "0\N{EN DASH}1",
+        "0\N{EN DASH}6",
+        "5",
+        "6\N{EN DASH}12",
+        "1",
+        "12\N{EN DASH}18",
+        "5",
+        "18\N{EN DASH}24",
     ]
 
 
@@ -197,13 +200,13 @@ def test_the_days_of_the_motion() -> None:
 
 def test_a_large_total_fits_in_the_middle() -> None:
     """A total of many digits is written smaller, to stay inside the hole."""
-    root = ET.fromstring(motion_hours_chart({quarter(TODAY, 9): 26868}, ROME))
+    root = ET.fromstring(motion_hours_chart({quarter(TODAY, 9): 26868}, ROME, period=6))
     total = next(node for node in root.iter(f"{SVG}text") if node.text == "26868")
     assert int(total.get("font-size", "0")) < TOTAL_FONT_SIZE
 
 
-def test_the_busiest_periods_of_the_motion() -> None:
-    """Periods of 6 hours from midnight: the busiest named, with their detections."""
+def test_the_periods_of_the_motion() -> None:
+    """Periods of 6 hours from midnight, in order, each with its detections."""
     quarters = {
         quarter(TODAY, 1): 2,  # 0-6
         quarter(TODAY, 9): 3,  # 6-12
@@ -215,10 +218,39 @@ def test_the_busiest_periods_of_the_motion() -> None:
     labels = texts(svg)
     assert labels[8] == "11"
     assert labels[9:] == [
-        "7",
-        "6\N{EN DASH}12",
         "2",
         "0\N{EN DASH}6",
+        "7",
+        "6\N{EN DASH}12",
+        "0",
+        "12\N{EN DASH}18",
         "2",
         "18\N{EN DASH}24",
     ]
+
+
+@pytest.mark.parametrize(
+    ("period", "rows", "columns"),
+    [(4, 2, 3), (6, 1, 4), (8, 1, 3), (12, 1, 2)],
+)
+def test_the_periods_fill_rows(period: int, rows: int, columns: int) -> None:
+    """At most four periods side by side: those of 4 hours take two rows of three."""
+    root = ET.fromstring(motion_hours_chart({}, ROME, period=period))
+    dots = [
+        (circle.get("cx"), circle.get("cy"))
+        for circle in root.iter(f"{SVG}circle")
+        if circle.get("fill") == MOTION_COLOR
+    ]
+    assert len(dots) == 24 // period
+    assert len({y for _x, y in dots}) == rows
+    assert len({x for x, _y in dots}) == columns
+
+
+def test_a_large_count_fits_in_its_column() -> None:
+    """A period's count of many digits is written smaller, to stay in its column."""
+    root = ET.fromstring(
+        motion_hours_chart({quarter(TODAY, 9): 268680}, ROME, period=6)
+    )
+    counts = [node for node in root.iter(f"{SVG}text") if node.text == "268680"]
+    assert len(counts) == 2  # the total and its period
+    assert int(counts[1].get("font-size", "0")) < COUNT_FONT_SIZE

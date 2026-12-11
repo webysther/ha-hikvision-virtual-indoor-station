@@ -73,8 +73,9 @@ The design is hybrid (aiohikvision's `docs/ADR-0001-hybrid-call.md` and
 
 ```text
 custom_components/hikvision_virtual_indoor_station/
-  __init__.py      setup and unload of a door station; its migration (1.3:
-                   drops the webhook's id 1.2 kept, in 2026.12.6)
+  __init__.py      setup and unload of a door station; its migrations (1.3:
+                   drops the webhook's id 1.2 kept, in 2026.12.6; 1.4: the
+                   motion's periods of 1 hour, of 2026.12.7b3, become 4)
   library.py       imported first: the aiohikvision release Python loaded is one
                    the integration can use (another integration may have loaded
                    its own first), else an ImportError that says what to do
@@ -91,8 +92,8 @@ custom_components/hikvision_virtual_indoor_station/
                    SipPeerProfile from the next call, without a reload; the
                    voicemail's (voicemail, voicemail_delay, voicemail_tts,
                    voicemail_greeting), read at each ring; the charts' section
-                   (motion_period: the hours of the motion's busiest periods,
-                   saved flat), read at each drawing; the cards' section (card:
+                   (motion_period: the hours of the periods the motion's day
+                   is split into, saved flat), read at each drawing; the cards' section (card:
                    the defaults of the door station's cards, the keys of a
                    card's configuration but device_id, saved as a dict), sent
                    to the cards at once in the snapshot (`card`), which a
@@ -109,16 +110,19 @@ custom_components/hikvision_virtual_indoor_station/
                    read, every 10 seconds (the access event)
   setting.py       SettingEntity: a setting the door station offers (the image
                    of its camera and what it writes over it, volumes, door
-                   open time, voice prompt, each stream's video and sound, its
-                   touch screen's), as number.py, select.py or switch.py
+                   open time and name, voice prompt, each stream's video and
+                   sound, its touch screen's), as number.py, select.py,
+                   switch.py or text.py
   screen.py        the touch screen (a DS-KD-TDM sub module), a device of its
                    own through the door station's: ScreenCoordinator (its
                    pictures, the one shown, its text, every 5 minutes),
                    ScreenCopies (the pictures Home Assistant added, kept in
                    .storage: the door station never gives them back), and a
                    picture made to fit (Pillow); entity.py's ScreenEntity, the
-                   select and image of the picture shown, text.py (its text)
-                   and a switch (whether it shows)
+                   select and image of the picture shown, text.py (its text;
+                   also each door's name, whose change, written or read,
+                   reloads the entry so the buttons take it) and a switch
+                   (whether it shows)
   services.py      the actions: add_screen_picture (a file Home Assistant may
                    read) and remove_screen_picture; set_ringback_tone (a sound
                    made a WAV, ringback.py) and remove_ringback_tone

@@ -129,11 +129,12 @@ CONF_VOICEMAIL: Final = "voicemail"
 CONF_VOICEMAIL_DELAY: Final = "voicemail_delay"
 CONF_VOICEMAIL_TTS: Final = "voicemail_tts"
 CONF_VOICEMAIL_GREETING: Final = "voicemail_greeting"
-# The periods the chart of the motion names its busiest of (its options), in hours from
-# midnight: divisors of 24, so that a day holds whole periods. Six by default: night,
-# morning, afternoon and evening.
+# The periods the chart of the motion splits the day into (its options), in hours from
+# midnight: divisors of 24, so that a day holds whole periods, and at most six of them,
+# which fit on the right of the clock. Six hours by default: night, morning, afternoon
+# and evening.
 CONF_MOTION_PERIOD: Final = "motion_period"
-MOTION_PERIODS: Final = (1, 4, 6, 8)
+MOTION_PERIODS: Final = (4, 6, 8, 12)
 DEFAULT_MOTION_PERIOD: Final = 6
 # The defaults of the cards of a door station, in its options (their section "card",
 # saved as one mapping the cards get): a card's own configuration overrides each. The

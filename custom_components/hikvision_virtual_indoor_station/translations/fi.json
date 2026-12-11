@@ -545,6 +545,12 @@
             }
         },
         "text": {
+            "door_name": {
+                "name": "Oven nimi"
+            },
+            "door_name_numbered": {
+                "name": "Oven {door} nimi"
+            },
             "screen_text": {
                 "name": "Teksti"
             }
@@ -784,10 +790,10 @@
                     "charts": {
                         "name": "Kaaviot",
                         "data": {
-                            "motion_period": "Vilkkaimmat liikejaksot"
+                            "motion_period": "Liikejaksot"
                         },
                         "data_description": {
-                            "motion_period": "Liikekaavio nimeää vilkkaimmat jaksonsa näin monen tunnin jaksoina keskiyöstä laskien."
+                            "motion_period": "Liikekaavio jakaa vuorokauden näin monen tunnin jaksoihin keskiyöstä laskien ja laskee kunkin jakson liikkeet."
                         }
                     },
                     "card": {

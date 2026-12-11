@@ -545,6 +545,12 @@
             }
         },
         "text": {
+            "door_name": {
+                "name": "Tên cửa"
+            },
+            "door_name_numbered": {
+                "name": "Tên cửa {door}"
+            },
             "screen_text": {
                 "name": "Văn bản"
             }
@@ -784,10 +790,10 @@
                     "charts": {
                         "name": "Biểu đồ",
                         "data": {
-                            "motion_period": "Khoảng thời gian nhiều chuyển động nhất"
+                            "motion_period": "Khoảng thời gian chuyển động"
                         },
                         "data_description": {
-                            "motion_period": "Biểu đồ chuyển động nêu các khoảng nhiều chuyển động nhất, mỗi khoảng bằng số giờ này, tính từ nửa đêm."
+                            "motion_period": "Biểu đồ chuyển động chia ngày thành các khoảng bằng số giờ này, tính từ nửa đêm, và đếm chuyển động của từng khoảng."
                         }
                     },
                     "card": {

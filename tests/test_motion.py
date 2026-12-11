@@ -253,7 +253,7 @@ async def test_the_motion_of_this_hour_and_of_today(
     assert hass.states.get(EVENTS).state == "2"  # the counter goes on
 
 
-async def test_the_busiest_periods_follow_the_options(
+async def test_the_periods_follow_the_options(
     freezer: FrozenDateTimeFactory,
     hass: HomeAssistant,
     entry: MockConfigEntry,
@@ -268,11 +268,12 @@ async def test_the_busiest_periods_follow_the_options(
     assert f">{start}\N{EN DASH}{start + 6}</text>" in await drawn(hass, BY_HOUR)
 
     freezer.tick(timedelta(minutes=1))
-    hass.config_entries.async_update_entry(entry, options={"motion_period": 1})
+    hass.config_entries.async_update_entry(entry, options={"motion_period": 12})
     await hass.async_block_till_done()
     assert hass.states.get(BY_HOUR).state != MORNING.isoformat()  # drawn again
-    hour = local.hour
-    assert f">{hour}\N{EN DASH}{hour + 1}</text>" in await drawn(hass, BY_HOUR)
+    chart = await drawn(hass, BY_HOUR)
+    assert ">0\N{EN DASH}12</text>" in chart
+    assert ">12\N{EN DASH}24</text>" in chart
 
 
 async def test_the_motion_is_kept_across_restarts(

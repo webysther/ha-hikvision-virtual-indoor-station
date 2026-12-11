@@ -545,6 +545,12 @@
             }
         },
         "text": {
+            "door_name": {
+                "name": "Nazwa drzwi"
+            },
+            "door_name_numbered": {
+                "name": "Nazwa drzwi {door}"
+            },
             "screen_text": {
                 "name": "Tekst"
             }
@@ -784,10 +790,10 @@
                     "charts": {
                         "name": "Wykresy",
                         "data": {
-                            "motion_period": "Okresy największego ruchu"
+                            "motion_period": "Okresy ruchu"
                         },
                         "data_description": {
-                            "motion_period": "Wykres ruchu podaje okresy największego ruchu o tylu godzinach, liczone od północy."
+                            "motion_period": "Wykres ruchu dzieli dobę na okresy o tylu godzinach, liczone od północy, i zlicza ruch w każdym z nich."
                         }
                     },
                     "card": {

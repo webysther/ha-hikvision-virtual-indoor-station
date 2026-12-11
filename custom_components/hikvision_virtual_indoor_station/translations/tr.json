@@ -545,6 +545,12 @@
             }
         },
         "text": {
+            "door_name": {
+                "name": "Kapı adı"
+            },
+            "door_name_numbered": {
+                "name": "{door}. kapı adı"
+            },
             "screen_text": {
                 "name": "Metin"
             }
@@ -784,10 +790,10 @@
                     "charts": {
                         "name": "Grafikler",
                         "data": {
-                            "motion_period": "En yoğun hareket dönemleri"
+                            "motion_period": "Hareket dönemleri"
                         },
                         "data_description": {
-                            "motion_period": "Hareket grafiği, gece yarısından sayılan bu kadar saatlik en yoğun dönemlerini gösterir."
+                            "motion_period": "Hareket grafiği günü gece yarısından sayılan bu kadar saatlik dönemlere böler ve her birindeki hareketi sayar."
                         }
                     },
                     "card": {

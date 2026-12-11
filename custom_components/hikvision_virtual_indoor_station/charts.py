@@ -43,8 +43,6 @@ MOTION_COLOR: Final = "#03a9f4"
 the card uses for an active key."""
 SPAN: Final = "\N{EN DASH}"
 """Between the hours an hour of the clock goes from and to (an en dash)."""
-BUSIEST_PERIODS: Final = 3
-"""The periods the clock of the motion names on its right, the busiest first."""
 HOURS_A_DAY: Final = 24
 
 STYLE: Final = (
@@ -82,6 +80,16 @@ COUNT_FONT_SIZE: Final = 22
 NAME_ROOM: Final = 66
 """The width an outcome's name may take under its count: its column, less the dot's
 room and a gap to the next column. A longer name is pressed to fit."""
+PERIOD_COLUMNS: Final = 4
+"""At most this many periods of the motion side by side on the right of the clock, as
+many as the outcomes of the visits: periods of 4 hours (six) take two rows of three."""
+PERIOD_ROW_HEIGHT: Final = 60
+"""From a row of periods to the next: a count, its span under it, and a gap."""
+PERIOD_MIDDLE: Final = 8
+"""How far under its dot the middle of a period's count and span is."""
+COUNT_ROOM: Final = 18 + 8
+"""The width of a column a count may not take: the dot's room before it and a gap to
+the next column after it."""
 GLYPH_WIDTH: Final = 0.56
 """The width of a letter of a sans-serif font, in ems (a little over most)."""
 WIDE_GLYPH_WIDTH: Final = 1.0
@@ -124,14 +132,14 @@ def hours_chart(
 
 
 def motion_hours_chart(
-    quarters: Mapping[datetime, int], zone: tzinfo, period: int = 1
+    quarters: Mapping[datetime, int], zone: tzinfo, period: int
 ) -> str:
     """Return when the camera sees motion: a 24-hour clock of its detections.
 
     Each hour is a slice whose area grows with its detections; the middle holds their
-    number, the right the busiest periods of ``period`` hours (counted from midnight,
-    a divisor of 24) and their detections. The quarters are those of the log (the last
-    HISTORY_DAYS), in UTC.
+    number, the right the day split into periods of ``period`` hours (counted from
+    midnight, a divisor of 24), each with its detections. The quarters are those of
+    the log (the last HISTORY_DAYS), in UTC.
     """
     by_hour: Counter[tuple[int, str]] = Counter()
     for quarter, count in quarters.items():
@@ -140,7 +148,7 @@ def motion_hours_chart(
         by_hour,
         (MOTION_COLOR,),
         by_hour.total(),
-        _busiest(by_hour, MOTION_COLOR, period),
+        _periods(by_hour, MOTION_COLOR, period),
     )
 
 
@@ -321,37 +329,36 @@ def _shares(totals: Counter[Outcome], names: Mapping[Outcome, str]) -> Sequence[
     return parts
 
 
-def _busiest(
+def _periods(
     by_hour: Counter[tuple[int, str]], color: str, period: int
 ) -> Sequence[str]:
-    """Draw the busiest periods of hours, the busiest first: each its count and span.
+    """Draw the day split into periods of hours, in order: each its count and span.
 
-    The periods start at midnight, ``period`` hours each, the last ending at 24. The
-    earlier first among those as busy; periods without any are left out.
+    The periods start at midnight, ``period`` hours each, the last ending at 24; one
+    without any detection says 0. They fill rows of at most PERIOD_COLUMNS, as even
+    as they can be, centred on the clock; a count too wide for its column is smaller.
     """
     by_period: Counter[int] = Counter()
     for hour in range(HOURS_A_DAY):
         by_period[hour - hour % period] += by_hour[hour, color]
-    starts = sorted(
-        (start for start, count in by_period.items() if count),
-        key=lambda start: (-by_period[start], start),
-    )[:BUSIEST_PERIODS]
-    column = SHARE_WIDTH / BUSIEST_PERIODS
-    mark_y = SHARE_TOP + SHARE_HEIGHT + 22
+    starts = range(0, HOURS_A_DAY, period)
+    rows = math.ceil(len(starts) / PERIOD_COLUMNS)
+    columns = math.ceil(len(starts) / rows)
+    column = SHARE_WIDTH / columns
+    first_y = CLOCK_Y - PERIOD_MIDDLE - (rows - 1) * PERIOD_ROW_HEIGHT / 2
     parts: list[str] = []
     for index, start in enumerate(starts):
-        left = SHARE_LEFT + index * column
+        row, place = divmod(index, columns)
+        left = SHARE_LEFT + place * column
+        mark_y = first_y + row * PERIOD_ROW_HEIGHT
+        written = str(by_period[start])
+        size = min(
+            COUNT_FONT_SIZE, int((column - COUNT_ROOM) / (DIGIT_WIDTH * len(written)))
+        )
         # The last period ends at 24, not 0: it reads as the end of the day
         end = start + period
-        parts.append(f'<circle cx="{left + 6}" cy="{mark_y}" r="5" fill="{color}"/>')
-        parts.append(
-            _text(
-                left + 18,
-                mark_y + COUNT_FONT_SIZE / 3,
-                str(by_period[start]),
-                size=COUNT_FONT_SIZE,
-            )
-        )
+        parts.append(f'<circle cx="{left + 6}" cy="{mark_y:g}" r="5" fill="{color}"/>')
+        parts.append(_text(left + 18, mark_y + size / 3, written, size=size))
         parts.append(_text(left + 18, mark_y + 24, f"{start}{SPAN}{end}"))
     return parts
 

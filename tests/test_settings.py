@@ -18,6 +18,7 @@ from aiohikvision.isapi.wire.faults import BadCredentials, DeviceRejected, Unrea
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.number import ATTR_VALUE, SERVICE_SET_VALUE
 from homeassistant.components.select import ATTR_OPTION, SERVICE_SELECT_OPTION
+from homeassistant.components.text import SERVICE_SET_VALUE as SERVICE_SET_TEXT
 from homeassistant.config_entries import SOURCE_REAUTH
 from homeassistant.const import (
     ATTR_ENTITY_ID,
@@ -42,6 +43,9 @@ from custom_components.hikvision_virtual_indoor_station.const import (
     HEALTH_INTERVAL,
     SETTINGS_INTERVAL,
 )
+from custom_components.hikvision_virtual_indoor_station.diagnostics import (
+    async_get_config_entry_diagnostics,
+)
 
 from .conftest import INFO
 
@@ -58,6 +62,8 @@ SETTINGS = (
     _setting("output_volume", minimum=0, maximum=10),
     _setting("open_time", "1", minimum=1, maximum=255),
     _setting("open_time", "2", minimum=1, maximum=255),
+    _setting("door_name", "1", minimum=1, maximum=32),
+    _setting("door_name", "2", minimum=1, maximum=32),
     _setting("door_voice_prompt"),
     _setting("door_voice_prompt_type", options=("long", "short", "doorIsOpen")),
     _setting("talk_time", minimum=90, maximum=1800),
@@ -78,6 +84,9 @@ VALUES = {
     ),
     ("open_time", "1"): SettingValue("openDuration", "1"),
     ("open_time", "2"): SettingValue("openDuration", "7"),
+    # As the door station's information names them (conftest's INFO)
+    ("door_name", "1"): SettingValue("doorName", "Door1"),
+    ("door_name", "2"): SettingValue("doorName", "Door2"),
     ("door_voice_prompt", "1"): SettingValue("openDoorVoicePromptEnabled", "true"),
     ("door_voice_prompt_type", "1"): SettingValue(
         "openDoorVoicePromptType", "doorIsOpen"
@@ -100,6 +109,8 @@ DAY_NIGHT = "select.door_station_day_night_mode"
 PROMPT_TYPE = "select.door_station_door_voice_prompt"
 PROMPT = "switch.door_station_voice_prompt_when_a_door_opens"
 TALK_TIME = "number.door_station_maximum_call_duration"
+DOOR_1_NAME = "text.door_station_door_1_name"
+OPEN_DOOR_1 = "button.door_station_open_door_1"
 
 
 @pytest.fixture
@@ -425,3 +436,111 @@ async def test_a_door_station_that_does_not_say_its_load(
     assert not hass.states.async_entity_ids("sensor.door_station_cpu_usage")
     assert not hass.states.async_entity_ids("sensor.door_station_video_sessions")
     assert hass.states.get("sensor.door_station_input_1").state == "door_contact"
+
+
+def _renamed(door: MagicMock, number: int, name: str) -> None:
+    """Have the door station name a door so: in its information and in its settings."""
+    names = dict(door.read_info.return_value.door_names) | {number: name}
+    door.read_info.return_value = replace(
+        door.read_info.return_value, door_names=tuple(sorted(names.items()))
+    )
+    door.read_setting_values.return_value = {
+        **door.read_setting_values.return_value,
+        ("door_name", str(number)): SettingValue("doorName", name),
+    }
+
+
+async def test_the_names_of_the_doors(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    entry: MockConfigEntry,
+    settings: MagicMock,
+) -> None:
+    """Each door's name is a text; a new one names the button that opens it."""
+    await _set_up(hass, entry)
+    name = hass.states.get(DOOR_1_NAME)
+    assert name.state == "Door1"
+    assert (name.attributes["min"], name.attributes["max"]) == (1, 32)
+    registered = entity_registry.async_get(DOOR_1_NAME)
+    assert registered.unique_id.endswith("_door_name_1")
+    assert registered.entity_category == "config"
+    assert hass.states.get("text.door_station_door_2_name").state == "Door2"
+    assert hass.states.get(OPEN_DOOR_1).name == "Door Station Open door 1"
+
+    settings.write_setting.side_effect = lambda *_, **__: _renamed(settings, 1, "Gate")
+    await hass.services.async_call(
+        "text",
+        SERVICE_SET_TEXT,
+        {ATTR_ENTITY_ID: DOOR_1_NAME, ATTR_VALUE: "Gate"},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    by_ref = {setting.ref: setting for setting in SETTINGS}
+    settings.write_setting.assert_awaited_once_with(
+        by_ref[("door_name", "1")], "Gate", current=VALUES[("door_name", "1")]
+    )
+    # The entry reloaded: the button says the new name, under the same entity ID
+    assert hass.states.get(DOOR_1_NAME).state == "Gate"
+    assert hass.states.get(OPEN_DOOR_1).name == "Door Station Open Gate"
+
+
+async def test_the_diagnostics_hide_the_names_of_the_doors(
+    hass: HomeAssistant, entry: MockConfigEntry, settings: MagicMock
+) -> None:
+    """A door's name can name someone: masked, the levels and choices shown."""
+    await _set_up(hass, entry)
+    data = await async_get_config_entry_diagnostics(hass, entry)
+    assert data["settings"]["door_name/1"] == "**REDACTED**"
+    assert data["settings"]["open_time/2"] == "7"
+
+
+async def test_a_name_of_spaces_alone(
+    hass: HomeAssistant, entry: MockConfigEntry, settings: MagicMock
+) -> None:
+    """The door station keeps no such name: it is refused before it is sent."""
+    await _set_up(hass, entry)
+    with pytest.raises(ValueError, match="pattern"):
+        await hass.services.async_call(
+            "text",
+            SERVICE_SET_TEXT,
+            {ATTR_ENTITY_ID: DOOR_1_NAME, ATTR_VALUE: "   "},
+            blocking=True,
+        )
+    settings.write_setting.assert_not_awaited()
+
+
+async def test_a_door_renamed_in_its_web_page(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    entry: MockConfigEntry,
+    settings: MagicMock,
+) -> None:
+    """Read again with the settings, a new name reloads the entry once; none, never."""
+    await _set_up(hass, entry)
+    connects = settings.read_info.await_count
+
+    # A name left empty is not a name: nothing reloads
+    settings.read_setting_values.return_value = {
+        **VALUES,
+        ("door_name", "2"): SettingValue("doorName", ""),
+    }
+    freezer.tick(SETTINGS_INTERVAL + timedelta(seconds=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert settings.read_info.await_count == connects
+    assert hass.states.get("text.door_station_door_2_name").state == STATE_UNKNOWN
+
+    _renamed(settings, 2, "Back gate")
+    freezer.tick(SETTINGS_INTERVAL + timedelta(seconds=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert settings.read_info.await_count == connects + 1
+    assert (
+        hass.states.get("button.door_station_open_door_2").name
+        == "Door Station Open Back gate"
+    )
+    # The same names again change nothing
+    freezer.tick(SETTINGS_INTERVAL + timedelta(seconds=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert settings.read_info.await_count == connects + 1

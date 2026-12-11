@@ -545,6 +545,12 @@
             }
         },
         "text": {
+            "door_name": {
+                "name": "ドア名"
+            },
+            "door_name_numbered": {
+                "name": "ドア{door}の名前"
+            },
             "screen_text": {
                 "name": "テキスト"
             }
@@ -784,10 +790,10 @@
                     "charts": {
                         "name": "グラフ",
                         "data": {
-                            "motion_period": "動きの多い時間帯"
+                            "motion_period": "動きの時間帯"
                         },
                         "data_description": {
-                            "motion_period": "動きのグラフは、午前0時から数えたこの時間数ごとに、動きの多い時間帯を示します。"
+                            "motion_period": "動きのグラフは、1日を午前0時から数えてこの時間数ごとの時間帯に分け、それぞれの動きを数えます。"
                         }
                     },
                     "card": {

@@ -444,6 +444,12 @@
             }
         },
         "text": {
+            "door_name": {
+                "default": "mdi:door"
+            },
+            "door_name_numbered": {
+                "default": "mdi:door"
+            },
             "screen_text": {
                 "default": "mdi:text-box-outline"
             }
