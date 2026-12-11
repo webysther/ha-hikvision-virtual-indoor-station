@@ -7,7 +7,12 @@ created before leave the entity registry. What the door station is for (its call
 doorbell, its access, its motion, its cameras, its doors' buttons, the call's buttons
 and its registration) is in no group: always shown.
 
-Pure: the groups and the group of an entity's key.
+The sub modules plugged into the door station (its touch screen, a keypad...), as it
+lists them, are no group: the options keep or remove each whole, and one removed is
+not read (its settings; the touch screen's pictures and text, and its device).
+
+Pure: the groups and the group of an entity's key; the sub modules removed, and which
+one is the touch screen.
 """
 
 from __future__ import annotations
@@ -16,9 +21,22 @@ from collections.abc import Iterable, Mapping
 import re
 from typing import Any, Final
 
+from aiohikvision import Setting, SubModule
+
 # Whether the options hide groups of entities: the groups hidden (none by default, so
 # that a group added later is shown).
 CONF_HIDDEN_GROUPS: Final = "hidden_groups"
+
+# Whether the options remove sub modules: the ids of those removed, as the door station
+# lists them (none by default, so that a module plugged in later is read).
+CONF_HIDDEN_SUB_MODULES: Final = "hidden_sub_modules"
+
+# The group of the touch screen in 2026.12.8b2: the migration to 1.5 makes the screen
+# hidden there a sub module removed
+TOUCH_SCREEN_GROUP: Final = "touch_screen"
+
+# The source of the settings of a sub module (aiohikvision's): their channel is its id
+SCREEN_SOURCE: Final = "screen"
 
 # The groups, in the order the options list them, and the keys of their entities. A key
 # that ends with a number is that of a door, a call button, a stream, an input or an
@@ -61,15 +79,6 @@ ENTITY_GROUPS: Final[dict[str, tuple[str, ...]]] = {
         "hold_open",
     ),
     "motion_detection": ("motion_detection", "motion_sensitivity"),
-    "touch_screen": (
-        "screen_brightness",
-        "keypad_tone",
-        "home_screen",
-        "screen_theme",
-        "screen_picture",
-        "screen_text",
-        "screen_text_shown",
-    ),
     "status": (
         "persons",
         "persons_capacity",
@@ -152,3 +161,38 @@ def hidden_groups(options: Mapping[str, Any]) -> frozenset[str]:
     """Return the groups the options hide; only the groups that exist."""
     hidden: Iterable[str] = options.get(CONF_HIDDEN_GROUPS, ())
     return frozenset(group for group in hidden if group in ENTITY_GROUPS)
+
+
+def hidden_sub_modules(options: Mapping[str, Any]) -> frozenset[str]:
+    """Return the ids of the sub modules the options remove."""
+    hidden: Iterable[object] = options.get(CONF_HIDDEN_SUB_MODULES, ())
+    return frozenset(str(module) for module in hidden)
+
+
+def screen_module(
+    modules: Iterable[SubModule],
+    settings: Iterable[Setting],
+    hidden: frozenset[str] = frozenset(),
+) -> SubModule | None:
+    """Return the touch screen among the sub modules the options keep, if any.
+
+    The sub module that offers the screen's settings; else the first one listed (a door
+    station whose settings are not read yet, or a screen that offers none).
+    """
+    kept = [module for module in modules if str(module.id) not in hidden]
+    offered = {
+        setting.channel for setting in settings if setting.spec.source == SCREEN_SOURCE
+    }
+    screen = next((module for module in kept if str(module.id) in offered), None)
+    return screen or (kept[0] if kept else None)
+
+
+def settings_kept(
+    settings: Iterable[Setting], hidden: frozenset[str]
+) -> tuple[Setting, ...]:
+    """Return the settings the integration reads: none of a sub module removed."""
+    return tuple(
+        setting
+        for setting in settings
+        if setting.spec.source != SCREEN_SOURCE or setting.channel not in hidden
+    )

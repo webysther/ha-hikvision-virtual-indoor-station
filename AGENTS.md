@@ -75,7 +75,9 @@ The design is hybrid (aiohikvision's `docs/ADR-0001-hybrid-call.md` and
 custom_components/hikvision_virtual_indoor_station/
   __init__.py      setup and unload of a door station; its migrations (1.3:
                    drops the webhook's id 1.2 kept, in 2026.12.6; 1.4: the
-                   motion's periods of 1 hour, of 2026.12.7b3, become 4)
+                   motion's periods of 1 hour, of 2026.12.7b3, become 4; 1.5:
+                   the touch screen group of 2026.12.8b2, hidden, becomes its
+                   sub module removed, by the id of the screen's device)
   library.py       imported first: the aiohikvision release Python loaded is one
                    the integration can use (another integration may have loaded
                    its own first), else an ImportError that says what to do
@@ -103,14 +105,20 @@ custom_components/hikvision_virtual_indoor_station/
                    to the cards at once in the snapshot (`card`), which a
                    card's own configuration overrides; entities
                    (hidden_groups: the groups of groups.py hidden, none when
-                   absent; a change reloads the entry)
+                   absent; a change reloads the entry); sub_modules, in the
+                   menu only when the door station lists any (hidden_sub_modules:
+                   the ids of the sub modules removed, as it lists them; a
+                   change reloads the entry)
   groups.py        the groups of entities the options show or hide, each a
                    section of the door station's web page or a history (pure):
                    the keys of each, those always shown, the group of a key
                    (a numbered key is its base key's); station.py's adding()
                    wraps each platform's async_add_entities to leave the hidden
                    ones out, and async_remove_hidden() takes them out of the
-                   registry at setup
+                   registry at setup; and the sub modules, kept or removed
+                   whole: one removed is not read (none of its settings; the
+                   touch screen's, screen_module(), no ScreenCoordinator either)
+                   and the screen's device leaves the registry
   coordinator.py   HealthCoordinator: asks the door station what its outputs
                    drive and how loaded it is once a minute; the entities are
                    unavailable while it does not answer, and the station checks
@@ -301,7 +309,8 @@ Users' automations and dashboards depend on what the integration exposes.
   `VideoSource`; `card`, whose keys are those of the card's configuration;
   `hidden_groups`, the keys of `ENTITY_GROUPS`: never rename a group, and a new
   entity key goes in a group or in `ALWAYS_SHOWN`, which `tests/test_groups.py`
-  checks).
+  checks, but those of the touch screen's device; `hidden_sub_modules`, the ids of
+  the sub modules, as strings).
 - Never change the panel's path (`/hikvision-indoor-station`) nor its query
   (`entry`, `call`, `answer`): notifications already on phones open it.
 - Supported Home Assistant: from the `homeassistant` version in `hacs.json`

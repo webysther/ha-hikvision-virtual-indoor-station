@@ -6,6 +6,7 @@ from dataclasses import replace
 from http import HTTPStatus
 import io
 from pathlib import Path
+from typing import Any
 from unittest.mock import MagicMock
 
 from aiohikvision import (
@@ -34,6 +35,7 @@ from homeassistant.const import (
     STATE_UNKNOWN,
 )
 from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from PIL import Image
@@ -56,6 +58,7 @@ from custom_components.hikvision_virtual_indoor_station.screen import (
 )
 
 from .conftest import DOOR_IP, INFO, UNIQUE_ID
+from .test_options import schema_values
 
 # As a DS-KD8003 with a DS-KD-TDM (V1.0.3) answers: five pictures, a 600x1024 window
 LIMITS = ScreenLimits(5, 1_048_576, 600, 1024, 1, (1, 120))
@@ -579,3 +582,116 @@ def test_a_picture_made_for_the_screen() -> None:
         screen_picture(_jpeg(40, 30), replace(LIMITS, max_bytes=10))
     with pytest.raises(ValueError, match="cannot identify"):
         screen_picture(b"not a picture", LIMITS)
+
+
+async def _keep(hass: HomeAssistant, entry: MockConfigEntry, kept: list[str]) -> None:
+    """Keep these sub modules in the options, by id; the others are removed."""
+    result = await _sub_modules_step(hass, entry)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], user_input={"sub_modules": kept}
+    )
+    await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
+async def _sub_modules_step(
+    hass: HomeAssistant, entry: MockConfigEntry
+) -> dict[str, Any]:
+    """Open the sub modules of the options, last in their menu."""
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["menu_options"][-1] == "sub_modules"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "sub_modules"}
+    )
+    return dict(result)
+
+
+def _listed(result: dict[str, Any]) -> list[tuple[str, str]]:
+    """Return the sub modules a form lists: id and label."""
+    selector = next(iter(result["data_schema"].schema.values()))
+    return [(option["value"], option["label"]) for option in selector.config["options"]]
+
+
+async def test_the_options_remove_the_touch_screen(
+    hass: HomeAssistant,
+    device_registry: dr.DeviceRegistry,
+    entity_registry: er.EntityRegistry,
+    entry: MockConfigEntry,
+    screen: MagicMock,
+) -> None:
+    """Removed, the screen leaves with its entities and is no longer read; kept, back.
+
+    The door station reloads for it.
+    """
+    await _set_up(hass, entry)
+    identifier = (DOMAIN, f"{UNIQUE_ID}_screen_1")
+    result = await _sub_modules_step(hass, entry)
+    assert _listed(result) == [("1", "DS-KD-TDM (1)")]
+    assert schema_values(result["data_schema"].schema) == {"sub_modules": ["1"]}
+    hass.config_entries.options.async_abort(result["flow_id"])
+    read = screen.screen.limits.call_count
+
+    await _keep(hass, entry, [])
+
+    assert entry.options == {"hidden_sub_modules": ["1"]}
+    assert screen.read_info.call_count == 2
+    assert (
+        device_registry.async_get_device_by_identifier(identifier, entry.entry_id)
+        is None
+    )
+    assert entity_registry.async_get(SELECT) is None
+    assert hass.states.get("number.door_station_touch_screen_brightness") is None
+    # Not read at all: its pictures, nor its settings
+    assert screen.screen.limits.call_count == read
+    assert not any(
+        setting.spec.source == "screen"
+        for setting in entry.runtime_data.settings.settings
+    )
+    # The options still list it, unchecked
+    result = await _sub_modules_step(hass, entry)
+    assert schema_values(result["data_schema"].schema) == {"sub_modules": []}
+    hass.config_entries.options.async_abort(result["flow_id"])
+
+    await _keep(hass, entry, ["1"])
+
+    assert entry.options == {"hidden_sub_modules": []}
+    assert (
+        device_registry.async_get_device_by_identifier(identifier, entry.entry_id)
+        is not None
+    )
+    assert hass.states.get(SELECT) is not None
+
+
+async def test_each_sub_module_is_kept_or_removed(
+    hass: HomeAssistant, entry: MockConfigEntry, screen: MagicMock
+) -> None:
+    """The options list every sub module; removing another keeps the touch screen.
+
+    A keypad listed before the screen, whose settings it does not offer.
+    """
+    keypad = SubModule(2, "DS-KD-KP", online=True)
+    screen.read_info.return_value = replace(INFO, sub_modules=(keypad, MODULE))
+    await _set_up(hass, entry)
+    result = await _sub_modules_step(hass, entry)
+    assert _listed(result) == [("2", "DS-KD-KP (2)"), ("1", "DS-KD-TDM (1)")]
+    hass.config_entries.options.async_abort(result["flow_id"])
+
+    await _keep(hass, entry, ["1"])
+
+    assert entry.options == {"hidden_sub_modules": ["2"]}
+    assert hass.states.get(SELECT) is not None
+    assert hass.states.get("number.door_station_touch_screen_brightness") is not None
+
+
+async def test_a_sub_module_without_model(
+    hass: HomeAssistant, entry: MockConfigEntry, screen: MagicMock
+) -> None:
+    """One whose model the door station does not say is listed by its id."""
+    screen.read_info.return_value = replace(
+        INFO, sub_modules=(replace(MODULE, type=""),)
+    )
+    await _set_up(hass, entry)
+
+    result = await _sub_modules_step(hass, entry)
+
+    assert _listed(result) == [("1", "1")]

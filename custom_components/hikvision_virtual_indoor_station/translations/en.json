@@ -780,7 +780,8 @@
                     "voicemail": "Voicemail",
                     "charts": "Charts",
                     "card": "Cards",
-                    "entities": "Entities"
+                    "entities": "Entities",
+                    "sub_modules": "Sub modules"
                 }
             },
             "calls": {
@@ -839,6 +840,13 @@
                 "description": "Each group follows a section of the door station's web page, or a history Home Assistant keeps. Unchecking a group removes its entities from Home Assistant, and checking it again brings them back; the door station reloads to take the change, which ends a call in progress. The call, the doorbell, the access, the motion, the cameras and the buttons of the doors and of the call are always shown.",
                 "data": {
                     "groups": "Groups shown"
+                }
+            },
+            "sub_modules": {
+                "title": "Sub modules",
+                "description": "The modules plugged into the door station (touch screen, keypad, card reader...), as its web page lists them, by model and id. Unchecking one stops reading it: its settings leave Home Assistant, and so do the touch screen's device, pictures and text; checking it again brings them back. The door station reloads to take the change, which ends a call in progress.",
+                "data": {
+                    "sub_modules": "Sub modules read"
                 }
             }
         },
@@ -935,7 +943,6 @@
                 "call_buttons": "Press button to call",
                 "doors": "Doors",
                 "motion_detection": "Motion detection",
-                "touch_screen": "Touch screen",
                 "status": "Device status",
                 "system": "System",
                 "visits": "Visits",

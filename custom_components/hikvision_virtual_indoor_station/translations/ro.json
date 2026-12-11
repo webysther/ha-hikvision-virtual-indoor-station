@@ -780,7 +780,8 @@
                     "voicemail": "Mesagerie vocală",
                     "charts": "Grafice",
                     "card": "Carduri",
-                    "entities": "Entități"
+                    "entities": "Entități",
+                    "sub_modules": "Submodule"
                 }
             },
             "calls": {
@@ -839,6 +840,13 @@
                 "description": "Fiecare grup urmează o secțiune a paginii web a interfonului, sau un istoric pe care îl păstrează Home Assistant. Debifarea unui grup îi elimină entitățile din Home Assistant, iar bifarea din nou le aduce înapoi; interfonul se reîncarcă pentru a prelua modificarea, ceea ce încheie un apel în curs. Apelul, soneria, accesul, mișcarea, camerele și butoanele ușilor și ale apelului sunt afișate mereu.",
                 "data": {
                     "groups": "Grupuri afișate"
+                }
+            },
+            "sub_modules": {
+                "title": "Submodule",
+                "description": "Modulele conectate la interfon (ecran tactil, tastatură, cititor de carduri...), așa cum le listează pagina sa web, după model și id. Debifarea unuia oprește citirea lui: setările sale dispar din Home Assistant, la fel și dispozitivul, imaginile și textul ecranului tactil; bifarea din nou le aduce înapoi. Interfonul se reîncarcă pentru a prelua modificarea, ceea ce încheie un apel în curs.",
+                "data": {
+                    "sub_modules": "Submodule citite"
                 }
             }
         },
@@ -935,7 +943,6 @@
                 "call_buttons": "Apel prin buton",
                 "doors": "Uși",
                 "motion_detection": "Detectarea mișcării",
-                "touch_screen": "Ecran tactil",
                 "status": "Starea dispozitivului",
                 "system": "Sistem",
                 "visits": "Vizite",

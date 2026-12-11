@@ -215,7 +215,6 @@ motion, the cameras, VoIP, and the buttons of the doors and of the call.
 | Press button to call | Call button number, Button backlight | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_buttons.png" alt="The entities of the group Press button to call" width="240"> |
 | Doors | Door open time, Door name, Hold door open (one per door); Voice prompt when a door opens, Door voice prompt | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/doors.png" alt="The entities of the group Doors" width="240"> |
 | Motion detection | Motion detection, Motion sensitivity | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_detection.png" alt="The entities of the group Motion detection" width="240"> |
-| Touch screen | Brightness, Key tone, Home page, Theme, Picture shown, Text, Show text | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/touch_screen.png" alt="The entities of the group Touch screen" width="240"> |
 | Device status | Persons, Person capacity, Cards, Card capacity, Fingerprints, Fingerprint capacity, Access log entries, Access log capacity, Linked door stations online, Linked door stations offline, Linked indoor stations online, Linked indoor stations offline, Wired network, Hik-Connect | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/status.png" alt="The entities of the group Device status" width="240"> |
 | System | Model, Serial number, Firmware, Clock offset, CPU usage, Video sessions, Input N, Output N, Event connection, Restart | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/system.png" alt="The entities of the group System" width="240"> |
 | Visits | Visits, Missed visits, Visits this hour, Visits today, Visits by hour, Visits by day | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="The entities of the group Visits" width="240"> |
@@ -363,6 +362,11 @@ A door station with a touch screen module (DS-KD-TDM) has a second device, its
 **touch screen**, linked to the door station's. Its settings are entities:
 **Brightness**, **Theme** (`dark`, `light`), **Home page** (`dial`, `contacts`,
 `callbutton`, `card`) and **Key tone**.
+
+**Configure → Sub modules** lists the modules plugged into the door station, as
+its web page lists them (model and id). Unchecking the touch screen's removes it
+from Home Assistant, with its entities, and the door station no longer reads it;
+checked again, it comes back.
 
 While nobody uses it, the screen shows one of the JPG pictures the door station
 keeps (5 at most on a DS-KD8003). **Picture shown** (a select) chooses it among

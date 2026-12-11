@@ -780,7 +780,8 @@
                     "voicemail": "Contestador",
                     "charts": "Gráficos",
                     "card": "Tarjetas",
-                    "entities": "Entidades"
+                    "entities": "Entidades",
+                    "sub_modules": "Submódulos"
                 }
             },
             "calls": {
@@ -839,6 +840,13 @@
                 "description": "Cada grupo sigue una sección de la página web de la estación de puerta, o un historial que guarda Home Assistant. Desmarcar un grupo quita sus entidades de Home Assistant, y marcarlo de nuevo las devuelve; la estación de puerta se recarga para aplicar el cambio, lo que termina una llamada en curso. La llamada, el timbre, el acceso, el movimiento, las cámaras y los botones de las puertas y de la llamada se muestran siempre.",
                 "data": {
                     "groups": "Grupos mostrados"
+                }
+            },
+            "sub_modules": {
+                "title": "Submódulos",
+                "description": "Los módulos conectados a la estación de puerta (pantalla táctil, teclado, lector de tarjetas...), como los lista su página web, por modelo e id. Desmarcar uno deja de leerlo: sus ajustes salen de Home Assistant, y también el dispositivo, las imágenes y el texto de la pantalla táctil; marcarlo de nuevo los devuelve. La estación de puerta se recarga para aplicar el cambio, lo que termina una llamada en curso.",
+                "data": {
+                    "sub_modules": "Submódulos leídos"
                 }
             }
         },
@@ -935,7 +943,6 @@
                 "call_buttons": "Pulsar botón para llamar",
                 "doors": "Puertas",
                 "motion_detection": "Detección de movimiento",
-                "touch_screen": "Pantalla táctil",
                 "status": "Estado del dispositivo",
                 "system": "Sistema",
                 "visits": "Visitas",

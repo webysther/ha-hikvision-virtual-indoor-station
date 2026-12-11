@@ -233,7 +233,6 @@ Bewegung, die Kameras, VoIP und die Tasten der Türen und des Anrufs.
 | Ruftaste | Nummer der Ruftaste, Tastenbeleuchtung | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_buttons.png" alt="Die Entitäten der Gruppe Ruftaste" width="240"> |
 | Türen | Türöffnungszeit, Türname, Tür offen halten (je Tür); Sprachansage beim Türöffnen, Sprachansage der Tür | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/doors.png" alt="Die Entitäten der Gruppe Türen" width="240"> |
 | Bewegungserkennung | Bewegungserkennung, Bewegungsempfindlichkeit | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_detection.png" alt="Die Entitäten der Gruppe Bewegungserkennung" width="240"> |
-| Touchscreen | Helligkeit, Tastenton, Startseite, Design, Angezeigtes Bild, Text, Text anzeigen | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/touch_screen.png" alt="Die Entitäten der Gruppe Touchscreen" width="240"> |
 | Gerätestatus | Personen, Personenkapazität, Karten, Kartenkapazität, Fingerabdrücke, Fingerabdruckkapazität, Einträge im Zutrittsprotokoll, Kapazität des Zutrittsprotokolls, Verknüpfte Türstationen online, Verknüpfte Türstationen offline, Verknüpfte Innenstationen online, Verknüpfte Innenstationen offline, Kabelnetzwerk, Hik-Connect | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/status.png" alt="Die Entitäten der Gruppe Gerätestatus" width="240"> |
 | System | Modell, Seriennummer, Firmware, Uhrabweichung, CPU-Auslastung, Videositzungen, Eingang N, Ausgang N, Ereignisverbindung, Neu starten | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/system.png" alt="Die Entitäten der Gruppe System" width="240"> |
 | Besuche | Besuche, Verpasste Besuche, Besuche in dieser Stunde, Besuche heute, Besuche nach Stunde, Besuche nach Tag | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="Die Entitäten der Gruppe Besuche" width="240"> |
@@ -395,6 +394,11 @@ Eine Türstation mit einem Touchscreen-Modul (DS-KD-TDM) hat ein zweites Gerät,
 ihren **Touchscreen**, mit dem der Türstation verknüpft. Seine Einstellungen
 sind Entitäten: **Helligkeit**, **Design** (`dark`, `light`), **Startseite**
 (`dial`, `contacts`, `callbutton`, `card`) und **Tastenton**.
+
+**Konfigurieren → Untermodule** listet die an die Türstation angeschlossenen
+Module, wie ihre Weboberfläche sie auflistet (Modell und ID). Wird das des
+Touchscreens abgewählt, wird er mit seinen Entitäten aus Home Assistant entfernt
+und von der Türstation nicht mehr gelesen; erneut ausgewählt, kommt er zurück.
 
 Während ihn niemand benutzt, zeigt der Bildschirm eines der JPG-Bilder, die die
 Türstation speichert (höchstens 5 auf einer DS-KD8003). **Angezeigtes Bild** (ein

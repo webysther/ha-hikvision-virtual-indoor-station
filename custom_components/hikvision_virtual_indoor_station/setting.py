@@ -18,6 +18,7 @@ from aiohikvision import Setting, SettingKind, SettingValue
 from homeassistant.const import EntityCategory
 
 from .entity import IndoorStationEntity
+from .groups import SCREEN_SOURCE
 
 if TYPE_CHECKING:
     from .station import IndoorStation
@@ -85,8 +86,6 @@ SETTING_KEYS: Final = {
 DOOR_SOURCE: Final = "door"
 # The source of the settings of a call button: their channel is the button's id.
 BUTTON_SOURCE: Final = "button"
-# The source of the settings of the touch screen: their channel is its sub module.
-SCREEN_SOURCE: Final = "screen"
 # The source of the settings of a stream: their channel is the stream's id, and the
 # entity is named after the stream, as its camera is (Main stream resolution).
 STREAM_SOURCE: Final = "stream"

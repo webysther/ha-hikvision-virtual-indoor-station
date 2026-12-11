@@ -9,7 +9,7 @@ import importlib.util
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from aiohikvision import RtpParser, VideoSource
+from aiohikvision import HikvisionError, RtpParser, VideoSource
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import issue_registry as ir
@@ -429,3 +429,17 @@ async def test_a_removed_door_station_takes_its_issue_away(
     await hass.config_entries.async_remove(loaded.entry_id)
     await hass.async_block_till_done()
     assert _issue(hass, loaded) is None
+
+
+async def test_the_menu_of_a_door_station_not_loaded(
+    hass: HomeAssistant, entry: MockConfigEntry, door: MagicMock
+) -> None:
+    """Unreachable, the door station's options list no sub module."""
+    door.read_info.side_effect = HikvisionError("unreachable")
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+
+    assert "sub_modules" not in result["menu_options"]

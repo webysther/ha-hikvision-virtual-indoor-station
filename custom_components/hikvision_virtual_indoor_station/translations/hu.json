@@ -780,7 +780,8 @@
                     "voicemail": "Hangposta",
                     "charts": "Diagramok",
                     "card": "Kártyák",
-                    "entities": "Entitások"
+                    "entities": "Entitások",
+                    "sub_modules": "Almodulok"
                 }
             },
             "calls": {
@@ -839,6 +840,13 @@
                 "description": "Minden csoport a kaputelefon weboldalának egy részét, vagy a Home Assistant által őrzött előzményt követi. Egy csoport kijelölésének törlése eltávolítja az entitásait a Home Assistantból, újbóli kijelölése visszahozza őket; a kaputelefon a változáshoz újratöltődik, ami befejezi a folyamatban lévő hívást. A hívás, a csengő, a beléptetés, a mozgás, a kamerák, valamint az ajtók és a hívás gombjai mindig láthatók.",
                 "data": {
                     "groups": "Megjelenített csoportok"
+                }
+            },
+            "sub_modules": {
+                "title": "Almodulok",
+                "description": "A kaputelefonhoz csatlakoztatott modulok (érintőképernyő, billentyűzet, kártyaolvasó...), ahogy a weboldala modell és azonosító szerint felsorolja őket. Egy modul kijelölésének törlésével az többé nem lesz olvasva: beállításai eltűnnek a Home Assistantból, és az érintőképernyő eszköze, képei és szövege is; újbóli kijelölése visszahozza őket. A kaputelefon a változáshoz újratöltődik, ami befejezi a folyamatban lévő hívást.",
+                "data": {
+                    "sub_modules": "Olvasott almodulok"
                 }
             }
         },
@@ -935,7 +943,6 @@
                 "call_buttons": "Hívás gombnyomással",
                 "doors": "Ajtók",
                 "motion_detection": "Mozgásérzékelés",
-                "touch_screen": "Érintőképernyő",
                 "status": "Eszközállapot",
                 "system": "Rendszer",
                 "visits": "Látogatások",

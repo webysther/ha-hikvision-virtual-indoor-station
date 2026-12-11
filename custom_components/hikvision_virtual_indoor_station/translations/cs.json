@@ -780,7 +780,8 @@
                     "voicemail": "Hlasová schránka",
                     "charts": "Grafy",
                     "card": "Karty",
-                    "entities": "Entity"
+                    "entities": "Entity",
+                    "sub_modules": "Podmoduly"
                 }
             },
             "calls": {
@@ -839,6 +840,13 @@
                 "description": "Každá skupina odpovídá jedné části webové stránky dveřní stanice, nebo historii, kterou vede Home Assistant. Odškrtnutím skupiny se její entity z Home Assistantu odstraní a opětovným zaškrtnutím se vrátí; dveřní stanice se kvůli změně znovu načte, což ukončí probíhající hovor. Hovor, zvonek, přístup, pohyb, kamery a tlačítka dveří a hovoru se zobrazují vždy.",
                 "data": {
                     "groups": "Zobrazené skupiny"
+                }
+            },
+            "sub_modules": {
+                "title": "Podmoduly",
+                "description": "Moduly připojené k dveřní stanici (dotyková obrazovka, klávesnice, čtečka karet...), jak je uvádí její webová stránka, podle modelu a ID. Odškrtnutím se modul přestane číst: jeho nastavení zmizí z Home Assistantu, stejně jako zařízení, obrázky a text dotykové obrazovky; opětovným zaškrtnutím se vrátí. Dveřní stanice se kvůli změně znovu načte, což ukončí probíhající hovor.",
+                "data": {
+                    "sub_modules": "Čtené podmoduly"
                 }
             }
         },
@@ -935,7 +943,6 @@
                 "call_buttons": "Volání tlačítkem",
                 "doors": "Dveře",
                 "motion_detection": "Detekce pohybu",
-                "touch_screen": "Dotyková obrazovka",
                 "status": "Stav zařízení",
                 "system": "Systém",
                 "visits": "Návštěvy",

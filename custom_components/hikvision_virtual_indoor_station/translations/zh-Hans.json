@@ -780,7 +780,8 @@
                     "voicemail": "留言",
                     "charts": "图表",
                     "card": "卡片",
-                    "entities": "实体"
+                    "entities": "实体",
+                    "sub_modules": "子模块"
                 }
             },
             "calls": {
@@ -839,6 +840,13 @@
                 "description": "每个分组对应门口机网页中的一个部分，或 Home Assistant 保存的一段历史。取消勾选一个分组会将其实体从 Home Assistant 中移除，再次勾选则会恢复；门口机会重新加载以应用更改，进行中的通话将结束。通话、门铃、门禁、移动、摄像头以及门和通话的按钮始终显示。",
                 "data": {
                     "groups": "显示的分组"
+                }
+            },
+            "sub_modules": {
+                "title": "子模块",
+                "description": "接在门口机上的模块（触摸屏、键盘、读卡器等），按其网页的列表显示型号和 ID。取消勾选某个模块后将不再读取它：它的设置会从 Home Assistant 中移除，触摸屏的设备、图片和文字也会移除；再次勾选则会恢复。门口机会重新加载以应用更改，进行中的通话将结束。",
+                "data": {
+                    "sub_modules": "读取的子模块"
                 }
             }
         },
@@ -935,7 +943,6 @@
                 "call_buttons": "按键呼叫",
                 "doors": "门",
                 "motion_detection": "移动侦测",
-                "touch_screen": "触摸屏",
                 "status": "设备状态",
                 "system": "系统",
                 "visits": "来访",

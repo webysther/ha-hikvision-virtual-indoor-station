@@ -780,7 +780,8 @@
                     "voicemail": "Correio de voz",
                     "charts": "Gráficos",
                     "card": "Cartões",
-                    "entities": "Entidades"
+                    "entities": "Entidades",
+                    "sub_modules": "Submódulos"
                 }
             },
             "calls": {
@@ -839,6 +840,13 @@
                 "description": "Cada grupo segue uma secção da página web da estação de porta, ou um histórico que o Home Assistant guarda. Desmarcar um grupo remove as entidades dele do Home Assistant, e marcá-lo de novo trá-las de volta; a estação de porta é recarregada para aplicar a alteração, o que termina uma chamada em curso. A chamada, a campainha, o acesso, o movimento, as câmaras e os botões das portas e da chamada aparecem sempre.",
                 "data": {
                     "groups": "Grupos mostrados"
+                }
+            },
+            "sub_modules": {
+                "title": "Submódulos",
+                "description": "Os módulos ligados à estação de porta (ecrã tátil, teclado, leitor de cartões...), tal como a página web dela os lista, por modelo e id. Desmarcar um deles deixa de o ler: as definições dele saem do Home Assistant, tal como o dispositivo, as imagens e o texto do ecrã tátil; marcá-lo de novo trá-los de volta. A estação de porta é recarregada para aplicar a alteração, o que termina uma chamada em curso.",
+                "data": {
+                    "sub_modules": "Submódulos lidos"
                 }
             }
         },
@@ -935,7 +943,6 @@
                 "call_buttons": "Botão de chamada",
                 "doors": "Portas",
                 "motion_detection": "Deteção de movimento",
-                "touch_screen": "Ecrã tátil",
                 "status": "Estado do dispositivo",
                 "system": "Sistema",
                 "visits": "Visitas",

@@ -780,7 +780,8 @@
                     "voicemail": "Telefonsvarer",
                     "charts": "Diagrammer",
                     "card": "Kort",
-                    "entities": "Enheder"
+                    "entities": "Enheder",
+                    "sub_modules": "Undermoduler"
                 }
             },
             "calls": {
@@ -839,6 +840,13 @@
                 "description": "Hver gruppe følger en sektion af dørstationens webside, eller en historik, som Home Assistant gemmer. Fjernes fluebenet ved en gruppe, fjernes dens enheder fra Home Assistant, og sættes det igen, kommer de tilbage; dørstationen genindlæses for at tage ændringen, hvilket afslutter et igangværende opkald. Opkaldet, dørklokken, adgangen, bevægelsen, kameraerne og knapperne til dørene og opkaldet vises altid.",
                 "data": {
                     "groups": "Viste grupper"
+                }
+            },
+            "sub_modules": {
+                "title": "Undermoduler",
+                "description": "Modulerne tilsluttet dørstationen (berøringsskærm, tastatur, kortlæser...), som dens webside viser dem, efter model og id. Fjernes fluebenet ved et, læses det ikke længere: dets indstillinger forsvinder fra Home Assistant, og det samme gør berøringsskærmens enhed, billeder og tekst; sættes det igen, kommer de tilbage. Dørstationen genindlæses for at tage ændringen, hvilket afslutter et igangværende opkald.",
+                "data": {
+                    "sub_modules": "Læste undermoduler"
                 }
             }
         },
@@ -935,7 +943,6 @@
                 "call_buttons": "Tryk på knap for at ringe",
                 "doors": "Døre",
                 "motion_detection": "Bevægelsesregistrering",
-                "touch_screen": "Berøringsskærm",
                 "status": "Enhedsstatus",
                 "system": "System",
                 "visits": "Besøg",

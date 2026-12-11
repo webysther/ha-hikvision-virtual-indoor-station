@@ -197,7 +197,7 @@ async def test_the_webhook_id_of_2026_12_6_is_dropped(hass: HomeAssistant) -> No
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.LOADED
-    assert entry.minor_version == 4
+    assert entry.minor_version == 5
     assert dict(entry.data) == ENTRY_DATA
 
 
@@ -225,7 +225,50 @@ async def test_the_motion_periods_of_2026_12_7b3(
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.LOADED
-    assert entry.minor_version == 4
+    assert entry.minor_version == 5
+    assert dict(entry.options) == migrated
+
+
+@pytest.mark.usefixtures("door")
+@pytest.mark.parametrize(
+    ("saved", "migrated"),
+    [
+        (
+            {"hidden_groups": ["image", "touch_screen"]},
+            {"hidden_groups": ["image"], "hidden_sub_modules": ["1"]},
+        ),
+        ({"hidden_groups": ["image"]}, {"hidden_groups": ["image"]}),
+        ({}, {}),
+    ],
+)
+async def test_the_touch_screen_group_of_2026_12_8b2(
+    hass: HomeAssistant,
+    device_registry: dr.DeviceRegistry,
+    saved: dict[str, list[str]],
+    migrated: dict[str, list[str]],
+) -> None:
+    """A touch screen hidden as a group (1.4) is its sub module removed in 1.5.
+
+    Its id is the one of its device, which hiding its group left in place.
+    """
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Door Station",
+        unique_id=UNIQUE_ID,
+        data=ENTRY_DATA,
+        options=saved,
+        minor_version=4,
+    )
+    entry.add_to_hass(hass)
+    device_registry.async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={(DOMAIN, UNIQUE_ID)}
+    )
+    device_registry.async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={(DOMAIN, f"{UNIQUE_ID}_screen_1")}
+    )
+    await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.minor_version == 5
     assert dict(entry.options) == migrated
 
 
@@ -237,12 +280,12 @@ async def test_an_entry_of_a_later_minor_version(hass: HomeAssistant) -> None:
         title="Door Station",
         unique_id=UNIQUE_ID,
         data=ENTRY_DATA,
-        minor_version=5,
+        minor_version=6,
     )
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.LOADED
-    assert entry.minor_version == 5
+    assert entry.minor_version == 6
 
 
 async def test_a_refused_account_asks_to_sign_in_again(

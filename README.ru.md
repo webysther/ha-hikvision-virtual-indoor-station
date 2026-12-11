@@ -227,7 +227,6 @@ aiortc не устанавливается вместе с Home Assistant: ег�
 | Вызов кнопкой | Номер кнопки вызова, Подсветка кнопок | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_buttons.png" alt="Объекты группы Вызов кнопкой" width="240"> |
 | Двери | Время открытия двери, Название двери, Держать дверь открытой (по одному на дверь); Голосовое оповещение при открытии двери, Голосовое оповещение двери | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/doors.png" alt="Объекты группы Двери" width="240"> |
 | Обнаружение движения | Обнаружение движения, Чувствительность к движению | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_detection.png" alt="Объекты группы Обнаружение движения" width="240"> |
-| Сенсорный экран | Яркость, Звук клавиш, Главная страница, Тема, Показываемое изображение, Текст, Показывать текст | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/touch_screen.png" alt="Объекты группы Сенсорный экран" width="240"> |
 | Состояние устройства | Пользователи, Лимит пользователей, Карты, Лимит карт, Отпечатки пальцев, Лимит отпечатков, Записи журнала доступа, Ёмкость журнала доступа, Связанные вызывные панели в сети, Связанные вызывные панели не в сети, Связанные мониторы в сети, Связанные мониторы не в сети, Проводная сеть, Hik-Connect | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/status.png" alt="Объекты группы Состояние устройства" width="240"> |
 | Система | Модель, Серийный номер, Прошивка, Расхождение часов, Загрузка ЦП, Видеосеансы, Вход N, Выход N, Подключение событий, Перезагрузить | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/system.png" alt="Объекты группы Система" width="240"> |
 | Визиты | Посещения, Пропущенные посещения, Посещения за этот час, Посещения сегодня, Посещения по часам, Посещения по дням | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="Объекты группы Визиты" width="240"> |
@@ -384,6 +383,12 @@ Home Assistant, появляется проблема, исправление к
 устройство, свой **сенсорный экран**, связанный с устройством вызывной панели.
 Его настройки — объекты: **Яркость**, **Тема** (`dark`, `light`), **Главная
 страница** (`dial`, `contacts`, `callbutton`, `card`) и **Звук клавиш**.
+
+**Настроить → Подмодули** перечисляет модули, подключённые к вызывной панели,
+как их перечисляет её веб-страница (модель и идентификатор). Если снять отметку
+с модуля сенсорного экрана, он удаляется из Home Assistant вместе с его
+объектами, и вызывная панель перестаёт его опрашивать; если отметить снова, он
+вернётся.
 
 Пока экраном никто не пользуется, он показывает одно из изображений JPG, которые
 хранит вызывная панель (не более 5 на DS-KD8003). **Показываемое изображение**

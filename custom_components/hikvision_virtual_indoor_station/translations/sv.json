@@ -780,7 +780,8 @@
                     "voicemail": "Röstbrevlåda",
                     "charts": "Diagram",
                     "card": "Kort",
-                    "entities": "Entiteter"
+                    "entities": "Entiteter",
+                    "sub_modules": "Undermoduler"
                 }
             },
             "calls": {
@@ -839,6 +840,13 @@
                 "description": "Varje grupp följer en del av dörrstationens webbsida, eller en historik som Home Assistant sparar. Avmarkeras en grupp tas dess entiteter bort från Home Assistant, och markeras den igen kommer de tillbaka; dörrstationen läses in på nytt för att ta ändringen, vilket avslutar ett pågående samtal. Samtalet, dörrklockan, åtkomsten, rörelsen, kamerorna och knapparna för dörrarna och samtalet visas alltid.",
                 "data": {
                     "groups": "Visade grupper"
+                }
+            },
+            "sub_modules": {
+                "title": "Undermoduler",
+                "description": "Modulerna som är anslutna till dörrstationen (pekskärm, knappsats, kortläsare...), som dess webbsida listar dem, efter modell och id. Avmarkeras en läses den inte längre: dess inställningar försvinner från Home Assistant, liksom pekskärmens enhet, bilder och text; markeras den igen kommer de tillbaka. Dörrstationen läses in på nytt för att ta ändringen, vilket avslutar ett pågående samtal.",
+                "data": {
+                    "sub_modules": "Lästa undermoduler"
                 }
             }
         },
@@ -935,7 +943,6 @@
                 "call_buttons": "Ring med knapp",
                 "doors": "Dörrar",
                 "motion_detection": "Rörelsedetektering",
-                "touch_screen": "Pekskärm",
                 "status": "Enhetsstatus",
                 "system": "System",
                 "visits": "Besök",

@@ -780,7 +780,8 @@
                     "voicemail": "Voicemail",
                     "charts": "Grafieken",
                     "card": "Kaarten",
-                    "entities": "Entiteiten"
+                    "entities": "Entiteiten",
+                    "sub_modules": "Submodules"
                 }
             },
             "calls": {
@@ -839,6 +840,13 @@
                 "description": "Elke groep volgt een onderdeel van de webpagina van het deurstation, of een geschiedenis die Home Assistant bijhoudt. Een groep uitvinken verwijdert de entiteiten ervan uit Home Assistant, en opnieuw aanvinken brengt ze terug; het deurstation wordt opnieuw geladen voor de wijziging, wat een lopende oproep beëindigt. De oproep, de deurbel, de toegang, de beweging, de camera's en de knoppen van de deuren en van de oproep worden altijd getoond.",
                 "data": {
                     "groups": "Getoonde groepen"
+                }
+            },
+            "sub_modules": {
+                "title": "Submodules",
+                "description": "De modules die op het deurstation zijn aangesloten (aanraakscherm, toetsenbord, kaartlezer...), zoals de webpagina ze toont, op model en id. Een module uitvinken stopt het lezen ervan: de instellingen verdwijnen uit Home Assistant, net als het apparaat, de afbeeldingen en de tekst van het aanraakscherm; opnieuw aanvinken brengt ze terug. Het deurstation wordt opnieuw geladen voor de wijziging, wat een lopende oproep beëindigt.",
+                "data": {
+                    "sub_modules": "Gelezen submodules"
                 }
             }
         },
@@ -935,7 +943,6 @@
                 "call_buttons": "Bellen met knop",
                 "doors": "Deuren",
                 "motion_detection": "Bewegingsdetectie",
-                "touch_screen": "Aanraakscherm",
                 "status": "Apparaatstatus",
                 "system": "Systeem",
                 "visits": "Bezoeken",

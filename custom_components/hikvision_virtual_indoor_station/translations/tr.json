@@ -780,7 +780,8 @@
                     "voicemail": "Sesli mesaj",
                     "charts": "Grafikler",
                     "card": "Kartlar",
-                    "entities": "Varlıklar"
+                    "entities": "Varlıklar",
+                    "sub_modules": "Alt modüller"
                 }
             },
             "calls": {
@@ -839,6 +840,13 @@
                 "description": "Her grup, kapı istasyonunun web sayfasındaki bir bölümü veya Home Assistant'ın tuttuğu bir geçmişi izler. Bir grubun işaretini kaldırmak varlıklarını Home Assistant'tan kaldırır, yeniden işaretlemek onları geri getirir; değişikliği almak için kapı istasyonu yeniden yüklenir ve devam eden çağrı sona erer. Çağrı, kapı zili, erişim, hareket, kameralar ve kapıların ve çağrının düğmeleri her zaman gösterilir.",
                 "data": {
                     "groups": "Gösterilen gruplar"
+                }
+            },
+            "sub_modules": {
+                "title": "Alt modüller",
+                "description": "Kapı istasyonuna takılı modüller (dokunmatik ekran, tuş takımı, kart okuyucu...), web sayfasının model ve kimliğe göre listelediği şekliyle. Birinin işaretini kaldırmak onun okunmasını durdurur: ayarları Home Assistant'tan kalkar, dokunmatik ekranın cihazı, resimleri ve metni de; yeniden işaretlemek onları geri getirir. Değişikliği almak için kapı istasyonu yeniden yüklenir ve devam eden çağrı sona erer.",
+                "data": {
+                    "sub_modules": "Okunan alt modüller"
                 }
             }
         },
@@ -935,7 +943,6 @@
                 "call_buttons": "Düğmeyle arama",
                 "doors": "Kapılar",
                 "motion_detection": "Hareket algılama",
-                "touch_screen": "Dokunmatik ekran",
                 "status": "Cihaz durumu",
                 "system": "Sistem",
                 "visits": "Ziyaretler",

@@ -61,7 +61,7 @@ from .const import (
     SIP_KEEPALIVE_TIMEOUT,
     SIP_UNHEARD_GRACE,
 )
-from .groups import group_of, hidden_groups
+from .groups import group_of, hidden_groups, hidden_sub_modules, screen_module
 from .motion import MotionLog
 from .screen import ScreenCopies
 from .visits import VisitLog
@@ -151,6 +151,8 @@ class IndoorStation:
         self.door_ip = door_ip
         # The groups of entities its options hide: a change reloads the entry
         self.hidden_groups = hidden_groups(entry.options)
+        # The sub modules its options remove (their ids): not read at all
+        self.hidden_sub_modules = hidden_sub_modules(entry.options)
         self.sip: SipServer | None = None
         self.call: Call | None = None
         self.registration: Registration | None = None
@@ -220,9 +222,11 @@ class IndoorStation:
 
     @callback
     def async_remove_hidden(self) -> None:
-        """Take the entities of the hidden groups out of the entity registry.
+        """Take what the options hide out of the registries.
 
-        Those created before their group was hidden: the platforms create none.
+        The entities of the hidden groups, created before their group was hidden (the
+        platforms create none), and the touch screen's device when they remove its sub
+        module, which takes its entities with it.
         """
         registry = er.async_get(self.hass)
         for registered in er.async_entries_for_config_entry(
@@ -230,6 +234,16 @@ class IndoorStation:
         ):
             if self.hides(registered.unique_id):
                 registry.async_remove(registered.entity_id)
+        devices = dr.async_get(self.hass)
+        removed = {
+            f"{self.unique_id}_screen_{module}" for module in self.hidden_sub_modules
+        }
+        for device in dr.async_entries_for_config_entry(devices, self.entry.entry_id):
+            if any(
+                domain == DOMAIN and identifier in removed
+                for domain, identifier in device.identifiers
+            ):
+                devices.async_remove_device(device.id)
 
     @property
     def device_info(self) -> DeviceInfo:
@@ -272,17 +286,13 @@ class IndoorStation:
     def screen_module(self) -> SubModule | None:
         """The touch screen plugged into the door station, if any.
 
-        The sub module that offers the screen's settings; else the first one listed (a
-        door station whose settings are not read yet, or a screen that offers none).
+        One the options keep: groups.py's screen_module.
         """
-        modules = self.info.sub_modules
-        offered = {
-            setting.channel
-            for setting in (self.settings.settings if self.settings else ())
-            if setting.spec.source == "screen"
-        }
-        screen = next((module for module in modules if str(module.id) in offered), None)
-        return screen or (modules[0] if modules else None)
+        return screen_module(
+            self.info.sub_modules,
+            self.settings.settings if self.settings else (),
+            self.hidden_sub_modules,
+        )
 
     @property
     def screen_device_info(self) -> DeviceInfo:

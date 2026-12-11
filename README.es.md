@@ -229,7 +229,6 @@ movimiento, las cámaras, VoIP y los botones de las puertas y de la llamada.
 | Pulsar botón para llamar | Número del botón de llamada, Retroiluminación de los botones | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_buttons.png" alt="Las entidades del grupo Pulsar botón para llamar" width="240"> |
 | Puertas | Tiempo de apertura de la puerta, Nombre de la puerta, Mantener la puerta abierta (una por puerta); Aviso de voz al abrirse una puerta, Aviso de voz de la puerta | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/doors.png" alt="Las entidades del grupo Puertas" width="240"> |
 | Detección de movimiento | Detección de movimiento, Sensibilidad de movimiento | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_detection.png" alt="Las entidades del grupo Detección de movimiento" width="240"> |
-| Pantalla táctil | Brillo, Tono de las teclas, Página de inicio, Tema, Imagen mostrada, Texto, Mostrar texto | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/touch_screen.png" alt="Las entidades del grupo Pantalla táctil" width="240"> |
 | Estado del dispositivo | Personas, Capacidad de personas, Tarjetas, Capacidad de tarjetas, Huellas dactilares, Capacidad de huellas dactilares, Entradas del registro de accesos, Capacidad del registro de accesos, Estaciones de puerta vinculadas en línea, Estaciones de puerta vinculadas sin conexión, Monitores interiores vinculados en línea, Monitores interiores vinculados sin conexión, Red cableada, Hik-Connect | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/status.png" alt="Las entidades del grupo Estado del dispositivo" width="240"> |
 | Sistema | Modelo, Número de serie, Firmware, Desfase del reloj, Uso de CPU, Sesiones de vídeo, Entrada N, Salida N, Conexión de eventos, Reiniciar | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/system.png" alt="Las entidades del grupo Sistema" width="240"> |
 | Visitas | Visitas, Visitas perdidas, Visitas esta hora, Visitas hoy, Visitas por hora, Visitas por día | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="Las entidades del grupo Visitas" width="240"> |
@@ -390,6 +389,11 @@ segundo dispositivo, su **pantalla táctil**, vinculado al de la estación de
 puerta. Sus ajustes son entidades: **Brillo**, **Tema** (`dark`, `light`),
 **Página de inicio** (`dial`, `contacts`, `callbutton`, `card`) y **Tono de las
 teclas**.
+
+**Configurar → Submódulos** lista los módulos conectados a la estación de
+puerta, como los lista su página web (modelo e id). Desmarcar el de la pantalla
+táctil la quita de Home Assistant, con sus entidades, y la estación de puerta
+deja de leerla; marcado de nuevo, vuelve.
 
 Mientras nadie la usa, la pantalla muestra una de las imágenes JPG que guarda la
 estación de puerta (5 como máximo en una DS-KD8003). **Imagen mostrada** (un

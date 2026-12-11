@@ -227,7 +227,6 @@ e i pulsanti delle porte e della chiamata.
 | Chiamata con pulsante | Numero del pulsante di chiamata, Retroilluminazione dei pulsanti | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_buttons.png" alt="Le entità del gruppo Chiamata con pulsante" width="240"> |
 | Porte | Tempo di apertura della porta, Nome della porta, Tieni aperta la porta (una per porta); Messaggio vocale all'apertura di una porta, Messaggio vocale della porta | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/doors.png" alt="Le entità del gruppo Porte" width="240"> |
 | Rilevamento del movimento | Rilevamento del movimento, Sensibilità al movimento | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_detection.png" alt="Le entità del gruppo Rilevamento del movimento" width="240"> |
-| Schermo touch | Luminosità, Suono dei tasti, Pagina iniziale, Tema, Immagine mostrata, Testo, Mostra il testo | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/touch_screen.png" alt="Le entità del gruppo Schermo touch" width="240"> |
 | Stato del dispositivo | Persone, Capacità di persone, Tessere, Capacità di tessere, Impronte digitali, Capacità di impronte digitali, Voci del registro accessi, Capacità del registro accessi, Citofoni collegati online, Citofoni collegati offline, Posti interni collegati online, Posti interni collegati offline, Rete cablata, Hik-Connect | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/status.png" alt="Le entità del gruppo Stato del dispositivo" width="240"> |
 | Sistema | Modello, Numero di serie, Firmware, Scarto dell'orologio, Utilizzo della CPU, Sessioni video, Ingresso N, Uscita N, Connessione eventi, Riavvia | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/system.png" alt="Le entità del gruppo Sistema" width="240"> |
 | Visite | Visite, Visite perse, Visite in quest’ora, Visite oggi, Visite per ora, Visite per giorno | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="Le entità del gruppo Visite" width="240"> |
@@ -383,6 +382,11 @@ Un citofono con un modulo schermo touch (DS-KD-TDM) ha un secondo dispositivo, i
 suo **schermo touch**, collegato a quello del citofono. Le sue impostazioni sono
 entità: **Brightness**, **Theme** (`dark`, `light`), **Home page** (`dial`,
 `contacts`, `callbutton`, `card`) e **Key tone**.
+
+**Configura → Sottomoduli** elenca i moduli collegati al citofono, come li
+elenca la sua pagina web (modello e id). Togliere la spunta a quello dello
+schermo touch lo rimuove da Home Assistant, con le sue entità, e il citofono non
+lo legge più; spuntato di nuovo, torna.
 
 Quando nessuno lo usa, lo schermo mostra una delle immagini JPG che il citofono
 conserva (al massimo 5 su un DS-KD8003). **Picture shown** (un select) la sceglie

@@ -219,7 +219,6 @@ portas e da chamada.
 | Botão de chamada | Número do botão de chamada, Luz de fundo dos botões | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_buttons.png" alt="As entidades do grupo Botão de chamada" width="240"> |
 | Portas | Tempo de abertura da porta, Nome da porta, Manter porta aberta (uma por porta); Aviso de voz ao abrir uma porta, Aviso de voz da porta | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/doors.png" alt="As entidades do grupo Portas" width="240"> |
 | Detecção de movimento | Detecção de movimento, Sensibilidade ao movimento | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_detection.png" alt="As entidades do grupo Detecção de movimento" width="240"> |
-| Tela touch | Brilho, Som das teclas, Página inicial, Tema, Foto exibida, Texto, Mostrar texto | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/touch_screen.png" alt="As entidades do grupo Tela touch" width="240"> |
 | Status do dispositivo | Pessoas, Capacidade de pessoas, Cartões, Capacidade de cartões, Digitais, Capacidade de digitais, Registros de acesso, Capacidade do registro de acesso, Porteiros vinculados online, Porteiros vinculados offline, Monitores internos vinculados online, Monitores internos vinculados offline, Rede cabeada, Hik-Connect | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/status.png" alt="As entidades do grupo Status do dispositivo" width="240"> |
 | Sistema | Modelo, Número de série, Firmware, Diferença do relógio, Uso da CPU, Sessões de vídeo, Entrada N, Saída N, Conexão de eventos, Reiniciar | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/system.png" alt="As entidades do grupo Sistema" width="240"> |
 | Visitas | Visitas, Visitas perdidas, Visitas nesta hora, Visitas hoje, Visitas por hora, Visitas por dia | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="As entidades do grupo Visitas" width="240"> |
@@ -371,6 +370,11 @@ Um porteiro com módulo de tela touch (DS-KD-TDM) tem um segundo dispositivo, a
 **tela touch** dele, ligado ao do porteiro. As configurações dela são entidades:
 **Brightness**, **Theme** (`dark`, `light`), **Home page** (`dial`, `contacts`,
 `callbutton`, `card`) e **Key tone**.
+
+**Configurar → Sub módulos** lista os módulos ligados ao porteiro, como a página
+web dele os lista (modelo e id). Desmarcar o da tela touch a remove do Home
+Assistant, com as entidades dela, e o porteiro deixa de lê-la; marcado de novo,
+ela volta.
 
 Enquanto ninguém a usa, a tela mostra uma das fotos JPG que o porteiro guarda (no
 máximo 5 num DS-KD8003). **Picture shown** (um select) escolhe qual delas;

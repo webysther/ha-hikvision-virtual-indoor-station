@@ -780,7 +780,8 @@
                     "voicemail": "Vastaaja",
                     "charts": "Kaaviot",
                     "card": "Kortit",
-                    "entities": "Entiteetit"
+                    "entities": "Entiteetit",
+                    "sub_modules": "Alimoduulit"
                 }
             },
             "calls": {
@@ -839,6 +840,13 @@
                 "description": "Jokainen ryhmä vastaa ovikameran verkkosivun osiota tai Home Assistantin säilyttämää historiaa. Ryhmän valinnan poistaminen poistaa sen entiteetit Home Assistantista, ja uudelleen valitseminen tuo ne takaisin; ovikamera ladataan uudelleen muutosta varten, mikä päättää käynnissä olevan puhelun. Puhelu, ovikello, kulunvalvonta, liike, kamerat sekä ovien ja puhelun painikkeet näytetään aina.",
                 "data": {
                     "groups": "Näytettävät ryhmät"
+                }
+            },
+            "sub_modules": {
+                "title": "Alimoduulit",
+                "description": "Ovikameraan liitetyt moduulit (kosketusnäyttö, näppäimistö, kortinlukija...) sen verkkosivun luettelon mukaan, mallin ja tunnuksen perusteella. Valinnan poistaminen lopettaa moduulin lukemisen: sen asetukset poistuvat Home Assistantista, samoin kosketusnäytön laite, kuvat ja teksti; uudelleen valitseminen tuo ne takaisin. Ovikamera ladataan uudelleen muutosta varten, mikä päättää käynnissä olevan puhelun.",
+                "data": {
+                    "sub_modules": "Luettavat alimoduulit"
                 }
             }
         },
@@ -935,7 +943,6 @@
                 "call_buttons": "Soitto painikkeella",
                 "doors": "Ovet",
                 "motion_detection": "Liiketunnistus",
-                "touch_screen": "Kosketusnäyttö",
                 "status": "Laitteen tila",
                 "system": "Järjestelmä",
                 "visits": "Käynnit",

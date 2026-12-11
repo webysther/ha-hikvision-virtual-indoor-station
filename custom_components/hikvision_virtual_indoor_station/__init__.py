@@ -17,14 +17,17 @@ from . import library  # noqa: F401
 import asyncio
 import logging
 import socket
+from typing import Any
 
 from aiohikvision import (
     DoorStation,
     EventMonitor,
     HikvisionError,
     NotADoorStation,
+    ScreenLimits,
     Setting,
     Streaming,
+    SubModule,
     connect,
 )
 from aiohikvision.isapi.wire.faults import BadCredentials, LockedOut, Unsupported
@@ -63,10 +66,18 @@ from .coordinator import (
     read_settings,
 )
 from .dashboard import async_offer_the_frontend
-from .groups import hidden_groups
+from .groups import (
+    CONF_HIDDEN_GROUPS,
+    CONF_HIDDEN_SUB_MODULES,
+    TOUCH_SCREEN_GROUP,
+    hidden_groups,
+    hidden_sub_modules,
+    screen_module,
+    settings_kept,
+)
 from .motion import MotionLog
 from .phones import Phones
-from .screen import ScreenCoordinator, ScreenCopies, read_screen
+from .screen import ScreenCoordinator, ScreenCopies, ScreenState, read_screen
 from .station import IndoorStation
 from .visits import VisitLog
 
@@ -124,12 +135,13 @@ async def async_setup_entry(
         streams = hik.camera.streams if hik.camera else await streaming.streams()
         load = await door.read_health()
         # What it offers is read once (its capabilities); their values are followed
-        settings = await door.read_settings()
+        # A sub module the options remove is not read: its settings, its screen
+        settings, screen_kept = _sub_modules_kept(
+            info.sub_modules, await door.read_settings(), entry
+        )
         values = await read_settings(door, settings, info.inputs)
         access = await _access_log(door)
-        # The pictures of its touch screen, when it shows any
-        screen_limits = await door.screen.limits()
-        screen = await read_screen(door) if screen_limits is not None else None
+        screen_limits, screen = await _touch_screen(door, screen_kept=screen_kept)
     except (BadCredentials, LockedOut) as err:
         raise ConfigEntryAuthFailed(
             translation_domain=DOMAIN,
@@ -167,12 +179,7 @@ async def async_setup_entry(
         values,
         access=access,
     )
-    if screen_limits is not None and screen is not None:
-        station.screen = ScreenCoordinator(hass, entry, door, screen_limits)
-        station.screen.async_set_updated_data(screen)
-        await station.screen_copies.async_keep(
-            {picture.id for picture in screen.pictures}
-        )
+    await _follow_screen(station, screen_limits, screen)
     try:
         station.sip = await sip.async_acquire(hass, station)
     except OSError as err:
@@ -201,11 +208,59 @@ async def async_setup_entry(
     entry.async_on_unload(await Phones(hass, station).async_start())
     # The voicemail's messages older than the visits are deleted, now and every day
     entry.async_on_unload(station.voicemail.async_start())
-    # The groups its options hide have no entities: those of before go
+    # The groups its options hide have no entities, and a device they remove is gone:
+    # those of before go
     station.async_remove_hidden()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _LOGGER.debug("%s", "\n  ".join(station.summary()))
     return True
+
+
+def _sub_modules_kept(
+    modules: tuple[SubModule, ...],
+    settings: tuple[Setting, ...],
+    entry: IndoorStationConfigEntry,
+) -> tuple[tuple[Setting, ...], bool]:
+    """Return the settings read, and whether the touch screen is, as the options say.
+
+    The settings of a sub module removed are not read; nor is the touch screen when its
+    sub module is removed (a door station that lists none keeps it).
+    """
+    hidden = hidden_sub_modules(entry.options)
+    screen = screen_module(modules, settings)
+    screen_kept = screen is None or str(screen.id) not in hidden
+    return settings_kept(settings, hidden), screen_kept
+
+
+async def _touch_screen(
+    door: DoorStation, *, screen_kept: bool
+) -> tuple[ScreenLimits | None, ScreenState | None]:
+    """Return what its touch screen takes, and what it shows when the options keep it.
+
+    Neither is read of a screen whose sub module the options remove.
+    """
+    if not screen_kept:
+        return None, None
+    limits = await door.screen.limits()
+    if limits is None:
+        return None, None
+    return limits, await read_screen(door)
+
+
+async def _follow_screen(
+    station: IndoorStation, limits: ScreenLimits | None, screen: ScreenState | None
+) -> None:
+    """Follow its touch screen, when it has one the options keep.
+
+    The copies of the pictures it no longer has are deleted.
+    """
+    if limits is None or screen is None:
+        return
+    station.screen = ScreenCoordinator(
+        station.hass, station.entry, station.door, limits
+    )
+    station.screen.async_set_updated_data(screen)
+    await station.screen_copies.async_keep({picture.id for picture in screen.pictures})
 
 
 def _poll(
@@ -291,11 +346,14 @@ async def _async_entry_updated(
 ) -> None:
     """Answer the next calls, and show the cards, as the options now say.
 
-    A phone changed too: harmless. Groups of entities shown or hidden reload the entry,
-    which creates the entities as they now are.
+    A phone changed too: harmless. Groups of entities shown or hidden, and sub modules
+    kept or removed, reload the entry, which creates them as they now are.
     """
     station = entry.runtime_data
-    if hidden_groups(entry.options) != station.hidden_groups:
+    if (
+        hidden_groups(entry.options) != station.hidden_groups
+        or hidden_sub_modules(entry.options) != station.hidden_sub_modules
+    ):
         hass.config_entries.async_schedule_reload(entry.entry_id)
         return
     if station.sip is not None:  # pragma: no branch  # attached before this listener
@@ -315,10 +373,13 @@ async def async_migrate_entry(
 
     1.4 splits the motion's day into periods of 4 hours at least: periods of 1 hour,
     which 2026.12.7b3 offered, are of 4 (the shortest now), as 24 would not fit.
+
+    1.5 keeps the touch screen removed where 2026.12.8b2 hid its group: the options keep
+    or remove sub modules, the screen's among them, no longer a group of entities.
     """
     # Home Assistant refuses an entry of a later major version before asking here; one
     # of a later minor version reads as this one
-    # 3 and 4: the minor versions of config_flow.py's MINOR_VERSION
+    # 3 to 5: the minor versions of config_flow.py's MINOR_VERSION
     if entry.minor_version < 3:
         data = {k: v for k, v in entry.data.items() if k != CONF_WEBHOOK_ID}
         hass.config_entries.async_update_entry(entry, data=data, minor_version=3)
@@ -327,7 +388,37 @@ async def async_migrate_entry(
         if options.get(CONF_MOTION_PERIOD, MOTION_PERIODS[0]) not in MOTION_PERIODS:
             options[CONF_MOTION_PERIOD] = MOTION_PERIODS[0]
         hass.config_entries.async_update_entry(entry, options=options, minor_version=4)
+    if entry.minor_version < 5:
+        hass.config_entries.async_update_entry(
+            entry, options=_screen_as_sub_module(hass, entry), minor_version=5
+        )
     return True
+
+
+def _screen_as_sub_module(
+    hass: HomeAssistant, entry: IndoorStationConfigEntry
+) -> dict[str, Any]:
+    """Return options whose touch screen hidden as a group (2026.12.8b2) is removed.
+
+    Its sub module is the one its device names (<serial>_screen_<id>): hiding its group
+    left the device in place.
+    """
+    options = dict(entry.options)
+    groups = list(options.get(CONF_HIDDEN_GROUPS, ()))
+    if TOUCH_SCREEN_GROUP not in groups:
+        return options
+    groups.remove(TOUCH_SCREEN_GROUP)
+    options[CONF_HIDDEN_GROUPS] = groups
+    screen = f"{entry.unique_id}_screen_"
+    options[CONF_HIDDEN_SUB_MODULES] = [
+        identifier.removeprefix(screen)
+        for device in dr.async_entries_for_config_entry(
+            dr.async_get(hass), entry.entry_id
+        )
+        for domain, identifier in device.identifiers
+        if domain == DOMAIN and identifier.startswith(screen)
+    ]
+    return options
 
 
 async def async_unload_entry(

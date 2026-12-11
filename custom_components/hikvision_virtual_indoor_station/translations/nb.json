@@ -780,7 +780,8 @@
                     "voicemail": "Talepost",
                     "charts": "Diagrammer",
                     "card": "Kort",
-                    "entities": "Enheter"
+                    "entities": "Enheter",
+                    "sub_modules": "Undermoduler"
                 }
             },
             "calls": {
@@ -839,6 +840,13 @@
                 "description": "Hver gruppe følger en del av dørstasjonens nettside, eller en historikk Home Assistant tar vare på. Fjerner du avmerkingen for en gruppe, fjernes enhetene dens fra Home Assistant, og merker du den igjen, kommer de tilbake; dørstasjonen lastes inn på nytt for å ta endringen, noe som avslutter en pågående samtale. Samtalen, dørklokken, tilgangen, bevegelsen, kameraene og knappene for dørene og samtalen vises alltid.",
                 "data": {
                     "groups": "Viste grupper"
+                }
+            },
+            "sub_modules": {
+                "title": "Undermoduler",
+                "description": "Modulene som er koblet til dørstasjonen (berøringsskjerm, tastatur, kortleser...), slik nettsiden lister dem, etter modell og id. Fjerner du avmerkingen for en, leses den ikke lenger: innstillingene forsvinner fra Home Assistant, og det samme gjør berøringsskjermens enhet, bilder og tekst; merker du den igjen, kommer de tilbake. Dørstasjonen lastes inn på nytt for å ta endringen, noe som avslutter en pågående samtale.",
+                "data": {
+                    "sub_modules": "Leste undermoduler"
                 }
             }
         },
@@ -935,7 +943,6 @@
                 "call_buttons": "Trykk på knapp for å ringe",
                 "doors": "Dører",
                 "motion_detection": "Bevegelsesdeteksjon",
-                "touch_screen": "Berøringsskjerm",
                 "status": "Enhetsstatus",
                 "system": "System",
                 "visits": "Besøk",

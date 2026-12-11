@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
+from aiohikvision.services.settings import BY_KEY
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
@@ -17,7 +18,10 @@ from custom_components.hikvision_virtual_indoor_station.groups import (
     group_of,
     hidden_groups,
 )
-from custom_components.hikvision_virtual_indoor_station.setting import SETTING_KEYS
+from custom_components.hikvision_virtual_indoor_station.setting import (
+    SCREEN_SOURCE,
+    SETTING_KEYS,
+)
 
 from .conftest import ENTRY_DATA, UNIQUE_ID
 from .test_options import options_step, schema_values
@@ -52,8 +56,16 @@ async def _show(hass: HomeAssistant, entry: MockConfigEntry, groups: list[str]) 
 
 
 def test_every_setting_is_in_a_group() -> None:
-    """A setting that is an entity is in a group: it can be hidden."""
-    assert {key for key in SETTING_KEYS.values() if group_of(key) is None} == set()
+    """A setting that is an entity is in a group: it can be hidden.
+
+    But the touch screen's, which the options keep or remove with the screen.
+    """
+    ungrouped = {
+        key
+        for setting, key in SETTING_KEYS.items()
+        if group_of(key) is None and BY_KEY[setting].source != SCREEN_SOURCE
+    }
+    assert ungrouped == set()
 
 
 def test_a_key_is_in_one_group() -> None:

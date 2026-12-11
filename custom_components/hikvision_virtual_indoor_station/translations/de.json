@@ -780,7 +780,8 @@
                     "voicemail": "Anrufbeantworter",
                     "charts": "Diagramme",
                     "card": "Karten",
-                    "entities": "Entitäten"
+                    "entities": "Entitäten",
+                    "sub_modules": "Untermodule"
                 }
             },
             "calls": {
@@ -839,6 +840,13 @@
                 "description": "Jede Gruppe folgt einem Bereich der Weboberfläche der Türstation oder einem Verlauf, den Home Assistant führt. Wird eine Gruppe abgewählt, werden ihre Entitäten aus Home Assistant entfernt, und erneut ausgewählt kommen sie zurück; die Türstation wird dafür neu geladen, was einen laufenden Anruf beendet. Anruf, Türklingel, Zutritt, Bewegung, Kameras und die Tasten der Türen und des Anrufs werden immer angezeigt.",
                 "data": {
                     "groups": "Angezeigte Gruppen"
+                }
+            },
+            "sub_modules": {
+                "title": "Untermodule",
+                "description": "Die an die Türstation angeschlossenen Module (Touchscreen, Tastenfeld, Kartenleser...), wie ihre Weboberfläche sie auflistet, nach Modell und ID. Wird eines abgewählt, wird es nicht mehr gelesen: Seine Einstellungen verschwinden aus Home Assistant, ebenso Gerät, Bilder und Text des Touchscreens; erneut ausgewählt kommen sie zurück. Die Türstation wird dafür neu geladen, was einen laufenden Anruf beendet.",
+                "data": {
+                    "sub_modules": "Gelesene Untermodule"
                 }
             }
         },
@@ -935,7 +943,6 @@
                 "call_buttons": "Ruftaste",
                 "doors": "Türen",
                 "motion_detection": "Bewegungserkennung",
-                "touch_screen": "Touchscreen",
                 "status": "Gerätestatus",
                 "system": "System",
                 "visits": "Besuche",

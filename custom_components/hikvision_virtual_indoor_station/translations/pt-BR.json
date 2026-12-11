@@ -780,7 +780,8 @@
                     "voicemail": "Caixa postal",
                     "charts": "Gráficos",
                     "card": "Cards",
-                    "entities": "Entidades"
+                    "entities": "Entidades",
+                    "sub_modules": "Sub módulos"
                 }
             },
             "calls": {
@@ -839,6 +840,13 @@
                 "description": "Cada grupo segue uma seção da página web do porteiro, ou um histórico que o Home Assistant guarda. Desmarcar um grupo remove as entidades dele do Home Assistant, e marcar de novo as traz de volta; o porteiro é recarregado para aplicar a mudança, o que encerra uma chamada em andamento. A chamada, a campainha, o acesso, o movimento, as câmeras e os botões das portas e da chamada aparecem sempre.",
                 "data": {
                     "groups": "Grupos mostrados"
+                }
+            },
+            "sub_modules": {
+                "title": "Sub módulos",
+                "description": "Os módulos ligados ao porteiro (tela touch, teclado, leitor de cartão...), como a página web dele os lista, por modelo e id. Desmarcar um deles faz o porteiro deixar de lê-lo: as configurações dele saem do Home Assistant, assim como o dispositivo, as fotos e o texto da tela touch; marcar de novo os traz de volta. O porteiro é recarregado para aplicar a mudança, o que encerra uma chamada em andamento.",
+                "data": {
+                    "sub_modules": "Sub módulos lidos"
                 }
             }
         },
@@ -935,7 +943,6 @@
                 "call_buttons": "Botão de chamada",
                 "doors": "Portas",
                 "motion_detection": "Detecção de movimento",
-                "touch_screen": "Tela touch",
                 "status": "Status do dispositivo",
                 "system": "Sistema",
                 "visits": "Visitas",

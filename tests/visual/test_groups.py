@@ -8,9 +8,7 @@ Home Assistant's frontend.
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import replace
 from datetime import timedelta
-from io import BytesIO
 import json
 from pathlib import Path
 from typing import Any, Final
@@ -20,15 +18,12 @@ from aiohikvision import Clock, EventState, Setting, SettingCapability, SettingV
 from homeassistant.components.lovelace.const import LOVELACE_DATA
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
-from homeassistant.helpers.storage import STORAGE_DIR
 from homeassistant.util import dt as dt_util
-from PIL import Image
 from playwright.async_api import Browser
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.hikvision_virtual_indoor_station import __file__ as PACKAGE_INIT
-from custom_components.hikvision_virtual_indoor_station.const import DOMAIN
 from custom_components.hikvision_virtual_indoor_station.groups import (
     ENTITY_GROUPS,
     group_of,
@@ -41,18 +36,9 @@ from custom_components.hikvision_virtual_indoor_station.visits import (
     STORAGE_VERSION as VISITS_VERSION,
     storage_key as visits_key,
 )
-from tests.conftest import INFO, UNIQUE_ID
+from tests.conftest import UNIQUE_ID
 from tests.test_motion import VMD, FakeEvents
 from tests.test_overview import OVERVIEW
-from tests.test_screen import (
-    LIMITS,
-    MODULE,
-    PICTURES,
-    PROGRAM,
-    SCREEN_SETTINGS,
-    SCREEN_VALUES,
-    TEXT,
-)
 from tests.test_settings import SETTINGS, VALUES
 from tests.test_system import (
     SETTINGS as OVERLAYS,
@@ -157,29 +143,25 @@ def history(hass_storage: dict[str, Any], entry: MockConfigEntry) -> None:
 
 @pytest.fixture
 def complete(door: MagicMock) -> MagicMock:
-    """Mock a door station with every group: its settings, touch screen, home page."""
-    door.read_info.return_value = replace(INFO, sub_modules=(MODULE,))
+    """Mock a door station with every group: its settings, home page, clock, motion.
+
+    No touch screen: it is no group, but a device the options keep or remove.
+    """
     door.read_settings.return_value = (
         *SETTINGS,
         *OVERLAYS,
         *STREAM_SETTINGS,
-        *SCREEN_SETTINGS,
         *MORE_SETTINGS,
     )
     door.read_setting_values.return_value = {
         **VALUES,
         **OVERLAY_VALUES,
         **STREAM_VALUES,
-        **SCREEN_VALUES,
         **MORE_VALUES,
     }
     door.read_overview.return_value = OVERVIEW
     # Its clock two seconds ahead of Home Assistant's, set by NTP
     door.read_clock.return_value = Clock("ntp", dt_util.utcnow() + CLOCK_AHEAD, None)
-    door.screen.limits.return_value = LIMITS
-    door.screen.pictures.return_value = PICTURES
-    door.screen.program.return_value = PROGRAM
-    door.screen.text.return_value = TEXT
     events = FakeEvents((VMD,))
     events.connected = True
     events.states[VMD] = EventState(active=False)
@@ -195,16 +177,8 @@ async def test_the_pictures_of_the_groups(
     entry: MockConfigEntry,
     complete: MagicMock,
     history: None,
-    tmp_path: Path,
 ) -> None:
     """Write the entities card of each group, every entity enabled."""
-    # The copy of the picture the touch screen shows, as Home Assistant added it
-    hass.config.config_dir = str(tmp_path / "config")
-    copies = Path(hass.config.path(STORAGE_DIR, DOMAIN, UNIQUE_ID))
-    copies.mkdir(parents=True)
-    jpeg = BytesIO()
-    Image.new("RGB", (600, 1024), "#56606b").save(jpeg, "JPEG")
-    (copies / f"{PROGRAM.pictures[0]}.jpg").write_bytes(jpeg.getvalue())
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
@@ -247,9 +221,6 @@ async def test_the_pictures_of_the_groups(
     async with opened(
         browser, frontend_url, "/lovelace/door", hass_access_token, WIDTH
     ) as page:
-        await page.screenshot(
-            path="/tmp/claude-6661/s/125211835381/scratchpad/page.png", full_page=True
-        )
         for index, group in enumerate(members):
             card = page.locator("hui-entities-card").nth(index)
             await card.scroll_into_view_if_needed()

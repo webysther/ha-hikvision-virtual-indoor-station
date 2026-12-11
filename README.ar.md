@@ -204,7 +204,6 @@ Home Assistant. إلغاء تحديد مجموعة يزيل كياناتها م�
 | الضغط على الزر للاتصال | رقم زر الاتصال، إضاءة الأزرار الخلفية | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_buttons.png" alt="كيانات مجموعة الضغط على الزر للاتصال" width="240"> |
 | الأبواب | مدة فتح الباب، اسم الباب، إبقاء الباب مفتوحًا (واحد لكل باب)؛ تنبيه صوتي عند فتح الباب، التنبيه الصوتي للباب | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/doors.png" alt="كيانات مجموعة الأبواب" width="240"> |
 | كشف الحركة | اكتشاف الحركة، حساسية الحركة | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_detection.png" alt="كيانات مجموعة كشف الحركة" width="240"> |
-| شاشة اللمس | السطوع، نغمة المفاتيح، الصفحة الرئيسية، السمة، الصورة المعروضة، النص، عرض النص | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/touch_screen.png" alt="كيانات مجموعة شاشة اللمس" width="240"> |
 | حالة الجهاز | الأشخاص، سعة الأشخاص، البطاقات، سعة البطاقات، بصمات الأصابع، سعة البصمات، إدخالات سجل الوصول، سعة سجل الوصول، محطات الباب المرتبطة المتصلة، محطات الباب المرتبطة غير المتصلة، المحطات الداخلية المرتبطة المتصلة، المحطات الداخلية المرتبطة غير المتصلة، الشبكة السلكية، Hik-Connect | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/status.png" alt="كيانات مجموعة حالة الجهاز" width="240"> |
 | النظام | الطراز، الرقم التسلسلي، البرنامج الثابت، فرق الساعة، استخدام المعالج، جلسات الفيديو، المدخل N، المخرج N، اتصال الأحداث، إعادة التشغيل | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/system.png" alt="كيانات مجموعة النظام" width="240"> |
 | الزيارات | الزيارات، الزيارات الفائتة، الزيارات في هذه الساعة، الزيارات اليوم، الزيارات حسب الساعة، الزيارات حسب اليوم | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="كيانات مجموعة الزيارات" width="240"> |
@@ -340,6 +339,10 @@ Virtual Indoor Station**، ثم **إضافة تطبيق جوال** على محط
 الخاصة بها، مرتبط بجهاز محطة الباب. وإعداداتها كيانات: **السطوع**، و**السمة** (`dark`،
 `light`)، و**الصفحة الرئيسية** (`dial`، `contacts`، `callbutton`، `card`)، و**نغمة
 المفاتيح**.
+
+يسرد **تهيئة ← الوحدات الفرعية** الوحدات الموصولة بمحطة الباب، كما تسردها صفحة
+الويب الخاصة بها (الطراز والمعرّف). إلغاء تحديد وحدة شاشة اللمس يزيلها من Home
+Assistant مع كياناتها، فلا تعود محطة الباب تقرأها؛ وتعود عند تحديدها مجددًا.
 
 حين لا يستخدمها أحد، تعرض الشاشة إحدى صور JPG التي تحتفظ بها محطة الباب (5 على الأكثر
 في DS-KD8003). يختارها **الصورة المعروضة** (قائمة اختيار) من بينها؛ ويعرضها **الصورة

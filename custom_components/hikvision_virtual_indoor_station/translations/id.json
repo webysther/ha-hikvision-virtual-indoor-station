@@ -780,7 +780,8 @@
                     "voicemail": "Pesan suara",
                     "charts": "Grafik",
                     "card": "Kartu",
-                    "entities": "Entitas"
+                    "entities": "Entitas",
+                    "sub_modules": "Submodul"
                 }
             },
             "calls": {
@@ -839,6 +840,13 @@
                 "description": "Setiap grup mengikuti satu bagian halaman web stasiun pintu, atau riwayat yang disimpan Home Assistant. Menghapus centang grup menghapus entitasnya dari Home Assistant, dan mencentangnya lagi mengembalikannya; stasiun pintu dimuat ulang untuk menerapkan perubahan, yang mengakhiri panggilan yang sedang berlangsung. Panggilan, bel pintu, akses, gerakan, kamera, serta tombol pintu dan panggilan selalu ditampilkan.",
                 "data": {
                     "groups": "Grup yang ditampilkan"
+                }
+            },
+            "sub_modules": {
+                "title": "Submodul",
+                "description": "Modul yang terpasang ke stasiun pintu (layar sentuh, keypad, pembaca kartu...), sebagaimana halaman webnya mencantumkannya, menurut model dan id. Menghapus centang salah satunya berhenti membacanya: pengaturannya keluar dari Home Assistant, begitu pula perangkat, gambar, dan teks layar sentuh; mencentangnya lagi mengembalikannya. Stasiun pintu dimuat ulang untuk menerapkan perubahan, yang mengakhiri panggilan yang sedang berlangsung.",
+                "data": {
+                    "sub_modules": "Submodul yang dibaca"
                 }
             }
         },
@@ -935,7 +943,6 @@
                 "call_buttons": "Tekan tombol untuk memanggil",
                 "doors": "Pintu",
                 "motion_detection": "Deteksi gerakan",
-                "touch_screen": "Layar sentuh",
                 "status": "Status perangkat",
                 "system": "Sistem",
                 "visits": "Kunjungan",

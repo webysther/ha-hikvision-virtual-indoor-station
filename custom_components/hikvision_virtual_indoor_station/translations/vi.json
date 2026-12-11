@@ -780,7 +780,8 @@
                     "voicemail": "Hộp thư thoại",
                     "charts": "Biểu đồ",
                     "card": "Thẻ",
-                    "entities": "Thực thể"
+                    "entities": "Thực thể",
+                    "sub_modules": "Mô-đun phụ"
                 }
             },
             "calls": {
@@ -839,6 +840,13 @@
                 "description": "Mỗi nhóm theo một mục trong trang web của trạm cửa, hoặc một lịch sử mà Home Assistant lưu giữ. Bỏ chọn một nhóm sẽ xóa các thực thể của nhóm khỏi Home Assistant, và chọn lại sẽ đưa chúng trở lại; trạm cửa được tải lại để áp dụng thay đổi, việc này kết thúc cuộc gọi đang diễn ra. Cuộc gọi, chuông cửa, ra vào, chuyển động, camera và các nút của cửa và cuộc gọi luôn được hiển thị.",
                 "data": {
                     "groups": "Nhóm được hiển thị"
+                }
+            },
+            "sub_modules": {
+                "title": "Mô-đun phụ",
+                "description": "Các mô-đun gắn vào trạm cửa (màn hình cảm ứng, bàn phím, đầu đọc thẻ...), như trang web của nó liệt kê, theo mẫu và id. Bỏ chọn một mô-đun sẽ ngừng đọc nó: các cài đặt của nó rời khỏi Home Assistant, cùng với thiết bị, hình ảnh và văn bản của màn hình cảm ứng; chọn lại sẽ đưa chúng trở lại. Trạm cửa được tải lại để áp dụng thay đổi, việc này kết thúc cuộc gọi đang diễn ra.",
+                "data": {
+                    "sub_modules": "Mô-đun phụ được đọc"
                 }
             }
         },
@@ -935,7 +943,6 @@
                 "call_buttons": "Nhấn nút để gọi",
                 "doors": "Cửa",
                 "motion_detection": "Phát hiện chuyển động",
-                "touch_screen": "Màn hình cảm ứng",
                 "status": "Trạng thái thiết bị",
                 "system": "Hệ thống",
                 "visits": "Lượt ghé thăm",

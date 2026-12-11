@@ -194,7 +194,6 @@ aiortc 不随 Home Assistant 安装：选择它就会安装它，方式与 Home 
 | 按键呼叫 | 呼叫按键号码、按键背光 | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_buttons.png" alt="按键呼叫分组的实体" width="240"> |
 | 门 | 开门时长、门名称、门常开 (每扇门一个)；开门时语音提示、开门语音提示 | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/doors.png" alt="门分组的实体" width="240"> |
 | 移动侦测 | 移动侦测、移动侦测灵敏度 | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_detection.png" alt="移动侦测分组的实体" width="240"> |
-| 触摸屏 | 亮度、按键音、主页、主题、当前图片、文字、显示文字 | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/touch_screen.png" alt="触摸屏分组的实体" width="240"> |
 | 设备状态 | 人员、人员容量、卡片、卡片容量、指纹、指纹容量、门禁记录、门禁记录容量、在线的关联门口机、离线的关联门口机、在线的关联室内机、离线的关联室内机、有线网络、Hik-Connect | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/status.png" alt="设备状态分组的实体" width="240"> |
 | 系统 | 型号、序列号、固件、时钟偏差、CPU 使用率、视频会话、输入 N、输出 N、事件连接、重启 | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/system.png" alt="系统分组的实体" width="240"> |
 | 来访 | 来访、未接来访、本小时来访、今日来访、按小时来访、按天来访 | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="来访分组的实体" width="240"> |
@@ -326,6 +325,9 @@ Indoor Station**，然后在门口机上点击 **添加移动应用**。
 带触摸屏模块（DS-KD-TDM）的门口机有第二个设备，即它的 **触摸屏**，
 关联在门口机的设备下。它的设置都是实体：**亮度**、**主题**（`dark`、`light`）、
 **主页**（`dial`、`contacts`、`callbutton`、`card`）和 **按键音**。
+
+**配置 → 子模块** 按门口机网页的列表（型号和 ID）列出接在门口机上的模块。
+取消勾选触摸屏所在的模块，会将它连同实体从 Home Assistant 中移除，门口机也不再读取它；再次勾选即可恢复。
 
 无人使用时，屏幕会显示门口机保存的某张 JPG 图片（DS-KD8003 上最多 5 张）。
 **当前图片**（选择实体）用于从中选择；**当前图片**（图像实体）在 Home Assistant

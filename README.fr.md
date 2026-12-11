@@ -233,7 +233,6 @@ mouvement, les caméras, VoIP, et les boutons des portes et de l'appel.
 | Appel par bouton | Numéro du bouton d'appel, Rétroéclairage des boutons | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/call_buttons.png" alt="Les entités du groupe Appel par bouton" width="240"> |
 | Portes | Durée d'ouverture de la porte, Nom de la porte, Maintenir la porte ouverte (une par porte) ; Annonce vocale à l'ouverture d'une porte, Annonce vocale de la porte | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/doors.png" alt="Les entités du groupe Portes" width="240"> |
 | Détection de mouvement | Détection de mouvement, Sensibilité de détection de mouvement | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/motion_detection.png" alt="Les entités du groupe Détection de mouvement" width="240"> |
-| Écran tactile | Luminosité, Bip des touches, Page d'accueil, Thème, Image affichée, Texte, Afficher le texte | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/touch_screen.png" alt="Les entités du groupe Écran tactile" width="240"> |
 | État de l'appareil | Personnes, Capacité de personnes, Badges, Capacité de badges, Empreintes digitales, Capacité d'empreintes digitales, Entrées du journal d'accès, Capacité du journal d'accès, Platines de rue liées en ligne, Platines de rue liées hors ligne, Moniteurs intérieurs liés en ligne, Moniteurs intérieurs liés hors ligne, Réseau filaire, Hik-Connect | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/status.png" alt="Les entités du groupe État de l'appareil" width="240"> |
 | Système | Modèle, Numéro de série, Firmware, Décalage d'horloge, Utilisation du processeur, Sessions vidéo, Entrée N, Sortie N, Connexion des événements, Redémarrer | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/system.png" alt="Les entités du groupe Système" width="240"> |
 | Visites | Visites, Visites manquées, Visites cette heure-ci, Visites aujourd’hui, Visites par heure, Visites par jour | <img src="https://raw.githubusercontent.com/webysther/ha-hikvision-virtual-indoor-station/main/docs/images/groups/visits.png" alt="Les entités du groupe Visites" width="240"> |
@@ -392,6 +391,11 @@ Une platine de rue munie d'un module d'écran tactile (DS-KD-TDM) a un second
 appareil, son **écran tactile**, lié à celui de la platine de rue. Ses réglages
 sont des entités : **Luminosité**, **Thème** (`dark`, `light`), **Page
 d'accueil** (`dial`, `contacts`, `callbutton`, `card`) et **Bip des touches**.
+
+**Configurer → Sous-modules** liste les modules branchés sur la platine de rue,
+tels que sa page web les liste (modèle et identifiant). Décocher celui de
+l'écran tactile le retire de Home Assistant, avec ses entités, et la platine de
+rue ne le lit plus ; coché à nouveau, il revient.
 
 Quand personne ne l'utilise, l'écran affiche une des images JPG que la platine de
 rue conserve (5 au maximum sur une DS-KD8003). **Image affichée** (une sélection)

@@ -11,6 +11,7 @@ from aiohikvision import (
     HikvisionError,
     NotADoorStation,
     RtpParser,
+    SubModule,
     VideoSource,
     connect,
 )
@@ -85,7 +86,13 @@ from .const import (
     MOTION_PERIODS,
     SUBENTRY_EXTENSION,
 )
-from .groups import CONF_HIDDEN_GROUPS, ENTITY_GROUPS, hidden_groups
+from .groups import (
+    CONF_HIDDEN_GROUPS,
+    CONF_HIDDEN_SUB_MODULES,
+    ENTITY_GROUPS,
+    hidden_groups,
+    hidden_sub_modules,
+)
 from .sip import (
     DEFAULT_RTP_PARSER,
     DEFAULT_VIDEO_SOURCE,
@@ -140,10 +147,14 @@ EXTENSION_SCHEMA = probatio.Schema(
 EXTENSION_SETTINGS_SCHEMA = probatio.Schema(EXTENSION_SETTINGS)
 
 # The steps of the options, each saved on its own: how the calls' sound and video are
-# read, the voicemail, the charts, the defaults of the cards, and the groups of entities
+# read, the voicemail, the charts, the defaults of the cards, the groups of entities;
+# then the sub modules plugged into it, when it lists any (SUB_MODULES_STEP)
 OPTIONS_MENU = ["calls", "voicemail", "charts", CONF_CARD, "entities"]
+SUB_MODULES_STEP = "sub_modules"
 # The field of the groups of entities shown: each one checked, in a list
 GROUPS = "groups"
+# The field of the sub modules kept: each one checked, in a list
+SUB_MODULES = "sub_modules"
 
 
 def _numbers(numbers: range, translation_key: str) -> SelectSelector:
@@ -318,8 +329,9 @@ class IndoorStationConfigFlow(ConfigFlow, domain=DOMAIN):
 
     VERSION = 1
     # 1.3: no webhook id (async_migrate_entry drops the one 1.2 kept); 1.4: periods of
-    # the motion of 4 hours at least (async_migrate_entry makes those of 1 hour 4)
-    MINOR_VERSION = 4
+    # the motion of 4 hours at least (async_migrate_entry makes those of 1 hour 4); 1.5:
+    # the touch screen a device, no group (the migration moves the one hidden)
+    MINOR_VERSION = 5
 
     @staticmethod
     @callback
@@ -487,8 +499,17 @@ class IndoorStationOptionsFlow(OptionsFlow):
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Show what can be changed."""
-        return self.async_show_menu(step_id="init", menu_options=OPTIONS_MENU)
+        """Show what can be changed; its sub modules, when it has any."""
+        menu = OPTIONS_MENU + ([SUB_MODULES_STEP] if self._sub_modules() else [])
+        return self.async_show_menu(step_id="init", menu_options=menu)
+
+    def _sub_modules(self) -> tuple[SubModule, ...]:
+        """Return the sub modules the door station lists, once loaded."""
+        entry = self.config_entry
+        if entry.state is not ConfigEntryState.LOADED:
+            return ()
+        modules: tuple[SubModule, ...] = entry.runtime_data.info.sub_modules
+        return modules
 
     def _saved(
         self, options: Mapping[str, Any], replaced: tuple[str, ...] = ()
@@ -645,6 +666,50 @@ class IndoorStationOptionsFlow(OptionsFlow):
             ),
             last_step=True,
         )
+
+    async def async_step_sub_modules(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Keep or remove its sub modules; the door station reloads for them."""
+        modules = [str(module.id) for module in self._sub_modules()]
+        if user_input is not None:
+            kept = user_input[SUB_MODULES]
+            return self._saved(
+                {
+                    CONF_HIDDEN_SUB_MODULES: [
+                        module for module in modules if module not in kept
+                    ]
+                }
+            )
+        hidden = hidden_sub_modules(self.config_entry.options)
+        return self.async_show_form(
+            step_id=SUB_MODULES_STEP,
+            data_schema=self.add_suggested_values_to_schema(
+                probatio.Schema(
+                    {
+                        probatio.Required(SUB_MODULES, default=modules): SelectSelector(
+                            SelectSelectorConfig(
+                                options=[
+                                    SelectOptionDict(
+                                        value=str(module.id), label=_named(module)
+                                    )
+                                    for module in self._sub_modules()
+                                ],
+                                multiple=True,
+                                mode=SelectSelectorMode.LIST,
+                            )
+                        ),
+                    }
+                ),
+                {SUB_MODULES: [module for module in modules if module not in hidden]},
+            ),
+            last_step=True,
+        )
+
+
+def _named(module: SubModule) -> str:
+    """Return a sub module as the door station's web page lists it: model and id."""
+    return f"{module.type} ({module.id})" if module.type else str(module.id)
 
 
 def card_saved(form: Mapping[str, Any]) -> dict[str, Any]:

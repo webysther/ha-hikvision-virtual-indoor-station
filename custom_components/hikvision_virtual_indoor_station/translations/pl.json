@@ -780,7 +780,8 @@
                     "voicemail": "Poczta głosowa",
                     "charts": "Wykresy",
                     "card": "Karty",
-                    "entities": "Encje"
+                    "entities": "Encje",
+                    "sub_modules": "Podmoduły"
                 }
             },
             "calls": {
@@ -839,6 +840,13 @@
                 "description": "Każda grupa odpowiada jednej sekcji strony WWW stacji drzwiowej albo historii, którą przechowuje Home Assistant. Odznaczenie grupy usuwa jej encje z Home Assistanta, a ponowne zaznaczenie je przywraca; stacja drzwiowa jest ponownie wczytywana, aby przyjąć zmianę, co kończy trwające połączenie. Połączenie, dzwonek, dostęp, ruch, kamery oraz przyciski drzwi i połączenia są zawsze widoczne.",
                 "data": {
                     "groups": "Wyświetlane grupy"
+                }
+            },
+            "sub_modules": {
+                "title": "Podmoduły",
+                "description": "Moduły podłączone do stacji drzwiowej (ekran dotykowy, klawiatura, czytnik kart...), tak jak wymienia je jej strona WWW, według modelu i identyfikatora. Odznaczenie modułu kończy jego odczytywanie: jego ustawienia znikają z Home Assistanta, podobnie jak urządzenie, obrazy i tekst ekranu dotykowego; ponowne zaznaczenie je przywraca. Stacja drzwiowa jest ponownie wczytywana, aby przyjąć zmianę, co kończy trwające połączenie.",
+                "data": {
+                    "sub_modules": "Odczytywane podmoduły"
                 }
             }
         },
@@ -935,7 +943,6 @@
                 "call_buttons": "Wywołanie przyciskiem",
                 "doors": "Drzwi",
                 "motion_detection": "Wykrywanie ruchu",
-                "touch_screen": "Ekran dotykowy",
                 "status": "Stan urządzenia",
                 "system": "System",
                 "visits": "Wizyty",
