@@ -256,7 +256,9 @@ installare.
   periodo delle opzioni (4 settimane per impostazione predefinita). Verde è risposta, blu un messaggio
   lasciato, ambra persa e rosso rifiutata, come i tasti della scheda. I giorni
   sono un grafico delle statistiche di Home Assistant, dalle statistiche a lungo
-  termine dei contatori: iniziano il giorno in cui iniziano i contatori.
+  termine dei contatori. Home Assistant le inizia il giorno in cui arriva un
+  contatore; i giorni che il suo registro già teneva (fino a 12 settimane)
+  vengono completati un'ora dopo.
 - **La scheda**: **Hikvision Virtual Indoor Station** nella scelta delle schede
   di qualsiasi plancia, con un editor visuale. È disegnata come lo schermo di un
   posto interno:

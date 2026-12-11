@@ -260,8 +260,9 @@ instalar.
   semanas por defecto). Verde
   es contestada, azul con un mensaje dejado, ámbar perdida y rojo rechazada, como
   las teclas de la tarjeta. Los días son un gráfico de estadísticas de Home
-  Assistant, a partir de las estadísticas a largo plazo de los contadores:
-  empiezan el día en que empiezan los contadores.
+  Assistant, a partir de las estadísticas a largo plazo de los contadores. Home
+  Assistant las empieza el día en que llega un contador; los días que su
+  registro ya guardaba (hasta 12 semanas) se completan una hora después.
 - **La tarjeta**: **Hikvision Virtual Indoor Station** en el selector de tarjetas
   de cualquier panel, con un editor visual. Tiene la disposición de la pantalla
   de un monitor interior:

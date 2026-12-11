@@ -181,6 +181,11 @@ custom_components/hikvision_virtual_indoor_station/
                    quarter of an hour (UTC) and kept 12 weeks the same way, with
                    the total the counter reads (and those of this hour and of
                    today); drawn as the visits
+  backfill.py      the counters' long-term statistics before their first hour,
+                   imported from VisitLog and MotionLog once the recorder has that
+                   hour (EVENT_RECORDER_HOURLY_STATISTICS_GENERATED), and the sums
+                   of its own hours moved up by what came before (once: only a
+                   counter whose statistics begin after its log's first entry)
   entity.py        the device of the door station, and each phone's
                    (PhoneEntity, on its subentry); event.py (the doorbell:
                    ring, answered, rejected, missed, ended, voicemail; the

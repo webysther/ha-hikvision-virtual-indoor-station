@@ -248,8 +248,9 @@ instalar.
   visitas de cada dia, empilhadas pelo jeito como terminaram, os dois no período
   das opções (4 semanas, por padrão). Verde é atendida, azul um recado deixado, âmbar perdida e vermelho
   recusada, como as teclas do card. Os dias são um gráfico de estatísticas do
-  Home Assistant, feito com as estatísticas de longo prazo dos contadores:
-  começam no dia em que os contadores começam.
+  Home Assistant, feito com as estatísticas de longo prazo dos contadores. O
+  Home Assistant as começa no dia em que um contador chega; os dias que o
+  registro dele já guardava (até 12 semanas) são preenchidos uma hora depois.
 - **O card**: **Hikvision Virtual Indoor Station** no seletor de cards de
   qualquer dashboard, com editor visual. Ele tem a cara da tela de um monitor
   interno:

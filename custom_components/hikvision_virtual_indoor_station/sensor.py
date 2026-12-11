@@ -6,7 +6,7 @@ model, serial number and firmware.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import datetime
 from typing import Final, Protocol
 
@@ -23,6 +23,7 @@ from homeassistant.helpers.event import async_track_time_change
 from homeassistant.util import dt as dt_util
 
 from . import IndoorStationConfigEntry
+from .backfill import async_fill_in, by_hour
 from .const import CALL_STATES
 from .entity import IndoorStationEntity, OverviewEntity
 from .station import IndoorStation
@@ -304,9 +305,22 @@ class VisitsSensor(IndoorStationEntity, SensorEntity):
         self._outcome = outcome
 
     async def async_added_to_hass(self) -> None:
-        """Count again with each visit."""
+        """Count again with each visit; fill in the statistics of before."""
         await super().async_added_to_hass()
         self.async_on_remove(self.station.visits.async_add_listener(self._counted))
+        self.async_on_remove(
+            async_fill_in(self.hass, self.station.entry, self.entity_id, self._by_hour)
+        )
+
+    def _by_hour(self) -> tuple[Mapping[datetime, int], int]:
+        """Return the visits the log kept by hour, and how many ever came."""
+        visits = self.station.visits
+        kept = (
+            (visit.rang_at, 1)
+            for visit in visits.recent()
+            if self._outcome is None or visit.outcome is self._outcome
+        )
+        return by_hour(kept), visits.total(self._outcome)
 
     @callback
     def _counted(self) -> None:
@@ -333,11 +347,19 @@ class MotionEventsSensor(IndoorStationEntity, SensorEntity):
         super().__init__(station, "motion_events")
 
     async def async_added_to_hass(self) -> None:
-        """Count again with each detection."""
+        """Count again with each detection; fill in the statistics of before."""
         await super().async_added_to_hass()
         self.async_on_remove(
             self.station.motion_log.async_add_listener(self.async_write_ha_state)
         )
+        self.async_on_remove(
+            async_fill_in(self.hass, self.station.entry, self.entity_id, self._by_hour)
+        )
+
+    def _by_hour(self) -> tuple[Mapping[datetime, int], int]:
+        """Return the detections the log kept by hour, and how many ever came."""
+        log = self.station.motion_log
+        return by_hour(log.recent().items()), log.total
 
     @property
     def native_value(self) -> int:

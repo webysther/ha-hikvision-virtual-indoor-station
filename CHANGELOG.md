@@ -6,6 +6,15 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Answered visits**, **Visits with a message** and **Rejected visits** (new in
+  2026.12.10) and any counter whose statistics start after its log (**Missed
+  visits**, **Motion events**) now show the days before them on the dashboard's
+  statistics graphs: about an hour after Home Assistant starts, once the recorder
+  has a counter's first hour, the days the integration kept (up to 12 weeks) are
+  filled into its statistics, once.
+
 ## [2026.12.10] - 2026-12-11
 
 ### Added

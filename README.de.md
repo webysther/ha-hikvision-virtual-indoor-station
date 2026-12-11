@@ -263,8 +263,10 @@ nichts weiter zu installieren.
   Tages, gestapelt danach, wie sie endeten, beide im Zeitraum der Optionen
   (standardmäßig 4 Wochen). Grün ist angenommen, Blau Nachricht hinterlassen, Bernstein verpasst
   und Rot abgelehnt, wie die Tasten der Karte. Die Tage sind eine
-  Statistikgrafik von Home Assistant, aus den Langzeitstatistiken der Zähler:
-  Sie beginnen an dem Tag, an dem die Zähler beginnen.
+  Statistikgrafik von Home Assistant, aus den Langzeitstatistiken der Zähler.
+  Home Assistant beginnt sie für einen Zähler an dem Tag, an dem er kommt; die
+  Tage, die sein Protokoll schon hatte (bis zu 12 Wochen), werden eine Stunde
+  später nachgetragen.
 - **Die Karte**: **Hikvision Virtual Indoor Station** in der Kartenauswahl
   jedes Dashboards, mit einem visuellen Editor. Sie ist wie der Bildschirm einer
   Innenstation aufgebaut:

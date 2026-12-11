@@ -263,8 +263,9 @@ rien d'autre à installer.
   semaines par défaut).
   Le vert est pris, le bleu un message laissé, l'ambre manqué et le rouge refusé,
   comme les touches de la carte. Les jours sont un graphique de statistiques de
-  Home Assistant, tiré des statistiques à long terme des compteurs : ils
-  commencent le jour où commencent les compteurs.
+  Home Assistant, tiré des statistiques à long terme des compteurs. Home
+  Assistant les commence le jour où un compteur arrive ; les jours que son
+  journal gardait déjà (jusqu'à 12 semaines) sont complétés une heure plus tard.
 - **La carte** : **Hikvision Virtual Indoor Station** dans le sélecteur de cartes
   de n'importe quel tableau de bord, avec un éditeur visuel. Elle est disposée
   comme l'écran d'un moniteur intérieur :

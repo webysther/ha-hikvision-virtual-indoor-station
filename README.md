@@ -243,8 +243,9 @@ install.
   visits of each day, stacked by how they ended, both over the period of the
   options (4 weeks by default). Green is answered, blue a message left, amber missed
   and red refused, as the keys of the card. The days are a statistics graph of Home
-  Assistant, from the counters' long-term statistics: they start the day the
-  counters do.
+  Assistant, from the counters' long-term statistics. Home Assistant starts
+  those of a counter the day it comes; the days its log already kept (up to 12
+  weeks) are filled in an hour later.
 - **The card**: **Hikvision Virtual Indoor Station** in the card picker of any
   dashboard, with a visual editor. It is laid out like the screen of an indoor
   station:
