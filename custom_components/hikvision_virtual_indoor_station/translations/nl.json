@@ -660,6 +660,10 @@
                 }
             }
         },
+        "sip_elsewhere": {
+            "title": "{name} lijkt Home Assistant vanaf een ander adres te bereiken",
+            "description": "Home Assistant heeft de VoIP-lijn van {name} al meer dan 11 minuten niet gehoord, maar negeerde intussen {count} SIP-datagrammen van adressen die van geen van zijn deurstations zijn: het hoort {name} alleen vanaf `{door}`. Waarschijnlijk verandert een router tussen hen het adres van het deurstation (NAT of masquerading), wat kan gebeuren als Home Assistant en het deurstation in verschillende netwerken zitten.\n\nLaat de router het verkeer tussen de twee netwerken doorgeven zonder de adressen te veranderen, in elk geval dat van het deurstation. Met de debuglogging van de integratie aan toont het logboek waar elk genegeerd datagram vandaan kwam. Het probleem verdwijnt zodra het deurstation gehoord wordt."
+        },
         "phone_gone": {
             "title": "Een mobiele app van {name} heeft Home Assistant verlaten",
             "fix_flow": {

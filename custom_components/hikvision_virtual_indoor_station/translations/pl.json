@@ -660,6 +660,10 @@
                 }
             }
         },
+        "sip_elsewhere": {
+            "title": "{name} wydaje się docierać do Home Assistant z innego adresu",
+            "description": "Home Assistant nie słyszy linii VoIP {name} od ponad 11 minut, ale w tym czasie zignorował {count} datagramów SIP z adresów, które nie należą do żadnej z jego stacji drzwiowych: słyszy {name} tylko z `{door}`. Najprawdopodobniej router między nimi zmienia adres stacji drzwiowej (NAT lub maskarada), co może się zdarzyć, gdy Home Assistant i stacja drzwiowa są w różnych sieciach.\n\nNiech router przekazuje ruch między obiema sieciami bez zmiany adresów, przynajmniej adresu stacji drzwiowej. Przy włączonym logowaniu debugowania integracji log pokazuje, skąd przyszedł każdy zignorowany datagram. Problem znika, gdy tylko stacja drzwiowa zostanie usłyszana."
+        },
         "phone_gone": {
             "title": "Aplikacja mobilna dla {name} zniknęła z Home Assistant",
             "fix_flow": {

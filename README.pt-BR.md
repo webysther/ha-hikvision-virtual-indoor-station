@@ -609,6 +609,19 @@ Como cada parte do porteiro chega ao Home Assistant:
   VoIP não aponta para o Home Assistant (veja Configuração), ou a porta 5060 está
   bloqueada entre eles. Um reparo aponta a linha para o Home Assistant, ou diz
   que ela já aponta.
+- **Um reparo diz que o porteiro parece chegar ao Home Assistant por outro
+  endereço.** O Home Assistant só ouve um porteiro pelo endereço dele, o da
+  configuração, e ignora SIP de qualquer outro. Quando eles estão em redes
+  diferentes (sub-redes, VLANs), um roteador entre eles pode mudar o endereço do
+  porteiro (NAT, mascaramento): o SIP dele chega então pelo endereço do roteador
+  e é ignorado, enquanto o vídeo e as configurações, que o Home Assistant pede,
+  continuam funcionando. Faça o roteador passar o tráfego entre as duas redes sem
+  mudar o endereço do porteiro, e deixe passar o UDP do porteiro para o Home
+  Assistant: a porta 5060 e as portas que cada chamada escolhe. Com o log de
+  depuração ligado, cada datagrama ignorado aparece com o endereço dele
+  (`Dropped … not a door station`). Na máquina que hospeda o Home Assistant (um
+  host Proxmox, por exemplo), `tcpdump -ni <a interface dele> udp port 5060`
+  mostra se o SIP do porteiro chega, e de qual endereço.
 - **A configuração é tentada de novo, dizendo que a porta 5060 está ocupada.**
   Outro servidor SIP escuta nela: pare-o, ou pare a integração Voice over IP.
 - **O porteiro apita três vezes e não mostra nada.** Nenhum servidor SIP
@@ -693,7 +706,8 @@ O que ele traz:
 - O porteiro: modelo, firmware, hardware e tipo de dispositivo; as portas, o
   alto-falante, a porta RTSP e os streams (codec, tamanho, taxa de quadros,
   bitrate, som); o registro SIP (se está registrado, o user agent, quando
-  expira); a última chamada (o estado, como terminou, os horários e o token, sem
+  expira); quantos datagramas SIP vieram de outros endereços e foram ignorados,
+  e quantos keepalives chegaram (contagens, nunca de onde); a última chamada (o estado, como terminou, os horários e o token, sem
   o Call-ID SIP, quem chamou nem quem foi chamado) e os pacotes do som dela; a
   carga (CPU, sessões de vídeo), as entradas e os valores das configurações, sem os nomes das portas.
 - Os celulares: se cada um está em não perturbe, pode abrir a porta e tem uma

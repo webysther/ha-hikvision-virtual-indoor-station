@@ -13,6 +13,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import replace
 from datetime import datetime, timedelta
 import hashlib
+import logging
 import re
 import time
 from typing import TYPE_CHECKING, Final, TypedDict, overload
@@ -89,6 +90,7 @@ if TYPE_CHECKING:
     from .screen import ScreenCoordinator
     from .sip import SipServer
 
+_LOGGER = logging.getLogger(__name__)
 
 # A call is named outside Home Assistant by a digest of its SIP Call-ID: the phones'
 # notifications cross Apple's and Google's push services, and a Call-ID can carry the
@@ -188,6 +190,10 @@ class IndoorStation:
         # When the door's last keepalive arrived, and since when it is unheard
         self.last_heard: float | None = None
         self._unheard_since = time.monotonic()
+        # How many datagrams the SIP server had ignored when the door was last heard
+        # (None until the station first checks it): more since, from other addresses,
+        # while the door is unheard, and a router likely changes its address
+        self._ignored_before: int | None = None
         self._was_registered = False
         self._listeners: list[Callable[[], None]] = []
         self._call_listeners: list[Callable[[Call], None]] = []
@@ -379,6 +385,11 @@ class IndoorStation:
     def issue_id(self) -> str:
         """The repair issue of a door that does not call Home Assistant."""
         return f"door_unheard_{self.entry.entry_id}"
+
+    @property
+    def elsewhere_issue_id(self) -> str:
+        """The repair issue of a door whose SIP seems to arrive from another address."""
+        return f"sip_elsewhere_{self.entry.entry_id}"
 
     @property
     def priority_issue_id(self) -> str:
@@ -722,13 +733,21 @@ class IndoorStation:
         """Tell the entities when the door starts or stops calling here.
 
         A door unheard for longer than a registration lasts has a repair issue: its
-        VoIP line does not point at Home Assistant.
+        VoIP line does not point at Home Assistant. When SIP came meanwhile from
+        addresses that are no door station's, a second one says a router may change
+        the door's address (NAT).
         """
         registered = self.registered
+        ignored = self.sip.ignored if self.sip is not None else 0
+        if self._ignored_before is None:
+            self._ignored_before = ignored
         if registered:
             self._unheard_since = time.monotonic()
+            self._ignored_before = ignored
             ir.async_delete_issue(self.hass, DOMAIN, self.issue_id)
+            ir.async_delete_issue(self.hass, DOMAIN, self.elsewhere_issue_id)
         elif time.monotonic() - self._unheard_since > SIP_UNHEARD_GRACE.total_seconds():
+            self._report_elsewhere(ignored - self._ignored_before)
             address, port = ("", 0) if self.sip is None else self.sip.contact
             ir.async_create_issue(
                 self.hass,
@@ -749,6 +768,34 @@ class IndoorStation:
         if registered != self._was_registered:
             self._was_registered = registered
             self._notify()
+
+    def _report_elsewhere(self, ignored: int) -> None:
+        """Raise the issue of SIP that arrives from elsewhere, and log it once."""
+        if not ignored:
+            return
+        issues = ir.async_get(self.hass)
+        if issues.async_get_issue(DOMAIN, self.elsewhere_issue_id) is None:
+            _LOGGER.warning(
+                "%s is not heard on SIP, but %d SIP datagrams came from addresses that "
+                "are no door station's and were ignored: a router between them may "
+                "change its address (NAT). Debug logging shows their addresses",
+                self.entry.title,
+                ignored,
+            )
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            self.elsewhere_issue_id,
+            is_fixable=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="sip_elsewhere",
+            translation_placeholders={
+                "name": self.entry.title,
+                "count": str(ignored),
+                "door": self.door_ip,
+            },
+            learn_more_url="https://github.com/webysther/ha-hikvision-virtual-indoor-station#troubleshooting",
+        )
 
     @callback
     @callback
@@ -1045,6 +1092,7 @@ class IndoorStation:
         """End the talk and the RTSP sessions, write the logs, drop the issues."""
         self.voicemail.async_stop()
         ir.async_delete_issue(self.hass, DOMAIN, self.issue_id)
+        ir.async_delete_issue(self.hass, DOMAIN, self.elsewhere_issue_id)
         ir.async_delete_issue(self.hass, DOMAIN, self.clock_issue_id)
         ir.async_delete_issue(self.hass, DOMAIN, self.priority_issue_id)
         await self.visits.async_flush()

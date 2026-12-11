@@ -660,6 +660,10 @@
                 }
             }
         },
+        "sip_elsewhere": {
+            "title": "{name} dường như đến Home Assistant từ một địa chỉ khác",
+            "description": "Home Assistant đã không nghe thấy đường VoIP của {name} hơn 11 phút, nhưng trong lúc đó đã bỏ qua {count} gói tin SIP từ các địa chỉ không thuộc trạm cửa nào của nó: nó chỉ nghe {name} từ `{door}`. Rất có thể một bộ định tuyến ở giữa đã đổi địa chỉ của trạm cửa (NAT hoặc masquerading), điều có thể xảy ra khi Home Assistant và trạm cửa ở hai mạng khác nhau.\n\nHãy để bộ định tuyến chuyển lưu lượng giữa hai mạng mà không đổi địa chỉ, ít nhất là địa chỉ của trạm cửa. Khi bật ghi nhật ký gỡ lỗi của tích hợp, nhật ký cho biết mỗi gói tin bị bỏ qua đến từ đâu. Sự cố biến mất ngay khi nghe được trạm cửa."
+        },
         "phone_gone": {
             "title": "Một ứng dụng di động của {name} đã rời Home Assistant",
             "fix_flow": {

@@ -660,6 +660,10 @@
                 }
             }
         },
+        "sip_elsewhere": {
+            "title": "{name} sembra raggiungere Home Assistant da un altro indirizzo",
+            "description": "Home Assistant non sente la linea VoIP di {name} da più di 11 minuti, ma nel frattempo ha ignorato {count} datagrammi SIP da indirizzi che non sono di nessuno dei suoi posti esterni: sente {name} solo da `{door}`. Molto probabilmente un router tra di loro cambia l'indirizzo del posto esterno (NAT o masquerading), come può accadere quando Home Assistant e il posto esterno sono su reti diverse.\n\nFai passare al router il traffico tra le due reti senza cambiarne gli indirizzi, almeno quello del posto esterno. Con il log di debug dell'integrazione attivo, il log mostra da dove è arrivato ogni datagramma ignorato. Il problema scompare appena il posto esterno viene sentito."
+        },
         "phone_gone": {
             "title": "Un'app per dispositivi mobili di {name} ha lasciato Home Assistant",
             "fix_flow": {

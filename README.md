@@ -594,6 +594,19 @@ How each part of the door station reaches Home Assistant:
   VoIP line does not point at Home Assistant (see Configuration), or port 5060 is
   blocked between them. A repair issue points the line at Home Assistant, or
   says the line already does.
+- **A repair issue says the door station seems to reach Home Assistant from
+  another address.** Home Assistant hears a door station only from its own
+  address, the one it was set up with, and ignores SIP from any other. When they
+  are on different networks (subnets, VLANs), a router between them may change
+  the door station's address (NAT, masquerading): its SIP then arrives from the
+  router's and is ignored, while its video and settings, which Home Assistant
+  asks for, still work. Have the router pass the traffic between the two networks
+  without changing the door station's address, and let UDP from the door station
+  to Home Assistant through: port 5060, and the ports each call chooses. With the
+  debug logs on, each ignored datagram is logged with its address (`Dropped …
+  not a door station`). On the machine that hosts Home Assistant (a Proxmox host,
+  say), `tcpdump -ni <its interface> udp port 5060` shows whether the door
+  station's SIP arrives, and from which address.
 - **Setup is retried, saying port 5060 is taken.** Another SIP server listens there:
   stop it, or the Voice over IP integration.
 - **The door station beeps three times and shows nothing.** No SIP server answered:
@@ -675,7 +688,9 @@ What they hold:
   voicemail's greeting (it may name the household).
 - The door station: model, firmware, hardware and device type; its doors,
   speaker, RTSP port and streams (codec, size, frame rate, bitrate, sound); its
-  SIP registration (whether it is registered, its user agent, when it runs out);
+  SIP registration (whether it is registered, its user agent, when it runs out); how many
+  SIP datagrams came from other addresses and were ignored, and how many
+  keepalives arrived (counts, never where from);
   its latest call (its state, how it ended, its times and token, without the SIP
   Call-ID, the caller or the callee) and the packets of its sound; its load (CPU, video
   sessions), inputs and the values of its settings, without its doors' names.

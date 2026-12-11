@@ -640,6 +640,20 @@ Cómo llega cada parte de la estación de puerta a Home Assistant:
   apunta a Home Assistant (consulta Configuración), o el puerto 5060 está
   bloqueado entre ambos. Una reparación dirige la línea a Home Assistant, o
   indica que ya lo hace.
+- **Una reparación dice que la estación de puerta parece llegar a Home Assistant
+  desde otra dirección.** Home Assistant solo oye a una estación de puerta desde
+  su propia dirección, la de la configuración, e ignora el SIP de cualquier otra.
+  Cuando están en redes distintas (subredes, VLAN), un router entre ellas puede
+  cambiar la dirección de la estación de puerta (NAT, enmascaramiento): su SIP
+  llega entonces desde la del router y se ignora, mientras su vídeo y sus ajustes,
+  que Home Assistant pide, siguen funcionando. Haz que el router pase el tráfico
+  entre las dos redes sin cambiar la dirección de la estación de puerta, y deja
+  pasar el UDP de la estación de puerta a Home Assistant: el puerto 5060 y los
+  puertos que elige cada llamada. Con los registros de depuración activados, cada
+  datagrama ignorado se registra con su dirección (`Dropped … not a door
+  station`). En la máquina que aloja Home Assistant (un host Proxmox, por
+  ejemplo), `tcpdump -ni <su interfaz> udp port 5060` muestra si llega el SIP de
+  la estación de puerta, y desde qué dirección.
 - **La configuración se reintenta, diciendo que el puerto 5060 está ocupado.**
   Otro servidor SIP escucha en él: detenlo, o detén la integración Voice over IP.
 - **La estación de puerta pita tres veces y no muestra nada.** Ningún servidor SIP
@@ -735,7 +749,8 @@ Qué contienen:
 - La estación de puerta: modelo, firmware, hardware y tipo de dispositivo; sus
   puertas, altavoz, puerto RTSP y transmisiones (códec, tamaño, fotogramas por
   segundo, tasa de bits, sonido); su registro SIP (si está registrada, su user
-  agent, cuándo caduca); su última llamada (su estado, cómo terminó, sus horas y
+  agent, cuándo caduca); cuántos datagramas SIP llegaron de otras direcciones y
+  se ignoraron, y cuántos keepalives llegaron (cifras, nunca de dónde); su última llamada (su estado, cómo terminó, sus horas y
   su token, sin el Call-ID SIP, quien llama ni quien recibe la llamada) y los
   paquetes de su sonido; su carga (CPU, sesiones de vídeo), sus entradas y los
   valores de sus ajustes, sin los nombres de sus puertas.

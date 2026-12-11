@@ -660,6 +660,10 @@
                 }
             }
         },
+        "sip_elsewhere": {
+            "title": "{name} näyttää tavoittavan Home Assistantin toisesta osoitteesta",
+            "description": "Home Assistant ei ole kuullut laitteen {name} VoIP-linjaa yli 11 minuuttiin, mutta on sillä välin ohittanut {count} SIP-datagrammia osoitteista, jotka eivät kuulu millekään sen ovikameroista: se kuulee laitteen {name} vain osoitteesta `{door}`. Todennäköisesti niiden välinen reititin muuttaa ovikameran osoitteen (NAT tai masquerading), mitä voi tapahtua, kun Home Assistant ja ovikamera ovat eri verkoissa.\n\nAnna reitittimen välittää liikenne verkkojen välillä osoitteita muuttamatta, ainakin ovikameran osoitetta. Kun integraation virheenkorjausloki on päällä, loki näyttää, mistä kukin ohitettu datagrammi tuli. Ongelma poistuu heti, kun ovikamera kuuluu."
+        },
         "phone_gone": {
             "title": "Laitteen {name} mobiilisovellus poistui Home Assistantista",
             "fix_flow": {

@@ -660,6 +660,10 @@
                 }
             }
         },
+        "sip_elsewhere": {
+            "title": "{name} parece llegar a Home Assistant desde otra dirección",
+            "description": "Home Assistant no oye la línea VoIP de {name} desde hace más de 11 minutos, pero mientras tanto ignoró {count} datagramas SIP de direcciones que no son de ninguna de sus estaciones de puerta: solo oye a {name} desde `{door}`. Lo más probable es que un router entre ellos cambie la dirección de la estación de puerta (NAT o enmascaramiento), lo que puede ocurrir cuando Home Assistant y la estación de puerta están en redes distintas.\n\nHaz que el router pase el tráfico entre las dos redes sin cambiar sus direcciones, al menos la de la estación de puerta. Con el registro de depuración de la integración activado, el registro muestra de dónde vino cada datagrama ignorado. El problema desaparece en cuanto se oye la estación de puerta."
+        },
         "phone_gone": {
             "title": "Una aplicación móvil de {name} ha salido de Home Assistant",
             "fix_flow": {

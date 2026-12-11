@@ -21,7 +21,7 @@ from packaging.version import Version
 
 LIBRARY: Final = "aiohikvision"
 
-LIBRARY_VERSION: Final = "0.2.7"
+LIBRARY_VERSION: Final = "0.2.9"
 """The release manifest.json pins (tests/test_requirements.py keeps them the same)."""
 
 TROUBLESHOOTING_URL: Final = (

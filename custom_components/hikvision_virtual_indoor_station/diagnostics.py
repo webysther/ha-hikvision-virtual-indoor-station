@@ -90,6 +90,10 @@ async def async_get_config_entry_diagnostics(
             "expires_in": round(registration.expires_at - time.monotonic())
             if registration
             else None,
+            # Since the SIP server started, for every door station: datagrams from an
+            # address that is none of theirs (a router that changes it), and keepalives
+            "ignored_datagrams": station.sip.ignored,
+            "keepalives": station.sip.keepalives,
         },
         "call": async_redact_data(station.snapshot()["call"] or {}, TO_REDACT),
         "call_audio": {

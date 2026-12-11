@@ -660,6 +660,10 @@
                 }
             }
         },
+        "sip_elsewhere": {
+            "title": "{name} semble joindre Home Assistant depuis une autre adresse",
+            "description": "Home Assistant n'a pas entendu la ligne VoIP de {name} depuis plus de 11 minutes, mais a ignoré entre-temps {count} datagrammes SIP venus d'adresses qui ne sont celles d'aucune de ses platines de rue : il n'entend {name} que depuis `{door}`. Un routeur entre eux change très probablement l'adresse de la platine de rue (NAT ou masquerading), ce qui peut arriver quand Home Assistant et la platine de rue sont sur des réseaux différents.\n\nFaites passer par le routeur le trafic entre les deux réseaux sans changer leurs adresses, au moins celle de la platine de rue. Avec la journalisation de débogage de l'intégration activée, le journal indique d'où venait chaque datagramme ignoré. Le problème disparaît dès que la platine de rue est entendue."
+        },
         "phone_gone": {
             "title": "Une application mobile de {name} a quitté Home Assistant",
             "fix_flow": {

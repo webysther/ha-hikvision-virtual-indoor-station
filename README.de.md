@@ -653,6 +653,20 @@ Wie jeder Teil der Türstation Home Assistant erreicht:
   zeigt nicht auf Home Assistant (siehe Konfiguration), oder Port 5060 ist
   zwischen beiden blockiert. Eine Reparaturmeldung richtet die Leitung auf Home
   Assistant aus oder sagt, dass sie es schon tut.
+- **Eine Reparaturmeldung sagt, dass die Türstation Home Assistant von einer
+  anderen Adresse zu erreichen scheint.** Home Assistant hört eine Türstation nur
+  von ihrer eigenen Adresse, der der Einrichtung, und ignoriert SIP von jeder
+  anderen. Liegen beide in verschiedenen Netzen (Subnetze, VLANs), kann ein Router
+  dazwischen die Adresse der Türstation ändern (NAT, Masquerading): Ihr SIP kommt
+  dann von der Adresse des Routers und wird ignoriert, während Video und
+  Einstellungen, die Home Assistant abfragt, weiter funktionieren. Lass den Router
+  den Verkehr zwischen den beiden Netzen weiterleiten, ohne die Adresse der
+  Türstation zu ändern, und UDP von der Türstation zu Home Assistant durch: Port
+  5060 und die Ports, die jeder Anruf wählt. Mit eingeschalteten Debug-Logs wird
+  jedes ignorierte Datagramm mit seiner Adresse protokolliert (`Dropped … not a
+  door station`). Auf dem Rechner, der Home Assistant hostet (etwa einem
+  Proxmox-Host), zeigt `tcpdump -ni <seine Schnittstelle> udp port 5060`, ob das
+  SIP der Türstation ankommt, und von welcher Adresse.
 - **Die Einrichtung wird wiederholt, weil Port 5060 belegt ist.** Ein anderer
   SIP-Server lauscht dort: Stoppe ihn, oder die Integration Voice over IP.
 - **Die Türstation piept dreimal und zeigt nichts.** Kein SIP-Server hat
@@ -749,7 +763,8 @@ Was sie enthält:
 - Die Türstation: Modell, Firmware, Hardware und Gerätetyp; ihre Türen, ihren
   Lautsprecher, ihren RTSP-Port und ihre Streams (Codec, Größe, Bildrate,
   Bitrate, Ton); ihre SIP-Registrierung (ob sie registriert ist, ihren User
-  Agent, wann sie abläuft); ihren letzten Anruf (seinen Zustand, wie er endete,
+  Agent, wann sie abläuft); wie viele SIP-Datagramme von anderen Adressen kamen
+  und ignoriert wurden, und wie viele Keepalives ankamen (Zahlen, nie woher); ihren letzten Anruf (seinen Zustand, wie er endete,
   seine Zeiten und sein Token, ohne die SIP-Call-ID, den Anrufer oder den
   Angerufenen) und die Pakete seines Tons; ihre Auslastung (CPU,
   Videositzungen), Eingänge und die Werte ihrer Einstellungen, ohne die Namen ihrer Türen.

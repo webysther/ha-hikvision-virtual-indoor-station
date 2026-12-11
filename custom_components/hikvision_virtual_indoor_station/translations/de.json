@@ -660,6 +660,10 @@
                 }
             }
         },
+        "sip_elsewhere": {
+            "title": "{name} scheint Home Assistant von einer anderen Adresse zu erreichen",
+            "description": "Home Assistant hat seit mehr als 11 Minuten nichts von der VoIP-Leitung von {name} gehört, aber in der Zeit {count} SIP-Datagramme von Adressen ignoriert, die keiner seiner Türstationen gehören: {name} hört es nur von `{door}`. Höchstwahrscheinlich ändert ein Router zwischen ihnen die Adresse der Türstation (NAT oder Masquerading), was vorkommen kann, wenn Home Assistant und die Türstation in verschiedenen Netzen sind.\n\nLass den Router den Verkehr zwischen den beiden Netzen weiterleiten, ohne die Adressen zu ändern, zumindest die der Türstation. Mit eingeschalteter Debug-Protokollierung der Integration zeigt das Protokoll, woher jedes ignorierte Datagramm kam. Das Problem verschwindet, sobald die Türstation gehört wird."
+        },
         "phone_gone": {
             "title": "Eine Mobile App von {name} hat Home Assistant verlassen",
             "fix_flow": {

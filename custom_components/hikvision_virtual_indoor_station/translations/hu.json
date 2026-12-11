@@ -660,6 +660,10 @@
                 }
             }
         },
+        "sip_elsewhere": {
+            "title": "{name} úgy tűnik, más címről éri el a Home Assistantot",
+            "description": "A Home Assistant több mint 11 perce nem hallotta {name} VoIP-vonalát, közben viszont figyelmen kívül hagyott {count} SIP-datagramot olyan címekről, amelyek egyik kaputelefonjához sem tartoznak: {name} eszközt csak a(z) `{door}` címről hallja. Valószínűleg egy köztük lévő router megváltoztatja a kaputelefon címét (NAT vagy masquerading), ami előfordulhat, ha a Home Assistant és a kaputelefon különböző hálózatokon van.\n\nÁllítsd be a routert, hogy a két hálózat közötti forgalmat a címek megváltoztatása nélkül továbbítsa, legalább a kaputelefonét. Az integráció hibakeresési naplózását bekapcsolva a napló megmutatja, honnan jött minden figyelmen kívül hagyott datagram. A probléma eltűnik, amint a kaputelefon hallható."
+        },
         "phone_gone": {
             "title": "A(z) {name} egyik mobilalkalmazása elhagyta a Home Assistantot",
             "fix_flow": {

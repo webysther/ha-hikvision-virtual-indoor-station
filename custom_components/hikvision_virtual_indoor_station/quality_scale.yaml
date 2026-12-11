@@ -134,7 +134,9 @@ rules:
       are read with the defaults meanwhile); a door station whose clock is more than 5 minutes off
       has a warning (it stamps its access log and snapshots with it); a door station
       whose VoIP line is not in its first call priority has an issue whose fix puts it
-      there, once confirmed, and reads it back.
+      there, once confirmed, and reads it back; a door station unheard while SIP from
+      addresses that are none of the door stations' was ignored has a warning (a
+      router between them likely changes its address).
   stale-devices:
     status: exempt
     comment: >-

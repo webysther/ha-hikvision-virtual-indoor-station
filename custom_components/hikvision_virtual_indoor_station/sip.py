@@ -117,6 +117,20 @@ class SipServer:
         host, port = udp.get_extra_info("sockname")[:2]
         return str(host), int(port)
 
+    @property
+    def ignored(self) -> int:
+        """How many datagrams came from addresses that are no door station's, ignored.
+
+        A door station behind a router that translates its address (NAT) arrives from
+        the router's: aiohikvision logs each address at debug level.
+        """
+        return self.transport.dropped
+
+    @property
+    def keepalives(self) -> int:
+        """How many keepalives the door stations sent since the server started."""
+        return self.transport.keepalives
+
     async def start(self) -> None:
         """Listen; OSError if the port is taken (by another SIP server)."""
         await self.calls.start()

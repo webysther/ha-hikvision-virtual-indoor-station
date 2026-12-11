@@ -660,6 +660,10 @@
                 }
             }
         },
+        "sip_elsewhere": {
+            "title": "{name} tampaknya menjangkau Home Assistant dari alamat lain",
+            "description": "Home Assistant tidak mendengar saluran VoIP {name} selama lebih dari 11 menit, tetapi sementara itu mengabaikan {count} datagram SIP dari alamat yang bukan milik stasiun pintu mana pun: ia hanya mendengar {name} dari `{door}`. Kemungkinan besar router di antara keduanya mengubah alamat stasiun pintu (NAT atau masquerading), yang bisa terjadi bila Home Assistant dan stasiun pintu berada di jaringan berbeda.\n\nBuat router meneruskan lalu lintas antara kedua jaringan tanpa mengubah alamatnya, setidaknya alamat stasiun pintu. Dengan log debug integrasi aktif, log menunjukkan dari mana setiap datagram yang diabaikan berasal. Masalah ini hilang begitu stasiun pintu terdengar."
+        },
         "phone_gone": {
             "title": "Aplikasi seluler {name} sudah tidak ada di Home Assistant",
             "fix_flow": {

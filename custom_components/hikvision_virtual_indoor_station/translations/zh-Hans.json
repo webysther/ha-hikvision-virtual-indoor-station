@@ -660,6 +660,10 @@
                 }
             }
         },
+        "sip_elsewhere": {
+            "title": "{name} 似乎从另一个地址访问 Home Assistant",
+            "description": "Home Assistant 已超过 11 分钟没有收到 {name} 的 VoIP 线路的任何消息，但在此期间忽略了 {count} 个来自不属于其任何门口机的地址的 SIP 数据报：它只接收来自 `{door}` 的 {name}。很可能是两者之间的路由器改变了门口机的地址（NAT 或地址伪装），当 Home Assistant 和门口机位于不同网络时可能出现这种情况。\n\n让路由器在两个网络之间转发流量而不改变地址，至少不改变门口机的地址。开启集成的调试日志后，日志会显示每个被忽略的数据报来自哪里。一旦收到门口机的消息，此问题就会消失。"
+        },
         "phone_gone": {
             "title": "{name} 的一个移动应用已离开 Home Assistant",
             "fix_flow": {

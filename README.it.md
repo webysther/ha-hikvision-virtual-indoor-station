@@ -627,6 +627,19 @@ Come ogni parte del citofono arriva a Home Assistant:
   la linea VoIP non punta su Home Assistant (vedi Configurazione), oppure la
   porta 5060 è bloccata tra i due. Una riparazione punta la linea su Home
   Assistant, o dice che lo fa già.
+- **Una riparazione dice che il citofono sembra raggiungere Home Assistant
+  da un altro indirizzo.** Home Assistant sente un citofono solo dal suo
+  indirizzo, quello della configurazione, e ignora il SIP di qualsiasi altro.
+  Quando sono su reti diverse (sottoreti, VLAN), un router tra di loro può
+  cambiare l'indirizzo del citofono (NAT, masquerading): il suo SIP arriva
+  allora da quello del router e viene ignorato, mentre il video e le
+  impostazioni, che Home Assistant chiede, funzionano ancora. Fai passare al
+  router il traffico tra le due reti senza cambiare l'indirizzo del citofono, e
+  lascia passare l'UDP dal citofono a Home Assistant: la porta 5060 e le porte che sceglie ogni chiamata. Con i log di debug attivi, ogni
+  datagramma ignorato viene registrato con il suo indirizzo (`Dropped … not a
+  door station`). Sulla macchina che ospita Home Assistant (un host Proxmox, per
+  esempio), `tcpdump -ni <la sua interfaccia> udp port 5060` mostra se il SIP
+  del citofono arriva, e da quale indirizzo.
 - **La configurazione viene ritentata, dicendo che la porta 5060 è occupata.**
   Un altro server SIP la sta usando: fermalo, oppure ferma l'integrazione Voice
   over IP.
@@ -718,7 +731,9 @@ Cosa contiene:
 - Il citofono: modello, firmware, hardware e tipo di dispositivo; le sue porte,
   l'altoparlante, la porta RTSP e i flussi (codec, dimensione, frequenza dei
   fotogrammi, bitrate, suono); la sua registrazione SIP (se è registrato, il suo
-  user agent, quando scade); la sua ultima chiamata (lo stato, come è finita, i
+  user agent, quando scade); quanti datagrammi SIP sono arrivati da altri
+  indirizzi e sono stati ignorati, e quanti keepalive sono arrivati (numeri, mai
+  da dove); la sua ultima chiamata (lo stato, come è finita, i
   suoi orari e il token, senza il Call-ID SIP, il chiamante né il chiamato) e i
   pacchetti del suo suono; il suo carico (CPU, sessioni video), gli ingressi e i
   valori delle sue impostazioni, senza i nomi delle sue porte.

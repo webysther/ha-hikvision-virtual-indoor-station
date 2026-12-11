@@ -660,6 +660,10 @@
                 }
             }
         },
+        "sip_elsewhere": {
+            "title": "{name} pare să ajungă la Home Assistant de la altă adresă",
+            "description": "Home Assistant nu a mai auzit linia VoIP a {name} de peste 11 minute, dar între timp a ignorat {count} datagrame SIP de la adrese care nu aparțin niciunui interfon al său: aude {name} doar de la `{door}`. Cel mai probabil un router dintre ele schimbă adresa interfonului (NAT sau masquerading), ceea ce se poate întâmpla când Home Assistant și interfonul sunt în rețele diferite.\n\nFă ca routerul să transmită traficul dintre cele două rețele fără să le schimbe adresele, cel puțin pe cea a interfonului. Cu jurnalizarea de depanare a integrării activată, jurnalul arată de unde a venit fiecare datagramă ignorată. Problema dispare de îndată ce interfonul este auzit."
+        },
         "phone_gone": {
             "title": "O aplicație mobilă a interfonului {name} a părăsit Home Assistant",
             "fix_flow": {

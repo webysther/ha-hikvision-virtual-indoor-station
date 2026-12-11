@@ -86,7 +86,9 @@ custom_components/hikvision_virtual_indoor_station/
                    its own first), else an ImportError that says what to do
   sip.py           the SIP server shared by all entries (one UDP port, 5060):
                    starts with the first entry, stops with the last, hears
-                   only the doors of the entries
+                   only the doors of the entries, and counts what it ignores
+                   (station.py's repair issue sip_elsewhere: a door unheard
+                   while SIP came from elsewhere, a router's NAT)
   station.py       IndoorStation: the latest call of a door, its registration,
                    the listeners, and the commands (answer, hang up, reject,
                    open a door), each naming its call
@@ -375,7 +377,7 @@ Users' automations and dashboards depend on what the integration exposes.
 
 ## The library
 
-aiohikvision is pinned (`==0.2.6`) in `manifest.json` (`requirements`) and in
+aiohikvision is pinned (`==0.2.9`) in `manifest.json` (`requirements`) and in
 `requirements_test.txt`, the same line in both, and as `LIBRARY_VERSION` in
 `library.py`. Home Assistant installs a requirement only when the installed version
 does not match it: a range keeps an older release in

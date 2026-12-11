@@ -6,6 +6,25 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+### Added
+
+- A repair issue says when a door station is not heard on SIP while Home
+  Assistant ignores SIP from addresses that are none of its door stations': a
+  router between them most likely changes the door station's address (NAT), as
+  can happen when they are on different networks. Home Assistant hears a door
+  station only from its own address. The log says it once, and with the debug
+  logs on, each ignored datagram is logged with its address. The README's
+  troubleshooting tells how to check it from the machine that hosts Home
+  Assistant.
+- The diagnostics count the SIP datagrams ignored because they came from
+  another address, and the keepalives of the door stations (never where from).
+
+### Fixed
+
+- A ring whose answer was lost on the way (UDP) and that the door station sent
+  again rings as the same call, rather than being refused as busy. Requires
+  aiohikvision 0.2.9.
+
 ### Changed
 
 - The dashboard has three columns at most, as the dashboards of Home Assistant,

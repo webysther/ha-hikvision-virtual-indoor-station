@@ -660,6 +660,10 @@
                 }
             }
         },
+        "sip_elsewhere": {
+            "title": "{name} zřejmě dosahuje Home Assistant z jiné adresy",
+            "description": "Home Assistant už více než 11 minut neslyšel linku VoIP zařízení {name}, ale mezitím ignoroval {count} datagramů SIP z adres, které nepatří žádné z jeho dveřních stanic: {name} slyší jen z `{door}`. Nejspíš router mezi nimi mění adresu dveřní stanice (NAT nebo maškaráda), což se může stát, když jsou Home Assistant a dveřní stanice v různých sítích.\n\nNechte router předávat provoz mezi oběma sítěmi beze změny adres, alespoň adresy dveřní stanice. Se zapnutým ladicím protokolem integrace protokol ukazuje, odkud každý ignorovaný datagram přišel. Problém zmizí, jakmile bude dveřní stanice slyšet."
+        },
         "phone_gone": {
             "title": "Mobilní aplikace stanice {name} opustila Home Assistant",
             "fix_flow": {

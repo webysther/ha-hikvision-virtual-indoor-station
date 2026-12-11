@@ -645,6 +645,21 @@ Comment chaque partie de la platine de rue parvient à Home Assistant :
   VoIP ne pointe pas vers Home Assistant (voir Configuration), ou le port 5060
   est bloqué entre les deux. Une réparation dirige la ligne vers Home Assistant,
   ou indique que la ligne y pointe déjà.
+- **Une réparation indique que la platine de rue semble joindre Home Assistant
+  depuis une autre adresse.** Home Assistant n'entend une platine de rue que
+  depuis sa propre adresse, celle de la configuration, et ignore le SIP de toute
+  autre. Quand elles sont sur des réseaux différents (sous-réseaux, VLAN), un
+  routeur entre eux peut changer l'adresse de la platine de rue (NAT,
+  masquerading) : son SIP arrive alors depuis celle du routeur et il est ignoré,
+  alors que sa vidéo et ses réglages, que Home Assistant demande, fonctionnent
+  toujours. Faites passer par le routeur le trafic entre les deux réseaux sans
+  changer l'adresse de la platine de rue, et laissez passer l'UDP de la platine
+  de rue vers Home Assistant : le port 5060 et les ports que choisit chaque
+  appel. Avec les journaux de débogage activés, chaque datagramme ignoré est
+  journalisé avec son adresse (`Dropped … not a door station`). Sur la machine
+  qui héberge Home Assistant (un hôte Proxmox, par exemple),
+  `tcpdump -ni <son interface> udp port 5060` montre si le SIP de la platine de
+  rue arrive, et depuis quelle adresse.
 - **La configuration est réessayée, en indiquant que le port 5060 est occupé.**
   Un autre serveur SIP y écoute : arrêtez-le, ou arrêtez l'intégration Voice over
   IP.
@@ -745,7 +760,9 @@ Ce qu'ils contiennent :
 - La platine de rue : modèle, firmware, matériel et type d'appareil ; ses portes,
   son haut-parleur, son port RTSP et ses flux (codec, taille, fréquence d'images,
   débit, son) ; son enregistrement SIP (si elle est enregistrée, son user agent,
-  quand il expire) ; son dernier appel (son état, comment il s'est terminé, ses
+  quand il expire) ; combien de datagrammes SIP sont venus d'autres adresses et
+  ont été ignorés, et combien de keepalives sont arrivés (des nombres, jamais
+  d'où) ; son dernier appel (son état, comment il s'est terminé, ses
   horaires et son jeton, sans le Call-ID SIP, l'appelant ni l'appelé) et les
   paquets de son son ; sa charge (processeur, sessions vidéo), ses entrées et les
   valeurs de ses réglages, sans les noms de ses portes.

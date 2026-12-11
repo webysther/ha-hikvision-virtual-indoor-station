@@ -660,6 +660,10 @@
                 }
             }
         },
+        "sip_elsewhere": {
+            "title": "{name} verkar nå Home Assistant från en annan adress",
+            "description": "Home Assistant har inte hört VoIP-linjen från {name} på mer än 11 minuter, men har under tiden ignorerat {count} SIP-datagram från adresser som inte tillhör någon av dess dörrstationer: den hör {name} endast från `{door}`. Troligen ändrar en router mellan dem dörrstationens adress (NAT eller masquerading), vilket kan hända när Home Assistant och dörrstationen finns i olika nätverk.\n\nLåt routern skicka trafiken mellan de två nätverken vidare utan att ändra adresserna, åtminstone dörrstationens. Med integrationens felsökningsloggning påslagen visar loggen var varje ignorerat datagram kom ifrån. Problemet försvinner så snart dörrstationen hörs."
+        },
         "phone_gone": {
             "title": "En mobilapp för {name} har lämnat Home Assistant",
             "fix_flow": {

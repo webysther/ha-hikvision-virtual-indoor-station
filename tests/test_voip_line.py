@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
+import logging
 from typing import Any
 from unittest.mock import MagicMock
 
@@ -12,6 +13,7 @@ from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import issue_registry as ir
+import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,
@@ -23,7 +25,7 @@ from custom_components.hikvision_virtual_indoor_station.repairs import (
     async_create_fix_flow,
 )
 
-from .conftest import HA_IP
+from .conftest import DOOR_IP, HA_IP
 
 # The first line of a door station that registers with another server
 ELSEWHERE = VoipLine(1, True, False, "192.0.2.99", 5060, "100", "100", "Door", 60)
@@ -162,3 +164,53 @@ async def test_what_cannot_be_fixed(
     flow.hass = hass
     result = await flow.async_step_init()
     assert result["reason"] == "not_loaded"
+
+
+async def test_sip_that_arrives_from_another_address(
+    freezer: FrozenDateTimeFactory,
+    hass: HomeAssistant,
+    loaded: MockConfigEntry,
+    issue_registry: ir.IssueRegistry,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """An unheard door, and SIP ignored from elsewhere meanwhile: a router's NAT."""
+    station = loaded.runtime_data
+    assert station.sip is not None
+    # What the server ignored before the door went unheard is not counted
+    station.sip.transport.dropped = 4
+    await unheard(hass, freezer, 1)
+    station.sip.transport.dropped += 6
+    caplog.set_level(logging.WARNING)
+    await unheard(hass, freezer, 11)
+    issue = issue_registry.async_get_issue(DOMAIN, station.elsewhere_issue_id)
+    assert issue is not None
+    assert not issue.is_fixable
+    assert issue.translation_key == "sip_elsewhere"
+    assert issue.translation_placeholders == {
+        "name": "Door Station",
+        "count": "6",
+        "door": DOOR_IP,
+    }
+    # Logged once, while the issue lasts; the line's own issue is there too
+    await unheard(hass, freezer, 2)
+    assert caplog.text.count("6 SIP datagrams came from addresses") == 1
+    assert issue_registry.async_get_issue(DOMAIN, station.issue_id) is not None
+
+    # Heard again: both go, and what was ignored until then is forgotten
+    station.heard()
+    assert issue_registry.async_get_issue(DOMAIN, station.elsewhere_issue_id) is None
+    assert issue_registry.async_get_issue(DOMAIN, station.issue_id) is None
+
+
+async def test_an_unheard_door_and_nothing_from_elsewhere(
+    freezer: FrozenDateTimeFactory,
+    hass: HomeAssistant,
+    loaded: MockConfigEntry,
+    issue_registry: ir.IssueRegistry,
+) -> None:
+    """Nothing ignored: only the line's issue, whose fix points it here."""
+    station = loaded.runtime_data
+    await unheard(hass, freezer, 12)
+    assert issue_registry.async_get_issue(DOMAIN, station.issue_id) is not None
+    assert issue_registry.async_get_issue(DOMAIN, station.elsewhere_issue_id) is None
+    assert await hass.config_entries.async_unload(loaded.entry_id)

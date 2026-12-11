@@ -660,6 +660,10 @@
                 }
             }
         },
+        "sip_elsewhere": {
+            "title": "{name}, Home Assistant'a başka bir adresten ulaşıyor gibi görünüyor",
+            "description": "Home Assistant, {name} cihazının VoIP hattını 11 dakikadan uzun süredir duymadı, ancak bu sırada kapı istasyonlarından hiçbirine ait olmayan adreslerden gelen {count} SIP datagramını yok saydı: {name} cihazını yalnızca `{door}` adresinden duyar. Büyük olasılıkla aradaki bir yönlendirici kapı istasyonunun adresini değiştiriyor (NAT veya maskeleme); bu, Home Assistant ile kapı istasyonu farklı ağlarda olduğunda olabilir.\n\nYönlendiricinin iki ağ arasındaki trafiği adresleri değiştirmeden, en azından kapı istasyonununkini değiştirmeden iletmesini sağlayın. Entegrasyonun hata ayıklama günlüğü açıkken günlük, yok sayılan her datagramın nereden geldiğini gösterir. Sorun, kapı istasyonu duyulur duyulmaz kaybolur."
+        },
         "phone_gone": {
             "title": "{name} cihazının bir mobil uygulaması Home Assistant'tan ayrıldı",
             "fix_flow": {

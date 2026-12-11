@@ -495,6 +495,9 @@ async def test_diagnostics(
     assert data["speaker"] == "G.711ulaw"
     assert data["sip"]["registered"]
     assert data["sip"]["user_agent"] == "HKVS/2.0"
+    # What the server heard: counts, never from where
+    assert data["sip"]["ignored_datagrams"] == 0
+    assert data["sip"]["keepalives"] == 0
     assert data["call"]["state"] == "answered"
     assert data["call"]["caller"] == "**REDACTED**"
     assert data["call_audio"] == {"packets": 0, "dropped": {}}
