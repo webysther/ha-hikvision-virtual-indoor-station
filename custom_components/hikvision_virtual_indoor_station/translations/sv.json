@@ -8,13 +8,13 @@
                     "host": "Värd",
                     "username": "Användarnamn",
                     "password": "Lösenord",
-                    "sip": "Ta emot dess samtal (SIP)"
+                    "sip": "Ring i Home Assistant"
                 },
                 "data_description": {
                     "host": "Dörrstationens IP-adress eller namn i ditt nätverk.",
                     "username": "Ett konto på dörrstationens webbsida.",
                     "password": "Lösenordet för det kontot.",
-                    "sip": "Dess knapp ringer i Home Assistant, som svarar och talar. Dess VoIP-linje måste då peka mot Home Assistant, som README förklarar. Avstängt fungerar dörrarna, kameran och händelserna, men knappen ringer inte här. Det kan ändras senare i alternativen."
+                    "sip": "När någon trycker på dörrstationens knapp ringer Home Assistant: se vem det är, prata och öppna dörren, från kontrollpanelen eller telefonen. Dörrstationen måste också ställas in för att ringa Home Assistant: ? högst upp visar hur. Avstängt ringer knappen inte här, och det finns inga samtal, besök eller röstbrevlåda; dörrarna, kameran och rörelse fungerar fortfarande. Det kan ändras senare."
                 }
             },
             "reauth_confirm": {
@@ -786,8 +786,7 @@
             "init": {
                 "title": "Vad vill du ändra",
                 "menu_options": {
-                    "sip": "Samtal (SIP)",
-                    "calls": "Ljud och video i samtal",
+                    "calls": "Samtal",
                     "voicemail": "Röstbrevlåda",
                     "charts": "Diagram",
                     "card": "Kort",
@@ -795,23 +794,18 @@
                     "sub_modules": "Undermoduler"
                 }
             },
-            "sip": {
-                "title": "Samtal (SIP)",
-                "description": "Påslaget ringer dörrstationens knapp i Home Assistant, och dess VoIP-linje måste peka hit, som README förklarar. Avstängt försvinner samtalet, dörrklockan, besöken, röstbrevlådan och knapparna för att svara, lägga på och avvisa från Home Assistant; slås samtalen på kommer de tillbaka. Dörrstationen läses in på nytt för ändringen, vilket avslutar ett pågående samtal.",
-                "data": {
-                    "sip": "Ta emot dess samtal (SIP)"
-                }
-            },
             "calls": {
-                "title": "Ljud och video i samtal",
-                "description": "Vad som läser ljudet och videon i den här dörrstationens samtal. Standardvalen använder det som följer med Home Assistant; väljer du aiortc installeras det. En ändring gäller från nästa samtal: ett pågående samtal fortsätter.",
+                "title": "Samtal",
+                "description": "När någon trycker på dörrstationens knapp ringer Home Assistant: se vem det är, prata och öppna dörren, från kontrollpanelen eller telefonen.",
                 "data": {
+                    "sip": "Ring i Home Assistant",
                     "rtp_parser": "Samtalsljud",
                     "video_source": "Samtalsvideo"
                 },
                 "data_description": {
-                    "rtp_parser": "Vad som läser paketen med dörrens ljud under ett samtal.",
-                    "video_source": "Vad som tar emot dörrens video i ett samtal, när ett kort ber om den vid svar (`video: sip`)."
+                    "sip": "Dörrstationen måste också ställas in för att ringa Home Assistant: ? högst upp visar hur. Avstängt ringer knappen inte här, och det finns inga samtal, besök eller röstbrevlåda; dörrarna, kameran och rörelse fungerar fortfarande. Ett pågående samtal avslutas när detta slås på eller av.",
+                    "rtp_parser": "Behåll standardvalet. Om du hör dörren dåligt i ett samtal, prova aiortc: det installeras när du väljer det.",
+                    "video_source": "Behåll standardvalet. Det spelar bara roll för kort som är inställda på att visa samtalets egen video: om den videon inte fungerar, prova aiortc."
                 }
             },
             "voicemail": {

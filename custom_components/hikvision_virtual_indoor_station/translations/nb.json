@@ -8,13 +8,13 @@
                     "host": "Vert",
                     "username": "Brukernavn",
                     "password": "Passord",
-                    "sip": "Motta samtalene dens (SIP)"
+                    "sip": "Ring i Home Assistant"
                 },
                 "data_description": {
                     "host": "IP-adressen eller navnet til dørstasjonen i nettverket ditt.",
                     "username": "En konto på dørstasjonens nettside.",
                     "password": "Passordet til den kontoen.",
-                    "sip": "Knappen ringer i Home Assistant, som svarer og snakker. VoIP-linjen må da peke mot Home Assistant, slik README forklarer. Avslått virker dørene, kameraet og hendelsene, men knappen ringer ikke her. Det kan endres senere i alternativene."
+                    "sip": "Når noen trykker på knappen på dørstasjonen, ringer Home Assistant: se hvem det er, snakk og åpne døren, fra dashbordet eller telefonen. Dørstasjonen må også være satt opp til å ringe Home Assistant: ? øverst viser hvordan. Avslått ringer ikke knappen her, og det er ingen samtaler, besøk eller talepost; dørene, kameraet og bevegelse virker fortsatt. Det kan endres senere."
                 }
             },
             "reauth_confirm": {
@@ -786,8 +786,7 @@
             "init": {
                 "title": "Hva vil du endre",
                 "menu_options": {
-                    "sip": "Samtaler (SIP)",
-                    "calls": "Lyd og video i samtaler",
+                    "calls": "Samtale",
                     "voicemail": "Talepost",
                     "charts": "Diagrammer",
                     "card": "Kort",
@@ -795,23 +794,18 @@
                     "sub_modules": "Undermoduler"
                 }
             },
-            "sip": {
-                "title": "Samtaler (SIP)",
-                "description": "Påslått ringer knappen på dørstasjonen i Home Assistant, og VoIP-linjen må peke hit, slik README forklarer. Avslått forsvinner samtalen, dørklokken, besøkene, taleposten og knappene for å svare, legge på og avvise fra Home Assistant; slås samtalene på, kommer de tilbake. Dørstasjonen lastes inn på nytt for å ta endringen i bruk, noe som avslutter en pågående samtale.",
-                "data": {
-                    "sip": "Motta samtalene dens (SIP)"
-                }
-            },
             "calls": {
-                "title": "Lyd og video i samtaler",
-                "description": "Hva som leser lyden og videoen i samtalene til denne dørstasjonen. Standardvalgene bruker det som følger med Home Assistant; velger du aiortc, installeres det. En endring gjelder fra neste samtale: en pågående samtale fortsetter.",
+                "title": "Samtale",
+                "description": "Når noen trykker på knappen på dørstasjonen, ringer Home Assistant: se hvem det er, snakk og åpne døren, fra dashbordet eller telefonen.",
                 "data": {
+                    "sip": "Ring i Home Assistant",
                     "rtp_parser": "Samtalelyd",
                     "video_source": "Samtalevideo"
                 },
                 "data_description": {
-                    "rtp_parser": "Hva som leser pakkene med lyden fra døren under en samtale.",
-                    "video_source": "Hva som tar imot videoen fra døren i en samtale, når et kort ber om den ved svar (`video: sip`)."
+                    "sip": "Dørstasjonen må også være satt opp til å ringe Home Assistant: ? øverst viser hvordan. Avslått ringer ikke knappen her, og det er ingen samtaler, besøk eller talepost; dørene, kameraet og bevegelse virker fortsatt. En pågående samtale avsluttes når dette slås på eller av.",
+                    "rtp_parser": "Behold standardvalget. Hører du døren dårlig i en samtale, prøv aiortc: det installeres når du velger det.",
+                    "video_source": "Behold standardvalget. Det betyr bare noe for kort som er satt til å vise samtalens egen video: svikter den videoen, prøv aiortc."
                 }
             },
             "voicemail": {

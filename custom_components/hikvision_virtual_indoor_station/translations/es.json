@@ -8,13 +8,13 @@
                     "host": "Host",
                     "username": "Nombre de usuario",
                     "password": "Contraseña",
-                    "sip": "Recibir sus llamadas (SIP)"
+                    "sip": "Sonar en Home Assistant"
                 },
                 "data_description": {
                     "host": "La dirección IP o el nombre de la estación de puerta en tu red.",
                     "username": "Una cuenta de la página web de la estación de puerta.",
                     "password": "La contraseña de esa cuenta.",
-                    "sip": "Su botón suena en Home Assistant, que contesta y habla. Su línea VoIP debe entonces apuntar a Home Assistant, como explica el README. Desactivado, sus puertas, su cámara y sus eventos funcionan, pero su botón no suena aquí. Se puede cambiar después en las opciones."
+                    "sip": "Cuando alguien pulsa el botón de la estación de puerta, Home Assistant suena: vea quién es, hable y abra la puerta, desde el panel o el teléfono. La estación de puerta también debe configurarse para llamar a Home Assistant: el ? de arriba muestra cómo. Desactivado, el botón no suena aquí y no hay llamadas, visitas ni contestador; las puertas, la cámara y el movimiento siguen funcionando. Se puede cambiar después."
                 }
             },
             "reauth_confirm": {
@@ -786,8 +786,7 @@
             "init": {
                 "title": "Qué cambiar",
                 "menu_options": {
-                    "sip": "Llamadas (SIP)",
-                    "calls": "Sonido y vídeo de las llamadas",
+                    "calls": "Llamada",
                     "voicemail": "Contestador",
                     "charts": "Gráficos",
                     "card": "Tarjetas",
@@ -795,23 +794,18 @@
                     "sub_modules": "Submódulos"
                 }
             },
-            "sip": {
-                "title": "Llamadas (SIP)",
-                "description": "Activado, el botón de la estación de puerta suena en Home Assistant, y su línea VoIP debe apuntar aquí, como explica el README. Desactivado, la llamada, el timbre, las visitas, el contestador y los botones de contestar, colgar y rechazar salen de Home Assistant; activar las llamadas los devuelve. La estación de puerta se recarga para aplicar el cambio, lo que termina una llamada en curso.",
-                "data": {
-                    "sip": "Recibir sus llamadas (SIP)"
-                }
-            },
             "calls": {
-                "title": "Sonido y vídeo de las llamadas",
-                "description": "Qué lee el sonido y el vídeo de las llamadas de esta estación de puerta. Los valores predeterminados usan lo que trae Home Assistant; elegir aiortc lo instala. Un cambio se aplica desde la siguiente llamada: una llamada en curso continúa.",
+                "title": "Llamada",
+                "description": "Cuando alguien pulsa el botón de la estación de puerta, Home Assistant suena: vea quién es, hable y abra la puerta, desde el panel o el teléfono.",
                 "data": {
+                    "sip": "Sonar en Home Assistant",
                     "rtp_parser": "Sonido de la llamada",
                     "video_source": "Vídeo de la llamada"
                 },
                 "data_description": {
-                    "rtp_parser": "Qué lee los paquetes del sonido de la puerta durante una llamada.",
-                    "video_source": "Qué recibe el vídeo de la puerta en una llamada, cuando una tarjeta lo pide al contestar (`video: sip`)."
+                    "sip": "La estación de puerta también debe configurarse para llamar a Home Assistant: el ? de arriba muestra cómo. Desactivado, el botón no suena aquí y no hay llamadas, visitas ni contestador; las puertas, la cámara y el movimiento siguen funcionando. Activar o desactivar esto termina una llamada en curso.",
+                    "rtp_parser": "Deje el valor predeterminado. Si no oye bien la puerta en una llamada, pruebe aiortc: al elegirlo se instala.",
+                    "video_source": "Deje el valor predeterminado. Solo importa para las tarjetas configuradas para mostrar el vídeo de la propia llamada: si ese vídeo falla, pruebe aiortc."
                 }
             },
             "voicemail": {

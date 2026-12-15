@@ -143,7 +143,7 @@ Virtual Indoor Station**, y después:
 | Host | La dirección IP o el nombre de la estación de puerta en tu red |
 | Nombre de usuario | Una cuenta de su página web (sirve su cuenta admin) |
 | Contraseña | La contraseña de esa cuenta |
-| Recibir sus llamadas (SIP) | Desactivado si no se marca: su botón suena en Home Assistant, que contesta y habla. Sin ello, sus puertas, su cámara, el movimiento y el acceso funcionan, y el resto de esta sección no hace falta |
+| Sonar en Home Assistant | Desactivado si no se marca: su botón suena en Home Assistant, que contesta y habla. Sin ello, sus puertas, su cámara, el movimiento y el acceso funcionan, y el resto de esta sección no hace falta |
 
 Para sus llamadas, dirige la estación de puerta a Home Assistant, en su página web:
 
@@ -187,15 +187,15 @@ la contraseña se pueden cambiar después con **Reconfigurar**.
 ### Opciones
 
 **Configurar** en la entrada de la estación de puerta abre un menú de sus
-opciones, cada una guardada por separado: **Sonido y vídeo de las llamadas**
-(cómo se leen sus llamadas), su [**Contestador**](#contestador) (desactivado por
+opciones, cada una guardada por separado: **Llamada**
+(si su botón suena en Home Assistant y cómo se leen sus llamadas), su [**Contestador**](#contestador) (desactivado por
 defecto), sus **Gráficos**, los valores predeterminados de sus **Tarjetas** y las [**Entidades**](#grupos-de-entidades) que muestra. Los
 valores predeterminados usan lo que trae Home Assistant; un cambio se aplica desde
 la siguiente llamada, y una llamada en curso continúa.
 
 | Opción | Valores |
 | --- | --- |
-| Llamadas (SIP) | Si su botón suena en Home Assistant (desactivado por defecto; activado en una estación de puerta añadida antes de esta opción). Desactivado, sale de Home Assistant lo que solo traen las llamadas: la llamada, el timbre, las visitas, el contestador, el sensor VoIP y los botones de la llamada; los teléfonos no suenan, y el puerto 5060 no se abre salvo que otra estación de puerta llame. La estación de puerta se recarga para aplicar el cambio, lo que termina una llamada en curso |
+| Sonar en Home Assistant | Si su botón suena en Home Assistant (desactivado por defecto; activado en una estación de puerta añadida antes de esta opción). Desactivado, sale de Home Assistant lo que solo traen las llamadas: la llamada, el timbre, las visitas, el contestador, el sensor VoIP y los botones de la llamada; los teléfonos no suenan, y el puerto 5060 no se abre salvo que otra estación de puerta llame. La estación de puerta se recarga para aplicar el cambio, lo que termina una llamada en curso |
 | Sonido de la llamada | Qué lee el sonido de la puerta durante una llamada: la biblioteca estándar de Python (predeterminado) o aiortc |
 | Vídeo de la llamada | Qué recibe el vídeo de la puerta en una llamada, cuando una tarjeta lo pide al contestar (`video: sip`): PyAV (predeterminado) o aiortc |
 | Período | Los días que cubren los gráficos de las visitas y del movimiento (sus relojes y los días del panel), hoy el último: 1 semana, 2 semanas, 1 mes (4 semanas, predeterminado), 2 meses o 1 trimestre (12 semanas) |
@@ -641,7 +641,7 @@ Cómo llega cada parte de la estación de puerta a Home Assistant:
   integraciones solo al abrirse: recárgala (en la app de Home Assistant, desliza
   el panel hacia abajo).
 - **El botón no suena.** Sus llamadas deben estar activadas en sus opciones
-  (**Configurar → Llamadas (SIP)**). Después revisa el sensor **VoIP**. Desactivado: la línea VoIP no
+  (**Configurar → Llamada**). Después revisa el sensor **VoIP**. Desactivado: la línea VoIP no
   apunta a Home Assistant (consulta Configuración), o el puerto 5060 está
   bloqueado entre ambos. Una reparación dirige la línea a Home Assistant, o
   indica que ya lo hace.

@@ -137,7 +137,7 @@ Virtual Indoor Station**, e então:
 | Host | O endereço IP ou o nome do porteiro na sua rede |
 | Usuário | Uma conta da página web dele (a conta admin serve) |
 | Senha | A senha dessa conta |
-| Receber as chamadas dele (SIP) | Desligado se não for marcado: o botão dele toca no Home Assistant, que atende e fala. Sem isso, as portas, a câmera, o movimento e o acesso funcionam, e o resto desta seção não é necessário |
+| Tocar no Home Assistant | Desligado se não for marcado: o botão dele toca no Home Assistant, que atende e fala. Sem isso, as portas, a câmera, o movimento e o acesso funcionam, e o resto desta seção não é necessário |
 
 Para as chamadas dele, aponte o porteiro para o Home Assistant, na página web
 dele:
@@ -181,14 +181,14 @@ continuam com você. O endereço, a conta e a senha podem ser trocados depois em
 ### Opções
 
 **Configurar** na entrada do porteiro abre um menu das opções dele, cada uma
-salva à parte: **Som e vídeo das chamadas** (como as chamadas dele são lidas), a
+salva à parte: **Chamada** (se o botão dele toca no Home Assistant, e como as chamadas dele são lidas), a
 [**Caixa postal**](#caixa-postal) (desligada por padrão), os **Gráficos**, os
 padrões dos **Cards** e as [**Entidades**](#grupos-de-entidades) mostradas. O padrão usa o que vem com o Home Assistant; uma mudança
 vale a partir da próxima chamada, e uma chamada em andamento continua.
 
 | Opção | Escolhas |
 | --- | --- |
-| Chamadas (SIP) | Se o botão dele toca no Home Assistant (desligado por padrão; ligado em um porteiro adicionado antes desta opção). Desligado, sai do Home Assistant o que só as chamadas trazem: a chamada, a campainha, as visitas, a caixa postal, o sensor VoIP e os botões da chamada; os telefones não tocam, e a porta 5060 não é aberta, a menos que outro porteiro chame. O porteiro é recarregado para aplicar a mudança, o que encerra uma chamada em andamento |
+| Tocar no Home Assistant | Se o botão dele toca no Home Assistant (desligado por padrão; ligado em um porteiro adicionado antes desta opção). Desligado, sai do Home Assistant o que só as chamadas trazem: a chamada, a campainha, as visitas, a caixa postal, o sensor VoIP e os botões da chamada; os telefones não tocam, e a porta 5060 não é aberta, a menos que outro porteiro chame. O porteiro é recarregado para aplicar a mudança, o que encerra uma chamada em andamento |
 | Som da chamada | O que lê o som da porta durante uma chamada: a biblioteca padrão do Python (padrão) ou o aiortc |
 | Vídeo da chamada | O que recebe o vídeo da porta numa chamada, quando um card o pede ao atender (`video: sip`): PyAV (padrão) ou aiortc |
 | Período | Os dias que os gráficos das visitas e do movimento cobrem (os relógios deles e os dias do dashboard), o de hoje por último: 1 semana, 2 semanas, 1 mês (4 semanas, o padrão), 2 meses ou 1 trimestre (12 semanas) |
@@ -611,7 +611,7 @@ Como cada parte do porteiro chega ao Home Assistant:
   integração oferecer o card, e uma página só carrega os cards das integrações ao
   abrir: recarregue-a (no app do Home Assistant, puxe o painel para baixo).
 - **O botão não toca.** As chamadas dele precisam estar ligadas nas opções
-  (**Configurar → Chamadas (SIP)**). Depois veja o sensor **VoIP**. Desligado: a linha
+  (**Configurar → Chamada**). Depois veja o sensor **VoIP**. Desligado: a linha
   VoIP não aponta para o Home Assistant (veja Configuração), ou a porta 5060 está
   bloqueada entre eles. Um reparo aponta a linha para o Home Assistant, ou diz
   que ela já aponta.

@@ -8,13 +8,13 @@
                     "host": "Host",
                     "username": "Username",
                     "password": "Password",
-                    "sip": "Receive its calls (SIP)"
+                    "sip": "Ring in Home Assistant"
                 },
                 "data_description": {
                     "host": "The IP address or name of the door station on your network.",
                     "username": "An account of the door station's web page.",
                     "password": "The password of that account.",
-                    "sip": "Its button rings in Home Assistant, which answers and talks. Its VoIP line must then point at Home Assistant, as the README explains. Off, its doors, camera and events work, but its button does not ring here. It can be changed later in the options."
+                    "sip": "When someone presses the button of the door station, Home Assistant rings: see who it is, talk and open the door, from your dashboard or phone. The door station must also be set to call Home Assistant: the ? at the top shows how. Off, the button does not ring here, and there are no calls, visits or voicemail; the doors, camera and motion still work. You can change this later."
                 }
             },
             "reauth_confirm": {
@@ -786,8 +786,7 @@
             "init": {
                 "title": "What to change",
                 "menu_options": {
-                    "sip": "Calls (SIP)",
-                    "calls": "Call sound and video",
+                    "calls": "Call",
                     "voicemail": "Voicemail",
                     "charts": "Charts",
                     "card": "Cards",
@@ -795,23 +794,18 @@
                     "sub_modules": "Sub modules"
                 }
             },
-            "sip": {
-                "title": "Calls (SIP)",
-                "description": "On, the button of the door station rings in Home Assistant, and its VoIP line must point here, as the README explains. Off, the call, the doorbell, the visits, the voicemail and the buttons to answer, hang up and reject leave Home Assistant; turning the calls on brings them back. The door station reloads to take the change, which ends a call in progress.",
-                "data": {
-                    "sip": "Receive its calls (SIP)"
-                }
-            },
             "calls": {
-                "title": "Call sound and video",
-                "description": "What reads the sound and the video of this door station's calls. The defaults use what Home Assistant ships; choosing aiortc installs it. A change applies from the next call: a call in progress goes on.",
+                "title": "Call",
+                "description": "When someone presses the button of the door station, Home Assistant rings: see who it is, talk and open the door, from your dashboard or phone.",
                 "data": {
+                    "sip": "Ring in Home Assistant",
                     "rtp_parser": "Call sound",
                     "video_source": "Call video"
                 },
                 "data_description": {
-                    "rtp_parser": "What reads the packets of the door's sound during a call.",
-                    "video_source": "What receives the door's video of a call, when a card asks for it on answering (`video: sip`)."
+                    "sip": "The door station must also be set to call Home Assistant: the ? at the top shows how. Off, the button does not ring here, and there are no calls, visits or voicemail; the doors, camera and motion still work. Turning this on or off ends a call in progress.",
+                    "rtp_parser": "Keep the default. If you cannot hear the door well in a call, try aiortc: choosing it installs it.",
+                    "video_source": "Keep the default. It only matters to cards set to show the call's own video: if that video fails, try aiortc."
                 }
             },
             "voicemail": {

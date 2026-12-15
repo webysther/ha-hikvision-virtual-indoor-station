@@ -146,7 +146,7 @@ Virtual Indoor Station**, puis :
 | Hôte | L'adresse IP ou le nom de la platine de rue sur votre réseau |
 | Nom d'utilisateur | Un compte de sa page web (son compte admin convient) |
 | Mot de passe | Le mot de passe de ce compte |
-| Recevoir ses appels (SIP) | Désactivé sauf si coché : son bouton sonne dans Home Assistant, qui répond et parle. Sans cela, ses portes, sa caméra, le mouvement et l'accès fonctionnent, et la suite de cette section est inutile |
+| Sonner dans Home Assistant | Désactivé sauf si coché : son bouton sonne dans Home Assistant, qui répond et parle. Sans cela, ses portes, sa caméra, le mouvement et l'accès fonctionnent, et la suite de cette section est inutile |
 
 Pour ses appels, dirigez la platine de rue vers Home Assistant, dans sa page web :
 
@@ -191,15 +191,14 @@ avec **Reconfigurer**.
 ### Options
 
 **Configurer** sur l'entrée de la platine de rue ouvre un menu de ses options,
-chacune enregistrée à part : **Son et vidéo des appels** (comment ses appels sont
-lus), son [**Répondeur**](#répondeur) (désactivé par défaut), ses **Graphiques**,
+chacune enregistrée à part : **Appel** (si son bouton sonne dans Home Assistant, et comment ses appels sont lus), son [**Répondeur**](#répondeur) (désactivé par défaut), ses **Graphiques**,
 les valeurs par défaut de ses **Cartes** et les [**Entités**](#groupes-dentités) affichées. Les choix par défaut utilisent ce que
 fournit Home Assistant ; une modification s'applique dès l'appel suivant, et un
 appel en cours continue.
 
 | Option | Choix |
 | --- | --- |
-| Appels (SIP) | Si son bouton sonne dans Home Assistant (désactivé par défaut ; activé pour une platine de rue ajoutée avant cette option). Désactivé, ce que seuls les appels apportent quitte Home Assistant : l'appel, la sonnette, les visites, le répondeur, le capteur VoIP et les boutons de l'appel ; les téléphones ne sonnent pas, et le port 5060 n'est pas ouvert sauf si une autre platine de rue appelle. La platine de rue est rechargée pour prendre la modification, ce qui met fin à un appel en cours |
+| Sonner dans Home Assistant | Si son bouton sonne dans Home Assistant (désactivé par défaut ; activé pour une platine de rue ajoutée avant cette option). Désactivé, ce que seuls les appels apportent quitte Home Assistant : l'appel, la sonnette, les visites, le répondeur, le capteur VoIP et les boutons de l'appel ; les téléphones ne sonnent pas, et le port 5060 n'est pas ouvert sauf si une autre platine de rue appelle. La platine de rue est rechargée pour prendre la modification, ce qui met fin à un appel en cours |
 | Son de l'appel | Ce qui lit le son de la porte pendant un appel : la bibliothèque standard de Python (par défaut) ou aiortc |
 | Vidéo de l'appel | Ce qui reçoit la vidéo de la porte pendant un appel, quand une carte la demande en répondant (`video: sip`) : PyAV (par défaut) ou aiortc |
 | Période | Les jours que couvrent les graphiques des visites et des mouvements (leurs horloges, et les jours du tableau de bord), aujourd'hui en dernier : 1 semaine, 2 semaines, 1 mois (4 semaines, par défaut), 2 mois ou 1 trimestre (12 semaines) |
@@ -646,7 +645,7 @@ Comment chaque partie de la platine de rue parvient à Home Assistant :
   intégrations qu'à son ouverture : rechargez-la (dans l'application Home
   Assistant, tirez le tableau de bord vers le bas).
 - **Le bouton ne sonne pas.** Ses appels doivent être activés dans ses options
-  (**Configurer → Appels (SIP)**). Vérifiez ensuite le capteur **VoIP**. Désactivé : la ligne
+  (**Configurer → Appel**). Vérifiez ensuite le capteur **VoIP**. Désactivé : la ligne
   VoIP ne pointe pas vers Home Assistant (voir Configuration), ou le port 5060
   est bloqué entre les deux. Une réparation dirige la ligne vers Home Assistant,
   ou indique que la ligne y pointe déjà.

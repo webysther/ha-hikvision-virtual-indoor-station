@@ -8,13 +8,13 @@
                     "host": "Gazdă",
                     "username": "Nume de utilizator",
                     "password": "Parolă",
-                    "sip": "Primește apelurile lui (SIP)"
+                    "sip": "Sună în Home Assistant"
                 },
                 "data_description": {
                     "host": "Adresa IP sau numele interfonului în rețeaua dumneavoastră.",
                     "username": "Un cont al paginii web a interfonului.",
                     "password": "Parola acelui cont.",
-                    "sip": "Butonul lui sună în Home Assistant, care răspunde și vorbește. Linia VoIP a interfonului trebuie atunci îndreptată către Home Assistant, cum explică README. Dezactivat, ușile, camera și evenimentele lui funcționează, dar butonul lui nu sună aici. Se poate schimba ulterior în opțiuni."
+                    "sip": "Când cineva apasă butonul interfonului, Home Assistant sună: vezi cine este, vorbește și deschide ușa, din tabloul de bord sau de pe telefon. Și interfonul trebuie configurat să apeleze Home Assistant: ? de sus arată cum. Dezactivat, butonul nu sună aici și nu există apeluri, vizite sau mesagerie vocală; ușile, camera și mișcarea funcționează în continuare. Se poate schimba ulterior."
                 }
             },
             "reauth_confirm": {
@@ -786,8 +786,7 @@
             "init": {
                 "title": "Ce modifici",
                 "menu_options": {
-                    "sip": "Apeluri (SIP)",
-                    "calls": "Sunetul și video-ul apelurilor",
+                    "calls": "Apel",
                     "voicemail": "Mesagerie vocală",
                     "charts": "Grafice",
                     "card": "Carduri",
@@ -795,23 +794,18 @@
                     "sub_modules": "Submodule"
                 }
             },
-            "sip": {
-                "title": "Apeluri (SIP)",
-                "description": "Activat, butonul interfonului sună în Home Assistant, iar linia lui VoIP trebuie îndreptată aici, cum explică README. Dezactivat, apelul, soneria, vizitele, mesageria vocală și butoanele de răspuns, închidere și respingere dispar din Home Assistant; activarea apelurilor le aduce înapoi. Interfonul se reîncarcă pentru a aplica modificarea, ceea ce încheie un apel în curs.",
-                "data": {
-                    "sip": "Primește apelurile lui (SIP)"
-                }
-            },
             "calls": {
-                "title": "Sunetul și video-ul apelurilor",
-                "description": "Ce citește sunetul și video-ul apelurilor acestui interfon. Valorile implicite folosesc ce include Home Assistant; alegerea aiortc îl instalează. O modificare se aplică de la următorul apel: un apel în curs continuă.",
+                "title": "Apel",
+                "description": "Când cineva apasă butonul interfonului, Home Assistant sună: vezi cine este, vorbește și deschide ușa, din tabloul de bord sau de pe telefon.",
                 "data": {
+                    "sip": "Sună în Home Assistant",
                     "rtp_parser": "Sunetul apelului",
                     "video_source": "Video-ul apelului"
                 },
                 "data_description": {
-                    "rtp_parser": "Ce citește pachetele sunetului de la ușă în timpul unui apel.",
-                    "video_source": "Ce primește video-ul de la ușă în timpul unui apel, când un card îl cere la răspuns (`video: sip`)."
+                    "sip": "Și interfonul trebuie configurat să apeleze Home Assistant: ? de sus arată cum. Dezactivat, butonul nu sună aici și nu există apeluri, vizite sau mesagerie vocală; ușile, camera și mișcarea funcționează în continuare. Activarea sau dezactivarea încheie un apel în curs.",
+                    "rtp_parser": "Păstrează valoarea implicită. Dacă nu auzi bine ușa într-un apel, încearcă aiortc: alegerea lui îl instalează.",
+                    "video_source": "Păstrează valoarea implicită. Contează doar pentru cardurile setate să arate video-ul propriu al apelului: dacă acesta nu funcționează, încearcă aiortc."
                 }
             },
             "voicemail": {

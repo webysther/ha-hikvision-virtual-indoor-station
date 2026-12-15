@@ -145,7 +145,7 @@ Indoor Station**, dann:
 | Host | IP-Adresse oder Name der Türstation in deinem Netzwerk |
 | Benutzername | Ein Konto ihrer Weboberfläche (ihr Admin-Konto genügt) |
 | Passwort | Das Passwort dieses Kontos |
-| Ihre Anrufe annehmen (SIP) | Aus, solange nicht angekreuzt: Ihre Taste klingelt in Home Assistant, das annimmt und spricht. Ohne das funktionieren Türen, Kamera, Bewegung und Zutritt, und der Rest dieses Abschnitts ist nicht nötig |
+| In Home Assistant klingeln | Aus, solange nicht angekreuzt: Ihre Taste klingelt in Home Assistant, das annimmt und spricht. Ohne das funktionieren Türen, Kamera, Bewegung und Zutritt, und der Rest dieses Abschnitts ist nicht nötig |
 
 Richte für ihre Anrufe die Türstation auf Home Assistant aus, in ihrer
 Weboberfläche:
@@ -192,15 +192,14 @@ dir. Adresse, Konto und Passwort lassen sich später mit **Neu konfigurieren**
 ### Optionen
 
 **Konfigurieren** am Eintrag der Türstation öffnet ein Menü ihrer Optionen, jede
-für sich gespeichert: **Ton und Video der Anrufe** (wie ihre Anrufe gelesen
-werden), ihren [**Anrufbeantworter**](#anrufbeantworter) (standardmäßig aus), ihre
+für sich gespeichert: **Anruf** (ob ihre Taste in Home Assistant klingelt und wie ihre Anrufe gelesen werden), ihren [**Anrufbeantworter**](#anrufbeantworter) (standardmäßig aus), ihre
 **Diagramme**, die Standards ihrer **Karten** und die angezeigten [**Entitäten**](#entitätsgruppen). Die Standardwerte nutzen, was
 Home Assistant mitbringt; eine Änderung gilt ab dem nächsten Anruf, und ein
 laufender Anruf geht weiter.
 
 | Option | Auswahl |
 | --- | --- |
-| Anrufe (SIP) | Ob ihre Taste in Home Assistant klingelt (standardmäßig aus; an bei einer Türstation, die vor dieser Option hinzugefügt wurde). Aus verschwindet aus Home Assistant, was nur die Anrufe bringen: der Anruf, die Türklingel, die Besuche, der Anrufbeantworter, der Sensor VoIP und die Tasten des Anrufs; die Telefone klingeln nicht, und Port 5060 wird nicht geöffnet, sofern keine andere Türstation anruft. Die Türstation wird dafür neu geladen, was einen laufenden Anruf beendet |
+| In Home Assistant klingeln | Ob ihre Taste in Home Assistant klingelt (standardmäßig aus; an bei einer Türstation, die vor dieser Option hinzugefügt wurde). Aus verschwindet aus Home Assistant, was nur die Anrufe bringen: der Anruf, die Türklingel, die Besuche, der Anrufbeantworter, der Sensor VoIP und die Tasten des Anrufs; die Telefone klingeln nicht, und Port 5060 wird nicht geöffnet, sofern keine andere Türstation anruft. Die Türstation wird dafür neu geladen, was einen laufenden Anruf beendet |
 | Ton des Anrufs | Was den Ton der Tür während eines Anrufs liest: die Python-Standardbibliothek (Standard) oder aiortc |
 | Video des Anrufs | Was das Video der Tür bei einem Anruf empfängt, wenn eine Karte es beim Annehmen anfordert (`video: sip`): PyAV (Standard) oder aiortc |
 | Zeitraum | Die Tage, die die Diagramme der Besuche und der Bewegung abdecken (ihre Uhren und die Tage des Dashboards), heute als letzter: 1 Woche, 2 Wochen, 1 Monat (4 Wochen, Standard), 2 Monate oder 1 Quartal (12 Wochen) |
@@ -655,7 +654,7 @@ Wie jeder Teil der Türstation Home Assistant erreicht:
   Öffnen: Lade sie neu (in der Home-Assistant-App das Dashboard nach unten
   ziehen).
 - **Die Taste klingelt nicht.** Ihre Anrufe müssen in ihren Optionen an sein
-  (**Konfigurieren → Anrufe (SIP)**). Prüfe dann den Sensor **VoIP**. Aus: Die VoIP-Leitung
+  (**Konfigurieren → Anruf**). Prüfe dann den Sensor **VoIP**. Aus: Die VoIP-Leitung
   zeigt nicht auf Home Assistant (siehe Konfiguration), oder Port 5060 ist
   zwischen beiden blockiert. Eine Reparaturmeldung richtet die Leitung auf Home
   Assistant aus oder sagt, dass sie es schon tut.

@@ -8,13 +8,13 @@
                     "host": "Gazdagép",
                     "username": "Felhasználónév",
                     "password": "Jelszó",
-                    "sip": "Hívásainak fogadása (SIP)"
+                    "sip": "Csengessen a Home Assistantban"
                 },
                 "data_description": {
                     "host": "A kaputelefon IP-címe vagy neve a hálózaton.",
                     "username": "Egy fiók a kaputelefon weboldalán.",
                     "password": "A fiók jelszava.",
-                    "sip": "A gombja a Home Assistantban csenget, amely fogadja a hívást és beszél. Ekkor a VoIP-vonalát a Home Assistantra kell irányítani a README leírása szerint. Kikapcsolva az ajtói, a kamerája és az eseményei működnek, de a gombja itt nem csenget. Később a beállításokban módosítható."
+                    "sip": "Ha valaki megnyomja a kaputelefon gombját, a Home Assistant csenget: nézze meg, ki az, beszéljen vele, és nyissa ki az ajtót az irányítópultról vagy a telefonról. A kaputelefont is be kell állítani, hogy a Home Assistantot hívja: a fenti ? megmutatja, hogyan. Kikapcsolva a gomb itt nem csenget, és nincsenek hívások, látogatások és hangposta; az ajtók, a kamera és a mozgás továbbra is működnek. Később módosítható."
                 }
             },
             "reauth_confirm": {
@@ -786,8 +786,7 @@
             "init": {
                 "title": "Mit módosít",
                 "menu_options": {
-                    "sip": "Hívások (SIP)",
-                    "calls": "A hívások hangja és videója",
+                    "calls": "Hívás",
                     "voicemail": "Hangposta",
                     "charts": "Diagramok",
                     "card": "Kártyák",
@@ -795,23 +794,18 @@
                     "sub_modules": "Almodulok"
                 }
             },
-            "sip": {
-                "title": "Hívások (SIP)",
-                "description": "Bekapcsolva a kaputelefon gombja a Home Assistantban csenget, és a VoIP-vonalát ide kell irányítani a README leírása szerint. Kikapcsolva a hívás, a csengő, a látogatások, a hangposta, valamint a fogadás, a bontás és az elutasítás gombja eltűnik a Home Assistantból; a hívások bekapcsolása visszahozza őket. A kaputelefon a módosításhoz újratöltődik, ami befejezi a folyamatban lévő hívást.",
-                "data": {
-                    "sip": "Hívásainak fogadása (SIP)"
-                }
-            },
             "calls": {
-                "title": "A hívások hangja és videója",
-                "description": "Mi olvassa a kaputelefon hívásainak hangját és videóját. Az alapértelmezések azt használják, ami a Home Assistantban megvan; az aiortc választása telepíti azt. A módosítás a következő hívástól érvényes: a folyamatban lévő hívás folytatódik.",
+                "title": "Hívás",
+                "description": "Ha valaki megnyomja a kaputelefon gombját, a Home Assistant csenget: nézze meg, ki az, beszéljen vele, és nyissa ki az ajtót az irányítópultról vagy a telefonról.",
                 "data": {
+                    "sip": "Csengessen a Home Assistantban",
                     "rtp_parser": "Hívás hangja",
                     "video_source": "Hívás videója"
                 },
                 "data_description": {
-                    "rtp_parser": "Mi olvassa az ajtó hangjának csomagjait hívás közben.",
-                    "video_source": "Mi fogadja az ajtó videóját hívás közben, ha egy kártya fogadáskor kéri (`video: sip`)."
+                    "sip": "A kaputelefont is be kell állítani, hogy a Home Assistantot hívja: a fenti ? megmutatja, hogyan. Kikapcsolva a gomb itt nem csenget, és nincsenek hívások, látogatások és hangposta; az ajtók, a kamera és a mozgás továbbra is működnek. A be- vagy kikapcsolás befejezi a folyamatban lévő hívást.",
+                    "rtp_parser": "Hagyja az alapértelmezésen. Ha hívás közben rosszul hallja az ajtót, próbálja ki az aiortc-t: a kiválasztása telepíti.",
+                    "video_source": "Hagyja az alapértelmezésen. Csak azoknál a kártyáknál számít, amelyek a hívás saját videóját mutatják: ha az a videó nem működik, próbálja ki az aiortc-t."
                 }
             },
             "voicemail": {

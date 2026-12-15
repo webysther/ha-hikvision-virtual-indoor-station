@@ -8,13 +8,13 @@
                     "host": "Vært",
                     "username": "Brugernavn",
                     "password": "Adgangskode",
-                    "sip": "Modtag dens opkald (SIP)"
+                    "sip": "Ring i Home Assistant"
                 },
                 "data_description": {
                     "host": "Dørstationens IP-adresse eller navn på dit netværk.",
                     "username": "En konto til dørstationens webside.",
                     "password": "Adgangskoden til den konto.",
-                    "sip": "Dens knap ringer i Home Assistant, som svarer og taler. Dens VoIP-linje skal så pege på Home Assistant, som README forklarer. Slået fra virker dens døre, kamera og hændelser, men dens knap ringer ikke her. Det kan ændres senere i indstillingerne."
+                    "sip": "Når nogen trykker på dørstationens knap, ringer Home Assistant: se hvem det er, tal og åbn døren, fra dashboardet eller telefonen. Dørstationen skal også være indstillet til at ringe til Home Assistant: ? øverst viser hvordan. Slået fra ringer knappen ikke her, og der er ingen opkald, besøg eller telefonsvarer; dørene, kameraet og bevægelse virker stadig. Det kan ændres senere."
                 }
             },
             "reauth_confirm": {
@@ -786,8 +786,7 @@
             "init": {
                 "title": "Hvad vil du ændre",
                 "menu_options": {
-                    "sip": "Opkald (SIP)",
-                    "calls": "Lyd og video i opkald",
+                    "calls": "Opkald",
                     "voicemail": "Telefonsvarer",
                     "charts": "Diagrammer",
                     "card": "Kort",
@@ -795,23 +794,18 @@
                     "sub_modules": "Undermoduler"
                 }
             },
-            "sip": {
-                "title": "Opkald (SIP)",
-                "description": "Slået til ringer dørstationens knap i Home Assistant, og dens VoIP-linje skal pege hertil, som README forklarer. Slået fra forsvinder opkaldet, dørklokken, besøgene, telefonsvareren og knapperne til at svare, lægge på og afvise fra Home Assistant; slås opkaldene til, kommer de tilbage. Dørstationen genindlæses for at tage ændringen i brug, hvilket afslutter et igangværende opkald.",
-                "data": {
-                    "sip": "Modtag dens opkald (SIP)"
-                }
-            },
             "calls": {
-                "title": "Lyd og video i opkald",
-                "description": "Hvad der læser lyden og videoen i denne dørstations opkald. Standardindstillingerne bruger det, Home Assistant leveres med; vælges aiortc, installeres det. En ændring gælder fra næste opkald: et igangværende opkald fortsætter.",
+                "title": "Opkald",
+                "description": "Når nogen trykker på dørstationens knap, ringer Home Assistant: se hvem det er, tal og åbn døren, fra dashboardet eller telefonen.",
                 "data": {
+                    "sip": "Ring i Home Assistant",
                     "rtp_parser": "Opkaldets lyd",
                     "video_source": "Opkaldets video"
                 },
                 "data_description": {
-                    "rtp_parser": "Hvad der læser pakkerne med dørens lyd under et opkald.",
-                    "video_source": "Hvad der modtager dørens video under et opkald, når et kort beder om den ved besvarelse (`video: sip`)."
+                    "sip": "Dørstationen skal også være indstillet til at ringe til Home Assistant: ? øverst viser hvordan. Slået fra ringer knappen ikke her, og der er ingen opkald, besøg eller telefonsvarer; dørene, kameraet og bevægelse virker stadig. Et igangværende opkald afsluttes, når dette slås til eller fra.",
+                    "rtp_parser": "Behold standarden. Hvis du hører døren dårligt i et opkald, så prøv aiortc: det installeres, når du vælger det.",
+                    "video_source": "Behold standarden. Det betyder kun noget for kort, der er sat til at vise opkaldets egen video: hvis den video svigter, så prøv aiortc."
                 }
             },
             "voicemail": {

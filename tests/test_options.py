@@ -26,8 +26,8 @@ from custom_components.hikvision_virtual_indoor_station.sip import extra_require
 
 from .conftest import ALL_SHOWN, DOOR_IP, ENTRY_DATA, UNIQUE_ID, FakeCallServer
 
-AIORTC = {CONF_RTP_PARSER: "aiortc", CONF_VIDEO_SOURCE: "aiortc"}
-DEFAULTS = {CONF_RTP_PARSER: "stdlib", CONF_VIDEO_SOURCE: "pyav"}
+AIORTC = {"sip": True, CONF_RTP_PARSER: "aiortc", CONF_VIDEO_SOURCE: "aiortc"}
+DEFAULTS = {"sip": True, CONF_RTP_PARSER: "stdlib", CONF_VIDEO_SOURCE: "pyav"}
 SHOWN = (
     "show_name",
     "show_state",
@@ -177,7 +177,6 @@ async def test_the_options_are_a_menu(
 
     assert result["type"] is FlowResultType.MENU
     assert result["menu_options"] == [
-        "sip",
         "calls",
         "voicemail",
         "charts",
@@ -357,6 +356,21 @@ async def test_aiortc_that_cannot_be_installed_is_refused(
 
     assert result["errors"] == {"base": "aiortc_not_installed"}
     assert loaded.options == ALL_SHOWN
+
+
+@pytest.mark.usefixtures("without_aiortc")
+async def test_turning_the_calls_off_needs_nothing_installed(
+    hass: HomeAssistant, loaded: MockConfigEntry
+) -> None:
+    """The calls turn off even when what reads them cannot be installed."""
+    result = await options_step(hass, loaded, "calls")
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], user_input={**AIORTC, "sip": False}
+    )
+    await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert loaded.options["sip"] is False
 
 
 def test_the_requirements_of_an_extra_come_from_the_library() -> None:

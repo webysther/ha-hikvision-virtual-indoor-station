@@ -152,11 +152,12 @@ EXTENSION_SCHEMA = probatio.Schema(
 )
 EXTENSION_SETTINGS_SCHEMA = probatio.Schema(EXTENSION_SETTINGS)
 
-# The steps of the options, each saved on its own: whether its calls come here (SIP);
-# with them on, how their sound and video are read, and the voicemail (CALL_STEPS); the
-# charts, the defaults of the cards, the groups of entities; then the sub modules
-# plugged into it, when it lists any (SUB_MODULES_STEP)
-CALL_STEPS = ["calls", "voicemail"]
+# The steps of the options, each saved on its own: whether its calls come here (SIP) and
+# how their sound and video are read; with them on, the voicemail; the charts, the
+# defaults of the cards, the groups of entities; then the sub modules plugged into it,
+# when it lists any (SUB_MODULES_STEP)
+CALLS_STEP = "calls"
+VOICEMAIL_STEP = "voicemail"
 OPTIONS_MENU = ["charts", CONF_CARD, "entities"]
 SUB_MODULES_STEP = "sub_modules"
 # The field of the groups of entities shown: each one checked, in a list
@@ -237,8 +238,9 @@ CARD_SCHEMA = probatio.Schema(
     }
 )
 
-# How the door station's calls are read: aiohikvision's choices, by their strings
-CALLS_SCHEMA = probatio.Schema(
+# Whether the door station's calls come here, and how they are read: aiohikvision's
+# choices, by their strings
+CALLS_SCHEMA = SIP_SCHEMA.extend(
     {
         probatio.Required(CONF_RTP_PARSER, default=DEFAULT_RTP_PARSER): SelectSelector(
             SelectSelectorConfig(
@@ -517,11 +519,11 @@ class IndoorStationOptionsFlow(OptionsFlow):
     ) -> ConfigFlowResult:
         """Show what can be changed; its sub modules, when it has any.
 
-        How its calls are read and the voicemail only while its calls are on.
+        The voicemail only while its calls are on.
         """
         menu = [
-            CONF_SIP,
-            *(CALL_STEPS if sip_enabled(self.config_entry.options) else ()),
+            CALLS_STEP,
+            *((VOICEMAIL_STEP,) if sip_enabled(self.config_entry.options) else ()),
             *OPTIONS_MENU,
             *((SUB_MODULES_STEP,) if self._sub_modules() else ()),
         ]
@@ -546,39 +548,33 @@ class IndoorStationOptionsFlow(OptionsFlow):
         }
         return self.async_create_entry(data={**kept, **options})
 
-    async def async_step_sip(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Choose whether its calls come here (SIP); it reloads for the change."""
-        if user_input is not None:
-            return self._saved(user_input)
-        return self.async_show_form(
-            step_id=CONF_SIP,
-            data_schema=self.add_suggested_values_to_schema(
-                SIP_SCHEMA, {CONF_SIP: sip_enabled(self.config_entry.options)}
-            ),
-            last_step=True,
-        )
-
     async def async_step_calls(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Choose what reads the calls' sound and video.
+        """Choose whether its calls come here (SIP), and what reads them.
 
-        An implementation not installed is installed, or refused.
+        Turning them on or off reloads the door station. An implementation not installed
+        is installed, or refused; with the calls off, nothing needs it.
         """
         errors: dict[str, str] = {}
         if user_input is not None:
-            if await async_install_choices(self.hass, call_choices(user_input)):
+            if not sip_enabled(user_input) or await async_install_choices(
+                self.hass, call_choices(user_input)
+            ):
                 return self._saved(user_input)
             errors["base"] = "aiortc_not_installed"
-        rtp_parser, video_source = call_choices(self.config_entry.options)
+        options = self.config_entry.options
+        rtp_parser, video_source = call_choices(options)
         return self.async_show_form(
-            step_id="calls",
+            step_id=CALLS_STEP,
             data_schema=self.add_suggested_values_to_schema(
                 CALLS_SCHEMA,
                 user_input
-                or {CONF_RTP_PARSER: rtp_parser, CONF_VIDEO_SOURCE: video_source},
+                or {
+                    CONF_SIP: sip_enabled(options),
+                    CONF_RTP_PARSER: rtp_parser,
+                    CONF_VIDEO_SOURCE: video_source,
+                },
             ),
             errors=errors,
             last_step=True,
@@ -621,7 +617,7 @@ class IndoorStationOptionsFlow(OptionsFlow):
                 return self._saved(user_input, replaced=VOICEMAIL_KEYS)
         voicemail = VoicemailOptions.of(self.config_entry.options)
         return self.async_show_form(
-            step_id="voicemail",
+            step_id=VOICEMAIL_STEP,
             data_schema=self.add_suggested_values_to_schema(
                 VOICEMAIL_SCHEMA,
                 user_input

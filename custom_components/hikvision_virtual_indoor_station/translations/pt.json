@@ -8,13 +8,13 @@
                     "host": "Anfitrião",
                     "username": "Nome de utilizador",
                     "password": "Palavra-passe",
-                    "sip": "Receber as chamadas dela (SIP)"
+                    "sip": "Tocar no Home Assistant"
                 },
                 "data_description": {
                     "host": "O endereço IP ou o nome da estação de porta na sua rede.",
                     "username": "Uma conta da página web da estação de porta.",
                     "password": "A palavra-passe dessa conta.",
-                    "sip": "O botão dela toca no Home Assistant, que atende e fala. A linha VoIP dela tem então de apontar para o Home Assistant, como o README explica. Desligado, as portas, a câmara e os eventos funcionam, mas o botão dela não toca aqui. Pode ser alterado mais tarde nas opções."
+                    "sip": "Quando alguém prime o botão da estação de porta, o Home Assistant toca: veja quem é, fale e abra a porta, a partir do painel ou do telemóvel. A estação de porta também tem de ser configurada para ligar para o Home Assistant: o ? no topo mostra como. Desligado, o botão não toca aqui e não há chamadas, visitas nem correio de voz; as portas, a câmara e o movimento continuam a funcionar. Pode alterar isto mais tarde."
                 }
             },
             "reauth_confirm": {
@@ -786,8 +786,7 @@
             "init": {
                 "title": "O que alterar",
                 "menu_options": {
-                    "sip": "Chamadas (SIP)",
-                    "calls": "Som e vídeo das chamadas",
+                    "calls": "Chamada",
                     "voicemail": "Correio de voz",
                     "charts": "Gráficos",
                     "card": "Cartões",
@@ -795,23 +794,18 @@
                     "sub_modules": "Submódulos"
                 }
             },
-            "sip": {
-                "title": "Chamadas (SIP)",
-                "description": "Ligado, o botão da estação de porta toca no Home Assistant, e a linha VoIP dela tem de apontar para aqui, como o README explica. Desligado, a chamada, a campainha, as visitas, o correio de voz e os botões de atender, desligar e recusar saem do Home Assistant; ligar as chamadas trá-los de volta. A estação de porta é recarregada para aplicar a alteração, o que termina uma chamada em curso.",
-                "data": {
-                    "sip": "Receber as chamadas dela (SIP)"
-                }
-            },
             "calls": {
-                "title": "Som e vídeo das chamadas",
-                "description": "O que lê o som e o vídeo das chamadas desta estação de porta. As predefinições usam o que vem com o Home Assistant; escolher o aiortc instala-o. Uma alteração aplica-se a partir da chamada seguinte: uma chamada em curso continua.",
+                "title": "Chamada",
+                "description": "Quando alguém prime o botão da estação de porta, o Home Assistant toca: veja quem é, fale e abra a porta, a partir do painel ou do telemóvel.",
                 "data": {
+                    "sip": "Tocar no Home Assistant",
                     "rtp_parser": "Som da chamada",
                     "video_source": "Vídeo da chamada"
                 },
                 "data_description": {
-                    "rtp_parser": "O que lê os pacotes do som da porta durante uma chamada.",
-                    "video_source": "O que recebe o vídeo da porta numa chamada, quando um cartão o pede ao atender (`video: sip`)."
+                    "sip": "A estação de porta também tem de ser configurada para ligar para o Home Assistant: o ? no topo mostra como. Desligado, o botão não toca aqui e não há chamadas, visitas nem correio de voz; as portas, a câmara e o movimento continuam a funcionar. Ligar ou desligar isto termina uma chamada em curso.",
+                    "rtp_parser": "Mantenha a predefinição. Se não ouve bem a porta numa chamada, experimente o aiortc: escolhê-lo instala-o.",
+                    "video_source": "Mantenha a predefinição. Só importa para cartões configurados para mostrar o vídeo da própria chamada: se esse vídeo falhar, experimente o aiortc."
                 }
             },
             "voicemail": {

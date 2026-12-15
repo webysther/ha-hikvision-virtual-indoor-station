@@ -8,13 +8,13 @@
                     "host": "Endereço",
                     "username": "Usuário",
                     "password": "Senha",
-                    "sip": "Receber as chamadas dele (SIP)"
+                    "sip": "Tocar no Home Assistant"
                 },
                 "data_description": {
                     "host": "O IP ou o nome do porteiro na sua rede.",
                     "username": "Uma conta da página web do porteiro.",
                     "password": "A senha dessa conta.",
-                    "sip": "O botão dele toca no Home Assistant, que atende e fala. A linha VoIP dele precisa então apontar para o Home Assistant, como o README explica. Desligado, as portas, a câmera e os eventos funcionam, mas o botão dele não toca aqui. Dá para mudar depois nas opções."
+                    "sip": "Quando alguém aperta o botão do porteiro, o Home Assistant toca: veja quem é, fale e abra a porta, pelo painel ou pelo celular. O porteiro também precisa ser configurado para ligar para o Home Assistant: o ? no topo mostra como. Desligado, o botão não toca aqui e não há chamadas, visitas nem caixa postal; as portas, a câmera e o movimento continuam funcionando. Dá para mudar depois."
                 }
             },
             "reauth_confirm": {
@@ -786,8 +786,7 @@
             "init": {
                 "title": "O que alterar",
                 "menu_options": {
-                    "sip": "Chamadas (SIP)",
-                    "calls": "Som e vídeo das chamadas",
+                    "calls": "Chamada",
                     "voicemail": "Caixa postal",
                     "charts": "Gráficos",
                     "card": "Cards",
@@ -795,23 +794,18 @@
                     "sub_modules": "Sub módulos"
                 }
             },
-            "sip": {
-                "title": "Chamadas (SIP)",
-                "description": "Ligado, o botão do porteiro toca no Home Assistant, e a linha VoIP dele precisa apontar para cá, como o README explica. Desligado, a chamada, a campainha, as visitas, a caixa postal e os botões de atender, desligar e recusar saem do Home Assistant; ligar as chamadas os traz de volta. O porteiro é recarregado para aplicar a mudança, o que encerra uma chamada em andamento.",
-                "data": {
-                    "sip": "Receber as chamadas dele (SIP)"
-                }
-            },
             "calls": {
-                "title": "Som e vídeo das chamadas",
-                "description": "O que lê o som e o vídeo das chamadas deste porteiro. O padrão usa o que vem com o Home Assistant; escolher o aiortc o instala. Uma mudança vale a partir da próxima chamada: uma chamada em andamento continua.",
+                "title": "Chamada",
+                "description": "Quando alguém aperta o botão do porteiro, o Home Assistant toca: veja quem é, fale e abra a porta, pelo painel ou pelo celular.",
                 "data": {
+                    "sip": "Tocar no Home Assistant",
                     "rtp_parser": "Som da chamada",
                     "video_source": "Vídeo da chamada"
                 },
                 "data_description": {
-                    "rtp_parser": "O que lê os pacotes do som da porta durante uma chamada.",
-                    "video_source": "O que recebe o vídeo da porta numa chamada, quando um card o pede ao atender (`video: sip`)."
+                    "sip": "O porteiro também precisa ser configurado para ligar para o Home Assistant: o ? no topo mostra como. Desligado, o botão não toca aqui e não há chamadas, visitas nem caixa postal; as portas, a câmera e o movimento continuam funcionando. Ligar ou desligar isto encerra uma chamada em andamento.",
+                    "rtp_parser": "Deixe no padrão. Se você não ouve bem a porta numa chamada, tente o aiortc: escolhê-lo o instala.",
+                    "video_source": "Deixe no padrão. Só importa para cards configurados para mostrar o vídeo da própria chamada: se esse vídeo falhar, tente o aiortc."
                 }
             },
             "voicemail": {

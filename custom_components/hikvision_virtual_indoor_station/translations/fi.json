@@ -8,13 +8,13 @@
                     "host": "Isäntä",
                     "username": "Käyttäjätunnus",
                     "password": "Salasana",
-                    "sip": "Vastaanota sen puhelut (SIP)"
+                    "sip": "Soi Home Assistantissa"
                 },
                 "data_description": {
                     "host": "Ovikameran IP-osoite tai nimi verkossasi.",
                     "username": "Ovikameran verkkosivun käyttäjätili.",
                     "password": "Kyseisen tilin salasana.",
-                    "sip": "Sen painike soi Home Assistantissa, joka vastaa ja puhuu. Sen VoIP-linja on silloin ohjattava Home Assistantiin README:n ohjeiden mukaan. Pois päältä sen ovet, kamera ja tapahtumat toimivat, mutta painike ei soi täällä. Asetusta voi muuttaa myöhemmin valinnoissa."
+                    "sip": "Kun joku painaa ovikameran painiketta, Home Assistant soi: katso kuka siellä on, puhu ja avaa ovi kojelaudalta tai puhelimesta. Myös ovikamera on asetettava soittamaan Home Assistantiin: yläreunan ? näyttää, miten. Pois päältä painike ei soi täällä, eikä puheluita, käyntejä tai vastaajaa ole; ovet, kamera ja liike toimivat edelleen. Tätä voi muuttaa myöhemmin."
                 }
             },
             "reauth_confirm": {
@@ -786,8 +786,7 @@
             "init": {
                 "title": "Mitä muutetaan",
                 "menu_options": {
-                    "sip": "Puhelut (SIP)",
-                    "calls": "Puheluiden ääni ja video",
+                    "calls": "Puhelu",
                     "voicemail": "Vastaaja",
                     "charts": "Kaaviot",
                     "card": "Kortit",
@@ -795,23 +794,18 @@
                     "sub_modules": "Alimoduulit"
                 }
             },
-            "sip": {
-                "title": "Puhelut (SIP)",
-                "description": "Päällä ovikameran painike soi Home Assistantissa, ja sen VoIP-linja on ohjattava tänne README:n ohjeiden mukaan. Pois päältä puhelu, ovikello, käynnit, vastaaja sekä vastaus-, lopetus- ja hylkäyspainikkeet poistuvat Home Assistantista; puheluiden kytkeminen päälle palauttaa ne. Ovikamera ladataan uudelleen muutosta varten, mikä päättää käynnissä olevan puhelun.",
-                "data": {
-                    "sip": "Vastaanota sen puhelut (SIP)"
-                }
-            },
             "calls": {
-                "title": "Puheluiden ääni ja video",
-                "description": "Mikä lukee tämän ovikameran puheluiden äänen ja videon. Oletukset käyttävät sitä, mitä Home Assistantin mukana tulee; aiortc:n valitseminen asentaa sen. Muutos tulee voimaan seuraavasta puhelusta alkaen: käynnissä oleva puhelu jatkuu.",
+                "title": "Puhelu",
+                "description": "Kun joku painaa ovikameran painiketta, Home Assistant soi: katso kuka siellä on, puhu ja avaa ovi kojelaudalta tai puhelimesta.",
                 "data": {
+                    "sip": "Soi Home Assistantissa",
                     "rtp_parser": "Puhelun ääni",
                     "video_source": "Puhelun video"
                 },
                 "data_description": {
-                    "rtp_parser": "Mikä lukee oven äänen paketit puhelun aikana.",
-                    "video_source": "Mikä vastaanottaa oven videon puhelussa, kun kortti pyytää sitä vastatessaan (`video: sip`)."
+                    "sip": "Myös ovikamera on asetettava soittamaan Home Assistantiin: yläreunan ? näyttää, miten. Pois päältä painike ei soi täällä, eikä puheluita, käyntejä tai vastaajaa ole; ovet, kamera ja liike toimivat edelleen. Tämän kytkeminen päälle tai pois päättää käynnissä olevan puhelun.",
+                    "rtp_parser": "Pidä oletus. Jos ovi kuuluu puhelussa huonosti, kokeile aiortc:tä: sen valitseminen asentaa sen.",
+                    "video_source": "Pidä oletus. Tällä on merkitystä vain korteille, jotka on asetettu näyttämään puhelun oma video: jos se ei toimi, kokeile aiortc:tä."
                 }
             },
             "voicemail": {

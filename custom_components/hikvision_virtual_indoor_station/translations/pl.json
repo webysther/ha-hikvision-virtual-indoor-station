@@ -8,13 +8,13 @@
                     "host": "Host",
                     "username": "Nazwa użytkownika",
                     "password": "Hasło",
-                    "sip": "Odbieraj jej połączenia (SIP)"
+                    "sip": "Dzwoń w Home Assistant"
                 },
                 "data_description": {
                     "host": "Adres IP lub nazwa stacji drzwiowej w Twojej sieci.",
                     "username": "Konto interfejsu WWW stacji drzwiowej.",
                     "password": "Hasło do tego konta.",
-                    "sip": "Jej przycisk dzwoni w Home Assistant, który odbiera i rozmawia. Jej linia VoIP musi wtedy wskazywać Home Assistant, jak opisuje README. Po wyłączeniu drzwi, kamera i zdarzenia działają, ale przycisk tutaj nie dzwoni. Można to później zmienić w opcjach."
+                    "sip": "Gdy ktoś naciśnie przycisk stacji drzwiowej, Home Assistant dzwoni: zobacz, kto to, porozmawiaj i otwórz drzwi z pulpitu lub telefonu. Stacja drzwiowa też musi być ustawiona tak, aby dzwoniła do Home Assistant: ? u góry pokazuje jak. Po wyłączeniu przycisk tutaj nie dzwoni i nie ma połączeń, wizyt ani poczty głosowej; drzwi, kamera i ruch nadal działają. Można to później zmienić."
                 }
             },
             "reauth_confirm": {
@@ -786,8 +786,7 @@
             "init": {
                 "title": "Co zmienić",
                 "menu_options": {
-                    "sip": "Połączenia (SIP)",
-                    "calls": "Dźwięk i wideo połączeń",
+                    "calls": "Połączenie",
                     "voicemail": "Poczta głosowa",
                     "charts": "Wykresy",
                     "card": "Karty",
@@ -795,23 +794,18 @@
                     "sub_modules": "Podmoduły"
                 }
             },
-            "sip": {
-                "title": "Połączenia (SIP)",
-                "description": "Po włączeniu przycisk stacji drzwiowej dzwoni w Home Assistant, a jej linia VoIP musi wskazywać tutaj, jak opisuje README. Po wyłączeniu połączenie, dzwonek, wizyty, poczta głosowa oraz przyciski odbierania, rozłączania i odrzucania znikają z Home Assistant; włączenie połączeń je przywraca. Stacja drzwiowa jest ponownie ładowana, aby zastosować zmianę, co kończy trwające połączenie.",
-                "data": {
-                    "sip": "Odbieraj jej połączenia (SIP)"
-                }
-            },
             "calls": {
-                "title": "Dźwięk i wideo połączeń",
-                "description": "Co odczytuje dźwięk i wideo połączeń tej stacji drzwiowej. Ustawienia domyślne korzystają z tego, co zawiera Home Assistant; wybranie aiortc go instaluje. Zmiana obowiązuje od następnego połączenia: trwające połączenie biegnie dalej.",
+                "title": "Połączenie",
+                "description": "Gdy ktoś naciśnie przycisk stacji drzwiowej, Home Assistant dzwoni: zobacz, kto to, porozmawiaj i otwórz drzwi z pulpitu lub telefonu.",
                 "data": {
+                    "sip": "Dzwoń w Home Assistant",
                     "rtp_parser": "Dźwięk połączenia",
                     "video_source": "Wideo połączenia"
                 },
                 "data_description": {
-                    "rtp_parser": "Co odczytuje pakiety dźwięku z drzwi podczas połączenia.",
-                    "video_source": "Co odbiera wideo z drzwi podczas połączenia, gdy karta poprosi o nie przy odbieraniu (`video: sip`)."
+                    "sip": "Stacja drzwiowa też musi być ustawiona tak, aby dzwoniła do Home Assistant: ? u góry pokazuje jak. Po wyłączeniu przycisk tutaj nie dzwoni i nie ma połączeń, wizyt ani poczty głosowej; drzwi, kamera i ruch nadal działają. Włączenie lub wyłączenie kończy trwające połączenie.",
+                    "rtp_parser": "Pozostaw ustawienie domyślne. Jeśli podczas połączenia źle słychać drzwi, wypróbuj aiortc: wybranie go instaluje go.",
+                    "video_source": "Pozostaw ustawienie domyślne. Dotyczy tylko kart ustawionych na pokazywanie własnego wideo połączenia: jeśli to wideo zawodzi, wypróbuj aiortc."
                 }
             },
             "voicemail": {

@@ -8,13 +8,13 @@
                     "host": "Máy chủ",
                     "username": "Tên người dùng",
                     "password": "Mật khẩu",
-                    "sip": "Nhận cuộc gọi của nó (SIP)"
+                    "sip": "Đổ chuông trong Home Assistant"
                 },
                 "data_description": {
                     "host": "Địa chỉ IP hoặc tên của trạm cửa trong mạng của bạn.",
                     "username": "Một tài khoản của trang web trạm cửa.",
                     "password": "Mật khẩu của tài khoản đó.",
-                    "sip": "Nút bấm của nó đổ chuông trong Home Assistant, nơi trả lời và nói chuyện. Khi đó đường VoIP của nó phải trỏ đến Home Assistant như README hướng dẫn. Khi tắt, cửa, camera và sự kiện của nó vẫn hoạt động, nhưng nút bấm của nó không đổ chuông ở đây. Có thể thay đổi sau trong phần tùy chọn."
+                    "sip": "Khi có người nhấn nút của trạm cửa, Home Assistant đổ chuông: xem đó là ai, nói chuyện và mở cửa, từ bảng điều khiển hoặc điện thoại. Trạm cửa cũng phải được cài đặt để gọi đến Home Assistant: dấu ? ở trên cùng chỉ cách làm. Khi tắt, nút không đổ chuông ở đây và không có cuộc gọi, lượt khách hay hộp thư thoại; cửa, camera và chuyển động vẫn hoạt động. Có thể thay đổi sau."
                 }
             },
             "reauth_confirm": {
@@ -786,8 +786,7 @@
             "init": {
                 "title": "Thay đổi gì",
                 "menu_options": {
-                    "sip": "Cuộc gọi (SIP)",
-                    "calls": "Âm thanh và video cuộc gọi",
+                    "calls": "Cuộc gọi",
                     "voicemail": "Hộp thư thoại",
                     "charts": "Biểu đồ",
                     "card": "Thẻ",
@@ -795,23 +794,18 @@
                     "sub_modules": "Mô-đun phụ"
                 }
             },
-            "sip": {
-                "title": "Cuộc gọi (SIP)",
-                "description": "Khi bật, nút bấm của trạm cửa đổ chuông trong Home Assistant, và đường VoIP của nó phải trỏ đến đây như README hướng dẫn. Khi tắt, cuộc gọi, chuông cửa, lượt khách, hộp thư thoại và các nút trả lời, gác máy và từ chối rời khỏi Home Assistant; bật cuộc gọi sẽ đưa chúng trở lại. Trạm cửa được tải lại để áp dụng thay đổi, điều này kết thúc cuộc gọi đang diễn ra.",
-                "data": {
-                    "sip": "Nhận cuộc gọi của nó (SIP)"
-                }
-            },
             "calls": {
-                "title": "Âm thanh và video cuộc gọi",
-                "description": "Thành phần đọc âm thanh và video trong cuộc gọi của trạm cửa này. Mặc định dùng những gì có sẵn trong Home Assistant; chọn aiortc sẽ cài đặt nó. Thay đổi áp dụng từ cuộc gọi tiếp theo: cuộc gọi đang diễn ra vẫn tiếp tục.",
+                "title": "Cuộc gọi",
+                "description": "Khi có người nhấn nút của trạm cửa, Home Assistant đổ chuông: xem đó là ai, nói chuyện và mở cửa, từ bảng điều khiển hoặc điện thoại.",
                 "data": {
+                    "sip": "Đổ chuông trong Home Assistant",
                     "rtp_parser": "Âm thanh cuộc gọi",
                     "video_source": "Video cuộc gọi"
                 },
                 "data_description": {
-                    "rtp_parser": "Thành phần đọc các gói âm thanh của cửa trong cuộc gọi.",
-                    "video_source": "Thành phần nhận video của cửa trong cuộc gọi, khi một thẻ yêu cầu lúc trả lời (`video: sip`)."
+                    "sip": "Trạm cửa cũng phải được cài đặt để gọi đến Home Assistant: dấu ? ở trên cùng chỉ cách làm. Khi tắt, nút không đổ chuông ở đây và không có cuộc gọi, lượt khách hay hộp thư thoại; cửa, camera và chuyển động vẫn hoạt động. Bật hoặc tắt mục này sẽ kết thúc cuộc gọi đang diễn ra.",
+                    "rtp_parser": "Giữ mặc định. Nếu nghe cửa không rõ trong cuộc gọi, hãy thử aiortc: chọn nó sẽ cài đặt nó.",
+                    "video_source": "Giữ mặc định. Mục này chỉ quan trọng với các thẻ được đặt để hiển thị video của chính cuộc gọi: nếu video đó bị lỗi, hãy thử aiortc."
                 }
             },
             "voicemail": {

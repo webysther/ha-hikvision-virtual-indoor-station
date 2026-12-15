@@ -8,13 +8,13 @@
                     "host": "Host",
                     "username": "Nama pengguna",
                     "password": "Kata sandi",
-                    "sip": "Terima panggilannya (SIP)"
+                    "sip": "Berdering di Home Assistant"
                 },
                 "data_description": {
                     "host": "Alamat IP atau nama stasiun pintu di jaringan Anda.",
                     "username": "Akun halaman web stasiun pintu.",
                     "password": "Kata sandi akun tersebut.",
-                    "sip": "Tombolnya berdering di Home Assistant, yang menjawab dan berbicara. Saluran VoIP-nya harus diarahkan ke Home Assistant, seperti dijelaskan di README. Jika mati, pintu, kamera, dan peristiwanya tetap berfungsi, tetapi tombolnya tidak berdering di sini. Ini bisa diubah nanti di opsi."
+                    "sip": "Saat seseorang menekan tombol stasiun pintu, Home Assistant berdering: lihat siapa yang datang, bicara, dan buka pintu, dari dasbor atau ponsel. Stasiun pintu juga harus diatur untuk memanggil Home Assistant: tanda ? di atas menunjukkan caranya. Jika mati, tombol tidak berdering di sini, dan tidak ada panggilan, kunjungan, atau pesan suara; pintu, kamera, dan gerakan tetap berfungsi. Ini bisa diubah nanti."
                 }
             },
             "reauth_confirm": {
@@ -786,8 +786,7 @@
             "init": {
                 "title": "Apa yang diubah",
                 "menu_options": {
-                    "sip": "Panggilan (SIP)",
-                    "calls": "Suara dan video panggilan",
+                    "calls": "Panggilan",
                     "voicemail": "Pesan suara",
                     "charts": "Grafik",
                     "card": "Kartu",
@@ -795,23 +794,18 @@
                     "sub_modules": "Submodul"
                 }
             },
-            "sip": {
-                "title": "Panggilan (SIP)",
-                "description": "Jika aktif, tombol stasiun pintu berdering di Home Assistant, dan saluran VoIP-nya harus diarahkan ke sini, seperti dijelaskan di README. Jika mati, panggilan, bel pintu, kunjungan, pesan suara, serta tombol jawab, tutup, dan tolak hilang dari Home Assistant; mengaktifkan panggilan akan mengembalikannya. Stasiun pintu dimuat ulang untuk menerapkan perubahan, yang mengakhiri panggilan yang sedang berlangsung.",
-                "data": {
-                    "sip": "Terima panggilannya (SIP)"
-                }
-            },
             "calls": {
-                "title": "Suara dan video panggilan",
-                "description": "Apa yang membaca suara dan video panggilan stasiun pintu ini. Bawaan memakai apa yang disertakan Home Assistant; memilih aiortc akan memasangnya. Perubahan berlaku mulai panggilan berikutnya: panggilan yang sedang berlangsung tetap berjalan.",
+                "title": "Panggilan",
+                "description": "Saat seseorang menekan tombol stasiun pintu, Home Assistant berdering: lihat siapa yang datang, bicara, dan buka pintu, dari dasbor atau ponsel.",
                 "data": {
+                    "sip": "Berdering di Home Assistant",
                     "rtp_parser": "Suara panggilan",
                     "video_source": "Video panggilan"
                 },
                 "data_description": {
-                    "rtp_parser": "Apa yang membaca paket suara pintu selama panggilan.",
-                    "video_source": "Apa yang menerima video pintu dalam panggilan, saat kartu memintanya ketika menjawab (`video: sip`)."
+                    "sip": "Stasiun pintu juga harus diatur untuk memanggil Home Assistant: tanda ? di atas menunjukkan caranya. Jika mati, tombol tidak berdering di sini, dan tidak ada panggilan, kunjungan, atau pesan suara; pintu, kamera, dan gerakan tetap berfungsi. Mengaktifkan atau mematikan ini mengakhiri panggilan yang sedang berlangsung.",
+                    "rtp_parser": "Biarkan bawaan. Jika suara pintu kurang jelas dalam panggilan, coba aiortc: memilihnya akan memasangnya.",
+                    "video_source": "Biarkan bawaan. Ini hanya penting bagi kartu yang diatur untuk menampilkan video panggilan itu sendiri: jika video itu gagal, coba aiortc."
                 }
             },
             "voicemail": {

@@ -37,7 +37,7 @@ from custom_components.hikvision_virtual_indoor_station.repairs import (
 )
 
 from .conftest import ALL_SHOWN, UNIQUE_ID, FakeCallServer
-from .test_options import AIORTC, options_step, schema_values
+from .test_options import AIORTC, DEFAULTS, options_step, schema_values
 
 OFF = {**ALL_SHOWN, "sip": False}
 
@@ -64,10 +64,10 @@ def keys_of(registry: er.EntityRegistry, entry: MockConfigEntry) -> set[str]:
 
 async def turn_calls(hass: HomeAssistant, entry: MockConfigEntry, *, on: bool) -> None:
     """Turn the calls on or off in the options, as a person does."""
-    result = await options_step(hass, entry, "sip")
-    assert schema_values(result["data_schema"].schema) == {"sip": not on}
+    result = await options_step(hass, entry, "calls")
+    assert schema_values(result["data_schema"].schema) == {**DEFAULTS, "sip": not on}
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], user_input={"sip": on}
+        result["flow_id"], user_input={**DEFAULTS, "sip": on}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
@@ -113,7 +113,7 @@ async def test_a_door_not_expected_to_call_has_no_issue(
     """Unheard, or its VoIP line not first, is nothing to repair; nor is aiortc."""
     door.read_voip_first.return_value = False
     entry.add_to_hass(hass)
-    hass.config_entries.async_update_entry(entry, options={**OFF, **AIORTC})
+    hass.config_entries.async_update_entry(entry, options={**AIORTC, **OFF})
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     health: HealthCoordinator = entry.runtime_data.health
@@ -132,7 +132,7 @@ async def test_the_calls_turned_on_and_off(
 ) -> None:
     """The door station reloads for the change: its calls' entities come and go."""
     await turn_calls(hass, without_calls, on=True)
-    assert without_calls.options == {**ALL_SHOWN, "sip": True}
+    assert without_calls.options == {**ALL_SHOWN, **DEFAULTS}
     assert call_server.instances[-1].started
     assert keys_of(entity_registry, without_calls) >= CALL_KEYS
     assert hass.states.get("sensor.door_station_call") is not None
@@ -147,9 +147,9 @@ async def test_the_calls_turned_on_and_off(
 async def test_the_options_without_calls(
     hass: HomeAssistant, without_calls: MockConfigEntry
 ) -> None:
-    """The steps of the calls are left out; another option changes without a reload."""
+    """The voicemail is left out; another option changes without a reload."""
     result = await hass.config_entries.options.async_init(without_calls.entry_id)
-    assert result["menu_options"] == ["sip", "charts", "card", "entities"]
+    assert result["menu_options"] == ["calls", "charts", "card", "entities"]
     station = without_calls.runtime_data
     told = MagicMock()
     station.async_add_listener(told)

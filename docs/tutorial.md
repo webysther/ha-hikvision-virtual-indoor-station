@@ -38,9 +38,9 @@ Station**, and give:
 
 - **Host**: the IP address or name of the door station;
 - **Username** and **Password**: an account of its web page;
-- **Receive its calls (SIP)**: check it, so that its button rings in Home Assistant.
+- **Ring in Home Assistant**: check it, so that its button rings here.
   It is off by default: without it, only its doors, camera, motion and access are
-  added. Added without it, **Configure → Calls (SIP)** turns it on.
+  added. Added without it, **Configure → Call** turns it on.
 
 Home Assistant checks that the device answers and is a door station, then adds it
 with its camera, doorbell, call sensor, SIP registration sensor and buttons.

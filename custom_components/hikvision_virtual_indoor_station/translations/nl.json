@@ -8,13 +8,13 @@
                     "host": "Host",
                     "username": "Gebruikersnaam",
                     "password": "Wachtwoord",
-                    "sip": "Oproepen ontvangen (SIP)"
+                    "sip": "Laten overgaan in Home Assistant"
                 },
                 "data_description": {
                     "host": "Het IP-adres of de naam van het deurstation in je netwerk.",
                     "username": "Een account van de webpagina van het deurstation.",
                     "password": "Het wachtwoord van dat account.",
-                    "sip": "De knop gaat over in Home Assistant, dat opneemt en praat. De VoIP-lijn moet dan naar Home Assistant wijzen, zoals de README uitlegt. Uit werken de deuren, de camera en de gebeurtenissen, maar gaat de knop hier niet over. Dit kan later in de opties worden gewijzigd."
+                    "sip": "Als iemand op de knop van het deurstation drukt, gaat Home Assistant over: zie wie er is, praat en open de deur, vanaf het dashboard of de telefoon. Het deurstation moet ook zijn ingesteld om Home Assistant te bellen: het ? bovenaan laat zien hoe. Uit gaat de knop hier niet over en zijn er geen oproepen, bezoeken of voicemail; de deuren, de camera en de beweging blijven werken. Dit kan later worden gewijzigd."
                 }
             },
             "reauth_confirm": {
@@ -786,8 +786,7 @@
             "init": {
                 "title": "Wat wijzigen",
                 "menu_options": {
-                    "sip": "Oproepen (SIP)",
-                    "calls": "Geluid en video van oproepen",
+                    "calls": "Oproep",
                     "voicemail": "Voicemail",
                     "charts": "Grafieken",
                     "card": "Kaarten",
@@ -795,23 +794,18 @@
                     "sub_modules": "Submodules"
                 }
             },
-            "sip": {
-                "title": "Oproepen (SIP)",
-                "description": "Aan gaat de knop van het deurstation over in Home Assistant, en de VoIP-lijn moet hierheen wijzen, zoals de README uitlegt. Uit verdwijnen de oproep, de deurbel, de bezoeken, de voicemail en de knoppen om op te nemen, op te hangen en te weigeren uit Home Assistant; de oproepen inschakelen brengt ze terug. Het deurstation wordt opnieuw geladen voor de wijziging, wat een lopende oproep beëindigt.",
-                "data": {
-                    "sip": "Oproepen ontvangen (SIP)"
-                }
-            },
             "calls": {
-                "title": "Geluid en video van oproepen",
-                "description": "Wat het geluid en de video van de oproepen van dit deurstation leest. De standaardinstellingen gebruiken wat Home Assistant meelevert; aiortc kiezen installeert het. Een wijziging geldt vanaf de volgende oproep: een lopende oproep gaat gewoon door.",
+                "title": "Oproep",
+                "description": "Als iemand op de knop van het deurstation drukt, gaat Home Assistant over: zie wie er is, praat en open de deur, vanaf het dashboard of de telefoon.",
                 "data": {
+                    "sip": "Laten overgaan in Home Assistant",
                     "rtp_parser": "Geluid van de oproep",
                     "video_source": "Video van de oproep"
                 },
                 "data_description": {
-                    "rtp_parser": "Wat de pakketten van het geluid van de deur leest tijdens een oproep.",
-                    "video_source": "Wat de video van de deur ontvangt tijdens een oproep, wanneer een kaart erom vraagt bij het opnemen (`video: sip`)."
+                    "sip": "Het deurstation moet ook zijn ingesteld om Home Assistant te bellen: het ? bovenaan laat zien hoe. Uit gaat de knop hier niet over en zijn er geen oproepen, bezoeken of voicemail; de deuren, de camera en de beweging blijven werken. Dit in- of uitschakelen beëindigt een lopende oproep.",
+                    "rtp_parser": "Laat de standaard staan. Hoor je de deur slecht tijdens een oproep, probeer dan aiortc: door het te kiezen wordt het geïnstalleerd.",
+                    "video_source": "Laat de standaard staan. Dit geldt alleen voor kaarten die de eigen video van de oproep tonen: werkt die video niet, probeer dan aiortc."
                 }
             },
             "voicemail": {

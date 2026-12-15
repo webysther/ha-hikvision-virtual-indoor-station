@@ -8,13 +8,13 @@
                     "host": "Hostitel",
                     "username": "Uživatelské jméno",
                     "password": "Heslo",
-                    "sip": "Přijímat její hovory (SIP)"
+                    "sip": "Zvonit v Home Assistantu"
                 },
                 "data_description": {
                     "host": "IP adresa nebo název dveřní stanice ve vaší síti.",
                     "username": "Účet webové stránky dveřní stanice.",
                     "password": "Heslo k tomuto účtu.",
-                    "sip": "Její tlačítko zvoní v Home Assistantu, který hovor přijme a mluví se přes něj. Její linka VoIP pak musí směřovat na Home Assistant, jak popisuje README. Vypnuto: dveře, kamera a události fungují, ale tlačítko tu nezvoní. Lze později změnit v možnostech."
+                    "sip": "Když někdo stiskne tlačítko dveřní stanice, Home Assistant zazvoní: podívejte se, kdo to je, mluvte a otevřete dveře z ovládacího panelu nebo telefonu. Také dveřní stanice musí být nastavena tak, aby volala Home Assistant: ? nahoře ukáže jak. Vypnuto: tlačítko tu nezvoní a nejsou hovory, návštěvy ani hlasová schránka; dveře, kamera a pohyb fungují dál. Lze to změnit později."
                 }
             },
             "reauth_confirm": {
@@ -786,8 +786,7 @@
             "init": {
                 "title": "Co změnit",
                 "menu_options": {
-                    "sip": "Hovory (SIP)",
-                    "calls": "Zvuk a video hovorů",
+                    "calls": "Hovor",
                     "voicemail": "Hlasová schránka",
                     "charts": "Grafy",
                     "card": "Karty",
@@ -795,23 +794,18 @@
                     "sub_modules": "Podmoduly"
                 }
             },
-            "sip": {
-                "title": "Hovory (SIP)",
-                "description": "Zapnuto: tlačítko dveřní stanice zvoní v Home Assistantu a její linka VoIP musí směřovat sem, jak popisuje README. Vypnuto: hovor, zvonek, návštěvy, hlasová schránka a tlačítka pro přijetí, zavěšení a odmítnutí z Home Assistantu zmizí; zapnutí hovorů je vrátí. Dveřní stanice se kvůli změně znovu načte, což ukončí probíhající hovor.",
-                "data": {
-                    "sip": "Přijímat její hovory (SIP)"
-                }
-            },
             "calls": {
-                "title": "Zvuk a video hovorů",
-                "description": "Co čte zvuk a video hovorů této dveřní stanice. Výchozí nastavení používá to, co Home Assistant obsahuje; volba aiortc ho nainstaluje. Změna platí od dalšího hovoru: probíhající hovor pokračuje.",
+                "title": "Hovor",
+                "description": "Když někdo stiskne tlačítko dveřní stanice, Home Assistant zazvoní: podívejte se, kdo to je, mluvte a otevřete dveře z ovládacího panelu nebo telefonu.",
                 "data": {
+                    "sip": "Zvonit v Home Assistantu",
                     "rtp_parser": "Zvuk hovoru",
                     "video_source": "Video hovoru"
                 },
                 "data_description": {
-                    "rtp_parser": "Co čte pakety zvuku od dveří během hovoru.",
-                    "video_source": "Co přijímá video od dveří během hovoru, když si ho karta při přijetí vyžádá (`video: sip`)."
+                    "sip": "Také dveřní stanice musí být nastavena tak, aby volala Home Assistant: ? nahoře ukáže jak. Vypnuto: tlačítko tu nezvoní a nejsou hovory, návštěvy ani hlasová schránka; dveře, kamera a pohyb fungují dál. Zapnutí nebo vypnutí ukončí probíhající hovor.",
+                    "rtp_parser": "Ponechte výchozí volbu. Pokud dveře při hovoru špatně slyšíte, zkuste aiortc: jeho výběrem se nainstaluje.",
+                    "video_source": "Ponechte výchozí volbu. Týká se jen karet nastavených tak, aby zobrazovaly vlastní video hovoru: pokud toto video selže, zkuste aiortc."
                 }
             },
             "voicemail": {

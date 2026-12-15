@@ -99,12 +99,12 @@ custom_components/hikvision_virtual_indoor_station/
                    the phones (subentry extension: device_id, do_not_disturb,
                    open_door; refused while the calls are off); the options, a
                    menu of steps each saved on its own, the other options kept:
-                   sip (the calls, off when absent: const.py's sip_enabled; a
-                   change reloads the entry; off, the steps calls and voicemail
-                   are left out of the menu); calls (rtp_parser,
-                   video_source: aiohikvision's strings), applied by sip.py to
+                   calls (sip: the calls, off when absent, const.py's
+                   sip_enabled; a change reloads the entry; off, the step
+                   voicemail is left out of the menu; rtp_parser and
+                   video_source: aiohikvision's strings, applied by sip.py to
                    the door's SipPeerProfile from the next call, without a
-                   reload; voicemail (voicemail, voicemail_delay,
+                   reload); voicemail (voicemail, voicemail_delay,
                    voicemail_tts, voicemail_greeting), read at each ring;
                    charts (chart_days: the days the clocks and the dashboard's
                    statistics graphs cover, 7 to 84;

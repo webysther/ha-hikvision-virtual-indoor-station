@@ -133,7 +133,7 @@ Station**, then:
 | Host | The IP address or name of the door station on your network |
 | Username | An account of its web page (its admin account works) |
 | Password | The password of that account |
-| Receive its calls (SIP) | Off unless checked: its button rings in Home Assistant, which answers and talks. Without it, its doors, camera, motion and access work, and the rest of this section is not needed |
+| Ring in Home Assistant | Off unless checked: its button rings in Home Assistant, which answers and talks. Without it, its doors, camera, motion and access work, and the rest of this section is not needed |
 
 For its calls, point the door station at Home Assistant, in its web page:
 
@@ -177,14 +177,14 @@ with **Reconfigure**.
 ### Options
 
 **Configure** on the door station's entry opens a menu of its options, each
-saved on its own: **Call sound and video** (how its calls are read), its
+saved on its own: **Call** (whether its button rings in Home Assistant, and how its calls are read), its
 [**Voicemail**](#voicemail) (off by default), its **Charts**, the defaults of
 its **Cards** and the [**Entities**](#entity-groups) it shows. The defaults use what Home Assistant ships; a change applies from
 the next call, and a call in progress goes on.
 
 | Option | Choices |
 | --- | --- |
-| Calls (SIP) | Whether its button rings in Home Assistant (off by default; on for a door station added before this option). Off, what only the calls bring leaves Home Assistant: the call, the doorbell, the visits, the voicemail, the VoIP sensor and the buttons of the call; the phones do not ring, and port 5060 is not opened unless another door station calls. The door station reloads to take the change, which ends a call in progress |
+| Ring in Home Assistant | Whether its button rings in Home Assistant (off by default; on for a door station added before this option). Off, what only the calls bring leaves Home Assistant: the call, the doorbell, the visits, the voicemail, the VoIP sensor and the buttons of the call; the phones do not ring, and port 5060 is not opened unless another door station calls. The door station reloads to take the change, which ends a call in progress |
 | Call sound | What reads the door's sound during a call: Python's standard library (default) or aiortc |
 | Call video | What receives the door's video of a call, when a card asks for it on answering (`video: sip`): PyAV (default) or aiortc |
 | Period | The days the charts of the visits and of the motion cover (their clocks, and the days of the dashboard), today the last: 1 week, 2 weeks, 1 month (4 weeks, the default), 2 months or 1 quarter (12 weeks) |
@@ -595,7 +595,7 @@ How each part of the door station reaches Home Assistant:
   card, and a page loads the cards of the integrations only when it opens: reload
   it (in the Home Assistant app, pull the dashboard down).
 - **The button does not ring.** Its calls must be on in its options
-  (**Configure → Calls (SIP)**). Then check the **VoIP** sensor. Off: the
+  (**Configure → Call**). Then check the **VoIP** sensor. Off: the
   VoIP line does not point at Home Assistant (see Configuration), or port 5060 is
   blocked between them. A repair issue points the line at Home Assistant, or
   says the line already does.

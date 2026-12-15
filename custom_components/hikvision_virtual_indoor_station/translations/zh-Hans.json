@@ -8,13 +8,13 @@
                     "host": "主机",
                     "username": "用户名",
                     "password": "密码",
-                    "sip": "接收它的呼叫 (SIP)"
+                    "sip": "在 Home Assistant 中响铃"
                 },
                 "data_description": {
                     "host": "门口机在你网络中的 IP 地址或主机名。",
                     "username": "门口机网页的账户。",
                     "password": "该账户的密码。",
-                    "sip": "按下它的按键时 Home Assistant 会响铃，并可接听和通话。为此需按 README 中的说明将它的 VoIP 线路指向 Home Assistant。关闭时，它的门、摄像头和事件仍可使用，但按下按键不会在这里响铃。以后可以在选项中更改。"
+                    "sip": "有人按下门口机的按键时，Home Assistant 会响铃：可在仪表盘或手机上查看来访者、通话并开门。还需要将门口机设置为呼叫 Home Assistant：点击顶部的 ? 查看方法。关闭时，按下按键不会在这里响铃，也没有通话、来访和留言；门、摄像头和移动检测仍可使用。以后可以更改。"
                 }
             },
             "reauth_confirm": {
@@ -786,8 +786,7 @@
             "init": {
                 "title": "要更改的内容",
                 "menu_options": {
-                    "sip": "呼叫 (SIP)",
-                    "calls": "通话的声音和视频",
+                    "calls": "通话",
                     "voicemail": "留言",
                     "charts": "图表",
                     "card": "卡片",
@@ -795,23 +794,18 @@
                     "sub_modules": "子模块"
                 }
             },
-            "sip": {
-                "title": "呼叫 (SIP)",
-                "description": "开启时，按下门口机的按键会在 Home Assistant 中响铃，并且需按 README 中的说明将它的 VoIP 线路指向这里。关闭时，通话、门铃、来访、留言以及接听、挂断和拒接按键会从 Home Assistant 中移除；重新开启呼叫后它们会恢复。门口机会重新加载以应用更改，进行中的通话会因此结束。",
-                "data": {
-                    "sip": "接收它的呼叫 (SIP)"
-                }
-            },
             "calls": {
-                "title": "通话的声音和视频",
-                "description": "选择由什么处理此门口机通话的声音和视频。默认选项使用 Home Assistant 自带的组件；选择 aiortc 会安装它。更改从下一次通话起生效：进行中的通话不受影响。",
+                "title": "通话",
+                "description": "有人按下门口机的按键时，Home Assistant 会响铃：可在仪表盘或手机上查看来访者、通话并开门。",
                 "data": {
+                    "sip": "在 Home Assistant 中响铃",
                     "rtp_parser": "通话声音",
                     "video_source": "通话视频"
                 },
                 "data_description": {
-                    "rtp_parser": "通话期间由什么读取门口声音的数据包。",
-                    "video_source": "当卡片在接听时请求视频（`video: sip`）时，由什么接收通话中的门口视频。"
+                    "sip": "还需要将门口机设置为呼叫 Home Assistant：点击顶部的 ? 查看方法。关闭时，按下按键不会在这里响铃，也没有通话、来访和留言；门、摄像头和移动检测仍可使用。开启或关闭此项会结束进行中的通话。",
+                    "rtp_parser": "请保留默认选项。如果通话时听不清门口的声音，可尝试 aiortc：选择后会自动安装。",
+                    "video_source": "请保留默认选项。仅对设置为显示通话自身视频的卡片有影响：如果该视频无法显示，可尝试 aiortc。"
                 }
             },
             "voicemail": {

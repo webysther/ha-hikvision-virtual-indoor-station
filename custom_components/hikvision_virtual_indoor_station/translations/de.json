@@ -8,13 +8,13 @@
                     "host": "Host",
                     "username": "Benutzername",
                     "password": "Passwort",
-                    "sip": "Ihre Anrufe annehmen (SIP)"
+                    "sip": "In Home Assistant klingeln"
                 },
                 "data_description": {
                     "host": "IP-Adresse oder Name der Türstation in deinem Netzwerk.",
                     "username": "Ein Konto der Weboberfläche der Türstation.",
                     "password": "Das Passwort dieses Kontos.",
-                    "sip": "Ihre Taste klingelt in Home Assistant, das annimmt und spricht. Ihre VoIP-Leitung muss dann auf Home Assistant zeigen, wie im README beschrieben. Ausgeschaltet funktionieren Türen, Kamera und Ereignisse, aber ihre Taste klingelt hier nicht. Das lässt sich später in den Optionen ändern."
+                    "sip": "Wenn jemand die Taste der Türstation drückt, klingelt Home Assistant: Sieh, wer da ist, sprich und öffne die Tür, über das Dashboard oder das Telefon. Auch die Türstation muss so eingestellt sein, dass sie Home Assistant anruft: Das ? oben zeigt, wie. Ausgeschaltet klingelt die Taste hier nicht, und es gibt keine Anrufe, Besuche oder Anrufbeantworter; Türen, Kamera und Bewegung funktionieren weiterhin. Das lässt sich später ändern."
                 }
             },
             "reauth_confirm": {
@@ -786,8 +786,7 @@
             "init": {
                 "title": "Was ändern",
                 "menu_options": {
-                    "sip": "Anrufe (SIP)",
-                    "calls": "Ton und Video der Anrufe",
+                    "calls": "Anruf",
                     "voicemail": "Anrufbeantworter",
                     "charts": "Diagramme",
                     "card": "Karten",
@@ -795,23 +794,18 @@
                     "sub_modules": "Untermodule"
                 }
             },
-            "sip": {
-                "title": "Anrufe (SIP)",
-                "description": "Eingeschaltet klingelt die Taste der Türstation in Home Assistant, und ihre VoIP-Leitung muss hierher zeigen, wie im README beschrieben. Ausgeschaltet verschwinden der Anruf, die Türklingel, die Besuche, der Anrufbeantworter und die Tasten zum Annehmen, Auflegen und Ablehnen aus Home Assistant; werden die Anrufe eingeschaltet, kommen sie zurück. Die Türstation wird für die Änderung neu geladen, was einen laufenden Anruf beendet.",
-                "data": {
-                    "sip": "Ihre Anrufe annehmen (SIP)"
-                }
-            },
             "calls": {
-                "title": "Ton und Video der Anrufe",
-                "description": "Was Ton und Video der Anrufe dieser Türstation liest. Die Standardeinstellungen nutzen, was Home Assistant mitbringt; die Wahl von aiortc installiert es. Eine Änderung gilt ab dem nächsten Anruf: Ein laufender Anruf geht weiter.",
+                "title": "Anruf",
+                "description": "Wenn jemand die Taste der Türstation drückt, klingelt Home Assistant: Sieh, wer da ist, sprich und öffne die Tür, über das Dashboard oder das Telefon.",
                 "data": {
+                    "sip": "In Home Assistant klingeln",
                     "rtp_parser": "Ton des Anrufs",
                     "video_source": "Video des Anrufs"
                 },
                 "data_description": {
-                    "rtp_parser": "Was die Pakete des Türtons während eines Anrufs liest.",
-                    "video_source": "Was das Video der Tür während eines Anrufs empfängt, wenn eine Karte es beim Annehmen anfordert (`video: sip`)."
+                    "sip": "Auch die Türstation muss so eingestellt sein, dass sie Home Assistant anruft: Das ? oben zeigt, wie. Ausgeschaltet klingelt die Taste hier nicht, und es gibt keine Anrufe, Besuche oder Anrufbeantworter; Türen, Kamera und Bewegung funktionieren weiterhin. Das Ein- oder Ausschalten beendet einen laufenden Anruf.",
+                    "rtp_parser": "Behalte den Standard bei. Wenn du die Tür in einem Anruf schlecht hörst, probiere aiortc: Die Auswahl installiert es.",
+                    "video_source": "Behalte den Standard bei. Das betrifft nur Karten, die das eigene Video des Anrufs zeigen sollen: Wenn dieses Video ausfällt, probiere aiortc."
                 }
             },
             "voicemail": {

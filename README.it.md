@@ -141,7 +141,7 @@ Virtual Indoor Station**, poi:
 | Host | L'indirizzo IP o il nome del citofono nella tua rete |
 | Nome utente | Un account della sua pagina web (va bene il suo account admin) |
 | Password | La password di quell'account |
-| Ricevi le sue chiamate (SIP) | Disattivato se non spuntato: il suo pulsante suona in Home Assistant, che risponde e parla. Senza, le porte, la telecamera, il movimento e l'accesso funzionano, e il resto di questa sezione non serve |
+| Suona in Home Assistant | Disattivato se non spuntato: il suo pulsante suona in Home Assistant, che risponde e parla. Senza, le porte, la telecamera, il movimento e l'accesso funzionano, e il resto di questa sezione non serve |
 
 Per le sue chiamate, punta il citofono su Home Assistant, dalla sua pagina web:
 
@@ -185,15 +185,14 @@ cambiare in seguito con **Riconfigura**.
 ### Opzioni
 
 **Configura** sulla voce del citofono apre un menu delle sue opzioni, ognuna
-salvata a parte: **Audio e video delle chiamate** (come si leggono le sue
-chiamate), la sua [**Segreteria**](#segreteria) (spenta in modo predefinito), i
+salvata a parte: **Chiamata** (se il suo pulsante suona in Home Assistant, e come si leggono le sue chiamate), la sua [**Segreteria**](#segreteria) (spenta in modo predefinito), i
 suoi **Grafici**, i valori predefiniti delle sue **Schede** e le [**Entità**](#gruppi-di-entità) mostrate. Le scelte
 predefinite usano ciò che Home Assistant include; una modifica vale dalla
 prossima chiamata, e una chiamata in corso continua.
 
 | Opzione | Scelte |
 | --- | --- |
-| Chiamate (SIP) | Se il suo pulsante suona in Home Assistant (disattivato per impostazione predefinita; attivato per un citofono aggiunto prima di questa opzione). Disattivato, esce da Home Assistant ciò che portano solo le chiamate: la chiamata, il campanello, le visite, la segreteria, il sensore VoIP e i pulsanti della chiamata; i telefoni non suonano, e la porta 5060 non viene aperta a meno che un altro citofono chiami. Il citofono viene ricaricato per applicare la modifica, il che termina una chiamata in corso |
+| Suona in Home Assistant | Se il suo pulsante suona in Home Assistant (disattivato per impostazione predefinita; attivato per un citofono aggiunto prima di questa opzione). Disattivato, esce da Home Assistant ciò che portano solo le chiamate: la chiamata, il campanello, le visite, la segreteria, il sensore VoIP e i pulsanti della chiamata; i telefoni non suonano, e la porta 5060 non viene aperta a meno che un altro citofono chiami. Il citofono viene ricaricato per applicare la modifica, il che termina una chiamata in corso |
 | Audio della chiamata | Cosa legge l'audio della porta durante una chiamata: la libreria standard di Python (predefinita) o aiortc |
 | Video della chiamata | Cosa riceve il video della porta in una chiamata, quando una scheda lo chiede rispondendo (`video: sip`): PyAV (predefinito) o aiortc |
 | Periodo | I giorni che coprono i grafici delle visite e del movimento (i loro orologi, e i giorni della plancia), oggi per ultimo: 1 settimana, 2 settimane, 1 mese (4 settimane, predefinito), 2 mesi o 1 trimestre (12 settimane) |
@@ -628,7 +627,7 @@ Come ogni parte del citofono arriva a Home Assistant:
   integrazioni solo quando si apre: ricaricala (nell'app di Home Assistant,
   trascina la dashboard verso il basso).
 - **Il pulsante non suona.** Le sue chiamate devono essere attivate nelle sue
-  opzioni (**Configura → Chiamate (SIP)**). Poi controlla il sensore **VoIP**. Spento:
+  opzioni (**Configura → Chiamata**). Poi controlla il sensore **VoIP**. Spento:
   la linea VoIP non punta su Home Assistant (vedi Configurazione), oppure la
   porta 5060 è bloccata tra i due. Una riparazione punta la linea su Home
   Assistant, o dice che lo fa già.

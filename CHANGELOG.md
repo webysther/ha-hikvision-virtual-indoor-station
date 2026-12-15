@@ -9,8 +9,8 @@ are `YEAR.MONTH.PATCH`.
 ### Added
 
 - The calls of a door station (SIP) can be turned off, for who only wants its
-  doors, camera, motion and access: **Receive its calls (SIP)** when adding it, and
-  **Configure → Calls (SIP)** later. Off, what only the calls bring leaves Home
+  doors, camera, motion and access: **Ring in Home Assistant** when adding it, and
+  in **Configure → Call** later. Off, what only the calls bring leaves Home
   Assistant (the call, the doorbell, the visits, the voicemail, the VoIP sensor and
   the buttons to answer, hang up and reject), the card shows no key of a call, no
   repair issue says that the door does not call, and UDP port 5060 is not opened
@@ -22,9 +22,12 @@ are `YEAR.MONTH.PATCH`.
 
 ### Changed
 
-- A door station added from now on starts with its calls (SIP) off: check **Receive
-  its calls (SIP)** for its button to ring in Home Assistant. Those already added keep
-  their calls on: nothing changes for them.
+- A door station added from now on starts with its calls (SIP) off: check **Ring
+  in Home Assistant** for its button to ring there. Those already added keep their
+  calls on: nothing changes for them.
+- The options' **Call sound and video** is now **Call**, with whether the button rings
+  in Home Assistant, and its texts say what each choice does for you and when to
+  change it.
 
 ## [2026.12.14] - 2026-12-15
 

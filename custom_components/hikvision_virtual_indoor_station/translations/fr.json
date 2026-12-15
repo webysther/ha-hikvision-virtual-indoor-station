@@ -8,13 +8,13 @@
                     "host": "Hôte",
                     "username": "Nom d'utilisateur",
                     "password": "Mot de passe",
-                    "sip": "Recevoir ses appels (SIP)"
+                    "sip": "Sonner dans Home Assistant"
                 },
                 "data_description": {
                     "host": "L'adresse IP ou le nom de la platine de rue sur votre réseau.",
                     "username": "Un compte de la page web de la platine de rue.",
                     "password": "Le mot de passe de ce compte.",
-                    "sip": "Son bouton sonne dans Home Assistant, qui répond et parle. Sa ligne VoIP doit alors pointer vers Home Assistant, comme l'explique le README. Désactivé, ses portes, sa caméra et ses événements fonctionnent, mais son bouton ne sonne pas ici. Cela se change ensuite dans les options."
+                    "sip": "Quand quelqu'un appuie sur le bouton de la platine de rue, Home Assistant sonne : voyez qui est là, parlez et ouvrez la porte, depuis le tableau de bord ou le téléphone. La platine de rue doit aussi être réglée pour appeler Home Assistant : le ? en haut montre comment. Désactivé, le bouton ne sonne pas ici et il n'y a ni appels, ni visites, ni répondeur ; les portes, la caméra et le mouvement fonctionnent toujours. Cela peut être changé plus tard."
                 }
             },
             "reauth_confirm": {
@@ -786,8 +786,7 @@
             "init": {
                 "title": "Que modifier",
                 "menu_options": {
-                    "sip": "Appels (SIP)",
-                    "calls": "Son et vidéo des appels",
+                    "calls": "Appel",
                     "voicemail": "Répondeur",
                     "charts": "Graphiques",
                     "card": "Cartes",
@@ -795,23 +794,18 @@
                     "sub_modules": "Sous-modules"
                 }
             },
-            "sip": {
-                "title": "Appels (SIP)",
-                "description": "Activé, le bouton de la platine de rue sonne dans Home Assistant, et sa ligne VoIP doit pointer ici, comme l'explique le README. Désactivé, l'appel, la sonnette, les visites, le répondeur et les boutons pour répondre, raccrocher et refuser quittent Home Assistant ; activer les appels les ramène. La platine de rue est rechargée pour appliquer la modification, ce qui met fin à un appel en cours.",
-                "data": {
-                    "sip": "Recevoir ses appels (SIP)"
-                }
-            },
             "calls": {
-                "title": "Son et vidéo des appels",
-                "description": "Ce qui lit le son et la vidéo des appels de cette platine de rue. Les choix par défaut utilisent ce que fournit Home Assistant ; choisir aiortc l'installe. Une modification s'applique dès l'appel suivant : un appel en cours continue.",
+                "title": "Appel",
+                "description": "Quand quelqu'un appuie sur le bouton de la platine de rue, Home Assistant sonne : voyez qui est là, parlez et ouvrez la porte, depuis le tableau de bord ou le téléphone.",
                 "data": {
+                    "sip": "Sonner dans Home Assistant",
                     "rtp_parser": "Son de l'appel",
                     "video_source": "Vidéo de l'appel"
                 },
                 "data_description": {
-                    "rtp_parser": "Ce qui lit les paquets du son de la porte pendant un appel.",
-                    "video_source": "Ce qui reçoit la vidéo de la porte pendant un appel, quand une carte la demande en répondant (`video: sip`)."
+                    "sip": "La platine de rue doit aussi être réglée pour appeler Home Assistant : le ? en haut montre comment. Désactivé, le bouton ne sonne pas ici et il n'y a ni appels, ni visites, ni répondeur ; les portes, la caméra et le mouvement fonctionnent toujours. Activer ou désactiver ceci met fin à un appel en cours.",
+                    "rtp_parser": "Gardez le choix par défaut. Si vous entendez mal la porte pendant un appel, essayez aiortc : le choisir l'installe.",
+                    "video_source": "Gardez le choix par défaut. Cela ne concerne que les cartes réglées pour afficher la vidéo de l'appel lui-même : si cette vidéo échoue, essayez aiortc."
                 }
             },
             "voicemail": {

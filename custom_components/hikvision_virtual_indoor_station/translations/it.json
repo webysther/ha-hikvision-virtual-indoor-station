@@ -8,13 +8,13 @@
                     "host": "Indirizzo",
                     "username": "Nome utente",
                     "password": "Password",
-                    "sip": "Ricevi le sue chiamate (SIP)"
+                    "sip": "Suona in Home Assistant"
                 },
                 "data_description": {
                     "host": "L'IP o il nome del posto esterno nella tua rete.",
                     "username": "Un account della pagina web del posto esterno.",
                     "password": "La password di quell'account.",
-                    "sip": "Il suo pulsante suona in Home Assistant, che risponde e parla. La sua linea VoIP deve allora puntare a Home Assistant, come spiega il README. Disattivato, le sue porte, la telecamera e gli eventi funzionano, ma il suo pulsante non suona qui. Si può cambiare in seguito nelle opzioni."
+                    "sip": "Quando qualcuno preme il pulsante del citofono, Home Assistant suona: guarda chi è, parla e apri la porta, dalla plancia o dal telefono. Anche il citofono va impostato per chiamare Home Assistant: il ? in alto mostra come. Disattivato, il pulsante non suona qui e non ci sono chiamate, visite né segreteria; le porte, la telecamera e il movimento funzionano ancora. Si può cambiare in seguito."
                 }
             },
             "reauth_confirm": {
@@ -786,8 +786,7 @@
             "init": {
                 "title": "Cosa modificare",
                 "menu_options": {
-                    "sip": "Chiamate (SIP)",
-                    "calls": "Audio e video delle chiamate",
+                    "calls": "Chiamata",
                     "voicemail": "Segreteria",
                     "charts": "Grafici",
                     "card": "Schede",
@@ -795,23 +794,18 @@
                     "sub_modules": "Sottomoduli"
                 }
             },
-            "sip": {
-                "title": "Chiamate (SIP)",
-                "description": "Attivato, il pulsante del citofono suona in Home Assistant, e la sua linea VoIP deve puntare qui, come spiega il README. Disattivato, la chiamata, il campanello, le visite, la segreteria e i pulsanti per rispondere, riagganciare e rifiutare escono da Home Assistant; attivare le chiamate li riporta. Il citofono si ricarica per applicare la modifica, il che termina una chiamata in corso.",
-                "data": {
-                    "sip": "Ricevi le sue chiamate (SIP)"
-                }
-            },
             "calls": {
-                "title": "Audio e video delle chiamate",
-                "description": "Cosa legge l'audio e il video delle chiamate di questo citofono. Le scelte predefinite usano ciò che Home Assistant include; scegliere aiortc lo installa. Una modifica vale dalla prossima chiamata: una chiamata in corso continua.",
+                "title": "Chiamata",
+                "description": "Quando qualcuno preme il pulsante del citofono, Home Assistant suona: guarda chi è, parla e apri la porta, dalla plancia o dal telefono.",
                 "data": {
+                    "sip": "Suona in Home Assistant",
                     "rtp_parser": "Audio della chiamata",
                     "video_source": "Video della chiamata"
                 },
                 "data_description": {
-                    "rtp_parser": "Cosa legge i pacchetti dell'audio della porta durante una chiamata.",
-                    "video_source": "Cosa riceve il video della porta in una chiamata, quando una scheda lo chiede rispondendo (`video: sip`)."
+                    "sip": "Anche il citofono va impostato per chiamare Home Assistant: il ? in alto mostra come. Disattivato, il pulsante non suona qui e non ci sono chiamate, visite né segreteria; le porte, la telecamera e il movimento funzionano ancora. Attivare o disattivare questa opzione termina una chiamata in corso.",
+                    "rtp_parser": "Lascia la scelta predefinita. Se in una chiamata non senti bene la porta, prova aiortc: sceglierlo lo installa.",
+                    "video_source": "Lascia la scelta predefinita. Conta solo per le schede impostate per mostrare il video della chiamata stessa: se quel video non funziona, prova aiortc."
                 }
             },
             "voicemail": {
