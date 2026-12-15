@@ -100,9 +100,10 @@ STREAMS = (
     ),
 )
 UNIQUE_ID = IDENTITY.stable_id
-# Every group of entities shown, and the touch screen's sub module read (that of
-# tests/test_screen.py; none are by default): the entities the tests check
+# Its calls on (SIP), every group of entities shown, and the touch screen's sub module
+# read (that of tests/test_screen.py; none are by default): the entities the tests check
 ALL_SHOWN: dict[str, Any] = {
+    "sip": True,
     "shown_groups": list(ENTITY_GROUPS),
     "read_sub_modules": ["1"],
 }

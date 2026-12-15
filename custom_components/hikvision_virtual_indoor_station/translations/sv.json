@@ -3,16 +3,18 @@
         "step": {
             "user": {
                 "title": "Lägg till en dörrstation",
-                "description": "Dörrstationens adress och ett konto på den (administratörskontot fungerar). Peka sedan dess VoIP-linje mot Home Assistant, som README förklarar, så att dess knapp ringer hit.",
+                "description": "Dörrstationens adress och ett konto på den (administratörskontot fungerar).",
                 "data": {
                     "host": "Värd",
                     "username": "Användarnamn",
-                    "password": "Lösenord"
+                    "password": "Lösenord",
+                    "sip": "Ta emot dess samtal (SIP)"
                 },
                 "data_description": {
                     "host": "Dörrstationens IP-adress eller namn i ditt nätverk.",
                     "username": "Ett konto på dörrstationens webbsida.",
-                    "password": "Lösenordet för det kontot."
+                    "password": "Lösenordet för det kontot.",
+                    "sip": "Dess knapp ringer i Home Assistant, som svarar och talar. Dess VoIP-linje måste då peka mot Home Assistant, som README förklarar. Avstängt fungerar dörrarna, kameran och händelserna, men knappen ringer inte här. Det kan ändras senare i alternativen."
                 }
             },
             "reauth_confirm": {
@@ -94,7 +96,8 @@
             },
             "abort": {
                 "already_configured": "Den här mobilappen ringer redan med den här dörrstationen.",
-                "reconfigure_successful": "Mobilappen ändrades."
+                "reconfigure_successful": "Mobilappen ändrades.",
+                "sip_off": "Mobilappar ringer med den här dörrstationens samtal, som är avstängda: slå först på dem i dess alternativ."
             }
         }
     },
@@ -783,12 +786,20 @@
             "init": {
                 "title": "Vad vill du ändra",
                 "menu_options": {
+                    "sip": "Samtal (SIP)",
                     "calls": "Ljud och video i samtal",
                     "voicemail": "Röstbrevlåda",
                     "charts": "Diagram",
                     "card": "Kort",
                     "entities": "Entiteter",
                     "sub_modules": "Undermoduler"
+                }
+            },
+            "sip": {
+                "title": "Samtal (SIP)",
+                "description": "Påslaget ringer dörrstationens knapp i Home Assistant, och dess VoIP-linje måste peka hit, som README förklarar. Avstängt försvinner samtalet, dörrklockan, besöken, röstbrevlådan och knapparna för att svara, lägga på och avvisa från Home Assistant; slås samtalen på kommer de tillbaka. Dörrstationen läses in på nytt för ändringen, vilket avslutar ett pågående samtal.",
+                "data": {
+                    "sip": "Ta emot dess samtal (SIP)"
                 }
             },
             "calls": {

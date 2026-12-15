@@ -196,6 +196,7 @@ async def test_the_default_groups_are_shown(
         title="Door Station",
         unique_id=UNIQUE_ID,
         data=ENTRY_DATA,
+        options={"sip": True},
         minor_version=IndoorStationConfigFlow.MINOR_VERSION,
     )
     await _set_up(hass, entry)

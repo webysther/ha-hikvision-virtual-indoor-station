@@ -3,16 +3,18 @@
         "step": {
             "user": {
                 "title": "Adăugați un interfon",
-                "description": "Adresa interfonului și un cont al acestuia (merge și contul admin). Apoi îndreptați linia VoIP a interfonului către Home Assistant, cum explică README, ca butonul lui să sune aici.",
+                "description": "Adresa interfonului și un cont al acestuia (merge și contul admin).",
                 "data": {
                     "host": "Gazdă",
                     "username": "Nume de utilizator",
-                    "password": "Parolă"
+                    "password": "Parolă",
+                    "sip": "Primește apelurile lui (SIP)"
                 },
                 "data_description": {
                     "host": "Adresa IP sau numele interfonului în rețeaua dumneavoastră.",
                     "username": "Un cont al paginii web a interfonului.",
-                    "password": "Parola acelui cont."
+                    "password": "Parola acelui cont.",
+                    "sip": "Butonul lui sună în Home Assistant, care răspunde și vorbește. Linia VoIP a interfonului trebuie atunci îndreptată către Home Assistant, cum explică README. Dezactivat, ușile, camera și evenimentele lui funcționează, dar butonul lui nu sună aici. Se poate schimba ulterior în opțiuni."
                 }
             },
             "reauth_confirm": {
@@ -94,7 +96,8 @@
             },
             "abort": {
                 "already_configured": "Această aplicație mobilă sună deja împreună cu acest interfon.",
-                "reconfigure_successful": "Aplicația mobilă a fost modificată."
+                "reconfigure_successful": "Aplicația mobilă a fost modificată.",
+                "sip_off": "Aplicațiile mobile sună odată cu apelurile acestui interfon, care sunt dezactivate: activați-le mai întâi în opțiunile lui."
             }
         }
     },
@@ -783,12 +786,20 @@
             "init": {
                 "title": "Ce modifici",
                 "menu_options": {
+                    "sip": "Apeluri (SIP)",
                     "calls": "Sunetul și video-ul apelurilor",
                     "voicemail": "Mesagerie vocală",
                     "charts": "Grafice",
                     "card": "Carduri",
                     "entities": "Entități",
                     "sub_modules": "Submodule"
+                }
+            },
+            "sip": {
+                "title": "Apeluri (SIP)",
+                "description": "Activat, butonul interfonului sună în Home Assistant, iar linia lui VoIP trebuie îndreptată aici, cum explică README. Dezactivat, apelul, soneria, vizitele, mesageria vocală și butoanele de răspuns, închidere și respingere dispar din Home Assistant; activarea apelurilor le aduce înapoi. Interfonul se reîncarcă pentru a aplica modificarea, ceea ce încheie un apel în curs.",
+                "data": {
+                    "sip": "Primește apelurile lui (SIP)"
                 }
             },
             "calls": {

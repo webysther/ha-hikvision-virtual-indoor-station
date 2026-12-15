@@ -69,6 +69,7 @@ async def test_the_state_and_its_changes(
     assert (await client.receive_json())["success"]
     first = (await client.receive_json())["event"]
     assert first == {
+        "sip": True,
         "registered": False,
         "doors": [1, 2],
         "locks": [1, 2],

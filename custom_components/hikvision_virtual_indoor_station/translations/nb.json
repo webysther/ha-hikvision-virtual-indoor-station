@@ -3,16 +3,18 @@
         "step": {
             "user": {
                 "title": "Legg til en dørstasjon",
-                "description": "Dørstasjonens adresse og en konto på den (administratorkontoen fungerer). Pek deretter VoIP-linjen dens mot Home Assistant, slik README forklarer, så knappen ringer hit.",
+                "description": "Dørstasjonens adresse og en konto på den (administratorkontoen fungerer).",
                 "data": {
                     "host": "Vert",
                     "username": "Brukernavn",
-                    "password": "Passord"
+                    "password": "Passord",
+                    "sip": "Motta samtalene dens (SIP)"
                 },
                 "data_description": {
                     "host": "IP-adressen eller navnet til dørstasjonen i nettverket ditt.",
                     "username": "En konto på dørstasjonens nettside.",
-                    "password": "Passordet til den kontoen."
+                    "password": "Passordet til den kontoen.",
+                    "sip": "Knappen ringer i Home Assistant, som svarer og snakker. VoIP-linjen må da peke mot Home Assistant, slik README forklarer. Avslått virker dørene, kameraet og hendelsene, men knappen ringer ikke her. Det kan endres senere i alternativene."
                 }
             },
             "reauth_confirm": {
@@ -94,7 +96,8 @@
             },
             "abort": {
                 "already_configured": "Denne mobilappen ringer allerede med denne dørstasjonen.",
-                "reconfigure_successful": "Mobilappen ble endret."
+                "reconfigure_successful": "Mobilappen ble endret.",
+                "sip_off": "Mobilapper ringer med samtalene til denne dørstasjonen, som er avslått: slå dem først på i alternativene dens."
             }
         }
     },
@@ -783,12 +786,20 @@
             "init": {
                 "title": "Hva vil du endre",
                 "menu_options": {
+                    "sip": "Samtaler (SIP)",
                     "calls": "Lyd og video i samtaler",
                     "voicemail": "Talepost",
                     "charts": "Diagrammer",
                     "card": "Kort",
                     "entities": "Enheter",
                     "sub_modules": "Undermoduler"
+                }
+            },
+            "sip": {
+                "title": "Samtaler (SIP)",
+                "description": "Påslått ringer knappen på dørstasjonen i Home Assistant, og VoIP-linjen må peke hit, slik README forklarer. Avslått forsvinner samtalen, dørklokken, besøkene, taleposten og knappene for å svare, legge på og avvise fra Home Assistant; slås samtalene på, kommer de tilbake. Dørstasjonen lastes inn på nytt for å ta endringen i bruk, noe som avslutter en pågående samtale.",
+                "data": {
+                    "sip": "Motta samtalene dens (SIP)"
                 }
             },
             "calls": {

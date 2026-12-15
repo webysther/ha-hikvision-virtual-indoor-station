@@ -32,12 +32,14 @@ from custom_components.hikvision_virtual_indoor_station.const import (
     SUBENTRY_EXTENSION,
 )
 
-from .conftest import DOOR_IP, ENTRY_DATA, UNIQUE_ID
+from .conftest import DOOR_IP, ENTRY_DATA, UNIQUE_ID, FakeCallServer
 
 USER_INPUT = {CONF_HOST: f" {DOOR_IP} ", CONF_USERNAME: "admin", CONF_PASSWORD: "pw"}
 
 
-async def test_adding_a_door_station(hass: HomeAssistant, door: MagicMock) -> None:
+async def test_adding_a_door_station(
+    hass: HomeAssistant, door: MagicMock, call_server: type[FakeCallServer]
+) -> None:
     """The address and account give an entry named as the door station names itself."""
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
@@ -56,6 +58,26 @@ async def test_adding_a_door_station(hass: HomeAssistant, door: MagicMock) -> No
         "port": 80,
     }
     assert result["result"].unique_id == UNIQUE_ID
+    # Its calls (SIP) are off unless asked for: no SIP server listens
+    assert result["options"] == {"sip": False}
+    assert call_server.instances == []
+
+
+async def test_adding_a_door_station_with_its_calls(
+    hass: HomeAssistant, door: MagicMock, call_server: type[FakeCallServer]
+) -> None:
+    """Asked for, its calls come here, and stay out of what reaches it."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {**USER_INPUT, "sip": True}
+    )
+    await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["options"] == {"sip": True}
+    assert "sip" not in result["data"]
+    assert call_server.instances[-1].started
 
 
 @pytest.mark.parametrize(

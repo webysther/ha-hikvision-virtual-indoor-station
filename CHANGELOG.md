@@ -8,9 +8,23 @@ are `YEAR.MONTH.PATCH`.
 
 ### Added
 
+- The calls of a door station (SIP) can be turned off, for who only wants its
+  doors, camera, motion and access: **Receive its calls (SIP)** when adding it, and
+  **Configure → Calls (SIP)** later. Off, what only the calls bring leaves Home
+  Assistant (the call, the doorbell, the visits, the voicemail, the VoIP sensor and
+  the buttons to answer, hang up and reject), the card shows no key of a call, no
+  repair issue says that the door does not call, and UDP port 5060 is not opened
+  unless another door station calls: the integration can then run next to another
+  SIP server. Turning them on brings everything back.
 - The README's Related projects name [MD Home](https://github.com/kolczan07/MD-HomeAssistant),
   an Android app by kolczan07 built on this integration: it makes Hikvision's
   DS-KH9510-WTE1(B) indoor station a Home Assistant panel that answers the door.
+
+### Changed
+
+- A door station added from now on starts with its calls (SIP) off: check **Receive
+  its calls (SIP)** for its button to ring in Home Assistant. Those already added keep
+  their calls on: nothing changes for them.
 
 ## [2026.12.14] - 2026-12-15
 

@@ -146,8 +146,9 @@ Virtual Indoor Station**, puis :
 | Hôte | L'adresse IP ou le nom de la platine de rue sur votre réseau |
 | Nom d'utilisateur | Un compte de sa page web (son compte admin convient) |
 | Mot de passe | Le mot de passe de ce compte |
+| Recevoir ses appels (SIP) | Désactivé sauf si coché : son bouton sonne dans Home Assistant, qui répond et parle. Sans cela, ses portes, sa caméra, le mouvement et l'accès fonctionnent, et la suite de cette section est inutile |
 
-Dirigez ensuite la platine de rue vers Home Assistant, dans sa page web :
+Pour ses appels, dirigez la platine de rue vers Home Assistant, dans sa page web :
 
 1. **System and Maintenance → System Configuration → Network → Device Access →
    VoIP**, ligne **VoIP1** :
@@ -198,6 +199,7 @@ appel en cours continue.
 
 | Option | Choix |
 | --- | --- |
+| Appels (SIP) | Si son bouton sonne dans Home Assistant (désactivé par défaut ; activé pour une platine de rue ajoutée avant cette option). Désactivé, ce que seuls les appels apportent quitte Home Assistant : l'appel, la sonnette, les visites, le répondeur, le capteur VoIP et les boutons de l'appel ; les téléphones ne sonnent pas, et le port 5060 n'est pas ouvert sauf si une autre platine de rue appelle. La platine de rue est rechargée pour prendre la modification, ce qui met fin à un appel en cours |
 | Son de l'appel | Ce qui lit le son de la porte pendant un appel : la bibliothèque standard de Python (par défaut) ou aiortc |
 | Vidéo de l'appel | Ce qui reçoit la vidéo de la porte pendant un appel, quand une carte la demande en répondant (`video: sip`) : PyAV (par défaut) ou aiortc |
 | Période | Les jours que couvrent les graphiques des visites et des mouvements (leurs horloges, et les jours du tableau de bord), aujourd'hui en dernier : 1 semaine, 2 semaines, 1 mois (4 semaines, par défaut), 2 mois ou 1 trimestre (12 semaines) |
@@ -225,7 +227,8 @@ entités de Home Assistant, et le cocher à nouveau les fait revenir ; la platin
 de rue est rechargée pour prendre la modification, ce qui met fin à un appel en
 cours. Ce qui fait la raison d'être de la platine de rue n'est dans aucun groupe
 et s'affiche toujours : l'appel, la sonnette, l'accès, le mouvement, les
-caméras, VoIP, et les boutons des portes et de l'appel.
+caméras, VoIP, et les boutons des portes et de l'appel. Ses appels désactivés, ce
+qu'ils apportent n'est pas affiché, visites comprises.
 
 | Groupe | Entités | Image |
 | --- | --- | --- |
@@ -598,7 +601,8 @@ Comment chaque partie de la platine de rue parvient à Home Assistant :
 ## Limitations connues
 
 - **Un seul serveur SIP, port 5060.** Il ne peut pas fonctionner à côté d'un autre
-  serveur SIP sur le même port, comme l'intégration Voice over IP.
+  serveur SIP sur le même port, comme l'intégration Voice over IP. Les appels de
+  toutes les platines de rue désactivés, le port reste libre.
 - **G.711 uniquement.** L'Opus et le G.722.1 des platines de rue ne sont pas
   standard.
 - **La durée de conversation de la platine de rue** met fin à l'appel (90
@@ -641,7 +645,8 @@ Comment chaque partie de la platine de rue parvient à Home Assistant :
   que l'intégration ne propose sa carte, et une page ne charge les cartes des
   intégrations qu'à son ouverture : rechargez-la (dans l'application Home
   Assistant, tirez le tableau de bord vers le bas).
-- **Le bouton ne sonne pas.** Vérifiez le capteur **VoIP**. Désactivé : la ligne
+- **Le bouton ne sonne pas.** Ses appels doivent être activés dans ses options
+  (**Configurer → Appels (SIP)**). Vérifiez ensuite le capteur **VoIP**. Désactivé : la ligne
   VoIP ne pointe pas vers Home Assistant (voir Configuration), ou le port 5060
   est bloqué entre les deux. Une réparation dirige la ligne vers Home Assistant,
   ou indique que la ligne y pointe déjà.

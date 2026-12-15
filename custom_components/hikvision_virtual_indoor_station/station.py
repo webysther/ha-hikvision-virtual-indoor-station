@@ -61,8 +61,10 @@ from .const import (
     OPEN_DOOR,
     SIP_KEEPALIVE_TIMEOUT,
     SIP_UNHEARD_GRACE,
+    sip_enabled,
 )
 from .groups import (
+    CALL_KEYS,
     REMOVED,
     group_of,
     read_sub_modules,
@@ -151,12 +153,14 @@ class IndoorStation:
         info: DoorStationInfo,
         door_ip: str,
     ) -> None:
-        """Build it; the SIP server is attached once it hears the door."""
+        """Build it; the SIP server is attached once it hears the door (if it does)."""
         self.hass = hass
         self.entry = entry
         self.door = door
         self.info = info
         self.door_ip = door_ip
+        # Whether it calls Home Assistant (SIP): a change reloads the entry
+        self.sip_enabled = sip_enabled(entry.options)
         # The groups of entities its options show: a change reloads the entry
         self.shown_groups = shown_groups(entry.options)
         # The sub modules its options read (their ids); the others are not read at all
@@ -205,9 +209,15 @@ class IndoorStation:
         return self.info.identity.stable_id
 
     def hides(self, unique_id: str | None) -> bool:
-        """Whether an entity is in a group the options do not show."""
+        """Whether an entity is in a group the options do not show.
+
+        Or one only the calls bring, while the options keep the calls (SIP) off.
+        """
+        key = (unique_id or "").removeprefix(f"{self.unique_id}_")
+        if key in CALL_KEYS and not self.sip_enabled:
+            return True
         # <serial>_<key>: a key in no group (or no unique ID) is always shown
-        group = group_of((unique_id or "").removeprefix(f"{self.unique_id}_"))
+        group = group_of(key)
         return group is not None and group not in self.shown_groups
 
     def adding(
@@ -434,7 +444,11 @@ class IndoorStation:
         speaker = info.talk.codec if info.talk else "none"
         status = "read" if info.call_status else "not offered"
         settings = len(self.settings.settings) if self.settings else 0
-        sip = "{}:{}".format(*self.sip.contact) if self.sip else "none"
+        sip = (
+            "SIP server at {}:{}, hearing {}".format(*self.sip.contact, self.door_ip)
+            if self.sip
+            else "SIP off"
+        )
         phones = len(self.entry.subentries)
         identity = info.identity
         return [
@@ -443,7 +457,7 @@ class IndoorStation:
             f"outputs: {outputs or 'not said'}; inputs: {inputs or 'not said'}",
             f"Speaker: {speaker}; call status: {status}; settings offered: {settings}",
             f"Cameras: {cameras or 'none listed'}",
-            f"SIP server at {sip}, hearing {self.door_ip}; phones: {phones}",
+            f"{sip}; phones: {phones}",
         ]
 
     def door_buttons(self) -> dict[int, str]:
@@ -494,6 +508,8 @@ class IndoorStation:
         """Return the state the cards are given."""
         call = self.call
         return {
+            # Off, the cards show no key of a call, nor that the door cannot call
+            "sip": self.sip_enabled,
             "registered": self.registered,
             "doors": list(self.info.doors),
             "locks": list(self.info.locks),
@@ -692,10 +708,11 @@ class IndoorStation:
         """Say when the door station rings its VoIP line after another target.
 
         Its button calls its targets by priority: Home Assistant rings only once the
-        ones before it went unanswered for their timeout, while the visitor waits.
+        ones before it went unanswered for their timeout, while the visitor waits. With
+        the calls (SIP) off, it rings others only.
         """
         settings = self.settings.data if self.settings is not None else None
-        if settings is None or settings.voip_first is not False:
+        if not self.sip_enabled or settings is None or settings.voip_first is not False:
             ir.async_delete_issue(self.hass, DOMAIN, self.priority_issue_id)
             return
         ir.async_create_issue(
@@ -735,8 +752,10 @@ class IndoorStation:
         A door unheard for longer than a registration lasts has a repair issue: its
         VoIP line does not point at Home Assistant. When SIP came meanwhile from
         addresses that are no door station's, a second one says a router may change
-        the door's address (NAT).
+        the door's address (NAT). With the calls (SIP) off, it is not expected to call.
         """
+        if not self.sip_enabled:
+            return
         registered = self.registered
         ignored = self.sip.ignored if self.sip is not None else 0
         if self._ignored_before is None:

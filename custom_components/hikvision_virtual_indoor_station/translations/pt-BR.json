@@ -3,16 +3,18 @@
         "step": {
             "user": {
                 "title": "Adicionar um porteiro",
-                "description": "O endereço do porteiro e uma conta dele (a conta admin serve). Depois aponte a linha VoIP dele para o Home Assistant, como o README explica, para que o botão dele chame aqui.",
+                "description": "O endereço do porteiro e uma conta dele (a conta admin serve).",
                 "data": {
                     "host": "Endereço",
                     "username": "Usuário",
-                    "password": "Senha"
+                    "password": "Senha",
+                    "sip": "Receber as chamadas dele (SIP)"
                 },
                 "data_description": {
                     "host": "O IP ou o nome do porteiro na sua rede.",
                     "username": "Uma conta da página web do porteiro.",
-                    "password": "A senha dessa conta."
+                    "password": "A senha dessa conta.",
+                    "sip": "O botão dele toca no Home Assistant, que atende e fala. A linha VoIP dele precisa então apontar para o Home Assistant, como o README explica. Desligado, as portas, a câmera e os eventos funcionam, mas o botão dele não toca aqui. Dá para mudar depois nas opções."
                 }
             },
             "reauth_confirm": {
@@ -94,7 +96,8 @@
             },
             "abort": {
                 "already_configured": "Este aplicativo móvel já toca com este porteiro.",
-                "reconfigure_successful": "O aplicativo móvel foi alterado."
+                "reconfigure_successful": "O aplicativo móvel foi alterado.",
+                "sip_off": "Os aplicativos móveis tocam com as chamadas deste porteiro, que estão desligadas: ligue-as primeiro nas opções dele."
             }
         }
     },
@@ -783,12 +786,20 @@
             "init": {
                 "title": "O que alterar",
                 "menu_options": {
+                    "sip": "Chamadas (SIP)",
                     "calls": "Som e vídeo das chamadas",
                     "voicemail": "Caixa postal",
                     "charts": "Gráficos",
                     "card": "Cards",
                     "entities": "Entidades",
                     "sub_modules": "Sub módulos"
+                }
+            },
+            "sip": {
+                "title": "Chamadas (SIP)",
+                "description": "Ligado, o botão do porteiro toca no Home Assistant, e a linha VoIP dele precisa apontar para cá, como o README explica. Desligado, a chamada, a campainha, as visitas, a caixa postal e os botões de atender, desligar e recusar saem do Home Assistant; ligar as chamadas os traz de volta. O porteiro é recarregado para aplicar a mudança, o que encerra uma chamada em andamento.",
+                "data": {
+                    "sip": "Receber as chamadas dele (SIP)"
                 }
             },
             "calls": {

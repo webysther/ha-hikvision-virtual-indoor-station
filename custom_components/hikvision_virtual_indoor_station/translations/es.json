@@ -3,16 +3,18 @@
         "step": {
             "user": {
                 "title": "Añadir una estación de puerta",
-                "description": "La dirección de la estación de puerta y una de sus cuentas (sirve la de admin). Después dirige su línea VoIP a Home Assistant, como explica el README, para que su botón llame aquí.",
+                "description": "La dirección de la estación de puerta y una de sus cuentas (sirve la de admin).",
                 "data": {
                     "host": "Host",
                     "username": "Nombre de usuario",
-                    "password": "Contraseña"
+                    "password": "Contraseña",
+                    "sip": "Recibir sus llamadas (SIP)"
                 },
                 "data_description": {
                     "host": "La dirección IP o el nombre de la estación de puerta en tu red.",
                     "username": "Una cuenta de la página web de la estación de puerta.",
-                    "password": "La contraseña de esa cuenta."
+                    "password": "La contraseña de esa cuenta.",
+                    "sip": "Su botón suena en Home Assistant, que contesta y habla. Su línea VoIP debe entonces apuntar a Home Assistant, como explica el README. Desactivado, sus puertas, su cámara y sus eventos funcionan, pero su botón no suena aquí. Se puede cambiar después en las opciones."
                 }
             },
             "reauth_confirm": {
@@ -94,7 +96,8 @@
             },
             "abort": {
                 "already_configured": "Esta aplicación móvil ya suena con esta estación de puerta.",
-                "reconfigure_successful": "La aplicación móvil se ha cambiado."
+                "reconfigure_successful": "La aplicación móvil se ha cambiado.",
+                "sip_off": "Las aplicaciones móviles suenan con las llamadas de esta estación de puerta, que están desactivadas: actívalas primero en sus opciones."
             }
         }
     },
@@ -783,12 +786,20 @@
             "init": {
                 "title": "Qué cambiar",
                 "menu_options": {
+                    "sip": "Llamadas (SIP)",
                     "calls": "Sonido y vídeo de las llamadas",
                     "voicemail": "Contestador",
                     "charts": "Gráficos",
                     "card": "Tarjetas",
                     "entities": "Entidades",
                     "sub_modules": "Submódulos"
+                }
+            },
+            "sip": {
+                "title": "Llamadas (SIP)",
+                "description": "Activado, el botón de la estación de puerta suena en Home Assistant, y su línea VoIP debe apuntar aquí, como explica el README. Desactivado, la llamada, el timbre, las visitas, el contestador y los botones de contestar, colgar y rechazar salen de Home Assistant; activar las llamadas los devuelve. La estación de puerta se recarga para aplicar el cambio, lo que termina una llamada en curso.",
+                "data": {
+                    "sip": "Recibir sus llamadas (SIP)"
                 }
             },
             "calls": {

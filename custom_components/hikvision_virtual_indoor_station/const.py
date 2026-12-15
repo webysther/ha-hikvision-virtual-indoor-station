@@ -119,6 +119,9 @@ SUBENTRY_EXTENSION: Final = "extension"
 CONF_DO_NOT_DISTURB: Final = "do_not_disturb"
 # The phone's notification may open the door.
 CONF_OPEN_DOOR: Final = "open_door"
+# Whether the door station's calls come to Home Assistant, over SIP (its options): off,
+# the SIP server does not hear it, and what only calls bring is left out.
+CONF_SIP: Final = "sip"
 # How a door station's calls are read (its options), as aiohikvision's strings: what
 # reads their sound (RtpParser) and what receives their video (VideoSource).
 CONF_RTP_PARSER: Final = "rtp_parser"
@@ -144,6 +147,11 @@ DEFAULT_MOTION_PERIOD: Final = 6
 CONF_CHART_DAYS: Final = "chart_days"
 CHART_DAYS: Final = (7, 14, 28, 56, 84)
 DEFAULT_CHART_DAYS: Final = 28
+
+
+def sip_enabled(options: Mapping[str, Any]) -> bool:
+    """Return whether the options have the door station call here; off until chosen."""
+    return bool(options.get(CONF_SIP, False))
 
 
 def chart_days(options: Mapping[str, Any]) -> int:

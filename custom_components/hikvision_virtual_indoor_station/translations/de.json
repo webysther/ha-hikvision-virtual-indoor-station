@@ -3,16 +3,18 @@
         "step": {
             "user": {
                 "title": "Türstation hinzufügen",
-                "description": "Adresse der Türstation und ein Konto dafür (das Admin-Konto genügt). Richte danach ihre VoIP-Leitung auf Home Assistant aus, wie im README beschrieben, damit ihre Taste hier klingelt.",
+                "description": "Adresse der Türstation und ein Konto dafür (das Admin-Konto genügt).",
                 "data": {
                     "host": "Host",
                     "username": "Benutzername",
-                    "password": "Passwort"
+                    "password": "Passwort",
+                    "sip": "Ihre Anrufe annehmen (SIP)"
                 },
                 "data_description": {
                     "host": "IP-Adresse oder Name der Türstation in deinem Netzwerk.",
                     "username": "Ein Konto der Weboberfläche der Türstation.",
-                    "password": "Das Passwort dieses Kontos."
+                    "password": "Das Passwort dieses Kontos.",
+                    "sip": "Ihre Taste klingelt in Home Assistant, das annimmt und spricht. Ihre VoIP-Leitung muss dann auf Home Assistant zeigen, wie im README beschrieben. Ausgeschaltet funktionieren Türen, Kamera und Ereignisse, aber ihre Taste klingelt hier nicht. Das lässt sich später in den Optionen ändern."
                 }
             },
             "reauth_confirm": {
@@ -94,7 +96,8 @@
             },
             "abort": {
                 "already_configured": "Diese Mobile App klingelt bereits mit dieser Türstation.",
-                "reconfigure_successful": "Die Mobile App wurde geändert."
+                "reconfigure_successful": "Die Mobile App wurde geändert.",
+                "sip_off": "Mobile Apps klingeln mit den Anrufen dieser Türstation, und diese sind ausgeschaltet: Schalte sie zuerst in ihren Optionen ein."
             }
         }
     },
@@ -783,12 +786,20 @@
             "init": {
                 "title": "Was ändern",
                 "menu_options": {
+                    "sip": "Anrufe (SIP)",
                     "calls": "Ton und Video der Anrufe",
                     "voicemail": "Anrufbeantworter",
                     "charts": "Diagramme",
                     "card": "Karten",
                     "entities": "Entitäten",
                     "sub_modules": "Untermodule"
+                }
+            },
+            "sip": {
+                "title": "Anrufe (SIP)",
+                "description": "Eingeschaltet klingelt die Taste der Türstation in Home Assistant, und ihre VoIP-Leitung muss hierher zeigen, wie im README beschrieben. Ausgeschaltet verschwinden der Anruf, die Türklingel, die Besuche, der Anrufbeantworter und die Tasten zum Annehmen, Auflegen und Ablehnen aus Home Assistant; werden die Anrufe eingeschaltet, kommen sie zurück. Die Türstation wird für die Änderung neu geladen, was einen laufenden Anruf beendet.",
+                "data": {
+                    "sip": "Ihre Anrufe annehmen (SIP)"
                 }
             },
             "calls": {

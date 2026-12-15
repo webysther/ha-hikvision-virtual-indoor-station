@@ -3,16 +3,18 @@
         "step": {
             "user": {
                 "title": "Lisää ovikamera",
-                "description": "Ovikameran osoite ja sen käyttäjätili (pääkäyttäjän tili käy). Ohjaa sitten sen VoIP-linja Home Assistantiin README:n ohjeiden mukaan, jotta sen painike soittaa tänne.",
+                "description": "Ovikameran osoite ja sen käyttäjätili (pääkäyttäjän tili käy).",
                 "data": {
                     "host": "Isäntä",
                     "username": "Käyttäjätunnus",
-                    "password": "Salasana"
+                    "password": "Salasana",
+                    "sip": "Vastaanota sen puhelut (SIP)"
                 },
                 "data_description": {
                     "host": "Ovikameran IP-osoite tai nimi verkossasi.",
                     "username": "Ovikameran verkkosivun käyttäjätili.",
-                    "password": "Kyseisen tilin salasana."
+                    "password": "Kyseisen tilin salasana.",
+                    "sip": "Sen painike soi Home Assistantissa, joka vastaa ja puhuu. Sen VoIP-linja on silloin ohjattava Home Assistantiin README:n ohjeiden mukaan. Pois päältä sen ovet, kamera ja tapahtumat toimivat, mutta painike ei soi täällä. Asetusta voi muuttaa myöhemmin valinnoissa."
                 }
             },
             "reauth_confirm": {
@@ -94,7 +96,8 @@
             },
             "abort": {
                 "already_configured": "Tämä mobiilisovellus soi jo tämän ovikameran kanssa.",
-                "reconfigure_successful": "Mobiilisovellus muutettiin."
+                "reconfigure_successful": "Mobiilisovellus muutettiin.",
+                "sip_off": "Mobiilisovellukset soivat tämän ovikameran puheluiden mukana, ja ne ovat pois päältä: kytke ne ensin päälle sen valinnoissa."
             }
         }
     },
@@ -783,12 +786,20 @@
             "init": {
                 "title": "Mitä muutetaan",
                 "menu_options": {
+                    "sip": "Puhelut (SIP)",
                     "calls": "Puheluiden ääni ja video",
                     "voicemail": "Vastaaja",
                     "charts": "Kaaviot",
                     "card": "Kortit",
                     "entities": "Entiteetit",
                     "sub_modules": "Alimoduulit"
+                }
+            },
+            "sip": {
+                "title": "Puhelut (SIP)",
+                "description": "Päällä ovikameran painike soi Home Assistantissa, ja sen VoIP-linja on ohjattava tänne README:n ohjeiden mukaan. Pois päältä puhelu, ovikello, käynnit, vastaaja sekä vastaus-, lopetus- ja hylkäyspainikkeet poistuvat Home Assistantista; puheluiden kytkeminen päälle palauttaa ne. Ovikamera ladataan uudelleen muutosta varten, mikä päättää käynnissä olevan puhelun.",
+                "data": {
+                    "sip": "Vastaanota sen puhelut (SIP)"
                 }
             },
             "calls": {

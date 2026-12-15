@@ -3,16 +3,18 @@
         "step": {
             "user": {
                 "title": "添加门口机",
-                "description": "填写门口机的地址和一个账户（管理员账户即可）。然后按 README 中的说明，将它的 VoIP 线路指向 Home Assistant，这样按下门口机的按键就会呼叫到这里。",
+                "description": "填写门口机的地址和一个账户（管理员账户即可）。",
                 "data": {
                     "host": "主机",
                     "username": "用户名",
-                    "password": "密码"
+                    "password": "密码",
+                    "sip": "接收它的呼叫 (SIP)"
                 },
                 "data_description": {
                     "host": "门口机在你网络中的 IP 地址或主机名。",
                     "username": "门口机网页的账户。",
-                    "password": "该账户的密码。"
+                    "password": "该账户的密码。",
+                    "sip": "按下它的按键时 Home Assistant 会响铃，并可接听和通话。为此需按 README 中的说明将它的 VoIP 线路指向 Home Assistant。关闭时，它的门、摄像头和事件仍可使用，但按下按键不会在这里响铃。以后可以在选项中更改。"
                 }
             },
             "reauth_confirm": {
@@ -94,7 +96,8 @@
             },
             "abort": {
                 "already_configured": "此移动应用已随该门口机响铃。",
-                "reconfigure_successful": "移动应用已更改。"
+                "reconfigure_successful": "移动应用已更改。",
+                "sip_off": "移动应用随此门口机的呼叫响铃，而呼叫已关闭：请先在它的选项中开启。"
             }
         }
     },
@@ -783,12 +786,20 @@
             "init": {
                 "title": "要更改的内容",
                 "menu_options": {
+                    "sip": "呼叫 (SIP)",
                     "calls": "通话的声音和视频",
                     "voicemail": "留言",
                     "charts": "图表",
                     "card": "卡片",
                     "entities": "实体",
                     "sub_modules": "子模块"
+                }
+            },
+            "sip": {
+                "title": "呼叫 (SIP)",
+                "description": "开启时，按下门口机的按键会在 Home Assistant 中响铃，并且需按 README 中的说明将它的 VoIP 线路指向这里。关闭时，通话、门铃、来访、留言以及接听、挂断和拒接按键会从 Home Assistant 中移除；重新开启呼叫后它们会恢复。门口机会重新加载以应用更改，进行中的通话会因此结束。",
+                "data": {
+                    "sip": "接收它的呼叫 (SIP)"
                 }
             },
             "calls": {

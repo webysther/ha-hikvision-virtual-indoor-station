@@ -3,16 +3,18 @@
         "step": {
             "user": {
                 "title": "Thêm trạm cửa",
-                "description": "Địa chỉ của trạm cửa và một tài khoản của nó (tài khoản admin cũng được). Sau đó trỏ đường VoIP của nó đến Home Assistant như README hướng dẫn, để nút bấm của nó gọi đến đây.",
+                "description": "Địa chỉ của trạm cửa và một tài khoản của nó (tài khoản admin cũng được).",
                 "data": {
                     "host": "Máy chủ",
                     "username": "Tên người dùng",
-                    "password": "Mật khẩu"
+                    "password": "Mật khẩu",
+                    "sip": "Nhận cuộc gọi của nó (SIP)"
                 },
                 "data_description": {
                     "host": "Địa chỉ IP hoặc tên của trạm cửa trong mạng của bạn.",
                     "username": "Một tài khoản của trang web trạm cửa.",
-                    "password": "Mật khẩu của tài khoản đó."
+                    "password": "Mật khẩu của tài khoản đó.",
+                    "sip": "Nút bấm của nó đổ chuông trong Home Assistant, nơi trả lời và nói chuyện. Khi đó đường VoIP của nó phải trỏ đến Home Assistant như README hướng dẫn. Khi tắt, cửa, camera và sự kiện của nó vẫn hoạt động, nhưng nút bấm của nó không đổ chuông ở đây. Có thể thay đổi sau trong phần tùy chọn."
                 }
             },
             "reauth_confirm": {
@@ -94,7 +96,8 @@
             },
             "abort": {
                 "already_configured": "Ứng dụng di động này đã đổ chuông cùng trạm cửa này.",
-                "reconfigure_successful": "Đã thay đổi ứng dụng di động."
+                "reconfigure_successful": "Đã thay đổi ứng dụng di động.",
+                "sip_off": "Ứng dụng di động đổ chuông theo cuộc gọi của trạm cửa này, hiện đang tắt: trước tiên hãy bật cuộc gọi trong phần tùy chọn của nó."
             }
         }
     },
@@ -783,12 +786,20 @@
             "init": {
                 "title": "Thay đổi gì",
                 "menu_options": {
+                    "sip": "Cuộc gọi (SIP)",
                     "calls": "Âm thanh và video cuộc gọi",
                     "voicemail": "Hộp thư thoại",
                     "charts": "Biểu đồ",
                     "card": "Thẻ",
                     "entities": "Thực thể",
                     "sub_modules": "Mô-đun phụ"
+                }
+            },
+            "sip": {
+                "title": "Cuộc gọi (SIP)",
+                "description": "Khi bật, nút bấm của trạm cửa đổ chuông trong Home Assistant, và đường VoIP của nó phải trỏ đến đây như README hướng dẫn. Khi tắt, cuộc gọi, chuông cửa, lượt khách, hộp thư thoại và các nút trả lời, gác máy và từ chối rời khỏi Home Assistant; bật cuộc gọi sẽ đưa chúng trở lại. Trạm cửa được tải lại để áp dụng thay đổi, điều này kết thúc cuộc gọi đang diễn ra.",
+                "data": {
+                    "sip": "Nhận cuộc gọi của nó (SIP)"
                 }
             },
             "calls": {

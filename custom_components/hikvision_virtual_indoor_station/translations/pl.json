@@ -3,16 +3,18 @@
         "step": {
             "user": {
                 "title": "Dodaj stację drzwiową",
-                "description": "Adres stacji drzwiowej i konto na niej (wystarczy konto admin). Następnie skieruj jej linię VoIP na Home Assistant, jak opisuje README, aby przycisk wywołania dzwonił tutaj.",
+                "description": "Adres stacji drzwiowej i konto na niej (wystarczy konto admin).",
                 "data": {
                     "host": "Host",
                     "username": "Nazwa użytkownika",
-                    "password": "Hasło"
+                    "password": "Hasło",
+                    "sip": "Odbieraj jej połączenia (SIP)"
                 },
                 "data_description": {
                     "host": "Adres IP lub nazwa stacji drzwiowej w Twojej sieci.",
                     "username": "Konto interfejsu WWW stacji drzwiowej.",
-                    "password": "Hasło do tego konta."
+                    "password": "Hasło do tego konta.",
+                    "sip": "Jej przycisk dzwoni w Home Assistant, który odbiera i rozmawia. Jej linia VoIP musi wtedy wskazywać Home Assistant, jak opisuje README. Po wyłączeniu drzwi, kamera i zdarzenia działają, ale przycisk tutaj nie dzwoni. Można to później zmienić w opcjach."
                 }
             },
             "reauth_confirm": {
@@ -94,7 +96,8 @@
             },
             "abort": {
                 "already_configured": "Ta aplikacja mobilna już dzwoni razem z tą stacją drzwiową.",
-                "reconfigure_successful": "Aplikacja mobilna została zmieniona."
+                "reconfigure_successful": "Aplikacja mobilna została zmieniona.",
+                "sip_off": "Aplikacje mobilne dzwonią razem z połączeniami tej stacji drzwiowej, które są wyłączone: najpierw włącz je w jej opcjach."
             }
         }
     },
@@ -783,12 +786,20 @@
             "init": {
                 "title": "Co zmienić",
                 "menu_options": {
+                    "sip": "Połączenia (SIP)",
                     "calls": "Dźwięk i wideo połączeń",
                     "voicemail": "Poczta głosowa",
                     "charts": "Wykresy",
                     "card": "Karty",
                     "entities": "Encje",
                     "sub_modules": "Podmoduły"
+                }
+            },
+            "sip": {
+                "title": "Połączenia (SIP)",
+                "description": "Po włączeniu przycisk stacji drzwiowej dzwoni w Home Assistant, a jej linia VoIP musi wskazywać tutaj, jak opisuje README. Po wyłączeniu połączenie, dzwonek, wizyty, poczta głosowa oraz przyciski odbierania, rozłączania i odrzucania znikają z Home Assistant; włączenie połączeń je przywraca. Stacja drzwiowa jest ponownie ładowana, aby zastosować zmianę, co kończy trwające połączenie.",
+                "data": {
+                    "sip": "Odbieraj jej połączenia (SIP)"
                 }
             },
             "calls": {

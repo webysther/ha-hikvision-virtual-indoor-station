@@ -79,22 +79,29 @@ custom_components/hikvision_virtual_indoor_station/
                    sub module removed, by the id of the screen's device; 1.6:
                    the groups hidden and sub modules removed of 2026.12.8b2 and
                    b3 become the groups shown and the screen's sub module read,
-                   so that an entry of before shows what it showed)
+                   so that an entry of before shows what it showed; 1.7: the
+                   calls (SIP), off unless asked for, stay on in an entry of
+                   before)
   library.py       imported first: the aiohikvision release Python loaded is one
                    the integration can use (another integration may have loaded
                    its own first), else an ImportError that says what to do
-  sip.py           the SIP server shared by all entries (one UDP port, 5060):
-                   starts with the first entry, stops with the last, hears
-                   only the doors of the entries, and counts what it ignores
+  sip.py           the SIP server shared by all entries whose options have
+                   their calls on (sip; one UDP port, 5060): starts with the
+                   first one, stops with the last, hears only their doors,
+                   and counts what it ignores
                    (station.py's repair issue sip_elsewhere: a door unheard
                    while SIP came from elsewhere, a router's NAT)
   station.py       IndoorStation: the latest call of a door, its registration,
                    the listeners, and the commands (answer, hang up, reject,
                    open a door), each naming its call
-  config_flow.py   address and account; reauthentication; reconfiguration;
+  config_flow.py   address, account and whether its calls come here (sip, an
+                   option); reauthentication; reconfiguration;
                    the phones (subentry extension: device_id, do_not_disturb,
-                   open_door); the options, a menu of steps each saved on its
-                   own, the other options kept: calls (rtp_parser,
+                   open_door; refused while the calls are off); the options, a
+                   menu of steps each saved on its own, the other options kept:
+                   sip (the calls, off when absent: const.py's sip_enabled; a
+                   change reloads the entry; off, the steps calls and voicemail
+                   are left out of the menu); calls (rtp_parser,
                    video_source: aiohikvision's strings), applied by sip.py to
                    the door's SipPeerProfile from the next call, without a
                    reload; voicemail (voicemail, voicemail_delay,
@@ -118,7 +125,9 @@ custom_components/hikvision_virtual_indoor_station/
   groups.py        the groups of entities the options show or hide, each a
                    section of the door station's web page or a history (pure):
                    the keys of each, those always shown, the group of a key
-                   (a numbered key is its base key's); station.py's adding()
+                   (a numbered key is its base key's), those only the calls
+                   bring (CALL_KEYS: none while sip is off, whatever the groups
+                   shown); station.py's adding()
                    wraps each platform's async_add_entities to leave the hidden
                    ones out, and async_remove_hidden() takes them out of the
                    registry at setup, with the keys no longer created
@@ -330,7 +339,8 @@ Users' automations and dashboards depend on what the integration exposes.
   and their fields (`services.yaml`).
 - Changing the shape of entry data needs a migration and a new `MINOR_VERSION`,
   and so does the data of the phones (subentry `extension`) and the options
-  (`rtp_parser`, `video_source`, whose values are aiohikvision's `RtpParser` and
+  (`sip`, a boolean, off when absent: never turn it off for an entry that has it on;
+  `rtp_parser`, `video_source`, whose values are aiohikvision's `RtpParser` and
   `VideoSource`; `card`, whose keys are those of the card's configuration;
   `shown_groups`, the keys of `ENTITY_GROUPS`: never rename a group, and a new
   entity key goes in a group or in `ALWAYS_SHOWN`, which `tests/test_groups.py`
@@ -349,6 +359,8 @@ Users' automations and dashboards depend on what the integration exposes.
   speaks; the card's own texts (`TEXTS` of the dashboard's script) the same ones.
   A text that changes changes in every language.
 - Data is an entity, not an attribute: only the doorbell's events carry data.
+- An entity that only the calls bring goes in `CALL_KEYS` (groups.py), and the card shows
+  nothing of a call when the snapshot's `sip` is false.
 - Every entity has an icon in `icons.json`, and the states and event types have
   theirs.
 - `quality_scale.yaml` states each rule of the integration quality scale (Platinum).

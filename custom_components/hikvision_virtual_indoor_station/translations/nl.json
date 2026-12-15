@@ -3,16 +3,18 @@
         "step": {
             "user": {
                 "title": "Een deurstation toevoegen",
-                "description": "Het adres van het deurstation en een account ervan (het admin-account werkt). Richt daarna de VoIP-lijn ervan op Home Assistant, zoals de README uitlegt, zodat de knop hier belt.",
+                "description": "Het adres van het deurstation en een account ervan (het admin-account werkt).",
                 "data": {
                     "host": "Host",
                     "username": "Gebruikersnaam",
-                    "password": "Wachtwoord"
+                    "password": "Wachtwoord",
+                    "sip": "Oproepen ontvangen (SIP)"
                 },
                 "data_description": {
                     "host": "Het IP-adres of de naam van het deurstation in je netwerk.",
                     "username": "Een account van de webpagina van het deurstation.",
-                    "password": "Het wachtwoord van dat account."
+                    "password": "Het wachtwoord van dat account.",
+                    "sip": "De knop gaat over in Home Assistant, dat opneemt en praat. De VoIP-lijn moet dan naar Home Assistant wijzen, zoals de README uitlegt. Uit werken de deuren, de camera en de gebeurtenissen, maar gaat de knop hier niet over. Dit kan later in de opties worden gewijzigd."
                 }
             },
             "reauth_confirm": {
@@ -94,7 +96,8 @@
             },
             "abort": {
                 "already_configured": "Deze mobiele app gaat al over met dit deurstation.",
-                "reconfigure_successful": "De mobiele app is gewijzigd."
+                "reconfigure_successful": "De mobiele app is gewijzigd.",
+                "sip_off": "Mobiele apps gaan over met de oproepen van dit deurstation, en die staan uit: zet ze eerst aan in de opties ervan."
             }
         }
     },
@@ -783,12 +786,20 @@
             "init": {
                 "title": "Wat wijzigen",
                 "menu_options": {
+                    "sip": "Oproepen (SIP)",
                     "calls": "Geluid en video van oproepen",
                     "voicemail": "Voicemail",
                     "charts": "Grafieken",
                     "card": "Kaarten",
                     "entities": "Entiteiten",
                     "sub_modules": "Submodules"
+                }
+            },
+            "sip": {
+                "title": "Oproepen (SIP)",
+                "description": "Aan gaat de knop van het deurstation over in Home Assistant, en de VoIP-lijn moet hierheen wijzen, zoals de README uitlegt. Uit verdwijnen de oproep, de deurbel, de bezoeken, de voicemail en de knoppen om op te nemen, op te hangen en te weigeren uit Home Assistant; de oproepen inschakelen brengt ze terug. Het deurstation wordt opnieuw geladen voor de wijziging, wat een lopende oproep beëindigt.",
+                "data": {
+                    "sip": "Oproepen ontvangen (SIP)"
                 }
             },
             "calls": {

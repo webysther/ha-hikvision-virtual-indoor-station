@@ -76,7 +76,12 @@ class DoorUnheardRepairFlow(RepairsFlow):
     ) -> RepairsFlowResult:
         """Write the VoIP line once confirmed; first say where it registers now."""
         entry = self.hass.config_entries.async_get_entry(self.entry_id)
-        if entry is None or entry.state is not ConfigEntryState.LOADED:
+        if (
+            entry is None
+            or entry.state is not ConfigEntryState.LOADED
+            # Its calls (SIP) were turned off while this was open
+            or entry.runtime_data.sip is None
+        ):
             return self.async_abort(reason="not_loaded")
         station: IndoorStation = entry.runtime_data
         address, port = station.sip_contact

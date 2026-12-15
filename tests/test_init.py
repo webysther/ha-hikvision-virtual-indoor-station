@@ -236,7 +236,7 @@ async def test_the_webhook_id_of_2026_12_6_is_dropped(hass: HomeAssistant) -> No
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.LOADED
-    assert entry.minor_version == 6
+    assert entry.minor_version == 7
     assert dict(entry.data) == ENTRY_DATA
 
 
@@ -264,8 +264,9 @@ async def test_the_motion_periods_of_2026_12_7b3(
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.LOADED
-    assert entry.minor_version == 6
-    assert dict(entry.options) == migrated
+    assert entry.minor_version == 7
+    # 1.7 keeps the calls (SIP) on, as they were
+    assert dict(entry.options) == {**migrated, "sip": True}
 
 
 @pytest.mark.usefixtures("door")
@@ -326,8 +327,9 @@ async def test_the_groups_and_the_touch_screen_of_before(
     )
     await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.LOADED
-    assert entry.minor_version == 6
-    assert dict(entry.options) == migrated
+    assert entry.minor_version == 7
+    # 1.7 keeps the calls (SIP) on, as they were
+    assert dict(entry.options) == {**migrated, "sip": True}
 
 
 @pytest.mark.usefixtures("door")
@@ -338,12 +340,12 @@ async def test_an_entry_of_a_later_minor_version(hass: HomeAssistant) -> None:
         title="Door Station",
         unique_id=UNIQUE_ID,
         data=ENTRY_DATA,
-        minor_version=7,
+        minor_version=8,
     )
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.LOADED
-    assert entry.minor_version == 7
+    assert entry.minor_version == 8
 
 
 async def test_a_refused_account_asks_to_sign_in_again(

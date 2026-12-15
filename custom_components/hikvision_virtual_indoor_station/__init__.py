@@ -1,9 +1,9 @@
 """Hikvision Virtual Indoor Station: Home Assistant as a door station's indoor station.
 
-Each entry is a door station. Its calls come over SIP, to a server shared by all entries
-(sip.py); everything else (identity, doors, picture, speaker, settings, load) is ISAPI,
-through aiohikvision's DoorStation. The entities and the cards read and command an
-IndoorStation (station.py).
+Each entry is a door station. Its calls, when its options turn them on, come over SIP,
+to a server shared by all entries (sip.py); everything else (identity, doors, picture,
+speaker, settings, load) is ISAPI, through aiohikvision's DoorStation. The entities and
+the cards read and command an IndoorStation (station.py).
 """
 
 from __future__ import annotations
@@ -56,7 +56,14 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
 from . import live, services, sip, websocket
-from .const import CONF_MOTION_PERIOD, DEFAULT_PORT, DOMAIN, MOTION_PERIODS
+from .const import (
+    CONF_MOTION_PERIOD,
+    CONF_SIP,
+    DEFAULT_PORT,
+    DOMAIN,
+    MOTION_PERIODS,
+    sip_enabled,
+)
 from .coordinator import (
     AccessCoordinator,
     Health,
@@ -116,7 +123,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 async def async_setup_entry(
     hass: HomeAssistant, entry: IndoorStationConfigEntry
 ) -> bool:
-    """Reach the door station, then hear its calls."""
+    """Reach the door station, then hear its calls if its options want them."""
     host: str = entry.data[CONF_HOST]
     try:
         # One link for everything: one count of failed logins
@@ -183,14 +190,15 @@ async def async_setup_entry(
         access=access,
     )
     await _follow_screen(station, screen_limits, screen)
-    try:
-        station.sip = await sip.async_acquire(hass, station)
-    except OSError as err:
-        raise ConfigEntryNotReady(
-            translation_domain=DOMAIN,
-            translation_key="sip_port_in_use",
-            translation_placeholders={"port": str(sip.PORT), "error": str(err)},
-        ) from err
+    if station.sip_enabled:
+        try:
+            station.sip = await sip.async_acquire(hass, station)
+        except OSError as err:
+            raise ConfigEntryNotReady(
+                translation_domain=DOMAIN,
+                translation_key="sip_port_in_use",
+                translation_placeholders={"port": str(sip.PORT), "error": str(err)},
+            ) from err
     _follow_motion(hass, entry, station, hik.events)
     entry.async_on_unload(
         hass.bus.async_listen(
@@ -349,17 +357,19 @@ async def _async_entry_updated(
 ) -> None:
     """Answer the next calls, and show the cards, as the options now say.
 
-    A phone changed too: harmless. Groups of entities shown or hidden, and sub modules
-    kept or removed, reload the entry, which creates them as they now are.
+    A phone changed too: harmless. Its calls (SIP) turned on or off, groups of entities
+    shown or hidden, and sub modules kept or removed, reload the entry, which creates
+    them as they now are.
     """
     station = entry.runtime_data
     if (
-        shown_groups(entry.options) != station.shown_groups
+        sip_enabled(entry.options) != station.sip_enabled
+        or shown_groups(entry.options) != station.shown_groups
         or read_sub_modules(entry.options) != station.read_sub_modules
     ):
         hass.config_entries.async_schedule_reload(entry.entry_id)
         return
-    if station.sip is not None:  # pragma: no branch  # attached before this listener
+    if station.sip is not None:
         station.sip.update(station)
     # The cards take the defaults of the cards at once
     station.async_options_changed()
@@ -383,10 +393,13 @@ async def async_migrate_entry(
     1.6 saves the groups shown, and the sub modules read, none by default: an entry of
     before shows every group but those it hid, and reads the touch screen's sub module
     unless it removed it.
+
+    1.7 turns the calls (SIP) on where they were: every entry of before has them, and
+    only a door station added from then on starts without.
     """
     # Home Assistant refuses an entry of a later major version before asking here; one
     # of a later minor version reads as this one
-    # 3 to 5: the minor versions of config_flow.py's MINOR_VERSION
+    # 3 to 7: the minor versions of config_flow.py's MINOR_VERSION
     if entry.minor_version < 3:
         data = {k: v for k, v in entry.data.items() if k != CONF_WEBHOOK_ID}
         hass.config_entries.async_update_entry(entry, data=data, minor_version=3)
@@ -402,6 +415,10 @@ async def async_migrate_entry(
     if entry.minor_version < 6:
         hass.config_entries.async_update_entry(
             entry, options=_shown_as_before(hass, entry), minor_version=6
+        )
+    if entry.minor_version < 7:
+        hass.config_entries.async_update_entry(
+            entry, options={**entry.options, CONF_SIP: True}, minor_version=7
         )
     return True
 

@@ -3,16 +3,18 @@
         "step": {
             "user": {
                 "title": "Ajouter une platine de rue",
-                "description": "L'adresse de la platine de rue et un de ses comptes (son compte admin convient). Dirigez ensuite sa ligne VoIP vers Home Assistant, comme l'explique le README, pour que son bouton appelle ici.",
+                "description": "L'adresse de la platine de rue et un de ses comptes (son compte admin convient).",
                 "data": {
                     "host": "Hôte",
                     "username": "Nom d'utilisateur",
-                    "password": "Mot de passe"
+                    "password": "Mot de passe",
+                    "sip": "Recevoir ses appels (SIP)"
                 },
                 "data_description": {
                     "host": "L'adresse IP ou le nom de la platine de rue sur votre réseau.",
                     "username": "Un compte de la page web de la platine de rue.",
-                    "password": "Le mot de passe de ce compte."
+                    "password": "Le mot de passe de ce compte.",
+                    "sip": "Son bouton sonne dans Home Assistant, qui répond et parle. Sa ligne VoIP doit alors pointer vers Home Assistant, comme l'explique le README. Désactivé, ses portes, sa caméra et ses événements fonctionnent, mais son bouton ne sonne pas ici. Cela se change ensuite dans les options."
                 }
             },
             "reauth_confirm": {
@@ -94,7 +96,8 @@
             },
             "abort": {
                 "already_configured": "Cette application mobile sonne déjà avec cette platine de rue.",
-                "reconfigure_successful": "L'application mobile a été modifiée."
+                "reconfigure_successful": "L'application mobile a été modifiée.",
+                "sip_off": "Les applications mobiles sonnent avec les appels de cette platine de rue, qui sont désactivés : activez-les d'abord dans ses options."
             }
         }
     },
@@ -783,12 +786,20 @@
             "init": {
                 "title": "Que modifier",
                 "menu_options": {
+                    "sip": "Appels (SIP)",
                     "calls": "Son et vidéo des appels",
                     "voicemail": "Répondeur",
                     "charts": "Graphiques",
                     "card": "Cartes",
                     "entities": "Entités",
                     "sub_modules": "Sous-modules"
+                }
+            },
+            "sip": {
+                "title": "Appels (SIP)",
+                "description": "Activé, le bouton de la platine de rue sonne dans Home Assistant, et sa ligne VoIP doit pointer ici, comme l'explique le README. Désactivé, l'appel, la sonnette, les visites, le répondeur et les boutons pour répondre, raccrocher et refuser quittent Home Assistant ; activer les appels les ramène. La platine de rue est rechargée pour appliquer la modification, ce qui met fin à un appel en cours.",
+                "data": {
+                    "sip": "Recevoir ses appels (SIP)"
                 }
             },
             "calls": {

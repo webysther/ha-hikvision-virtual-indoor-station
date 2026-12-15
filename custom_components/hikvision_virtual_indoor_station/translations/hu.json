@@ -3,16 +3,18 @@
         "step": {
             "user": {
                 "title": "Kaputelefon hozzáadása",
-                "description": "A kaputelefon címe és egy fiókja (az admin fiók is megfelel). Ezután irányítsa a VoIP-vonalát a Home Assistantra a README leírása szerint, hogy a gombja ide hívjon.",
+                "description": "A kaputelefon címe és egy fiókja (az admin fiók is megfelel).",
                 "data": {
                     "host": "Gazdagép",
                     "username": "Felhasználónév",
-                    "password": "Jelszó"
+                    "password": "Jelszó",
+                    "sip": "Hívásainak fogadása (SIP)"
                 },
                 "data_description": {
                     "host": "A kaputelefon IP-címe vagy neve a hálózaton.",
                     "username": "Egy fiók a kaputelefon weboldalán.",
-                    "password": "A fiók jelszava."
+                    "password": "A fiók jelszava.",
+                    "sip": "A gombja a Home Assistantban csenget, amely fogadja a hívást és beszél. Ekkor a VoIP-vonalát a Home Assistantra kell irányítani a README leírása szerint. Kikapcsolva az ajtói, a kamerája és az eseményei működnek, de a gombja itt nem csenget. Később a beállításokban módosítható."
                 }
             },
             "reauth_confirm": {
@@ -94,7 +96,8 @@
             },
             "abort": {
                 "already_configured": "Ez a mobilalkalmazás már csörög ezzel a kaputelefonnal.",
-                "reconfigure_successful": "A mobilalkalmazás módosítva."
+                "reconfigure_successful": "A mobilalkalmazás módosítva.",
+                "sip_off": "A mobilalkalmazások a kaputelefon hívásaival csengenek, amelyek ki vannak kapcsolva: előbb kapcsolja be őket a beállításaiban."
             }
         }
     },
@@ -783,12 +786,20 @@
             "init": {
                 "title": "Mit módosít",
                 "menu_options": {
+                    "sip": "Hívások (SIP)",
                     "calls": "A hívások hangja és videója",
                     "voicemail": "Hangposta",
                     "charts": "Diagramok",
                     "card": "Kártyák",
                     "entities": "Entitások",
                     "sub_modules": "Almodulok"
+                }
+            },
+            "sip": {
+                "title": "Hívások (SIP)",
+                "description": "Bekapcsolva a kaputelefon gombja a Home Assistantban csenget, és a VoIP-vonalát ide kell irányítani a README leírása szerint. Kikapcsolva a hívás, a csengő, a látogatások, a hangposta, valamint a fogadás, a bontás és az elutasítás gombja eltűnik a Home Assistantból; a hívások bekapcsolása visszahozza őket. A kaputelefon a módosításhoz újratöltődik, ami befejezi a folyamatban lévő hívást.",
+                "data": {
+                    "sip": "Hívásainak fogadása (SIP)"
                 }
             },
             "calls": {

@@ -145,8 +145,10 @@ Indoor Station**, dann:
 | Host | IP-Adresse oder Name der Türstation in deinem Netzwerk |
 | Benutzername | Ein Konto ihrer Weboberfläche (ihr Admin-Konto genügt) |
 | Passwort | Das Passwort dieses Kontos |
+| Ihre Anrufe annehmen (SIP) | Aus, solange nicht angekreuzt: Ihre Taste klingelt in Home Assistant, das annimmt und spricht. Ohne das funktionieren Türen, Kamera, Bewegung und Zutritt, und der Rest dieses Abschnitts ist nicht nötig |
 
-Richte dann die Türstation auf Home Assistant aus, in ihrer Weboberfläche:
+Richte für ihre Anrufe die Türstation auf Home Assistant aus, in ihrer
+Weboberfläche:
 
 1. **System and Maintenance → System Configuration → Network → Device Access →
    VoIP**, Leitung **VoIP1**:
@@ -198,6 +200,7 @@ laufender Anruf geht weiter.
 
 | Option | Auswahl |
 | --- | --- |
+| Anrufe (SIP) | Ob ihre Taste in Home Assistant klingelt (standardmäßig aus; an bei einer Türstation, die vor dieser Option hinzugefügt wurde). Aus verschwindet aus Home Assistant, was nur die Anrufe bringen: der Anruf, die Türklingel, die Besuche, der Anrufbeantworter, der Sensor VoIP und die Tasten des Anrufs; die Telefone klingeln nicht, und Port 5060 wird nicht geöffnet, sofern keine andere Türstation anruft. Die Türstation wird dafür neu geladen, was einen laufenden Anruf beendet |
 | Ton des Anrufs | Was den Ton der Tür während eines Anrufs liest: die Python-Standardbibliothek (Standard) oder aiortc |
 | Video des Anrufs | Was das Video der Tür bei einem Anruf empfängt, wenn eine Karte es beim Annehmen anfordert (`video: sip`): PyAV (Standard) oder aiortc |
 | Zeitraum | Die Tage, die die Diagramme der Besuche und der Bewegung abdecken (ihre Uhren und die Tage des Dashboards), heute als letzter: 1 Woche, 2 Wochen, 1 Monat (4 Wochen, Standard), 2 Monate oder 1 Quartal (12 Wochen) |
@@ -225,7 +228,8 @@ abgewählt, werden ihre Entitäten aus Home Assistant entfernt, und erneut
 ausgewählt kommen sie zurück; die Türstation wird dafür neu geladen, was einen
 laufenden Anruf beendet. Wofür die Türstation da ist, steht in keiner Gruppe und
 wird immer angezeigt: der Anruf, die Türklingel, der Zutritt, die Bewegung, die
-Kameras, VoIP und die Tasten der Türen und des Anrufs.
+Kameras, VoIP und die Tasten der Türen und des Anrufs. Sind ihre Anrufe aus, fehlt, was
+sie bringen, auch die Besuche.
 
 | Gruppe | Entitäten | Bild |
 | --- | --- | --- |
@@ -607,7 +611,8 @@ Wie jeder Teil der Türstation Home Assistant erreicht:
 ## Bekannte Einschränkungen
 
 - **Ein SIP-Server, Port 5060.** Er kann nicht neben einem anderen SIP-Server
-  auf demselben Port laufen, etwa der Integration Voice over IP.
+  auf demselben Port laufen, etwa der Integration Voice over IP. Sind die Anrufe
+  aller Türstationen aus, bleibt der Port frei.
 - **Nur G.711.** Opus und G.722.1 der Türstationen sind nicht standardkonform.
 - **Die Gesprächszeit der Türstation** beendet den Anruf (standardmäßig 90
   Sekunden): Erhöhe sie mit ihrer Entität **Maximale Gesprächsdauer**.
@@ -649,7 +654,8 @@ Wie jeder Teil der Türstation Home Assistant erreicht:
   ihre Karte anbot, und eine Seite lädt die Karten der Integrationen nur beim
   Öffnen: Lade sie neu (in der Home-Assistant-App das Dashboard nach unten
   ziehen).
-- **Die Taste klingelt nicht.** Prüfe den Sensor **VoIP**. Aus: Die VoIP-Leitung
+- **Die Taste klingelt nicht.** Ihre Anrufe müssen in ihren Optionen an sein
+  (**Konfigurieren → Anrufe (SIP)**). Prüfe dann den Sensor **VoIP**. Aus: Die VoIP-Leitung
   zeigt nicht auf Home Assistant (siehe Konfiguration), oder Port 5060 ist
   zwischen beiden blockiert. Eine Reparaturmeldung richtet die Leitung auf Home
   Assistant aus oder sagt, dass sie es schon tut.

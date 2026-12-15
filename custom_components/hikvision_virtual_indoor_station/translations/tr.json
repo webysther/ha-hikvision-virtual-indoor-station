@@ -3,16 +3,18 @@
         "step": {
             "user": {
                 "title": "Kapı istasyonu ekle",
-                "description": "Kapı istasyonunun adresi ve bir hesabı (admin hesabı da olur). Ardından, README'de anlatıldığı gibi, VoIP hattını Home Assistant'a yönlendirin; böylece düğmesi buraya çağrı yapar.",
+                "description": "Kapı istasyonunun adresi ve bir hesabı (admin hesabı da olur).",
                 "data": {
                     "host": "Ana bilgisayar",
                     "username": "Kullanıcı adı",
-                    "password": "Parola"
+                    "password": "Parola",
+                    "sip": "Çağrılarını al (SIP)"
                 },
                 "data_description": {
                     "host": "Kapı istasyonunun ağınızdaki IP adresi veya adı.",
                     "username": "Kapı istasyonunun web sayfasındaki bir hesap.",
-                    "password": "Bu hesabın parolası."
+                    "password": "Bu hesabın parolası.",
+                    "sip": "Düğmesi Home Assistant'ta çalar; Home Assistant yanıtlar ve konuşur. Bunun için VoIP hattının, README'de anlatıldığı gibi Home Assistant'a yönlendirilmesi gerekir. Kapalıyken kapıları, kamerası ve olayları çalışır, ancak düğmesi burada çalmaz. Daha sonra seçeneklerden değiştirilebilir."
                 }
             },
             "reauth_confirm": {
@@ -94,7 +96,8 @@
             },
             "abort": {
                 "already_configured": "Bu mobil uygulama zaten bu kapı istasyonuyla birlikte çalıyor.",
-                "reconfigure_successful": "Mobil uygulama değiştirildi."
+                "reconfigure_successful": "Mobil uygulama değiştirildi.",
+                "sip_off": "Mobil uygulamalar bu kapı istasyonunun çağrılarıyla çalar ve çağrılar kapalı: önce seçeneklerinden açın."
             }
         }
     },
@@ -783,12 +786,20 @@
             "init": {
                 "title": "Neyi değiştireceksiniz",
                 "menu_options": {
+                    "sip": "Çağrılar (SIP)",
                     "calls": "Çağrıların sesi ve görüntüsü",
                     "voicemail": "Sesli mesaj",
                     "charts": "Grafikler",
                     "card": "Kartlar",
                     "entities": "Varlıklar",
                     "sub_modules": "Alt modüller"
+                }
+            },
+            "sip": {
+                "title": "Çağrılar (SIP)",
+                "description": "Açıkken kapı istasyonunun düğmesi Home Assistant'ta çalar ve VoIP hattının, README'de anlatıldığı gibi buraya yönlendirilmesi gerekir. Kapalıyken çağrı, kapı zili, ziyaretler, sesli mesaj ile yanıtlama, kapatma ve reddetme düğmeleri Home Assistant'tan kalkar; çağrıları açmak onları geri getirir. Kapı istasyonu değişikliği uygulamak için yeniden yüklenir, bu da devam eden çağrıyı sonlandırır.",
+                "data": {
+                    "sip": "Çağrılarını al (SIP)"
                 }
             },
             "calls": {

@@ -3,16 +3,18 @@
         "step": {
             "user": {
                 "title": "Tambahkan stasiun pintu",
-                "description": "Alamat stasiun pintu dan sebuah akunnya (akun admin juga bisa). Lalu arahkan saluran VoIP-nya ke Home Assistant, seperti dijelaskan di README, agar tombolnya memanggil ke sini.",
+                "description": "Alamat stasiun pintu dan sebuah akunnya (akun admin juga bisa).",
                 "data": {
                     "host": "Host",
                     "username": "Nama pengguna",
-                    "password": "Kata sandi"
+                    "password": "Kata sandi",
+                    "sip": "Terima panggilannya (SIP)"
                 },
                 "data_description": {
                     "host": "Alamat IP atau nama stasiun pintu di jaringan Anda.",
                     "username": "Akun halaman web stasiun pintu.",
-                    "password": "Kata sandi akun tersebut."
+                    "password": "Kata sandi akun tersebut.",
+                    "sip": "Tombolnya berdering di Home Assistant, yang menjawab dan berbicara. Saluran VoIP-nya harus diarahkan ke Home Assistant, seperti dijelaskan di README. Jika mati, pintu, kamera, dan peristiwanya tetap berfungsi, tetapi tombolnya tidak berdering di sini. Ini bisa diubah nanti di opsi."
                 }
             },
             "reauth_confirm": {
@@ -94,7 +96,8 @@
             },
             "abort": {
                 "already_configured": "Aplikasi seluler ini sudah berdering bersama stasiun pintu ini.",
-                "reconfigure_successful": "Aplikasi seluler sudah diubah."
+                "reconfigure_successful": "Aplikasi seluler sudah diubah.",
+                "sip_off": "Aplikasi seluler berdering bersama panggilan stasiun pintu ini, yang sedang mati: aktifkan dulu di opsinya."
             }
         }
     },
@@ -783,12 +786,20 @@
             "init": {
                 "title": "Apa yang diubah",
                 "menu_options": {
+                    "sip": "Panggilan (SIP)",
                     "calls": "Suara dan video panggilan",
                     "voicemail": "Pesan suara",
                     "charts": "Grafik",
                     "card": "Kartu",
                     "entities": "Entitas",
                     "sub_modules": "Submodul"
+                }
+            },
+            "sip": {
+                "title": "Panggilan (SIP)",
+                "description": "Jika aktif, tombol stasiun pintu berdering di Home Assistant, dan saluran VoIP-nya harus diarahkan ke sini, seperti dijelaskan di README. Jika mati, panggilan, bel pintu, kunjungan, pesan suara, serta tombol jawab, tutup, dan tolak hilang dari Home Assistant; mengaktifkan panggilan akan mengembalikannya. Stasiun pintu dimuat ulang untuk menerapkan perubahan, yang mengakhiri panggilan yang sedang berlangsung.",
+                "data": {
+                    "sip": "Terima panggilannya (SIP)"
                 }
             },
             "calls": {

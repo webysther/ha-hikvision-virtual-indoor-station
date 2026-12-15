@@ -177,6 +177,7 @@ async def test_the_options_are_a_menu(
 
     assert result["type"] is FlowResultType.MENU
     assert result["menu_options"] == [
+        "sip",
         "calls",
         "voicemail",
         "charts",

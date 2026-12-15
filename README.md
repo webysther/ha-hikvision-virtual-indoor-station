@@ -133,8 +133,9 @@ Station**, then:
 | Host | The IP address or name of the door station on your network |
 | Username | An account of its web page (its admin account works) |
 | Password | The password of that account |
+| Receive its calls (SIP) | Off unless checked: its button rings in Home Assistant, which answers and talks. Without it, its doors, camera, motion and access work, and the rest of this section is not needed |
 
-Then point the door station at Home Assistant, in its web page:
+For its calls, point the door station at Home Assistant, in its web page:
 
 1. **System and Maintenance → System Configuration → Network → Device Access →
    VoIP**, line **VoIP1**:
@@ -183,6 +184,7 @@ the next call, and a call in progress goes on.
 
 | Option | Choices |
 | --- | --- |
+| Calls (SIP) | Whether its button rings in Home Assistant (off by default; on for a door station added before this option). Off, what only the calls bring leaves Home Assistant: the call, the doorbell, the visits, the voicemail, the VoIP sensor and the buttons of the call; the phones do not ring, and port 5060 is not opened unless another door station calls. The door station reloads to take the change, which ends a call in progress |
 | Call sound | What reads the door's sound during a call: Python's standard library (default) or aiortc |
 | Call video | What receives the door's video of a call, when a card asks for it on answering (`video: sip`): PyAV (default) or aiortc |
 | Period | The days the charts of the visits and of the motion cover (their clocks, and the days of the dashboard), today the last: 1 week, 2 weeks, 1 month (4 weeks, the default), 2 months or 1 quarter (12 weeks) |
@@ -207,7 +209,8 @@ Assistant keeps. Unchecking a group removes its entities from Home Assistant,
 and checking it again brings them back; the door station reloads to take the
 change, which ends a call in progress. What the door station is for is in no
 group, and always shows: the call, the doorbell, the access, the motion, the
-cameras, VoIP, and the buttons of the doors and of the call.
+cameras, VoIP, and the buttons of the doors and of the call. With its calls off,
+what they bring is left out, the visits included.
 
 | Group | Entities | Picture |
 | --- | --- | --- |
@@ -553,7 +556,8 @@ How each part of the door station reaches Home Assistant:
 ## Known limitations
 
 - **One SIP server, port 5060.** It cannot run next to another SIP server on the
-  same port, such as the Voice over IP integration.
+  same port, such as the Voice over IP integration. With the calls of every door
+  station off, the port is left free.
 - **G.711 only.** The Opus and G.722.1 of the door stations are non-standard.
 - **The talk time of the door station** ends the call (90 seconds by default):
   raise it with its **Maximum call duration** entity.
@@ -590,7 +594,8 @@ How each part of the door station reaches Home Assistant:
   opened while Home Assistant was starting, before the integration offered its
   card, and a page loads the cards of the integrations only when it opens: reload
   it (in the Home Assistant app, pull the dashboard down).
-- **The button does not ring.** Check the **VoIP** sensor. Off: the
+- **The button does not ring.** Its calls must be on in its options
+  (**Configure → Calls (SIP)**). Then check the **VoIP** sensor. Off: the
   VoIP line does not point at Home Assistant (see Configuration), or port 5060 is
   blocked between them. A repair issue points the line at Home Assistant, or
   says the line already does.

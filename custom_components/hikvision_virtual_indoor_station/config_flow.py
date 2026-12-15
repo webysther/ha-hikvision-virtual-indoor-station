@@ -72,6 +72,7 @@ from .const import (
     CONF_MOTION_PERIOD,
     CONF_OPEN_DOOR,
     CONF_RTP_PARSER,
+    CONF_SIP,
     CONF_VIDEO_SOURCE,
     CONF_VOICEMAIL,
     CONF_VOICEMAIL_DELAY,
@@ -85,6 +86,7 @@ from .const import (
     MOBILE_APP,
     MOTION_PERIODS,
     SUBENTRY_EXTENSION,
+    sip_enabled,
 )
 from .groups import (
     CONF_READ_SUB_MODULES,
@@ -116,6 +118,10 @@ USER_SCHEMA = probatio.Schema(
         probatio.Required(CONF_PASSWORD): str,
     }
 )
+# Whether its calls come to Home Assistant (SIP): off unless asked for. An option, which
+# adding a door station asks too
+SIP_SCHEMA = probatio.Schema({probatio.Required(CONF_SIP, default=False): bool})
+ADD_SCHEMA = USER_SCHEMA.extend(SIP_SCHEMA.schema)
 # What each refusal of the device shows, the most specific first
 ERRORS: tuple[tuple[type[HikvisionError], str], ...] = (
     (BadCredentials, "invalid_auth"),
@@ -146,10 +152,12 @@ EXTENSION_SCHEMA = probatio.Schema(
 )
 EXTENSION_SETTINGS_SCHEMA = probatio.Schema(EXTENSION_SETTINGS)
 
-# The steps of the options, each saved on its own: how the calls' sound and video are
-# read, the voicemail, the charts, the defaults of the cards, the groups of entities;
-# then the sub modules plugged into it, when it lists any (SUB_MODULES_STEP)
-OPTIONS_MENU = ["calls", "voicemail", "charts", CONF_CARD, "entities"]
+# The steps of the options, each saved on its own: whether its calls come here (SIP);
+# with them on, how their sound and video are read, and the voicemail (CALL_STEPS); the
+# charts, the defaults of the cards, the groups of entities; then the sub modules
+# plugged into it, when it lists any (SUB_MODULES_STEP)
+CALL_STEPS = ["calls", "voicemail"]
+OPTIONS_MENU = ["charts", CONF_CARD, "entities"]
 SUB_MODULES_STEP = "sub_modules"
 # The field of the groups of entities shown: each one checked, in a list
 GROUPS = "groups"
@@ -332,8 +340,9 @@ class IndoorStationConfigFlow(ConfigFlow, domain=DOMAIN):
     # the motion of 4 hours at least (async_migrate_entry makes those of 1 hour 4); 1.5:
     # the touch screen a sub module, no longer a group; 1.6: the groups shown and the
     # sub modules read, none by default (the migration keeps an entry of before as it
-    # was)
-    MINOR_VERSION = 6
+    # was); 1.7: whether its calls come here (SIP), off unless asked for (the migration
+    # keeps them on for an entry of before)
+    MINOR_VERSION = 7
 
     @staticmethod
     @callback
@@ -374,10 +383,11 @@ class IndoorStationConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Ask for the door station's address and account."""
+        """Ask for its address and account, and whether its calls come here."""
         errors: dict[str, str] = {}
         if user_input is not None:
             data = {**user_input, CONF_HOST: user_input[CONF_HOST].strip()}
+            sip = data.pop(CONF_SIP)
             info, error = await self._read(data)
             if info is not None:
                 await self.async_set_unique_id(info.identity.stable_id)
@@ -387,11 +397,12 @@ class IndoorStationConfigFlow(ConfigFlow, domain=DOMAIN):
                 return self.async_create_entry(
                     title=info.identity.name,
                     data={**data, CONF_PORT: DEFAULT_PORT},
+                    options={CONF_SIP: sip},
                 )
             errors["base"] = error or "unknown"
         return self.async_show_form(
             step_id="user",
-            data_schema=self.add_suggested_values_to_schema(USER_SCHEMA, user_input),
+            data_schema=self.add_suggested_values_to_schema(ADD_SCHEMA, user_input),
             errors=errors,
         )
 
@@ -459,7 +470,9 @@ class ExtensionSubentryFlow(ConfigSubentryFlow):
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
-        """Choose a phone, and what it may do."""
+        """Choose a phone, and what it may do; it rings with the calls (SIP) only."""
+        if not sip_enabled(self._get_entry().options):
+            return self.async_abort(reason="sip_off")
         if user_input is not None:
             device_id = user_input[CONF_DEVICE_ID]
             taken = (sub.unique_id for sub in self._get_entry().subentries.values())
@@ -492,17 +505,26 @@ class ExtensionSubentryFlow(ConfigSubentryFlow):
 class IndoorStationOptionsFlow(OptionsFlow):
     """The options of a door station: a menu of their steps, each saved on its own.
 
-    How its calls' sound and video are read, whether Home Assistant answers the rings
-    nobody answers, its charts, and the defaults of its cards: one goes to the step to
-    change, the others kept as they are. Saved options apply from the next call,
-    without a reload: a call goes on.
+    Whether its calls come here, how their sound and video are read, whether Home
+    Assistant answers the rings nobody answers, its charts, and the defaults of its
+    cards: one goes to the step to change, the others kept as they are. Saved options
+    apply from the next call, without a reload: a call goes on. Turning the calls on or
+    off, the groups of entities and the sub modules reload the door station.
     """
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Show what can be changed; its sub modules, when it has any."""
-        menu = OPTIONS_MENU + ([SUB_MODULES_STEP] if self._sub_modules() else [])
+        """Show what can be changed; its sub modules, when it has any.
+
+        How its calls are read and the voicemail only while its calls are on.
+        """
+        menu = [
+            CONF_SIP,
+            *(CALL_STEPS if sip_enabled(self.config_entry.options) else ()),
+            *OPTIONS_MENU,
+            *((SUB_MODULES_STEP,) if self._sub_modules() else ()),
+        ]
         return self.async_show_menu(step_id="init", menu_options=menu)
 
     def _sub_modules(self) -> tuple[SubModule, ...]:
@@ -523,6 +545,20 @@ class IndoorStationOptionsFlow(OptionsFlow):
             if key not in replaced
         }
         return self.async_create_entry(data={**kept, **options})
+
+    async def async_step_sip(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Choose whether its calls come here (SIP); it reloads for the change."""
+        if user_input is not None:
+            return self._saved(user_input)
+        return self.async_show_form(
+            step_id=CONF_SIP,
+            data_schema=self.add_suggested_values_to_schema(
+                SIP_SCHEMA, {CONF_SIP: sip_enabled(self.config_entry.options)}
+            ),
+            last_step=True,
+        )
 
     async def async_step_calls(
         self, user_input: dict[str, Any] | None = None

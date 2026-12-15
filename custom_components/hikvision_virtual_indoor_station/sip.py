@@ -43,6 +43,7 @@ from .const import (
     SIP_MAX_EXPIRES,
     SIP_PORT,
     SIP_PRUNE_SECONDS,
+    sip_enabled,
 )
 
 if TYPE_CHECKING:
@@ -317,12 +318,14 @@ async def async_install_choices(
 async def async_check_choices(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Install what a door station's options need, and tell when it cannot be.
 
+    Nothing while they keep its calls (SIP) off.
+
     Installing takes a while, so it goes on in the background: the calls are read as
     by default meanwhile (aiohikvision falls back). When what they need cannot be
     installed, a repair issue says so; it warns and fixes nothing.
     """
     chosen = call_choices(entry.options)
-    if not await _async_missing(hass, chosen):
+    if not sip_enabled(entry.options) or not await _async_missing(hass, chosen):
         ir.async_delete_issue(hass, DOMAIN, missing_issue_id(entry))
         return
     entry.async_create_background_task(

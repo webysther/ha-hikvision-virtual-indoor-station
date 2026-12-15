@@ -3,16 +3,18 @@
         "step": {
             "user": {
                 "title": "Adicionar uma estação de porta",
-                "description": "O endereço da estação de porta e uma conta dela (a conta admin serve). Depois aponte a linha VoIP dela para o Home Assistant, como o README explica, para que o botão dela chame aqui.",
+                "description": "O endereço da estação de porta e uma conta dela (a conta admin serve).",
                 "data": {
                     "host": "Anfitrião",
                     "username": "Nome de utilizador",
-                    "password": "Palavra-passe"
+                    "password": "Palavra-passe",
+                    "sip": "Receber as chamadas dela (SIP)"
                 },
                 "data_description": {
                     "host": "O endereço IP ou o nome da estação de porta na sua rede.",
                     "username": "Uma conta da página web da estação de porta.",
-                    "password": "A palavra-passe dessa conta."
+                    "password": "A palavra-passe dessa conta.",
+                    "sip": "O botão dela toca no Home Assistant, que atende e fala. A linha VoIP dela tem então de apontar para o Home Assistant, como o README explica. Desligado, as portas, a câmara e os eventos funcionam, mas o botão dela não toca aqui. Pode ser alterado mais tarde nas opções."
                 }
             },
             "reauth_confirm": {
@@ -94,7 +96,8 @@
             },
             "abort": {
                 "already_configured": "Esta aplicação móvel já toca com esta estação de porta.",
-                "reconfigure_successful": "A aplicação móvel foi alterada."
+                "reconfigure_successful": "A aplicação móvel foi alterada.",
+                "sip_off": "As aplicações móveis tocam com as chamadas desta estação de porta, que estão desligadas: ligue-as primeiro nas opções dela."
             }
         }
     },
@@ -783,12 +786,20 @@
             "init": {
                 "title": "O que alterar",
                 "menu_options": {
+                    "sip": "Chamadas (SIP)",
                     "calls": "Som e vídeo das chamadas",
                     "voicemail": "Correio de voz",
                     "charts": "Gráficos",
                     "card": "Cartões",
                     "entities": "Entidades",
                     "sub_modules": "Submódulos"
+                }
+            },
+            "sip": {
+                "title": "Chamadas (SIP)",
+                "description": "Ligado, o botão da estação de porta toca no Home Assistant, e a linha VoIP dela tem de apontar para aqui, como o README explica. Desligado, a chamada, a campainha, as visitas, o correio de voz e os botões de atender, desligar e recusar saem do Home Assistant; ligar as chamadas trá-los de volta. A estação de porta é recarregada para aplicar a alteração, o que termina uma chamada em curso.",
+                "data": {
+                    "sip": "Receber as chamadas dela (SIP)"
                 }
             },
             "calls": {

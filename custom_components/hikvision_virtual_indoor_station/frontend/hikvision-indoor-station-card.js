@@ -57,10 +57,11 @@ export { CARD };
  * }} Call A call of the door station, as `subscribe` gives it (`video`: the door's
  *   video comes with the call, asked for on answering; `voicemail`: voicemail answered
  *   it, and answering takes it over).
- * @typedef {{ registered: boolean, doors: number[], locks?: number[], speaker: boolean,
+ * @typedef {{ sip?: boolean, registered: boolean, doors: number[], locks?: number[], speaker: boolean,
  *   door_names?: Record<string, string>, door_station_names?: Record<string, string>,
  *   card?: Partial<CardConfig>, call: Call | null }} Snapshot
  *   The state of a door station, as `subscribe` gives it (IndoorStation.snapshot;
+ *   `sip`: false when its options keep its calls off, and nothing of a call is shown;
  *   `door_names`: the names a person gave the doors' buttons, by door number;
  *   `door_station_names`: the names the door station gives its doors, "Gate";
  *   `card`: the defaults of its cards, its options, which a card's configuration overrides).
@@ -242,6 +243,12 @@ export const HIDDEN_KEYS = /** @type {const} */ ({
   show_talk: "talk",
   show_ringer: "ring",
 });
+/**
+ * The keys of a call, which a door station that does not call here (SIP off) leaves out.
+ *
+ * @type {readonly KeyName[]}
+ */
+export const CALL_ONLY_KEYS = ["answer", "hang_up", "ring"];
 /**
  * The options of a card a door station's options give all its cards, unless a card sets
  * them: its layout (`columns` or `rows`) is one more, taken whole.
@@ -727,6 +734,16 @@ export function soundHeld(video, audible) {
   return Boolean(
     audible && video && video.readyState >= HAVE_CURRENT_DATA && (video.muted || video.paused),
   );
+}
+
+/**
+ * Return whether the door station calls Home Assistant (SIP), as its options say: false
+ * only once it tells that its calls are off.
+ *
+ * @param {Snapshot | null} snapshot
+ */
+export function callsHere(snapshot) {
+  return snapshot?.sip !== false;
 }
 
 /**
@@ -1962,7 +1979,7 @@ if (typeof customElements !== "undefined") {
       if (!before) {
         log(
           "station",
-          `followed: SIP ${now.registered ? "registered" : "not registered"}, doors ${now.doors.join(", ") || "none"}, speaker ${now.speaker ? "yes" : "no"}`,
+          `followed: SIP ${callsHere(now) ? (now.registered ? "registered" : "not registered") : "off"}, doors ${now.doors.join(", ") || "none"}, speaker ${now.speaker ? "yes" : "no"}`,
         );
       } else if (before.registered !== now.registered) {
         (now.registered ? log : warn)(
@@ -2255,7 +2272,8 @@ if (typeof customElements !== "undefined") {
       // Monitor tapped on keeps the screen awake; a card always live lets it sleep as usual
       this.#screenLock.hold(keepsAwake(state, this.#monitoring, pageAway()));
       const warnings = [];
-      if (this.#snapshot && !this.#snapshot.registered) warnings.push(texts.unregistered);
+      if (this.#snapshot && callsHere(this.#snapshot) && !this.#snapshot.registered)
+        warnings.push(texts.unregistered);
       const ringHeld = this.#ringer.ringing && this.#ringer.blocked;
       if (ringHeld) warnings.push(texts.tap_for_sound);
       if (ringHeld && !this.#ringHeldTold)
@@ -2472,11 +2490,13 @@ if (typeof customElements !== "undefined") {
           enabled: key.enabled && (!ofCall || (hasCall && this.#busy === null)),
         });
       });
-      // The keys the card was set to hide
+      // The keys the card was set to hide, and those of a call without calls (SIP off)
+      const calls = callsHere(this.#snapshot);
       const config = /** @type {CardConfig} */ (this.#options());
       for (const [option, name] of Object.entries(HIDDEN_KEYS)) {
         /** @type {HTMLButtonElement} */ (buttons.get(name)).hidden =
-          config[/** @type {keyof typeof HIDDEN_KEYS} */ (option)] === false;
+          config[/** @type {keyof typeof HIDDEN_KEYS} */ (option)] === false ||
+          (!calls && CALL_ONLY_KEYS.includes(name));
       }
     }
 

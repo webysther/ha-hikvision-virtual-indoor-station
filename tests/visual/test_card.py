@@ -61,10 +61,10 @@ class SilentHub:
 async def _set_up(
     hass: HomeAssistant, entry: MockConfigEntry, options: dict[str, Any] | None = None
 ) -> None:
-    """Set the door station up, after the frontend, with these options."""
+    """Set the door station up, after the frontend, with these options, its calls on."""
     entry.add_to_hass(hass)
     if options is not None:
-        hass.config_entries.async_update_entry(entry, options=options)
+        hass.config_entries.async_update_entry(entry, options={"sip": True, **options})
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
@@ -159,6 +159,30 @@ async def test_a_card_without_the_call_keys(
         problem = differs(
             f"card-without-call-keys-{PHONE}", await card_screenshot(page)
         )
+
+    assert problem is None, problem
+
+
+async def test_a_card_of_a_door_station_that_does_not_call(
+    hass: HomeAssistant,
+    frontend_url: str,
+    browser: Browser,
+    hass_access_token: str,
+    entry: MockConfigEntry,
+    door: MagicMock,
+) -> None:
+    """With its calls (SIP) off: no key of a call, no warning that it cannot call."""
+    await _set_up(hass, entry, {"sip": False})
+
+    async with opened(
+        browser, frontend_url, "/lovelace/door", hass_access_token, PHONE
+    ) as page:
+        await page.get_by_role("button", name="Monitor").wait_for()
+        await page.get_by_role("button", name="Door 1").wait_for()
+        for name in ("Answer", "Hang up", "Mute ringer"):
+            assert not await page.get_by_role("button", name=name).is_visible(), name
+        assert not await page.get_by_text("is not registered").is_visible()
+        problem = differs(f"card-without-calls-{PHONE}", await card_screenshot(page))
 
     assert problem is None, problem
 

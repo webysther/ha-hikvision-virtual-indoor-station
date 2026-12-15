@@ -21,10 +21,29 @@ from homeassistant.core import HomeAssistant
 from . import IndoorStationConfigEntry
 from .const import CONF_VOICEMAIL_GREETING
 from .phones import extensions_of, notify_service_of
+from .sip import SipServer
 from .version import __version__
 from .visits import Outcome
 
 TO_REDACT = {CONF_HOST, CONF_PASSWORD, CONF_USERNAME, "caller", "callee", "id"}
+
+
+def _sip(server: SipServer, door_ip: str) -> dict[str, Any]:
+    """Return how a door station is heard on SIP."""
+    # The registrar's own: a renewal from the same contact does not tell the station,
+    # whose copy keeps the end of the first registration
+    registration = server.registrar.registration(door_ip)
+    return {
+        "registered": registration is not None,
+        "user_agent": registration.user_agent if registration else None,
+        "expires_in": round(registration.expires_at - time.monotonic())
+        if registration
+        else None,
+        # Since the SIP server started, for every door station: datagrams from an
+        # address that is none of theirs (a router that changes it), and keepalives
+        "ignored_datagrams": server.ignored,
+        "keepalives": server.keepalives,
+    }
 
 
 async def async_get_config_entry_diagnostics(
@@ -42,10 +61,6 @@ async def async_get_config_entry_diagnostics(
         for setting in station.settings.settings
         if setting.spec.kind is SettingKind.TEXT
     }
-    assert station.sip is not None  # attached with the entry (__init__.py)
-    # The registrar's own: a renewal from the same contact does not tell the station,
-    # whose copy keeps the end of the first registration
-    registration = station.sip.registrar.registration(station.door_ip)
     call = station.call
     sound = call.sound if call is not None else None
     assert station.device is not None
@@ -84,17 +99,8 @@ async def async_get_config_entry_diagnostics(
             }
             for stream in station.streams
         ],
-        "sip": {
-            "registered": registration is not None,
-            "user_agent": registration.user_agent if registration else None,
-            "expires_in": round(registration.expires_at - time.monotonic())
-            if registration
-            else None,
-            # Since the SIP server started, for every door station: datagrams from an
-            # address that is none of theirs (a router that changes it), and keepalives
-            "ignored_datagrams": station.sip.ignored,
-            "keepalives": station.sip.keepalives,
-        },
+        # None while its options keep its calls off
+        "sip": _sip(station.sip, station.door_ip) if station.sip else None,
         "call": async_redact_data(station.snapshot()["call"] or {}, TO_REDACT),
         "call_audio": {
             "packets": sound.stats.packets,

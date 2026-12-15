@@ -28,7 +28,7 @@ import pytest_socket
 from custom_components.hikvision_virtual_indoor_station.config_flow import (
     IndoorStationConfigFlow,
 )
-from custom_components.hikvision_virtual_indoor_station.const import DOMAIN
+from custom_components.hikvision_virtual_indoor_station.const import CONF_SIP, DOMAIN
 from custom_components.hikvision_virtual_indoor_station.groups import (
     CONF_SHOWN_GROUPS,
     ENTITY_GROUPS,
@@ -131,7 +131,7 @@ def device_entry(account: Account, socket_enabled: None) -> MockConfigEntry:
             CONF_PASSWORD: account.password,
             CONF_PORT: account.port,
         },
-        options={CONF_SHOWN_GROUPS: list(ENTITY_GROUPS)},
+        options={CONF_SIP: True, CONF_SHOWN_GROUPS: list(ENTITY_GROUPS)},
         minor_version=IndoorStationConfigFlow.MINOR_VERSION,
     )
 

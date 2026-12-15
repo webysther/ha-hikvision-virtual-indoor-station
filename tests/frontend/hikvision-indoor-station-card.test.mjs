@@ -5,6 +5,7 @@ import { describe, it } from "node:test";
 import {
   AUTO,
   CARD,
+  CALL_ONLY_KEYS,
   HIDDEN_KEYS,
   SHOW_OPTIONS,
   MAX_COLUMNS,
@@ -19,6 +20,7 @@ import {
   callMessage,
   callStateName,
   callStateOf,
+  callsHere,
   checkConfig,
   configFromEditor,
   doorKeysOf,
@@ -63,6 +65,20 @@ const snapshot = (state) => ({
   doors: [1],
   speaker: true,
   call: state ? { id: "call-1", state, caller: "100", callee: "200", end_reason: null } : null,
+});
+
+describe("callsHere", () => {
+  it("is false only once the door station tells that its calls are off", () => {
+    assert.equal(callsHere(null), true);
+    assert.equal(callsHere(snapshot(null)), true);
+    assert.equal(callsHere({ ...snapshot(null), sip: true }), true);
+    assert.equal(callsHere({ ...snapshot(null), sip: false }), false);
+  });
+
+  it("leaves the keys that work without a call", () => {
+    const names = Object.values(HIDDEN_KEYS).filter((name) => !CALL_ONLY_KEYS.includes(name));
+    assert.deepEqual(names, ["monitor", "talk"]);
+  });
 });
 
 describe("callStateOf", () => {

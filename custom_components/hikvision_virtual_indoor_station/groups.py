@@ -13,6 +13,9 @@ not read (its settings; the touch screen's pictures and text, and its device). T
 options show the groups of DEFAULT_SHOWN_GROUPS and read no sub module until they are
 checked.
 
+What only the calls bring (CALL_KEYS) is left out while the options keep the calls (SIP)
+off, whatever the groups shown.
+
 Pure: the groups and the group of an entity's key; the sub modules removed, and which
 one is the touch screen.
 """
@@ -152,6 +155,20 @@ ALWAYS_SHOWN: Final = (
     "hang_up",
     "reject",
     "sip_registered",
+)
+
+# The keys of the entities that only the calls (SIP) bring, the visits' too: none while
+# the options keep the calls off
+CALL_KEYS: Final[frozenset[str]] = frozenset(
+    (
+        "call",
+        "doorbell",
+        "answer",
+        "hang_up",
+        "reject",
+        "sip_registered",
+        *ENTITY_GROUPS["visits"],
+    )
 )
 
 # The keys of the entities this integration no longer creates: those left in the entity

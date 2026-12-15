@@ -3,16 +3,18 @@
         "step": {
             "user": {
                 "title": "도어 스테이션 추가",
-                "description": "도어 스테이션의 주소와 계정(관리자 계정도 됩니다)을 입력하세요. 그다음 README의 설명대로 도어 스테이션의 VoIP 회선이 Home Assistant를 가리키게 하면, 버튼을 눌렀을 때 이곳으로 호출이 옵니다.",
+                "description": "도어 스테이션의 주소와 계정(관리자 계정도 됩니다)을 입력하세요.",
                 "data": {
                     "host": "호스트",
                     "username": "사용자 이름",
-                    "password": "비밀번호"
+                    "password": "비밀번호",
+                    "sip": "호출 받기 (SIP)"
                 },
                 "data_description": {
                     "host": "네트워크에 있는 도어 스테이션의 IP 주소 또는 이름.",
                     "username": "도어 스테이션 웹 페이지의 계정.",
-                    "password": "그 계정의 비밀번호."
+                    "password": "그 계정의 비밀번호.",
+                    "sip": "버튼을 누르면 Home Assistant에서 울리고, 응답하고 대화할 수 있습니다. 이 경우 README의 설명대로 VoIP 회선이 Home Assistant를 가리켜야 합니다. 끄면 문, 카메라, 이벤트는 작동하지만 버튼을 눌러도 여기에서 울리지 않습니다. 나중에 옵션에서 바꿀 수 있습니다."
                 }
             },
             "reauth_confirm": {
@@ -94,7 +96,8 @@
             },
             "abort": {
                 "already_configured": "이 모바일 앱은 이미 이 도어 스테이션과 함께 울립니다.",
-                "reconfigure_successful": "모바일 앱이 변경되었습니다."
+                "reconfigure_successful": "모바일 앱이 변경되었습니다.",
+                "sip_off": "모바일 앱은 이 도어 스테이션의 호출과 함께 울리는데 호출이 꺼져 있습니다. 먼저 옵션에서 켜세요."
             }
         }
     },
@@ -783,12 +786,20 @@
             "init": {
                 "title": "변경할 항목",
                 "menu_options": {
+                    "sip": "호출 (SIP)",
                     "calls": "통화 소리와 영상",
                     "voicemail": "음성 메시지",
                     "charts": "차트",
                     "card": "카드",
                     "entities": "엔터티",
                     "sub_modules": "서브 모듈"
+                }
+            },
+            "sip": {
+                "title": "호출 (SIP)",
+                "description": "켜면 도어 스테이션의 버튼이 Home Assistant에서 울리며, README의 설명대로 VoIP 회선이 이곳을 가리켜야 합니다. 끄면 통화, 초인종, 방문, 음성 메시지와 응답, 끊기, 거절 버튼이 Home Assistant에서 사라지고, 호출을 다시 켜면 돌아옵니다. 변경을 적용하기 위해 도어 스테이션을 다시 불러오며, 진행 중인 통화는 종료됩니다.",
+                "data": {
+                    "sip": "호출 받기 (SIP)"
                 }
             },
             "calls": {

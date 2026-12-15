@@ -3,16 +3,18 @@
         "step": {
             "user": {
                 "title": "Add a door station",
-                "description": "The door station's address and an account of it (its admin account works). Then point its VoIP line at Home Assistant, as the README explains, so that its button calls here.",
+                "description": "The door station's address and an account of it (its admin account works).",
                 "data": {
                     "host": "Host",
                     "username": "Username",
-                    "password": "Password"
+                    "password": "Password",
+                    "sip": "Receive its calls (SIP)"
                 },
                 "data_description": {
                     "host": "The IP address or name of the door station on your network.",
                     "username": "An account of the door station's web page.",
-                    "password": "The password of that account."
+                    "password": "The password of that account.",
+                    "sip": "Its button rings in Home Assistant, which answers and talks. Its VoIP line must then point at Home Assistant, as the README explains. Off, its doors, camera and events work, but its button does not ring here. It can be changed later in the options."
                 }
             },
             "reauth_confirm": {
@@ -94,7 +96,8 @@
             },
             "abort": {
                 "already_configured": "This mobile app already rings with this door station.",
-                "reconfigure_successful": "The mobile app was changed."
+                "reconfigure_successful": "The mobile app was changed.",
+                "sip_off": "Mobile apps ring with the calls of this door station, which are off: first turn them on in its options."
             }
         }
     },
@@ -783,12 +786,20 @@
             "init": {
                 "title": "What to change",
                 "menu_options": {
+                    "sip": "Calls (SIP)",
                     "calls": "Call sound and video",
                     "voicemail": "Voicemail",
                     "charts": "Charts",
                     "card": "Cards",
                     "entities": "Entities",
                     "sub_modules": "Sub modules"
+                }
+            },
+            "sip": {
+                "title": "Calls (SIP)",
+                "description": "On, the button of the door station rings in Home Assistant, and its VoIP line must point here, as the README explains. Off, the call, the doorbell, the visits, the voicemail and the buttons to answer, hang up and reject leave Home Assistant; turning the calls on brings them back. The door station reloads to take the change, which ends a call in progress.",
+                "data": {
+                    "sip": "Receive its calls (SIP)"
                 }
             },
             "calls": {

@@ -3,16 +3,18 @@
         "step": {
             "user": {
                 "title": "Tilføj en dørstation",
-                "description": "Dørstationens adresse og en konto på den (admin-kontoen virker). Peg derefter dens VoIP-linje på Home Assistant, som README forklarer, så dens knap ringer her.",
+                "description": "Dørstationens adresse og en konto på den (admin-kontoen virker).",
                 "data": {
                     "host": "Vært",
                     "username": "Brugernavn",
-                    "password": "Adgangskode"
+                    "password": "Adgangskode",
+                    "sip": "Modtag dens opkald (SIP)"
                 },
                 "data_description": {
                     "host": "Dørstationens IP-adresse eller navn på dit netværk.",
                     "username": "En konto til dørstationens webside.",
-                    "password": "Adgangskoden til den konto."
+                    "password": "Adgangskoden til den konto.",
+                    "sip": "Dens knap ringer i Home Assistant, som svarer og taler. Dens VoIP-linje skal så pege på Home Assistant, som README forklarer. Slået fra virker dens døre, kamera og hændelser, men dens knap ringer ikke her. Det kan ændres senere i indstillingerne."
                 }
             },
             "reauth_confirm": {
@@ -94,7 +96,8 @@
             },
             "abort": {
                 "already_configured": "Denne mobilapp ringer allerede med denne dørstation.",
-                "reconfigure_successful": "Mobilappen blev ændret."
+                "reconfigure_successful": "Mobilappen blev ændret.",
+                "sip_off": "Mobilapps ringer med denne dørstations opkald, som er slået fra: slå dem først til i dens indstillinger."
             }
         }
     },
@@ -783,12 +786,20 @@
             "init": {
                 "title": "Hvad vil du ændre",
                 "menu_options": {
+                    "sip": "Opkald (SIP)",
                     "calls": "Lyd og video i opkald",
                     "voicemail": "Telefonsvarer",
                     "charts": "Diagrammer",
                     "card": "Kort",
                     "entities": "Enheder",
                     "sub_modules": "Undermoduler"
+                }
+            },
+            "sip": {
+                "title": "Opkald (SIP)",
+                "description": "Slået til ringer dørstationens knap i Home Assistant, og dens VoIP-linje skal pege hertil, som README forklarer. Slået fra forsvinder opkaldet, dørklokken, besøgene, telefonsvareren og knapperne til at svare, lægge på og afvise fra Home Assistant; slås opkaldene til, kommer de tilbage. Dørstationen genindlæses for at tage ændringen i brug, hvilket afslutter et igangværende opkald.",
+                "data": {
+                    "sip": "Modtag dens opkald (SIP)"
                 }
             },
             "calls": {

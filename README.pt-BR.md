@@ -137,8 +137,10 @@ Virtual Indoor Station**, e então:
 | Host | O endereço IP ou o nome do porteiro na sua rede |
 | Usuário | Uma conta da página web dele (a conta admin serve) |
 | Senha | A senha dessa conta |
+| Receber as chamadas dele (SIP) | Desligado se não for marcado: o botão dele toca no Home Assistant, que atende e fala. Sem isso, as portas, a câmera, o movimento e o acesso funcionam, e o resto desta seção não é necessário |
 
-Depois aponte o porteiro para o Home Assistant, na página web dele:
+Para as chamadas dele, aponte o porteiro para o Home Assistant, na página web
+dele:
 
 1. **System and Maintenance → System Configuration → Network → Device Access →
    VoIP**, linha **VoIP1**:
@@ -186,6 +188,7 @@ vale a partir da próxima chamada, e uma chamada em andamento continua.
 
 | Opção | Escolhas |
 | --- | --- |
+| Chamadas (SIP) | Se o botão dele toca no Home Assistant (desligado por padrão; ligado em um porteiro adicionado antes desta opção). Desligado, sai do Home Assistant o que só as chamadas trazem: a chamada, a campainha, as visitas, a caixa postal, o sensor VoIP e os botões da chamada; os telefones não tocam, e a porta 5060 não é aberta, a menos que outro porteiro chame. O porteiro é recarregado para aplicar a mudança, o que encerra uma chamada em andamento |
 | Som da chamada | O que lê o som da porta durante uma chamada: a biblioteca padrão do Python (padrão) ou o aiortc |
 | Vídeo da chamada | O que recebe o vídeo da porta numa chamada, quando um card o pede ao atender (`video: sip`): PyAV (padrão) ou aiortc |
 | Período | Os dias que os gráficos das visitas e do movimento cobrem (os relógios deles e os dias do dashboard), o de hoje por último: 1 semana, 2 semanas, 1 mês (4 semanas, o padrão), 2 meses ou 1 trimestre (12 semanas) |
@@ -212,7 +215,8 @@ Assistant guarda. Desmarcar um grupo remove as entidades dele do Home Assistant,
 e marcar de novo as traz de volta; o porteiro é recarregado para aplicar a
 mudança, o que encerra uma chamada em andamento. O que é a razão de ser do
 porteiro não está em grupo nenhum e aparece sempre: a chamada, a campainha, o
-acesso, o movimento, as câmeras, o VoIP e os botões das portas e da chamada.
+acesso, o movimento, as câmeras, o VoIP e os botões das portas e da chamada. Com
+as chamadas dele desligadas, o que elas trazem não aparece, nem as visitas.
 
 | Grupo | Entidades | Imagem |
 | --- | --- | --- |
@@ -568,7 +572,8 @@ Como cada parte do porteiro chega ao Home Assistant:
 ## Limitações conhecidas
 
 - **Um servidor SIP, porta 5060.** A integração não roda ao lado de outro
-  servidor SIP na mesma porta, como a integração Voice over IP.
+  servidor SIP na mesma porta, como a integração Voice over IP. Com as chamadas de
+  todos os porteiros desligadas, a porta fica livre.
 - **Só G.711.** O Opus e o G.722.1 dos porteiros não seguem o padrão.
 - **O tempo de conversa do porteiro** encerra a chamada (90 segundos por padrão):
   aumente-o pela entidade **Maximum call duration** dele.
@@ -605,7 +610,8 @@ Como cada parte do porteiro chega ao Home Assistant:
   reinício.** A página abriu enquanto o Home Assistant iniciava, antes de a
   integração oferecer o card, e uma página só carrega os cards das integrações ao
   abrir: recarregue-a (no app do Home Assistant, puxe o painel para baixo).
-- **O botão não toca.** Veja o sensor **VoIP**. Desligado: a linha
+- **O botão não toca.** As chamadas dele precisam estar ligadas nas opções
+  (**Configurar → Chamadas (SIP)**). Depois veja o sensor **VoIP**. Desligado: a linha
   VoIP não aponta para o Home Assistant (veja Configuração), ou a porta 5060 está
   bloqueada entre eles. Um reparo aponta a linha para o Home Assistant, ou diz
   que ela já aponta.

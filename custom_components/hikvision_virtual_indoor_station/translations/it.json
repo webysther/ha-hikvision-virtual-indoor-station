@@ -3,16 +3,18 @@
         "step": {
             "user": {
                 "title": "Aggiungi un posto esterno",
-                "description": "L'indirizzo del posto esterno e un suo account (va bene quello admin). Poi punta la sua linea VoIP verso Home Assistant, come spiega il README, così che il suo pulsante chiami qui.",
+                "description": "L'indirizzo del posto esterno e un suo account (va bene quello admin).",
                 "data": {
                     "host": "Indirizzo",
                     "username": "Nome utente",
-                    "password": "Password"
+                    "password": "Password",
+                    "sip": "Ricevi le sue chiamate (SIP)"
                 },
                 "data_description": {
                     "host": "L'IP o il nome del posto esterno nella tua rete.",
                     "username": "Un account della pagina web del posto esterno.",
-                    "password": "La password di quell'account."
+                    "password": "La password di quell'account.",
+                    "sip": "Il suo pulsante suona in Home Assistant, che risponde e parla. La sua linea VoIP deve allora puntare a Home Assistant, come spiega il README. Disattivato, le sue porte, la telecamera e gli eventi funzionano, ma il suo pulsante non suona qui. Si può cambiare in seguito nelle opzioni."
                 }
             },
             "reauth_confirm": {
@@ -94,7 +96,8 @@
             },
             "abort": {
                 "already_configured": "Quest'app suona già con questo citofono.",
-                "reconfigure_successful": "L'app è stata modificata."
+                "reconfigure_successful": "L'app è stata modificata.",
+                "sip_off": "Le app mobili suonano con le chiamate di questo citofono, che sono disattivate: attivale prima nelle sue opzioni."
             }
         }
     },
@@ -783,12 +786,20 @@
             "init": {
                 "title": "Cosa modificare",
                 "menu_options": {
+                    "sip": "Chiamate (SIP)",
                     "calls": "Audio e video delle chiamate",
                     "voicemail": "Segreteria",
                     "charts": "Grafici",
                     "card": "Schede",
                     "entities": "Entità",
                     "sub_modules": "Sottomoduli"
+                }
+            },
+            "sip": {
+                "title": "Chiamate (SIP)",
+                "description": "Attivato, il pulsante del citofono suona in Home Assistant, e la sua linea VoIP deve puntare qui, come spiega il README. Disattivato, la chiamata, il campanello, le visite, la segreteria e i pulsanti per rispondere, riagganciare e rifiutare escono da Home Assistant; attivare le chiamate li riporta. Il citofono si ricarica per applicare la modifica, il che termina una chiamata in corso.",
+                "data": {
+                    "sip": "Ricevi le sue chiamate (SIP)"
                 }
             },
             "calls": {
