@@ -750,12 +750,13 @@ actions:
 [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge)，
 它可以与本集成同时安装。
 
-门口机和对讲：
-
 - [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge)：通过本地
   ISAPI 接入摄像机、录像机和门口机（事件、实时流、录像、门）。
   [aiohikvision](https://github.com/webysther/aio-hikvision) 的 ISAPI
   代码来自它。
+- [MD Home](https://github.com/kolczan07/MD-HomeAssistant)：一款 Android 应用，
+  把 Hikvision 的 DS-KH9510-WTE1(B) 室内机变成 Home Assistant 面板。
+  它通过本集成响铃、显示门口画面、通话和开门，还能控制灯光、供暖和音乐。
 - [Hikvision-Addons](https://github.com/pergolafabio/Hikvision-Addons)：一个基于
   Hikvision SDK 构建的加载项，通过 MQTT 暴露门铃，可接听、
   拒接和挂断通话以及开门。

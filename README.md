@@ -837,12 +837,14 @@ in one integration, locally, with no add-on, MQTT broker or cloud account. For
 cameras and recorders, try [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge),
 which can be installed next to this integration.
 
-Door stations and intercoms:
-
 - [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge): cameras,
   recorders and door stations over local ISAPI (events, live streams,
   recordings, doors). The ISAPI code of
   [aiohikvision](https://github.com/webysther/aio-hikvision) comes from it.
+- [MD Home](https://github.com/kolczan07/MD-HomeAssistant): an Android app that turns
+  Hikvision's DS-KH9510-WTE1(B) indoor station into a Home Assistant panel. It
+  rings, shows the door, talks and opens it through this integration, next to
+  the lights, the heating and the music.
 - [Hikvision-Addons](https://github.com/pergolafabio/Hikvision-Addons): an add-on
   built on the Hikvision SDK that exposes the doorbell over MQTT, to answer,
   refuse and hang up calls and open the doors.

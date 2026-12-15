@@ -921,12 +921,14 @@ Cloud-Konto. Für Kameras und Rekorder probier
 [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge), die sich
 neben dieser Integration installieren lässt.
 
-Türstationen und Gegensprechanlagen:
-
 - [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge): Kameras,
   Rekorder und Türstationen über lokales ISAPI (Ereignisse, Livestreams,
   Aufnahmen, Türen). Der ISAPI-Code von
   [aiohikvision](https://github.com/webysther/aio-hikvision) stammt daher.
+- [MD Home](https://github.com/kolczan07/MD-HomeAssistant): eine Android-App, die
+  Hikvisions Innenstation DS-KH9510-WTE1(B) zu einem Bedienpanel für Home
+  Assistant macht. Über diese Integration klingelt sie, zeigt die Tür, lässt dich
+  sprechen und öffnet sie, neben Licht, Heizung und Musik.
 - [Hikvision-Addons](https://github.com/pergolafabio/Hikvision-Addons): ein
   Add-on auf Basis des Hikvision-SDK, das die Türklingel über MQTT bereitstellt,
   um Anrufe anzunehmen, abzulehnen und aufzulegen und die Türen zu öffnen.

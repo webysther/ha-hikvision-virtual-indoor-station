@@ -890,12 +890,14 @@ actions:
 попробуйте [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge),
 которую можно установить рядом с этой интеграцией.
 
-Вызывные панели и домофоны:
-
 - [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge): камеры,
   видеорегистраторы и вызывные панели через локальный ISAPI (события, прямые
   трансляции, записи, двери). Код ISAPI в
   [aiohikvision](https://github.com/webysther/aio-hikvision) взят из него.
+- [MD Home](https://github.com/kolczan07/MD-HomeAssistant): приложение для Android,
+  которое превращает монитор Hikvision DS-KH9510-WTE1(B) в панель Home Assistant.
+  Через эту интеграцию оно звонит, показывает, кто у двери, позволяет говорить и
+  открывает дверь, а рядом управляет светом, отоплением и музыкой.
 - [Hikvision-Addons](https://github.com/pergolafabio/Hikvision-Addons):
   дополнение на основе Hikvision SDK, которое предоставляет дверной звонок через
   MQTT, чтобы отвечать на вызовы, отклонять и завершать их и открывать двери.

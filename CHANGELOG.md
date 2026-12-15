@@ -6,6 +6,12 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+### Added
+
+- The README's Related projects name [MD Home](https://github.com/kolczan07/MD-HomeAssistant),
+  an Android app by kolczan07 built on this integration: it makes Hikvision's
+  DS-KH9510-WTE1(B) indoor station a Home Assistant panel that answers the door.
+
 ## [2026.12.14] - 2026-12-15
 
 ### Changed

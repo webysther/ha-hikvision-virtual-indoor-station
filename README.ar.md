@@ -781,12 +781,14 @@ actions:
 [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge)، الذي يمكن تثبيته
 بجانب هذا التكامل.
 
-محطات الباب وأنظمة الإنترفون:
-
 - [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge): الكاميرات
   والمسجّلات ومحطات الباب عبر ISAPI محليًا (الأحداث، والبث المباشر، والتسجيلات،
   والأبواب). ومنه جاءت شيفرة ISAPI في
   [aiohikvision](https://github.com/webysther/aio-hikvision).
+- [MD Home](https://github.com/kolczan07/MD-HomeAssistant): تطبيق Android يحوّل المحطة
+  الداخلية DS-KH9510-WTE1(B) من Hikvision إلى لوحة تحكم لـ Home Assistant. يرنّ،
+  ويعرض الباب، ويتيح التحدث، ويفتحه عبر هذا التكامل، إلى جانب الإضاءة والتدفئة
+  والموسيقى.
 - [Hikvision-Addons](https://github.com/pergolafabio/Hikvision-Addons): إضافة (add-on)
   مبنية على Hikvision SDK تعرض جرس الباب عبر MQTT، للرد على المكالمات ورفضها وإنهائها
   وفتح الأبواب.

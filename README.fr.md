@@ -918,12 +918,14 @@ broker MQTT ni compte cloud. Pour les caméras et les enregistreurs, essayez
 [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge), qui peut être
 installée à côté de cette intégration.
 
-Platines de rue et interphones :
-
 - [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge) : caméras,
   enregistreurs et platines de rue en ISAPI local (événements, flux en direct,
   enregistrements, portes). Le code ISAPI
   d'[aiohikvision](https://github.com/webysther/aio-hikvision) en vient.
+- [MD Home](https://github.com/kolczan07/MD-HomeAssistant) : une application Android
+  qui fait du moniteur intérieur DS-KH9510-WTE1(B) de Hikvision un panneau Home
+  Assistant. Elle sonne, montre la porte, permet de parler et l'ouvre grâce à
+  cette intégration, à côté des lumières, du chauffage et de la musique.
 - [Hikvision-Addons](https://github.com/pergolafabio/Hikvision-Addons) : un
   add-on bâti sur le SDK Hikvision qui expose la sonnette en MQTT, pour répondre
   aux appels, les refuser et les raccrocher, et ouvrir les portes.

@@ -904,12 +904,14 @@ ni cuenta en la nube. Para cámaras y grabadores, prueba
 [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge), que se puede
 instalar junto a esta integración.
 
-Estaciones de puerta e intercomunicadores:
-
 - [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge): cámaras,
   grabadores y estaciones de puerta por ISAPI local (eventos, transmisiones en
   directo, grabaciones, puertas). El código ISAPI de
   [aiohikvision](https://github.com/webysther/aio-hikvision) viene de ella.
+- [MD Home](https://github.com/kolczan07/MD-HomeAssistant): una aplicación Android
+  que convierte el monitor interior DS-KH9510-WTE1(B) de Hikvision en un panel de
+  Home Assistant. Suena, muestra la puerta, permite hablar y la abre a través de
+  esta integración, junto a las luces, la calefacción y la música.
 - [Hikvision-Addons](https://github.com/pergolafabio/Hikvision-Addons): un
   complemento basado en el SDK de Hikvision que expone el timbre por MQTT, para
   contestar, rechazar y colgar llamadas y abrir las puertas.

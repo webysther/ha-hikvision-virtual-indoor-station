@@ -885,12 +885,14 @@ telecamere e videoregistratori, prova
 [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge), che si può
 installare accanto a questa integrazione.
 
-Citofoni e videocitofoni:
-
 - [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge):
   telecamere, videoregistratori e citofoni via ISAPI locale (eventi, dirette,
   registrazioni, porte). Il codice ISAPI di
   [aiohikvision](https://github.com/webysther/aio-hikvision) viene da qui.
+- [MD Home](https://github.com/kolczan07/MD-HomeAssistant): un'app Android che fa del
+  posto interno DS-KH9510-WTE1(B) di Hikvision un pannello di Home Assistant.
+  Suona, mostra la porta, permette di parlare e la apre tramite questa
+  integrazione, accanto a luci, riscaldamento e musica.
 - [Hikvision-Addons](https://github.com/pergolafabio/Hikvision-Addons): un
   add-on costruito sull'SDK di Hikvision che espone il campanello via MQTT, per
   rispondere, rifiutare e chiudere le chiamate e aprire le porte.
