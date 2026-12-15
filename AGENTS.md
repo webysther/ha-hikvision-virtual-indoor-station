@@ -1,7 +1,6 @@
 # AGENTS.md: Hikvision Virtual Indoor Station
 
 Guidance for AI coding agents and contributors working on this repository.
-`CLAUDE.md` imports this file.
 
 Hikvision Virtual Indoor Station is a Home Assistant custom integration (domain
 `hikvision_virtual_indoor_station`) that makes Home Assistant the indoor station
