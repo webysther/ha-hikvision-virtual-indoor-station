@@ -914,12 +914,12 @@ Konventionen. Das Protokoll steckt in
 
 ## Verwandte Projekte
 
-Andere Projekte, die Hikvision-Geräte in Home Assistant bringen. Wenn du eines
-davon für eine Türstation nutzt, probier diese Integration aus: Sie macht die
-Innenstation in einer einzigen Integration, lokal, ohne Add-on, MQTT-Broker oder
-Cloud-Konto. Für Kameras und Rekorder probier
-[Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge), die sich
-neben dieser Integration installieren lässt.
+Diese Integration ist eines von vielen Projekten, die Hikvision-Geräte in Home
+Assistant bringen, gemacht von Leuten, die teilen, was sie bauen. Einige passen
+gut dazu: Hikvision Bridge für deine Kameras und Rekorder, direkt daneben
+installiert, und MD Home für eine Hikvision-Innenstation an der Wand. Andere gehen
+einen anderen Weg, und vielleicht passt eines davon besser zu deinem Zuhause.
+Schau sie dir an!
 
 - [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge): Kameras,
   Rekorder und Türstationen über lokales ISAPI (Ereignisse, Livestreams,

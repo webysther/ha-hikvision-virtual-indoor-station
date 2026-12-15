@@ -831,11 +831,11 @@ in [aiohikvision](https://github.com/webysther/aio-hikvision).
 
 ## Related projects
 
-Other projects that bring Hikvision devices to Home Assistant. If you use one of
-them for a door station, give this integration a try: it does the indoor station
-in one integration, locally, with no add-on, MQTT broker or cloud account. For
-cameras and recorders, try [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge),
-which can be installed next to this integration.
+This integration is one of many projects that bring Hikvision devices to Home
+Assistant, made by people who share what they build. Some go well with it:
+Hikvision Bridge for your cameras and recorders, installed side by side, and MD
+Home for a Hikvision indoor station on your wall. Others take a different path,
+and one of them may suit your home better. Take a look!
 
 - [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge): cameras,
   recorders and door stations over local ISAPI (events, live streams,

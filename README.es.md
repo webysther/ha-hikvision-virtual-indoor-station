@@ -897,12 +897,12 @@ convenciones. El protocolo vive en
 
 ## Proyectos relacionados
 
-Otros proyectos que llevan los dispositivos de Hikvision a Home Assistant. Si usas
-uno de ellos para una estación de puerta, prueba esta integración: hace de
-monitor interior en una sola integración, en local, sin complemento, broker MQTT
-ni cuenta en la nube. Para cámaras y grabadores, prueba
-[Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge), que se puede
-instalar junto a esta integración.
+Esta integración es uno de los muchos proyectos que llevan los dispositivos de
+Hikvision a Home Assistant, hechos por gente que comparte lo que construye.
+Algunos combinan bien con ella: Hikvision Bridge para tus cámaras y grabadores,
+instalada a su lado, y MD Home para un monitor interior de Hikvision en la pared.
+Otros siguen un camino distinto, y puede que alguno encaje mejor en tu casa.
+¡Échales un vistazo!
 
 - [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge): cámaras,
   grabadores y estaciones de puerta por ISAPI local (eventos, transmisiones en

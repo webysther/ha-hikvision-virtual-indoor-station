@@ -850,12 +850,11 @@ protocolo fica no [aiohikvision](https://github.com/webysther/aio-hikvision).
 
 ## Projetos relacionados
 
-Outros projetos que levam aparelhos Hikvision ao Home Assistant. Se você usa um
-deles para um porteiro, experimente esta integração: ela faz o monitor interno
-numa integração só, localmente, sem add-on, broker MQTT ou conta na nuvem. Para
-câmeras e gravadores, experimente a
-[Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge), que pode ficar
-instalada ao lado desta integração.
+Esta integração é um dos muitos projetos que levam aparelhos Hikvision ao Home
+Assistant, feitos por gente que compartilha o que constrói. Alguns combinam bem
+com ela: a Hikvision Bridge para suas câmeras e gravadores, instalada lado a lado,
+e o MD Home para um monitor interno Hikvision na parede. Outros seguem um caminho
+diferente, e um deles pode servir melhor para a sua casa. Dê uma olhada!
 
 - [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge): câmeras,
   gravadores e porteiros por ISAPI local (eventos, transmissões ao vivo,

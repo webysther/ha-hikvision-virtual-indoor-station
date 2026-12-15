@@ -911,12 +911,12 @@ conventions. Le protocole vit dans
 
 ## Projets liés
 
-D'autres projets qui amènent les appareils Hikvision dans Home Assistant. Si vous
-utilisez l'un d'eux pour une platine de rue, essayez cette intégration : elle
-fait le moniteur intérieur en une seule intégration, en local, sans add-on,
-broker MQTT ni compte cloud. Pour les caméras et les enregistreurs, essayez
-[Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge), qui peut être
-installée à côté de cette intégration.
+Cette intégration est l'un des nombreux projets qui amènent les appareils
+Hikvision dans Home Assistant, créés par des gens qui partagent ce qu'ils
+construisent. Certains vont bien avec elle : Hikvision Bridge pour vos caméras et
+enregistreurs, installée à ses côtés, et MD Home pour un moniteur intérieur
+Hikvision au mur. D'autres suivent une voie différente, et l'un d'eux conviendra
+peut-être mieux à votre maison. Jetez-y un œil !
 
 - [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge) : caméras,
   enregistreurs et platines de rue en ISAPI local (événements, flux en direct,

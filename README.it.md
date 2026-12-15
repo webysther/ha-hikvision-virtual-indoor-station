@@ -878,12 +878,12 @@ convenzioni. Il protocollo vive in
 
 ## Progetti correlati
 
-Altri progetti che portano i dispositivi Hikvision in Home Assistant. Se ne usi
-uno per un citofono, prova questa integrazione: fa il posto interno in
-un'integrazione sola, in locale, senza add-on, broker MQTT o account cloud. Per
-telecamere e videoregistratori, prova
-[Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge), che si può
-installare accanto a questa integrazione.
+Questa integrazione è uno dei tanti progetti che portano i dispositivi Hikvision
+in Home Assistant, creati da persone che condividono ciò che costruiscono. Alcuni
+le stanno bene accanto: Hikvision Bridge per le tue telecamere e i tuoi
+videoregistratori, installata insieme a lei, e MD Home per un posto interno
+Hikvision alla parete. Altri seguono una strada diversa, e uno di loro potrebbe
+essere più adatto a casa tua. Dai un'occhiata!
 
 - [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge):
   telecamere, videoregistratori e citofoni via ISAPI locale (eventi, dirette,

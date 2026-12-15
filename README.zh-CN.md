@@ -744,11 +744,10 @@ actions:
 
 ## 相关项目
 
-将 Hikvision 设备接入 Home Assistant 的其他项目。
-如果你正在用其中某个项目对接门口机，不妨试试本集成：它在一个集成中、
-在本地实现室内机，无需加载项、MQTT 代理或云账户。对于摄像机和录像机，可以试试
-[Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge)，
-它可以与本集成同时安装。
+把 Hikvision 设备接入 Home Assistant 的项目有很多，本集成只是其中之一，
+它们都来自乐于分享的开发者。有些与本集成很搭：Hikvision Bridge
+负责你的摄像机和录像机，可与本集成同时安装；MD Home 则用于墙上的 Hikvision
+室内机。另一些走的是不同的路线，也许其中某个更适合你的家。欢迎去看看！
 
 - [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge)：通过本地
   ISAPI 接入摄像机、录像机和门口机（事件、实时流、录像、门）。
