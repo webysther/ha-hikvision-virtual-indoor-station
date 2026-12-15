@@ -13,6 +13,7 @@ import asyncio
 from io import BytesIO
 from typing import Final
 
+from homeassistant.components.camera import async_get_image
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
@@ -22,6 +23,7 @@ from playwright.async_api import Browser, ConsoleMessage
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.hikvision_virtual_indoor_station.camera import SHAPE_TOLERANCE
 from custom_components.hikvision_virtual_indoor_station.const import DOMAIN
 from tests.visual import CARD, LAPTOP, PHONE, opened
 
@@ -66,6 +68,22 @@ async def test_the_door_station_loads(
     # A DS-KD8003 (V3.7.3) gives its home page: its counts are entities
     if (persons := _entity_of(hass, loaded_device, "sensor", "persons")) is not None:
         assert hass.states.get(persons).state != STATE_UNAVAILABLE
+
+
+async def test_a_snapshot_takes_the_size_of_the_stream(
+    hass: HomeAssistant, loaded_device: MockConfigEntry
+) -> None:
+    """Its picture is the stream's; at least in its shape, if it refuses the size."""
+    camera = _entity_of(hass, loaded_device, "camera", "camera")
+    assert camera is not None
+    video = loaded_device.runtime_data.streams[0].video
+    assert video is not None
+    image = await async_get_image(hass, camera)
+    with Image.open(BytesIO(image.content)) as picture:
+        print(f"snapshot {picture.size}, stream {(video.width, video.height)}")
+        assert picture.width / picture.height == pytest.approx(
+            video.width / video.height, rel=SHAPE_TOLERANCE
+        )
 
 
 @pytest.mark.parametrize("width", [PHONE, LAPTOP])

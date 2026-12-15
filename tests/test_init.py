@@ -6,10 +6,15 @@ from datetime import timedelta
 import io
 import logging
 from types import MappingProxyType
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, call, patch
 
 from aiohikvision import CallError, DoorStationInfo, Firmware, Registration, StreamId
-from aiohikvision.isapi.wire.faults import BadCredentials, Unreachable
+from aiohikvision.isapi.wire.faults import (
+    BadCredentials,
+    DeviceRejected,
+    Unreachable,
+    Unsupported,
+)
 from homeassistant.components.camera import async_get_image, async_get_stream_source
 from homeassistant.config_entries import ConfigEntryState, ConfigSubentry
 from homeassistant.const import CONF_DEVICE_ID, CONF_HOST, EVENT_HOMEASSISTANT_STOP
@@ -112,13 +117,13 @@ async def test_a_sub_stream_turned_on(
     assert source == f"rtsp://admin:s3cret-pass@{DOOR_IP}:554/Streaming/Channels/102"
     streaming.snapshot.return_value = jpeg(704, 576)
     image = await async_get_image(hass, "camera.door_station_sub_stream")
-    assert streaming.snapshot.call_args.args == (StreamId(1, 2),)
+    streaming.snapshot.assert_called_once_with(StreamId(1, 2), width=1280, height=720)
     with Image.open(io.BytesIO(image.content)) as picture:
         assert picture.size == (1024, 576)
 
 
 async def test_a_door_station_that_does_not_list_its_streams(
-    hass: HomeAssistant, entry: MockConfigEntry, door: MagicMock
+    hass: HomeAssistant, entry: MockConfigEntry, door: MagicMock, streaming: MagicMock
 ) -> None:
     """Without a list of streams, the camera of its main stream is still there."""
     door.hik.camera.streams = ()
@@ -128,6 +133,8 @@ async def test_a_door_station_that_does_not_list_its_streams(
     assert hass.states.get("camera.door_station_main_stream") is not None
     image = await async_get_image(hass, "camera.door_station_main_stream")
     assert image.content == b"\xff\xd8jpeg\xff\xd9"
+    # The size of a stream that is not described is not known: none is asked for
+    streaming.snapshot.assert_called_once_with(StreamId(1, 1))
 
 
 async def test_capabilities_that_show_no_video(
@@ -172,7 +179,7 @@ def jpeg(width: int, height: int) -> bytes:
 async def test_the_picture_takes_the_shape_of_the_stream(
     hass: HomeAssistant, loaded: MockConfigEntry, streaming: MagicMock
 ) -> None:
-    """A DS-KD8003 takes its pictures 11:9 while it streams 16:9: they are widened."""
+    """A picture 11:9 of a stream that is 16:9, as a DS-KD8003's own, is widened."""
     streaming.snapshot.return_value = jpeg(704, 576)
     image = await async_get_image(hass, "camera.door_station_main_stream")
     with Image.open(io.BytesIO(image.content)) as picture:
@@ -184,6 +191,31 @@ async def test_the_picture_takes_the_shape_of_the_stream(
     streaming.snapshot.return_value = b"\xff\xd8jpeg\xff\xd9"
     image = await async_get_image(hass, "camera.door_station_main_stream")
     assert image.content == b"\xff\xd8jpeg\xff\xd9"
+
+
+@pytest.mark.parametrize(
+    "refusal", [Unsupported("no such size"), DeviceRejected("busy", 400)]
+)
+async def test_a_door_station_that_refuses_the_size_of_its_stream(
+    hass: HomeAssistant,
+    loaded: MockConfigEntry,
+    streaming: MagicMock,
+    refusal: Exception,
+) -> None:
+    """Its picture is taken at its own size, and the size asked for again next time."""
+
+    async def snapshot(stream: StreamId, **size: int) -> bytes:
+        if size:
+            raise refusal
+        return jpeg(704, 576)
+
+    streaming.snapshot.side_effect = snapshot
+    for _ in range(2):
+        image = await async_get_image(hass, "camera.door_station_main_stream")
+        with Image.open(io.BytesIO(image.content)) as picture:
+            assert picture.size == (1024, 576)
+    main, size = StreamId(1, 1), {"width": 1920, "height": 1080}
+    assert streaming.snapshot.call_args_list == [call(main, **size), call(main)] * 2
 
 
 # What an entry of before 1.6 shows, with no touch screen: every group

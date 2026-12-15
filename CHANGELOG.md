@@ -6,6 +6,13 @@ are `YEAR.MONTH.PATCH`.
 
 ## [Unreleased]
 
+### Changed
+
+- The snapshots of the door station are sharper, in the cards and in the phones'
+  notifications: they are taken at the size of the stream (1920x1080 for the main
+  one of a DS-KD8003), where a smaller picture, 704x576, was stretched to its
+  shape. A door station that refuses that size still gives its own.
+
 ## [2026.12.13] - 2026-12-12
 
 ### Fixed

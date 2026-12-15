@@ -5,7 +5,14 @@ from __future__ import annotations
 import io
 from typing import TYPE_CHECKING, Final
 
-from aiohikvision import HikvisionError, Stream, StreamId, StreamKind
+from aiohikvision import (
+    DeviceRejected,
+    HikvisionError,
+    Stream,
+    StreamId,
+    StreamKind,
+    Unsupported,
+)
 from homeassistant.components.camera import Camera, CameraEntityFeature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -42,8 +49,9 @@ JPEG_QUALITY: Final = 90
 def shaped_like_stream(picture: bytes, width: int, height: int) -> bytes:
     """Return a picture in the shape of its stream, width by height.
 
-    A door station takes its pictures at a size of its own, not always in the shape of
-    its stream: a DS-KD8003 takes them 11:9 of a 16:9 view, which squeezes the street.
+    A door station that refuses the size of its stream takes its picture at one of its
+    own, not always in that shape: a DS-KD8003's is 11:9 of a 16:9 view, which squeezes
+    the street.
     The picture keeps its height and takes the width of the live video's shape, so both
     show the door alike. A picture that cannot be read is left as it is.
     """
@@ -119,14 +127,31 @@ class StreamCamera(IndoorStationEntity, Camera):
     async def async_camera_image(
         self, width: int | None = None, height: int | None = None
     ) -> bytes | None:
-        """Take a snapshot of the stream, in the shape of the stream."""
+        """Take a snapshot of the stream, at the size of the stream.
+
+        The size Home Assistant asks for is not passed on: a door station gives a few
+        sizes only, that of its streams among them.
+        """
+        video = self.door_stream.video
         try:
-            picture = await self.streaming.snapshot(self.door_stream.id)
+            if video is None or not video.width or not video.height:
+                return await self.streaming.snapshot(self.door_stream.id)
+            picture = await self._sized_snapshot(video.width, video.height)
         except HikvisionError:
             return None
-        video = self.door_stream.video
-        if video is None or not video.width or not video.height:
-            return picture
         return await self.hass.async_add_executor_job(
             shaped_like_stream, picture, video.width, video.height
         )
+
+    async def _sized_snapshot(self, width: int, height: int) -> bytes:
+        """Take a snapshot at a size, or at the door station's own when it refuses that.
+
+        It may refuse it for a moment only (a DS-KD8003 did while audio was sent to its
+        speaker), so the size is asked for each time.
+        """
+        try:
+            return await self.streaming.snapshot(
+                self.door_stream.id, width=width, height=height
+            )
+        except (Unsupported, DeviceRejected):
+            return await self.streaming.snapshot(self.door_stream.id)
