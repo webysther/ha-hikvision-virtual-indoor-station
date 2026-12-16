@@ -772,16 +772,22 @@ actions:
   通过 ISAPI 实现门铃检测和开门。
 - [Hikvision Intercom (2-wire)](https://github.com/TimLuist1/hikvision-intercom)：
   通过 Hikvision SDK 接入二线制对讲。
-- [Hik-Connect](https://github.com/tomasbedrich/home-assistant-hikconnect)：通过
-  Hik-Connect 云接入智能门铃。
+- [Hik-Connect](https://github.com/tomasbedrich/home-assistant-hikconnect)：通过 Hik-Connect 云接入智能门铃，基于 [hikconnect](https://github.com/tomasbedrich/hikconnect)。
 - [Intercom HomeKit](https://github.com/DmytryS/intercom-homekit)：
   一个把门口机变成 Apple HomeKit 可视门铃的加载项。
+- [hikvision-isapi-bridge](https://github.com/emilianogetino/hikvision-isapi-bridge)：一个通过 MQTT 报告每扇门是否打开、是否锁上的加载项。
 
 摄像机和录像机：
 
 - [Hikvision](https://www.home-assistant.io/integrations/hikvision/)，Home
   Assistant 自带的集成，基于 [pyHik](https://github.com/mezz64/pyHik)。
-- [Hikvision NVR / IP cameras](https://github.com/maciej-or/hikvision_next)（`hikvision_next`）。
+- [Hikvision NVR / IP cameras](https://github.com/maciej-or/hikvision_next)（`hikvision_next`）：已不再维护，请迁移到 [Hikvision Bridge](https://github.com/yannik2480/hikvision_bridge)。
+- [homeassistant_hikvision](https://github.com/corvis/homeassistant_hikvision)：把报警事件流变成二元传感器。
+- [`hikvisioncam`](https://www.home-assistant.io/integrations/hikvisioncam/)，Home Assistant 中旧的摄像机集成，基于 [hikvision](https://github.com/fbradyirl/hikvision)。
+
+报警主机：
+
+- [hikaxpro](https://github.com/petrleocompel/hikaxpro)：用于 AX PRO 报警主机的库。
 
 ## 许可证
 

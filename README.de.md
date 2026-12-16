@@ -949,10 +949,13 @@ Schau sie dir an!
   Klingelerkennung und Türen über ISAPI.
 - [Hikvision Intercom (2-Draht)](https://github.com/TimLuist1/hikvision-intercom):
   2-Draht-Gegensprechanlagen über das Hikvision-SDK.
-- [Hik-Connect](https://github.com/tomasbedrich/home-assistant-hikconnect): smarte
-  Türklingeln über die Hik-Connect-Cloud.
+- [Hik-Connect](https://github.com/tomasbedrich/home-assistant-hikconnect):
+  smarte Türklingeln über die Hik-Connect-Cloud, auf Basis von
+  [hikconnect](https://github.com/tomasbedrich/hikconnect).
 - [Intercom HomeKit](https://github.com/DmytryS/intercom-homekit): ein Add-on,
   das eine Türstation zu einer Apple-HomeKit-Videotürklingel macht.
+- [hikvision-isapi-bridge](https://github.com/emilianogetino/hikvision-isapi-bridge):
+  ein Add-on, das über MQTT meldet, ob jede Tür offen und verriegelt ist.
 
 Kameras und Rekorder:
 
@@ -960,7 +963,18 @@ Kameras und Rekorder:
   Integration, die mit Home Assistant ausgeliefert wird, auf Basis von
   [pyHik](https://github.com/mezz64/pyHik).
 - [Hikvision NVR / IP cameras](https://github.com/maciej-or/hikvision_next)
-  (`hikvision_next`).
+  (`hikvision_next`): nicht mehr gepflegt, steig auf [Hikvision
+  Bridge](https://github.com/yannik2480/hikvision_bridge) um.
+- [homeassistant_hikvision](https://github.com/corvis/homeassistant_hikvision):
+  der Alarmstream als Binärsensoren.
+- [`hikvisioncam`](https://www.home-assistant.io/integrations/hikvisioncam/),
+  die ältere Kamera-Integration von Home Assistant, auf Basis von
+  [hikvision](https://github.com/fbradyirl/hikvision).
+
+Alarmzentralen:
+
+- [hikaxpro](https://github.com/petrleocompel/hikaxpro): eine Bibliothek für die
+  Alarmzentrale AX PRO.
 
 ## Lizenz
 

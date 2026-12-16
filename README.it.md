@@ -913,9 +913,12 @@ essere più adatto a casa tua. Dai un'occhiata!
 - [Hikvision Intercom (2 fili)](https://github.com/TimLuist1/hikvision-intercom):
   videocitofoni a 2 fili tramite l'SDK di Hikvision.
 - [Hik-Connect](https://github.com/tomasbedrich/home-assistant-hikconnect):
-  campanelli smart tramite il cloud Hik-Connect.
+  campanelli smart tramite il cloud Hik-Connect, basata su
+  [hikconnect](https://github.com/tomasbedrich/hikconnect).
 - [Intercom HomeKit](https://github.com/DmytryS/intercom-homekit): un add-on che
   fa del citofono un campanello video di Apple HomeKit.
+- [hikvision-isapi-bridge](https://github.com/emilianogetino/hikvision-isapi-bridge):
+  un add-on che indica via MQTT se ogni porta è aperta e bloccata.
 
 Telecamere e videoregistratori:
 
@@ -923,7 +926,18 @@ Telecamere e videoregistratori:
   l'integrazione inclusa in Home Assistant, basata su
   [pyHik](https://github.com/mezz64/pyHik).
 - [Hikvision NVR / IP cameras](https://github.com/maciej-or/hikvision_next)
-  (`hikvision_next`).
+  (`hikvision_next`): non più mantenuta, passa a [Hikvision
+  Bridge](https://github.com/yannik2480/hikvision_bridge).
+- [homeassistant_hikvision](https://github.com/corvis/homeassistant_hikvision):
+  il flusso degli allarmi come sensori binari.
+- [`hikvisioncam`](https://www.home-assistant.io/integrations/hikvisioncam/), la
+  vecchia integrazione per telecamere di Home Assistant, basata su
+  [hikvision](https://github.com/fbradyirl/hikvision).
+
+Centrali d'allarme:
+
+- [hikaxpro](https://github.com/petrleocompel/hikaxpro): una libreria per la
+  centrale d'allarme AX PRO.
 
 ## Licenza
 

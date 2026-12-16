@@ -934,9 +934,12 @@ Otros siguen un camino distinto, y puede que alguno encaje mejor en tu casa.
 - [Hikvision Intercom (2 hilos)](https://github.com/TimLuist1/hikvision-intercom):
   intercomunicadores de 2 hilos mediante el SDK de Hikvision.
 - [Hik-Connect](https://github.com/tomasbedrich/home-assistant-hikconnect):
-  timbres inteligentes a través de la nube de Hik-Connect.
+  timbres inteligentes a través de la nube de Hik-Connect, basada en
+  [hikconnect](https://github.com/tomasbedrich/hikconnect).
 - [Intercom HomeKit](https://github.com/DmytryS/intercom-homekit): un complemento
   que convierte una estación de puerta en un videoportero de Apple HomeKit.
+- [hikvision-isapi-bridge](https://github.com/emilianogetino/hikvision-isapi-bridge):
+  un complemento que indica por MQTT si cada puerta está abierta y bloqueada.
 
 Cámaras y grabadores:
 
@@ -944,7 +947,18 @@ Cámaras y grabadores:
   integración que viene con Home Assistant, basada en
   [pyHik](https://github.com/mezz64/pyHik).
 - [Hikvision NVR / IP cameras](https://github.com/maciej-or/hikvision_next)
-  (`hikvision_next`).
+  (`hikvision_next`): sin mantenimiento, migra a [Hikvision
+  Bridge](https://github.com/yannik2480/hikvision_bridge).
+- [homeassistant_hikvision](https://github.com/corvis/homeassistant_hikvision):
+  el flujo de alertas como sensores binarios.
+- [`hikvisioncam`](https://www.home-assistant.io/integrations/hikvisioncam/), la
+  integración antigua de cámaras de Home Assistant, basada en
+  [hikvision](https://github.com/fbradyirl/hikvision).
+
+Centrales de alarma:
+
+- [hikaxpro](https://github.com/petrleocompel/hikaxpro): una biblioteca para la
+  central de alarma AX PRO.
 
 ## Licencia
 

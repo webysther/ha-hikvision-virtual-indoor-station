@@ -919,10 +919,13 @@ actions:
   обнаружение звонка и двери через ISAPI.
 - [Hikvision Intercom (2-проводной)](https://github.com/TimLuist1/hikvision-intercom):
   2-проводные домофоны через Hikvision SDK.
-- [Hik-Connect](https://github.com/tomasbedrich/home-assistant-hikconnect): умные
-  дверные звонки через облако Hik-Connect.
+- [Hik-Connect](https://github.com/tomasbedrich/home-assistant-hikconnect):
+  умные дверные звонки через облако Hik-Connect, на основе
+  [hikconnect](https://github.com/tomasbedrich/hikconnect).
 - [Intercom HomeKit](https://github.com/DmytryS/intercom-homekit): дополнение,
   которое превращает вызывную панель в видеозвонок Apple HomeKit.
+- [hikvision-isapi-bridge](https://github.com/emilianogetino/hikvision-isapi-bridge):
+  дополнение, которое сообщает через MQTT, открыта ли и заперта ли каждая дверь.
 
 Камеры и видеорегистраторы:
 
@@ -930,7 +933,18 @@ actions:
   интеграция, входящая в Home Assistant, построенная на
   [pyHik](https://github.com/mezz64/pyHik).
 - [Hikvision NVR / IP cameras](https://github.com/maciej-or/hikvision_next)
-  (`hikvision_next`).
+  (`hikvision_next`): не поддерживается, переходите на [Hikvision
+  Bridge](https://github.com/yannik2480/hikvision_bridge).
+- [homeassistant_hikvision](https://github.com/corvis/homeassistant_hikvision):
+  поток тревог в виде бинарных датчиков.
+- [`hikvisioncam`](https://www.home-assistant.io/integrations/hikvisioncam/),
+  старая интеграция камер в Home Assistant, построенная на
+  [hikvision](https://github.com/fbradyirl/hikvision).
+
+Охранные панели:
+
+- [hikaxpro](https://github.com/petrleocompel/hikaxpro): библиотека для охранной
+  панели AX PRO.
 
 ## Лицензия
 

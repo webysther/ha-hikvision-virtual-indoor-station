@@ -806,17 +806,31 @@ actions:
   اكتشاف جرس الباب والأبواب عبر ISAPI.
 - [Hikvision Intercom (2-wire)](https://github.com/TimLuist1/hikvision-intercom):
   أنظمة إنترفون بسلكين عبر Hikvision SDK.
-- [Hik-Connect](https://github.com/tomasbedrich/home-assistant-hikconnect): أجراس الباب
-  الذكية عبر سحابة Hik-Connect.
+- [Hik-Connect](https://github.com/tomasbedrich/home-assistant-hikconnect):
+  أجراس الباب الذكية عبر سحابة Hik-Connect، ومبني على
+  [hikconnect](https://github.com/tomasbedrich/hikconnect).
 - [Intercom HomeKit](https://github.com/DmytryS/intercom-homekit): إضافة (add-on) تجعل
   محطة الباب جرس باب بالفيديو في Apple HomeKit.
+- [hikvision-isapi-bridge](https://github.com/emilianogetino/hikvision-isapi-bridge):
+  إضافة (add-on) تُخبر عبر MQTT إن كان كل باب مفتوحًا ومقفلًا.
 
 الكاميرات والمسجّلات:
 
 - [Hikvision](https://www.home-assistant.io/integrations/hikvision/)، التكامل الذي يأتي
   مع Home Assistant، والمبني على [pyHik](https://github.com/mezz64/pyHik).
 - [Hikvision NVR / IP cameras](https://github.com/maciej-or/hikvision_next)
-  (`hikvision_next`).
+  (`hikvision_next`): لم يعد يُصان، انتقل إلى [Hikvision
+  Bridge](https://github.com/yannik2480/hikvision_bridge).
+- [homeassistant_hikvision](https://github.com/corvis/homeassistant_hikvision):
+  تدفق التنبيهات كمستشعرات ثنائية.
+- [`hikvisioncam`](https://www.home-assistant.io/integrations/hikvisioncam/)،
+  تكامل الكاميرات القديم في Home Assistant، والمبني على
+  [hikvision](https://github.com/fbradyirl/hikvision).
+
+لوحات الإنذار:
+
+- [hikaxpro](https://github.com/petrleocompel/hikaxpro): مكتبة للوحة الإنذار AX
+  PRO.
 
 ## الترخيص
 

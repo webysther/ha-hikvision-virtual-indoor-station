@@ -865,10 +865,13 @@ and one of them may suit your home better. Take a look!
   doorbell detection and doors over ISAPI.
 - [Hikvision Intercom (2-wire)](https://github.com/TimLuist1/hikvision-intercom):
   2-wire intercoms through the Hikvision SDK.
-- [Hik-Connect](https://github.com/tomasbedrich/home-assistant-hikconnect): smart
-  doorbells through the Hik-Connect cloud.
+- [Hik-Connect](https://github.com/tomasbedrich/home-assistant-hikconnect):
+  smart doorbells through the Hik-Connect cloud, built on
+  [hikconnect](https://github.com/tomasbedrich/hikconnect).
 - [Intercom HomeKit](https://github.com/DmytryS/intercom-homekit): an add-on
   that makes a door station an Apple HomeKit video doorbell.
+- [hikvision-isapi-bridge](https://github.com/emilianogetino/hikvision-isapi-bridge):
+  an add-on that tells over MQTT whether each door is open and locked.
 
 Cameras and recorders:
 
@@ -876,7 +879,18 @@ Cameras and recorders:
   integration that ships with Home Assistant, built on
   [pyHik](https://github.com/mezz64/pyHik).
 - [Hikvision NVR / IP cameras](https://github.com/maciej-or/hikvision_next)
-  (`hikvision_next`).
+  (`hikvision_next`): not maintained, migrate to [Hikvision
+  Bridge](https://github.com/yannik2480/hikvision_bridge).
+- [homeassistant_hikvision](https://github.com/corvis/homeassistant_hikvision):
+  the alert stream as binary sensors.
+- [`hikvisioncam`](https://www.home-assistant.io/integrations/hikvisioncam/),
+  the legacy camera of Home Assistant, built on
+  [hikvision](https://github.com/fbradyirl/hikvision).
+
+Alarm panels:
+
+- [hikaxpro](https://github.com/petrleocompel/hikaxpro): a library for the AX
+  PRO alarm panel.
 
 ## License
 
