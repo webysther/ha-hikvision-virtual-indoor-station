@@ -5,7 +5,8 @@
  * camera player has no G.711 (Home Assistant's HLS, on an iPad) hear the visitor so.
  *
  * The door sends its packets in a burst of about 200 ms at the start, then one every 33 ms
- * (median), up to 106 ms late (the measures of aiohikvision's DEVICE_FINDINGS): the sound
+ * (median), up to 106 ms late (as measured, aiohikvision's DEVICES.md:
+ * https://github.com/webysther/aio-hikvision/blob/main/DEVICES.md#door-stations-measured): the sound
  * plays a little behind (LEAD), and a backlog beyond MAX_LEAD is dropped so that it stays
  * close to the visitor: part of the opening burst, which would otherwise keep the sound
  * that much behind for the whole call.

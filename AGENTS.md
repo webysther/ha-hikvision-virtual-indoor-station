@@ -40,8 +40,8 @@ holds the Home Assistant side only. It can be installed next to Hikvision Bridge
 
 ## How a call works
 
-The design is hybrid (aiohikvision's `docs/ADR-0001-hybrid-call.md` and
-`docs/ADR-0002-door-sound-over-sip.md`):
+The design is hybrid (aiohikvision's
+[DEVICES.md, door stations: calls over SIP](https://github.com/webysther/aio-hikvision/blob/main/DEVICES.md#door-stations-calls-over-sip)):
 
 - **SIP carries the call.** The door's VoIP line registers with Home Assistant
   and calls it; the call rings (180), is answered (200), refused (486) or hung

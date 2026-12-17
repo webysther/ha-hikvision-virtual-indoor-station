@@ -59,9 +59,10 @@ HEALTH_INTERVAL: Final = timedelta(seconds=60)
 # are not asked for every minute. A change made here is seen at once.
 SETTINGS_INTERVAL: Final = timedelta(minutes=5)
 # How often its access log is read for what happened at its doors (a card, the exit
-# button, an alarm): the door station does not push it (DEVICE_FINDINGS of aiohikvision,
-# "Access event log"), and its own web page reads it every few seconds. One search a
-# time; what happened shows within this delay.
+# button, an alarm): the door station does not push it (aiohikvision's DEVICES.md:
+# https://github.com/webysther/aio-hikvision/blob/main/DEVICES.md#door-stations-measured),
+# and its own web page reads it every few seconds. One search a time; what happened
+# shows within this delay.
 ACCESS_INTERVAL: Final = timedelta(seconds=10)
 # How far the door station's clock may be from Home Assistant's before a repair issue
 # says so: it stamps its access log, its snapshots and the date over its video with it,

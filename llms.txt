@@ -84,4 +84,4 @@ This file is an overview for language models. The README is the user guide; AGEN
 - [Tutorial](https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/docs/tutorial.md): from a door station to a working indoor station, step by step.
 - [CHANGELOG](https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/CHANGELOG.md)
 - [AGENTS.md](https://github.com/webysther/ha-hikvision-virtual-indoor-station/blob/main/AGENTS.md): layout, checks and compatibility rules.
-- [ADR-0001, the hybrid call](https://github.com/webysther/aio-hikvision/blob/main/docs/ADR-0001-hybrid-call.md)
+- [The hybrid call](https://github.com/webysther/aio-hikvision/blob/main/DEVICES.md#door-stations-calls-over-sip): aiohikvision's DEVICES.md, how a door station's call is carried and why.
