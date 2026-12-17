@@ -393,7 +393,7 @@ Users' automations and dashboards depend on what the integration exposes.
 
 ## The library
 
-aiohikvision is pinned (`==0.3.0b8`, a beta) in `manifest.json` (`requirements`) and
+aiohikvision is pinned (`==0.3.0b9`, a beta) in `manifest.json` (`requirements`) and
 in `requirements_test.txt`, the same line in both, and as `LIBRARY_VERSION` in
 `library.py`. Home Assistant installs a requirement only when the installed version
 does not match it: a range keeps an older release in
@@ -401,7 +401,7 @@ place, and an integration calling something newer fails to set up (2026.12.6b1, 
 accepted 0.2.3 and called 0.2.4's `read_voip_first`). With a pin, the tests and mypy
 run on the release users get. Move the pin only once the release is on PyPI, and to
 the release every "Requires aiohikvision X" of the changelog fits in (a pre-release
-counts: "Requires aiohikvision 0.3.0b8"). Hikvision Bridge's requirement must accept
+counts: "Requires aiohikvision 0.3.0b9"). Hikvision Bridge's requirement must accept
 the pin, so both share one installed library. **Not for the 0.3 betas:** the
 integration's betas pin the library's (the maintainer's decision, to release both
 together), and Hikvision Bridge's releases so far (0.9.29 and older) require

@@ -24,13 +24,13 @@ are `YEAR.MONTH.PATCH`.
 
 ### Changed
 
-- Requires aiohikvision 0.3.0b8 exactly, a beta of the library, released with the
+- Requires aiohikvision 0.3.0b9 exactly, a beta of the library, released with the
   betas of this integration. **It cannot run next to Hikvision Bridge yet:** every
   release of Hikvision Bridge so far (0.9.29 and older) requires aiohikvision 0.2.11
   or older, and Home Assistant runs one release of a library for all integrations:
   the two keep installing their own release over the other's, and while 0.2.11 is
   the one loaded, this integration does not load (its log says "aiohikvision 0.2.11
-  is loaded, and this integration needs 0.3.0b8"). If you use Hikvision Bridge, stay
+  is loaded, and this integration needs 0.3.0b9"). If you use Hikvision Bridge, stay
   on 2026.12.14 (or 2026.12.15b1, which shares the bridge's library too) until a
   release of Hikvision Bridge accepts aiohikvision 0.3, or disable one of them. To go
   back once this beta is installed: in the Marketplace, **Redownload** this
