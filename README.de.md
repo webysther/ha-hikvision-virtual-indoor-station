@@ -954,8 +954,6 @@ Schau sie dir an!
   [hikconnect](https://github.com/tomasbedrich/hikconnect).
 - [Intercom HomeKit](https://github.com/DmytryS/intercom-homekit): ein Add-on,
   das eine Türstation zu einer Apple-HomeKit-Videotürklingel macht.
-- [hikvision-isapi-bridge](https://github.com/emilianogetino/hikvision-isapi-bridge):
-  ein Add-on, das über MQTT meldet, ob jede Tür offen und verriegelt ist.
 
 Kameras und Rekorder:
 

@@ -917,8 +917,6 @@ essere più adatto a casa tua. Dai un'occhiata!
   [hikconnect](https://github.com/tomasbedrich/hikconnect).
 - [Intercom HomeKit](https://github.com/DmytryS/intercom-homekit): un add-on che
   fa del citofono un campanello video di Apple HomeKit.
-- [hikvision-isapi-bridge](https://github.com/emilianogetino/hikvision-isapi-bridge):
-  un add-on che indica via MQTT se ogni porta è aperta e bloccata.
 
 Telecamere e videoregistratori:
 

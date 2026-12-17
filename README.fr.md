@@ -950,8 +950,6 @@ peut-être mieux à votre maison. Jetez-y un œil !
   [hikconnect](https://github.com/tomasbedrich/hikconnect).
 - [Intercom HomeKit](https://github.com/DmytryS/intercom-homekit) : un add-on qui
   fait d'une platine de rue une sonnette vidéo Apple HomeKit.
-- [hikvision-isapi-bridge](https://github.com/emilianogetino/hikvision-isapi-bridge) :
-  un add-on qui indique en MQTT si chaque porte est ouverte et verrouillée.
 
 Caméras et enregistreurs :
 

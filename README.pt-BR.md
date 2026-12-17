@@ -890,8 +890,6 @@ diferente, e um deles pode servir melhor para a sua casa. Dê uma olhada!
   [hikconnect](https://github.com/tomasbedrich/hikconnect).
 - [Intercom HomeKit](https://github.com/DmytryS/intercom-homekit): um add-on que
   transforma o porteiro numa campainha com vídeo do Apple HomeKit.
-- [hikvision-isapi-bridge](https://github.com/emilianogetino/hikvision-isapi-bridge):
-  um add-on que informa por MQTT se cada porta está aberta e trancada.
 
 Câmeras e gravadores:
 

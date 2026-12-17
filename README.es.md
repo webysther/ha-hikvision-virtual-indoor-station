@@ -938,8 +938,6 @@ Otros siguen un camino distinto, y puede que alguno encaje mejor en tu casa.
   [hikconnect](https://github.com/tomasbedrich/hikconnect).
 - [Intercom HomeKit](https://github.com/DmytryS/intercom-homekit): un complemento
   que convierte una estación de puerta en un videoportero de Apple HomeKit.
-- [hikvision-isapi-bridge](https://github.com/emilianogetino/hikvision-isapi-bridge):
-  un complemento que indica por MQTT si cada puerta está abierta y bloqueada.
 
 Cámaras y grabadores:
 

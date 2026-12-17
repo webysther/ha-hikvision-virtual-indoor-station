@@ -924,8 +924,6 @@ actions:
   [hikconnect](https://github.com/tomasbedrich/hikconnect).
 - [Intercom HomeKit](https://github.com/DmytryS/intercom-homekit): дополнение,
   которое превращает вызывную панель в видеозвонок Apple HomeKit.
-- [hikvision-isapi-bridge](https://github.com/emilianogetino/hikvision-isapi-bridge):
-  дополнение, которое сообщает через MQTT, открыта ли и заперта ли каждая дверь.
 
 Камеры и видеорегистраторы:
 

@@ -811,8 +811,6 @@ actions:
   [hikconnect](https://github.com/tomasbedrich/hikconnect).
 - [Intercom HomeKit](https://github.com/DmytryS/intercom-homekit): إضافة (add-on) تجعل
   محطة الباب جرس باب بالفيديو في Apple HomeKit.
-- [hikvision-isapi-bridge](https://github.com/emilianogetino/hikvision-isapi-bridge):
-  إضافة (add-on) تُخبر عبر MQTT إن كان كل باب مفتوحًا ومقفلًا.
 
 الكاميرات والمسجّلات:
 

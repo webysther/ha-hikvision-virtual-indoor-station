@@ -19,8 +19,8 @@ are `YEAR.MONTH.PATCH`.
 - The README's Related projects name [MD Home](https://github.com/kolczan07/MD-HomeAssistant),
   an Android app by kolczan07 built on this integration: it makes Hikvision's
   DS-KH9510-WTE1(B) indoor station a Home Assistant panel that answers the door.
-  They also name hikvision-isapi-bridge, homeassistant_hikvision, `hikvisioncam`,
-  hikconnect and hikaxpro, and say that hikvision_next is not maintained.
+  They also name homeassistant_hikvision, `hikvisioncam`, hikconnect and hikaxpro,
+  and say that hikvision_next is not maintained.
 
 ### Changed
 

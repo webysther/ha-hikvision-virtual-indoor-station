@@ -870,8 +870,6 @@ and one of them may suit your home better. Take a look!
   [hikconnect](https://github.com/tomasbedrich/hikconnect).
 - [Intercom HomeKit](https://github.com/DmytryS/intercom-homekit): an add-on
   that makes a door station an Apple HomeKit video doorbell.
-- [hikvision-isapi-bridge](https://github.com/emilianogetino/hikvision-isapi-bridge):
-  an add-on that tells over MQTT whether each door is open and locked.
 
 Cameras and recorders:
 
