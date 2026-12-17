@@ -25,7 +25,9 @@
 # aiohikvision range of Hikvision Bridge, on its main branch on GitHub, must
 # accept the release pinned in manifest.json: both share one installed library.
 # A range that already refused the pin of the latest stable release only warns:
-# the release adds no conflict, and only Hikvision Bridge can end it.
+# the release adds no conflict, and only Hikvision Bridge can end it. So does a
+# beta whose pin the range refuses: the betas of this integration may pin a beta
+# of the library before Hikvision Bridge accepts it (their changelog says so).
 set -euo pipefail
 
 readonly REPO=webysther/ha-hikvision-virtual-indoor-station
@@ -268,7 +270,8 @@ git ls-remote --exit-code --tags "$remote" "refs/tags/$tag" >/dev/null &&
 
 # Whether the aiohikvision range of Hikvision Bridge's manifest ($2) accepts the
 # release this one ($1) pins, and why. Python's standard library only: releases
-# (N.N.N) and the operators ==, !=, <, <=, >, >= are enough for both.
+# (N.N.N, with a pre-release aN, bN or rcN) and the operators ==, !=, <, <=, >, >=
+# are enough for both, compared as PEP 440 does (0.3.0b8 < 0.3.0 < 0.4).
 library_shared() {
   python3 - "$1" "$2" <<'PY'
 import json
@@ -276,7 +279,11 @@ import re
 import sys
 
 LIBRARY = "aiohikvision"
-SPEC = re.compile(r"(==|!=|<=|>=|<|>)\s*(\d+(?:\.\d+)*)")
+SPEC = re.compile(r"(==|!=|<=|>=|<|>)\s*(\d+(?:\.\d+)*(?:(?:a|b|rc)\d+)?)")
+RELEASE = re.compile(r"(\d+(?:\.\d+)*)(?:(a|b|rc)(\d+))?")
+# The order of the pre-release phases; a final release comes after all of them
+PHASES = {"a": 0, "b": 1, "rc": 2}
+FINAL = (len(PHASES), 0)
 
 
 def specifiers(path):
@@ -295,17 +302,26 @@ def specifiers(path):
 
 
 def release(text):
-    """A release as a tuple to compare, 0.3 equal to 0.3.0."""
-    parts = [int(part) for part in text.split(".")]
+    """A release as a tuple to compare: (its numbers, 0.3 equal to 0.3.0; its phase)."""
+    found = RELEASE.fullmatch(text)
+    parts = [int(part) for part in found[1].split(".")]
     while len(parts) > 1 and parts[-1] == 0:
         parts.pop()
-    return tuple(parts)
+    phase = (PHASES[found[2]], int(found[3])) if found[2] else FINAL
+    return tuple(parts), phase
+
+
+def before(have, want):
+    """Whether have < want; as PEP 440 says, <0.4 refuses the pre-releases of 0.4."""
+    if want[1] == FINAL and have[0] == want[0]:
+        return False
+    return have < want
 
 
 ACCEPTS = {
     "==": lambda have, want: have == want,
     "!=": lambda have, want: have != want,
-    "<": lambda have, want: have < want,
+    "<": before,
     "<=": lambda have, want: have <= want,
     ">": lambda have, want: have > want,
     ">=": lambda have, want: have >= want,
@@ -332,6 +348,10 @@ elif ! library_shared "$MANIFEST" "$work/bridge-manifest.json"; then
     git show "$previous:$MANIFEST" >"$work/previous-manifest.json" 2>/dev/null &&
     ! library_shared "$work/previous-manifest.json" "$work/bridge-manifest.json" >/dev/null 2>&1; then
     echo "warning: $previous already pinned a release Hikvision Bridge refuses: $tag adds no conflict" >&2
+  elif $beta; then
+    # A beta may pin a beta of the library ahead of Hikvision Bridge: its
+    # changelog must say that the two cannot share the library yet
+    echo "warning: $tag is a beta whose pin Hikvision Bridge refuses: its notes must say so" >&2
   else
     check "aiohikvision: change the pin in $MANIFEST or Hikvision Bridge's range first"
   fi

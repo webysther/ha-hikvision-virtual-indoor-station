@@ -11,9 +11,7 @@ from unittest.mock import MagicMock, call, patch
 from aiohikvision import CallError, DoorStationInfo, Firmware, Registration, StreamId
 from aiohikvision.isapi.wire.faults import (
     BadCredentials,
-    DeviceRejected,
     Unreachable,
-    Unsupported,
 )
 from homeassistant.components.camera import async_get_image, async_get_stream_source
 from homeassistant.config_entries import ConfigEntryState, ConfigSubentry
@@ -137,24 +135,45 @@ async def test_a_door_station_that_does_not_list_its_streams(
     streaming.snapshot.assert_called_once_with(StreamId(1, 1))
 
 
-async def test_capabilities_that_show_no_video(
+async def test_capabilities_that_show_no_video_and_no_streams(
     hass: HomeAssistant, entry: MockConfigEntry, door: MagicMock, streaming: MagicMock
 ) -> None:
-    """Capabilities that show no video leave the library without streaming: asked."""
+    """The library streams a door station still, and makes no camera of no streams.
+
+    Its calls imply a camera, so the camera of its main stream is there all the same.
+    """
+    door.hik.camera = None
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    streaming.streams.assert_not_awaited()
+    assert hass.states.get("camera.door_station_main_stream") is not None
+    assert er.async_get(hass).async_get("camera.door_station_sub_stream") is None
+    image = await async_get_image(hass, "camera.door_station_main_stream")
+    assert image.content == b"\xff\xd8jpeg\xff\xd9"
+    data = await async_get_config_entry_diagnostics(hass, entry)
+    assert data["rtsp_port"] == 554
+
+
+async def test_a_door_station_by_its_device_type_alone(
+    hass: HomeAssistant, entry: MockConfigEntry, door: MagicMock, streaming: MagicMock
+) -> None:
+    """Capabilities that show neither video nor calls leave the library no streaming.
+
+    A device of type VIS is a door station all the same: its streams are asked here,
+    and its cameras are those of the streams it lists, its sub stream too.
+    """
     door.hik.device.streaming = None
     door.hik.camera = None
     entry.add_to_hass(hass)
     with patch(f"{PACKAGE}.Streaming", return_value=streaming) as made:
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
-    made.assert_called_once_with(door.hik.device.link)
+    assert entry.state is ConfigEntryState.LOADED
+    assert made.call_args == call(door.hik.device.link, shown=False)
+    streaming.streams.assert_awaited_once()
     assert hass.states.get("camera.door_station_main_stream") is not None
-    # Its sub stream too, off by default as the other streams
     assert er.async_get(hass).async_get("camera.door_station_sub_stream") is not None
-    image = await async_get_image(hass, "camera.door_station_main_stream")
-    assert image.content == b"\xff\xd8jpeg\xff\xd9"
-    data = await async_get_config_entry_diagnostics(hass, entry)
-    assert data["rtsp_port"] == 554
 
 
 async def test_a_device_that_is_no_door_station(
@@ -191,31 +210,6 @@ async def test_the_picture_takes_the_shape_of_the_stream(
     streaming.snapshot.return_value = b"\xff\xd8jpeg\xff\xd9"
     image = await async_get_image(hass, "camera.door_station_main_stream")
     assert image.content == b"\xff\xd8jpeg\xff\xd9"
-
-
-@pytest.mark.parametrize(
-    "refusal", [Unsupported("no such size"), DeviceRejected("busy", 400)]
-)
-async def test_a_door_station_that_refuses_the_size_of_its_stream(
-    hass: HomeAssistant,
-    loaded: MockConfigEntry,
-    streaming: MagicMock,
-    refusal: Exception,
-) -> None:
-    """Its picture is taken at its own size, and the size asked for again next time."""
-
-    async def snapshot(stream: StreamId, **size: int) -> bytes:
-        if size:
-            raise refusal
-        return jpeg(704, 576)
-
-    streaming.snapshot.side_effect = snapshot
-    for _ in range(2):
-        image = await async_get_image(hass, "camera.door_station_main_stream")
-        with Image.open(io.BytesIO(image.content)) as picture:
-            assert picture.size == (1024, 576)
-    main, size = StreamId(1, 1), {"width": 1920, "height": 1080}
-    assert streaming.snapshot.call_args_list == [call(main, **size), call(main)] * 2
 
 
 # What an entry of before 1.6 shows, with no touch screen: every group
@@ -546,6 +540,7 @@ async def test_diagnostics(
     assert data["load"] == {"cpu_percent": 88, "video_sessions": 5}
     assert data["inputs"] == ["door_contact", "disabled", "exit_button", "disabled"]
     assert data["settings"] == {}
+    assert data["settings_offered"] == []
     # How many visits, never when
     assert data["visits"] == {
         "kept": 0,
@@ -593,7 +588,7 @@ async def test_what_the_debug_log_says_of_the_setup(
         "Doors [1, 2], opening [1, 2]; outputs: COM1 electric_lock, "
         "COM2 electric_lock; inputs: AI1 door_contact, AI2 disabled, "
         "AI3 exit_button, AI4 disabled",
-        "Speaker: G.711ulaw; call status: read; settings offered: 0",
+        "Speaker: G.711ulaw; call status: read; settings offered: 0 (0 read)",
         "Cameras: 101 (main), 102 (off at first)",
         f"SIP server at {HA_IP}:5060, hearing {DOOR_IP}; phones: 0",
     ]

@@ -88,12 +88,10 @@ def read_only(monkeypatch: pytest.MonkeyPatch) -> None:
         self: IsapiLink,
         method: str,
         path: str,
-        *,
-        body: bytes | str | None = None,
-        content_type: str = "application/xml; charset=UTF-8",
+        **kwargs: Any,  # IsapiLink.call's options (body, timeouts), passed on
     ) -> Reply:
         assert _allowed(method, path), f"device tests only read: {method} {path}"
-        return await call(self, method, path, body=body, content_type=content_type)
+        return await call(self, method, path, **kwargs)
 
     @asynccontextmanager
     async def guarded_stream(

@@ -627,14 +627,18 @@ Cómo llega cada parte de la estación de puerta a Home Assistant:
   adjunta esas líneas a una incidencia con tu versión de Home Assistant y tu tipo
   de instalación. Los [diagnósticos](#diagnósticos) necesitan la estación de
   puerta configurada, así que todavía no existen.
-- **El registro dice "aiohikvision 0.1.6 is loaded, and this integration needs …".**
+- **El registro dice "aiohikvision 0.2.11 is loaded, and this integration needs …".**
   Otra integración instaló su propia versión de aiohikvision, la biblioteca en la
   que se basa esta integración, y Home Assistant ejecuta todas las integraciones
   en un solo proceso de Python, con una versión de cada biblioteca: la que se
   carga primero se queda hasta que se reinicia. Hikvision Bridge 0.9.26 y
-  anteriores requieren aiohikvision 0.1.6; desde 0.9.27b1 comparte la de esta
-  integración. Actualiza esa integración, o desactiva sus entradas, y luego
-  reinicia Home Assistant.
+  anteriores requieren aiohikvision 0.1.6, y de 0.9.27b1 a 0.9.29 requieren 0.2.11
+  o anterior: comparten la de esta integración hasta 2026.12.15b1, no la de las
+  versiones siguientes, que requieren aiohikvision 0.3. Actualiza esa integración a
+  una versión que acepte la de esta, o desactiva sus entradas, y luego reinicia Home
+  Assistant. Ninguna versión de Hikvision Bridge acepta aún aiohikvision 0.3: hasta
+  que una lo haga, mantén esta integración en 2026.12.15b1 o anterior junto a ella
+  (con Redownload en esa versión, en el Marketplace), o desactiva una de las dos.
 - **Una tarjeta muestra un error de configuración tras una actualización o un
   reinicio.** La página se abrió mientras Home Assistant arrancaba, antes de que
   la integración ofreciera su tarjeta, y una página carga las tarjetas de las

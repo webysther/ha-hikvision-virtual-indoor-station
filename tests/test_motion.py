@@ -9,6 +9,7 @@ from typing import Any
 from unittest.mock import MagicMock
 
 from aiohikvision import EventSource, EventState
+from aiohikvision.isapi.wire.faults import Unsupported
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.image import async_get_image
 from homeassistant.config_entries import ConfigEntryState
@@ -125,6 +126,46 @@ async def test_motion(
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.NOT_LOADED
     assert events.stopped
+
+
+class NoAlertStream(FakeEvents):
+    """A door station that lists no events: the library's monitor has no stream.
+
+    From aiohikvision 0.3 it is given an EventMonitor all the same, whose run() says
+    it is not connected, with its fault, and returns at once.
+    """
+
+    def __init__(self, sources: tuple[EventSource, ...]) -> None:
+        """Notify these events, never connected."""
+        super().__init__(sources)
+        self.fault: Exception | None = None
+
+    async def run(self) -> None:
+        """Tell the subscribers it has no alert stream, and end."""
+        self.running.set()
+        self.fault = Unsupported("no alert stream")
+        self.tell(connected=False)
+        self.stopped = True
+
+
+async def test_a_door_station_without_an_alert_stream(
+    hass: HomeAssistant, entry: MockConfigEntry, door: MagicMock
+) -> None:
+    """Its monitor ends at once: set up all the same, motion unavailable."""
+    events = NoAlertStream((VMD,))
+    door.hik.events = events
+    await _set_up(hass, entry)
+    await events.running.wait()
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
+    assert events.stopped
+    assert hass.states.get(MOTION).state == STATE_UNAVAILABLE
+    assert hass.states.get(CONNECTION).state == STATE_OFF
+    assert hass.states.get(EVENTS) is not None
+    # The entry unloads with its monitor already ended
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.NOT_LOADED
 
 
 @pytest.mark.parametrize(

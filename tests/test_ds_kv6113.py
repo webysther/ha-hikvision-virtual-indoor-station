@@ -1,18 +1,18 @@
 """A door station unlike the DS-KD8003 of the other tests: a DS-KV6113-WPE1(C).
 
 Shaped as a user's diagnostics describe it (firmware V2.2.65 build 231221): its
-capabilities show no video, so the library has no streaming of its own, yet it has a
-1080p and a 640x480 stream; one door, which its remote control opens, holds open and
-brings back; no CPU usage (it answers no /ISAPI/System/status); and its VoIP line
-registers through a YATE SIP stack. What the diagnostics do not tell (its outputs, the
-uses each input may take) is left as a door station that does not say.
+capabilities show no video, yet it has a 1080p and a 640x480 stream, which the library
+streams as a door station's camera (its calls imply one); one door, which its remote
+control opens, holds open and brings back; no CPU usage (it answers no
+/ISAPI/System/status); and its VoIP line registers through a YATE SIP stack. What the
+diagnostics do not tell (its outputs, the uses each input may take) is left as a door
+station that does not say.
 """
 
 from __future__ import annotations
 
-from collections.abc import Generator
 from dataclasses import replace
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 from aiohikvision import (
     AudioCodec,
@@ -39,7 +39,7 @@ from custom_components.hikvision_virtual_indoor_station.diagnostics import (
     async_get_config_entry_diagnostics,
 )
 
-from .conftest import DOOR_IP, IDENTITY, PACKAGE, FakeCallServer
+from .conftest import DOOR_IP, IDENTITY, FakeCallServer
 from .test_calls import CALL, last_event, press
 
 KV6113 = replace(
@@ -88,17 +88,15 @@ def kv6113(
     entry: MockConfigEntry,
     door: MagicMock,
     streaming: MagicMock,
-) -> Generator[MagicMock]:
-    """Mock a DS-KV6113-WPE1(C): its streams asked for, its capabilities show none."""
+) -> MagicMock:
+    """Mock a DS-KV6113-WPE1(C): its streams, though its capabilities show none."""
     door.read_info.return_value = door.info = KV6113_INFO
     door.hik.model = KV6113.model
-    door.hik.device.streaming = None
-    door.hik.camera = None
+    door.hik.camera.streams = KV6113_STREAMS
     door.read_inputs.return_value = KV6113_INFO.inputs
     door.read_health.return_value = DoorStationHealth(None, 3)
     streaming.streams.return_value = KV6113_STREAMS
-    with patch(f"{PACKAGE}.Streaming", return_value=streaming):
-        yield door
+    return door
 
 
 @pytest.fixture

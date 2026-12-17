@@ -583,13 +583,18 @@ How each part of the door station reaches Home Assistant:
   `aiohikvision`, and attach those lines to an issue with your Home Assistant
   version and installation type. The [diagnostics](#diagnostics) need the door
   station set up, so they do not exist yet.
-- **The log says "aiohikvision 0.1.6 is loaded, and this integration needs …".**
+- **The log says "aiohikvision 0.2.11 is loaded, and this integration needs …".**
   Another integration installed its own release of aiohikvision, the library this
   integration is built on, and Home Assistant runs every integration in one Python
   process, with one release of each library: the one loaded first stays until it
-  restarts. Hikvision Bridge 0.9.26 and older require aiohikvision 0.1.6; from
-  0.9.27b1 it shares this integration's. Update that integration, or disable its
-  entries, then restart Home Assistant.
+  restarts. Hikvision Bridge 0.9.26 and older require aiohikvision 0.1.6, and
+  0.9.27b1 to 0.9.29 require 0.2.11 or older: they share this integration's up to
+  2026.12.15b1, not that of the later releases, which require aiohikvision 0.3. Update
+  that integration to a release that accepts this integration's, or disable its
+  entries, then restart Home Assistant. No release of Hikvision Bridge accepts
+  aiohikvision 0.3 yet: until one does, keep this integration at 2026.12.15b1 or
+  older next to it (Redownload it at that release in the Marketplace), or disable
+  one of the two.
 - **A card shows "Configuration error" after an update or a restart.** The page
   opened while Home Assistant was starting, before the integration offered its
   card, and a page loads the cards of the integrations only when it opens: reload

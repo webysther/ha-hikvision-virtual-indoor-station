@@ -315,6 +315,8 @@ def door(streaming: MagicMock) -> Generator[MagicMock]:
         station.read_health.return_value = DoorStationHealth(88, 5)
         station.read_settings.return_value = ()
         station.read_setting_values.return_value = {}
+        # A change that changes no other setting with it
+        station.write_setting.return_value = ()
         # An access log with nothing new; the doors' modes, when it holds them open
         station.read_access_events.return_value = ()
         station.read_door_modes.return_value = {}

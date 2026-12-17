@@ -28,8 +28,9 @@ REQUIREMENTS_TEST = ROOT / "requirements_test.txt"
 CHANGELOG = ROOT / "CHANGELOG.md"
 LIBRARY = "aiohikvision"
 
-# How the changelog tells the release a change needs ("Requires aiohikvision 0.2.4.")
-REQUIRES_LIBRARY = re.compile(rf"Requires {LIBRARY} (\d+\.\d+\.\d+)")
+# How the changelog tells the release a change needs ("Requires aiohikvision 0.2.4.",
+# "Requires aiohikvision 0.3.0b8"): a final release or a pre-release
+REQUIRES_LIBRARY = re.compile(rf"Requires {LIBRARY} (\d+\.\d+\.\d+(?:(?:a|b|rc)\d+)?)")
 
 
 def manifest_requirements() -> dict[str, Requirement]:
@@ -89,3 +90,9 @@ def test_the_check_needs_the_pinned_library() -> None:
     """The release library.py tells and checks is the one the manifest pins."""
     pinned = pinned_release(manifest_requirements()[LIBRARY])
     assert Version(LIBRARY_VERSION) == pinned
+
+
+def test_the_changelog_names_pre_releases_whole() -> None:
+    """A beta the changelog requires is read as that beta, not as its final release."""
+    text = "Requires aiohikvision 0.3.0b8. Requires aiohikvision 0.2.4."
+    assert REQUIRES_LIBRARY.findall(text) == ["0.3.0b8", "0.2.4"]

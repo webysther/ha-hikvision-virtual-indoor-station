@@ -22,10 +22,12 @@ from typing import Any
 from aiohikvision import (
     DoorStation,
     EventMonitor,
+    Hikvision,
     HikvisionError,
     NotADoorStation,
     ScreenLimits,
     Setting,
+    Stream,
     Streaming,
     SubModule,
     connect,
@@ -88,6 +90,7 @@ from .groups import (
 from .motion import MotionLog
 from .phones import Phones
 from .screen import ScreenCoordinator, ScreenCopies, ScreenState, read_screen
+from .setting import SETTING_KEYS
 from .station import IndoorStation
 from .visits import VisitLog
 
@@ -139,16 +142,12 @@ async def async_setup_entry(
         if door is None:
             raise NotADoorStation(f"{hik.model} is no video intercom")
         info, device = door.info, hik.device
-        # Capabilities that show no video (no isSupportSnapshot, no VideoCap) leave the
-        # library without streaming, yet a door station has a camera: ask it directly
-        streaming = device.streaming or Streaming(device.link)
-        streams = hik.camera.streams if hik.camera else await streaming.streams()
+        streaming, streams = await _streaming(hik)
         load = await door.read_health()
         # What it offers is read once (its capabilities); their values are followed
         # A sub module the options remove is not read: its settings, its screen
-        settings, screen_kept = _sub_modules_kept(
-            info.sub_modules, await door.read_settings(), entry
-        )
+        offered = await door.read_settings()
+        settings, screen_kept = _sub_modules_kept(info.sub_modules, offered, entry)
         values = await read_settings(door, settings, info.inputs)
         access = await _access_log(door)
         screen_limits, screen = await _touch_screen(door, screen_kept=screen_kept)
@@ -179,6 +178,7 @@ async def async_setup_entry(
 
     station = IndoorStation(hass, entry, door, info, await _address(host))
     station.device, station.streaming = device, streaming
+    station.offered_settings = offered
     station.streams = streams
     await station.visits.async_load()
     await station.motion_log.async_load()
@@ -227,6 +227,22 @@ async def async_setup_entry(
     return True
 
 
+async def _streaming(hik: Hikvision) -> tuple[Streaming, tuple[Stream, ...]]:
+    """Return the streaming of the door station, and the streams it lists.
+
+    A door station has a camera: the library streams it even when its capabilities
+    show no video (no isSupportSnapshot, no VideoCap), and makes its camera of the
+    streams it lists (none when it lists none).
+    """
+    if hik.device.streaming is not None:
+        return hik.device.streaming, hik.camera.streams if hik.camera else ()
+    # A door station by its device type alone (VIS), whose capabilities show neither
+    # video nor calls: the library made no streaming, so it is asked here, as the
+    # library asks one that shows no video (shown=False)
+    streaming = Streaming(hik.device.link, shown=False)
+    return streaming, await streaming.streams()
+
+
 def _sub_modules_kept(
     modules: tuple[SubModule, ...],
     settings: tuple[Setting, ...],
@@ -234,13 +250,16 @@ def _sub_modules_kept(
 ) -> tuple[tuple[Setting, ...], bool]:
     """Return the settings read, and whether the touch screen is, as the options say.
 
-    The settings of a sub module the options do not read are not read; nor is the touch
-    screen then (one of a door station that lists no sub module is).
+    Only those that are entities (SETTING_KEYS) are read: the door station may offer
+    many more, each a request at every poll. The settings of a sub module the options
+    do not read are not read; nor is the touch screen then (one of a door station that
+    lists no sub module is).
     """
     read = read_sub_modules(entry.options)
     screen = screen_module(modules, settings)
     screen_kept = screen is None or str(screen.id) in read
-    return settings_kept(settings, read), screen_kept
+    entities = tuple(setting for setting in settings if setting.key in SETTING_KEYS)
+    return settings_kept(entities, read), screen_kept
 
 
 async def _touch_screen(

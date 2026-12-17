@@ -42,15 +42,15 @@ async def async_setup_entry(
 class SettingNumber(SettingEntity, NumberEntity):
     """A level of the door station, within the range it says."""
 
-    _attr_native_step = 1
-
     def __init__(self, station: IndoorStation, setting: Setting) -> None:
         """Create the number of one setting."""
         super().__init__(station, setting)
-        # A level always has its range (aiohikvision offers no level without one)
+        # A level always has its range (aiohikvision offers no level without one), and
+        # the step between the numbers it takes (1 unless it says another)
         capability = setting.capability
         self._attr_native_min_value = capability.minimum or 0
         self._attr_native_max_value = capability.maximum or 0
+        self._attr_native_step = capability.step
         if setting.spec.seconds:
             # A time is typed: its range is wide (a door may stay open up to minutes)
             self._attr_device_class = NumberDeviceClass.DURATION

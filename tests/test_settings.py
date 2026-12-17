@@ -186,6 +186,32 @@ async def test_the_settings_are_entities(
     assert button.disabled_by is er.RegistryEntryDisabler.INTEGRATION
 
 
+async def test_only_the_settings_that_are_entities_are_read(
+    hass: HomeAssistant, entry: MockConfigEntry, settings: MagicMock
+) -> None:
+    """A setting the door station offers that is no entity costs no request."""
+    await _set_up(hass, entry)
+    (read,) = settings.read_setting_values.await_args.args
+    assert [setting.key for setting in read] == [
+        setting.key for setting in SETTINGS if setting.key != "white_balance"
+    ]
+
+
+async def test_a_level_takes_the_steps_the_door_station_says(
+    hass: HomeAssistant, entry: MockConfigEntry, settings: MagicMock
+) -> None:
+    """A level whose numbers are 5 apart steps by 5; the others by 1."""
+    settings.read_settings.return_value = tuple(
+        _setting("brightness", minimum=0, maximum=100, step=5)
+        if setting.key == "brightness"
+        else setting
+        for setting in SETTINGS
+    )
+    await _set_up(hass, entry)
+    assert hass.states.get(BRIGHTNESS).attributes["step"] == 5
+    assert hass.states.get(SPEAKER).attributes["step"] == 1
+
+
 async def test_changing_the_settings(
     hass: HomeAssistant, entry: MockConfigEntry, settings: MagicMock
 ) -> None:
@@ -247,6 +273,31 @@ async def test_changing_the_settings(
         current=SettingValue("openDoorVoicePromptEnabled", "false"),
     )
     assert hass.states.get(PROMPT).state == STATE_ON
+
+
+async def test_a_change_that_changes_other_settings(
+    hass: HomeAssistant, entry: MockConfigEntry, settings: MagicMock
+) -> None:
+    """The settings a change changed with it are read again at once."""
+    await _set_up(hass, entry)
+    reads = settings.read_setting_values.await_count
+
+    async def write(*_: object, **__: object) -> tuple[str, ...]:
+        settings.read_setting_values.return_value = VALUES | {
+            ("day_night", "1"): SettingValue("IrcutFilterType", "day"),
+        }
+        return ("day_night",)
+
+    settings.write_setting.side_effect = write
+    await hass.services.async_call(
+        "number",
+        SERVICE_SET_VALUE,
+        {ATTR_ENTITY_ID: BRIGHTNESS, ATTR_VALUE: 70},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    assert settings.read_setting_values.await_count == reads + 1
+    assert hass.states.get(DAY_NIGHT).state == "day"
 
 
 async def test_a_change_the_door_station_refuses(
@@ -495,6 +546,11 @@ async def test_the_diagnostics_hide_the_names_of_the_doors(
     data = await async_get_config_entry_diagnostics(hass, entry)
     assert data["settings"]["door_name/1"] == "**REDACTED**"
     assert data["settings"]["open_time/2"] == "7"
+    # What it offers, entities or not, without values: white balance is no entity
+    assert data["settings_offered"] == sorted(
+        f"{setting.key}/{setting.channel}" for setting in SETTINGS
+    )
+    assert "white_balance/1" in data["settings_offered"]
 
 
 async def test_a_name_of_spaces_alone(

@@ -393,16 +393,29 @@ Users' automations and dashboards depend on what the integration exposes.
 
 ## The library
 
-aiohikvision is pinned (`==0.2.11`) in `manifest.json` (`requirements`) and in
-`requirements_test.txt`, the same line in both, and as `LIBRARY_VERSION` in
+aiohikvision is pinned (`==0.3.0b8`, a beta) in `manifest.json` (`requirements`) and
+in `requirements_test.txt`, the same line in both, and as `LIBRARY_VERSION` in
 `library.py`. Home Assistant installs a requirement only when the installed version
 does not match it: a range keeps an older release in
 place, and an integration calling something newer fails to set up (2026.12.6b1, which
 accepted 0.2.3 and called 0.2.4's `read_voip_first`). With a pin, the tests and mypy
 run on the release users get. Move the pin only once the release is on PyPI, and to
-the release every "Requires aiohikvision X" of the changelog fits in. Hikvision
-Bridge's requirement must accept the pin, so both share one installed library.
-`tests/test_requirements.py` checks all of this.
+the release every "Requires aiohikvision X" of the changelog fits in (a pre-release
+counts: "Requires aiohikvision 0.3.0b8"). Hikvision Bridge's requirement must accept
+the pin, so both share one installed library. **Not for the 0.3 betas:** the
+integration's betas pin the library's (the maintainer's decision, to release both
+together), and Hikvision Bridge's releases so far (0.9.29 and older) require
+aiohikvision 0.2.11 or older; only its unreleased branch (PR #118) accepts 0.3. Until
+a release of the bridge does, the two cannot share one library, and the changelog says
+so plainly in every release that needs 0.3, with how to go back. `release.sh` only
+warns for a beta whose pin the bridge's range refuses (a final release still stops,
+unless the latest one already had the conflict).
+`tests/test_requirements.py` checks all of this but the bridge, which is not in this
+repository.
+
+A pre-release pin takes no other release: `library.py` accepts a newer final release
+of the pin's minor version, but names changed between the betas of 0.3, so a beta pin
+needs that very beta (and a final pin is never satisfied by a beta).
 
 From 0.2 each part of the library is an extra: require
 `aiohikvision[isapi,rtp,rtsp,sip]==X` and, next to it, `aiosipua` at the version the

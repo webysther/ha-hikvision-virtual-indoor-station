@@ -631,14 +631,19 @@ Comment chaque partie de la platine de rue parvient à Home Assistant :
   lignes à une issue avec votre version et votre type d'installation de Home
   Assistant. Les [diagnostics](#diagnostics) exigent que la platine de rue soit
   configurée, ils n'existent donc pas encore.
-- **Le journal indique "aiohikvision 0.1.6 is loaded, and this integration needs …".**
+- **Le journal indique "aiohikvision 0.2.11 is loaded, and this integration needs …".**
   Une autre intégration a installé sa propre version d'aiohikvision, la
   bibliothèque sur laquelle repose cette intégration, et Home Assistant exécute
   toutes les intégrations dans un seul processus Python, avec une version de
   chaque bibliothèque : celle chargée en premier reste jusqu'au redémarrage.
-  Hikvision Bridge 0.9.26 et antérieures exigent aiohikvision 0.1.6 ; à partir de
-  0.9.27b1, elle partage celle de cette intégration. Mettez à jour cette
-  intégration, ou désactivez ses entrées, puis redémarrez Home Assistant.
+  Hikvision Bridge 0.9.26 et antérieures exigent aiohikvision 0.1.6, et 0.9.27b1 à
+  0.9.29 exigent 0.2.11 ou antérieure : elles partagent celle de cette intégration
+  jusqu'à 2026.12.15b1, pas celle des versions suivantes, qui exigent aiohikvision
+  0.3. Mettez à jour l'autre intégration vers une version qui accepte celle de cette
+  intégration, ou désactivez ses entrées, puis redémarrez Home Assistant. Aucune
+  version de Hikvision Bridge n'accepte encore aiohikvision 0.3 : en attendant,
+  gardez cette intégration en 2026.12.15b1 ou antérieure à côté d'elle (Redownload
+  dans cette version, dans le Marketplace), ou désactivez l'une des deux.
 - **Une carte affiche une erreur de configuration après une mise à jour ou un
   redémarrage.** La page s'est ouverte pendant que Home Assistant démarrait, avant
   que l'intégration ne propose sa carte, et une page ne charge les cartes des

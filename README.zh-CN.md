@@ -517,11 +517,15 @@ services:
   中搜索 `hikvision_virtual_indoor_station` 和 `aiohikvision`，
   将这些日志行连同你的 Home Assistant 版本和安装类型附到 issue 中。
   [诊断信息](#诊断)需要门口机已设置完成，因此此时还不存在。
-- **日志提示 "aiohikvision 0.1.6 is loaded, and this integration needs …"。**
+- **日志提示 "aiohikvision 0.2.11 is loaded, and this integration needs …"。**
   另一个集成安装了它自己的 aiohikvision 版本（本集成所基于的库），而 Home Assistant
   在同一个 Python 进程中运行所有集成，每个库只有一个版本：最先加载的版本会一直保留到
-  重启。Hikvision Bridge 0.9.26 及更早版本要求 aiohikvision 0.1.6；从 0.9.27b1 起，
-  它与本集成使用同一版本。请更新那个集成或禁用它的条目，然后重启 Home Assistant。
+  重启。Hikvision Bridge 0.9.26 及更早版本要求 aiohikvision 0.1.6，0.9.27b1 至 0.9.29
+  要求 0.2.11 或更早版本：它们与本集成 2026.12.15b1 及更早版本使用同一版本，但与之后要求
+  aiohikvision 0.3 的版本不同。请将那个集成更新到接受本集成所用版本的版本，或禁用它的条目，
+  然后重启 Home Assistant。目前还没有接受 aiohikvision 0.3 的 Hikvision Bridge 版本：在此之前，
+  请让本集成保持在 2026.12.15b1 或更早版本与它并用（在 Marketplace 中以 Redownload
+  重新下载该版本），或禁用两者之一。
 - **更新或重启后，卡片显示配置错误。**
   页面在 Home Assistant 启动期间、集成提供卡片之前就已打开，而页面只在打开时加载
   各集成的卡片：请重新加载页面（在 Home Assistant 应用中，下拉仪表板）。

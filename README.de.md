@@ -640,14 +640,19 @@ Wie jeder Teil der Türstation Home Assistant erreicht:
   und `aiohikvision` und hänge diese Zeilen an ein Issue an, mit deiner Home
   Assistant Version und Installationsart. Die [Diagnose](#diagnose) braucht die
   eingerichtete Türstation, es gibt sie also noch nicht.
-- **Das Protokoll meldet "aiohikvision 0.1.6 is loaded, and this integration needs …".**
+- **Das Protokoll meldet "aiohikvision 0.2.11 is loaded, and this integration needs …".**
   Eine andere Integration hat ihre eigene Version von aiohikvision installiert, der
   Bibliothek, auf der diese Integration aufbaut, und Home Assistant führt alle
   Integrationen in einem Python-Prozess aus, mit einer Version je Bibliothek: Die
   zuerst geladene bleibt bis zum Neustart. Hikvision Bridge 0.9.26 und älter
-  verlangen aiohikvision 0.1.6; ab 0.9.27b1 teilt sie die dieser Integration.
-  Aktualisiere jene Integration oder deaktiviere ihre Einträge und starte Home
-  Assistant dann neu.
+  verlangen aiohikvision 0.1.6, 0.9.27b1 bis 0.9.29 verlangen 0.2.11 oder älter: Sie
+  teilen die dieser Integration bis 2026.12.15b1, nicht die der späteren Versionen,
+  die aiohikvision 0.3 verlangen. Aktualisiere jene Integration auf eine Version, die
+  die dieser Integration akzeptiert, oder deaktiviere ihre Einträge und starte Home
+  Assistant dann neu. Noch akzeptiert keine Version von Hikvision Bridge aiohikvision
+  0.3: Bis eine es tut, bleib daneben bei dieser Integration in 2026.12.15b1 oder
+  älter (im Marketplace mit Redownload in dieser Version), oder deaktiviere eine der
+  beiden.
 - **Eine Karte zeigt nach einem Update oder Neustart einen Konfigurationsfehler.**
   Die Seite wurde geöffnet, während Home Assistant startete, bevor die Integration
   ihre Karte anbot, und eine Seite lädt die Karten der Integrationen nur beim

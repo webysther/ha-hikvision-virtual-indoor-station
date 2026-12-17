@@ -599,13 +599,18 @@ Como cada parte do porteiro chega ao Home Assistant:
   e `aiohikvision`, e anexe essas linhas a uma issue com a versão e o tipo de
   instalação do Home Assistant. O [diagnóstico](#diagnóstico) precisa do porteiro
   configurado, então ainda não existe.
-- **O log diz "aiohikvision 0.1.6 is loaded, and this integration needs …".**
+- **O log diz "aiohikvision 0.2.11 is loaded, and this integration needs …".**
   Outra integração instalou a própria versão da aiohikvision, a biblioteca em que
   esta integração se baseia, e o Home Assistant roda todas as integrações num só
   processo Python, com uma versão de cada biblioteca: a carregada primeiro fica
   até ele reiniciar. O Hikvision Bridge 0.9.26 e anteriores exigem a aiohikvision
-  0.1.6; a partir do 0.9.27b1 ele usa a mesma desta integração. Atualize aquela
-  integração, ou desative as entradas dela, e então reinicie o Home Assistant.
+  0.1.6, e do 0.9.27b1 ao 0.9.29 exigem a 0.2.11 ou anterior: usam a mesma desta
+  integração até a 2026.12.15b1, não a das versões seguintes, que exigem a
+  aiohikvision 0.3. Atualize aquela integração para uma versão que aceite a desta, ou
+  desative as entradas dela, e então reinicie o Home Assistant. Nenhuma versão do
+  Hikvision Bridge aceita a aiohikvision 0.3 ainda: até que uma aceite, mantenha esta
+  integração na 2026.12.15b1 ou anterior ao lado dele (baixe-a de novo nessa versão
+  pelo Marketplace, em Redownload), ou desative uma das duas.
 - **Um card mostra um erro de configuração depois de uma atualização ou
   reinício.** A página abriu enquanto o Home Assistant iniciava, antes de a
   integração oferecer o card, e uma página só carrega os cards das integrações ao

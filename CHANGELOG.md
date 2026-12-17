@@ -24,6 +24,46 @@ are `YEAR.MONTH.PATCH`.
 
 ### Changed
 
+- Requires aiohikvision 0.3.0b8 exactly, a beta of the library, released with the
+  betas of this integration. **It cannot run next to Hikvision Bridge yet:** every
+  release of Hikvision Bridge so far (0.9.29 and older) requires aiohikvision 0.2.11
+  or older, and Home Assistant runs one release of a library for all integrations:
+  the two keep installing their own release over the other's, and while 0.2.11 is
+  the one loaded, this integration does not load (its log says "aiohikvision 0.2.11
+  is loaded, and this integration needs 0.3.0b8"). If you use Hikvision Bridge, stay
+  on 2026.12.14 (or 2026.12.15b1, which shares the bridge's library too) until a
+  release of Hikvision Bridge accepts aiohikvision 0.3, or disable one of them. To go
+  back once this beta is installed: in the Marketplace, **Redownload** this
+  integration at 2026.12.14 or 2026.12.15b1, then restart Home Assistant, which
+  installs aiohikvision 0.2.11 again. On 2026.12.14, a door station added with its
+  calls off has them on again, as that release has no such option; 2026.12.15b1
+  keeps them off.
+- Changing a setting that changes others with it (on some door stations, turning WDR on
+  turns BLC off) now shows the others' new values at once, rather than at the next
+  read, up to 5 minutes later.
+- A setting whose numbers go in steps (a sensitivity of 0, 20, 40…) moves in those
+  steps, rather than by 1.
+- Only the settings the integration has entities for are read every 5 minutes: a
+  door station that offers more is asked less. The diagnostics still list every
+  setting it offers, without their values.
+- A door station whose capabilities list no events now gets its **Motion** and
+  **Event connection** sensors too, when it tells the motion of its camera, with the
+  **Motion events**, **Motion this hour** and **Motion today** counters, the
+  **Motion by hour** image and the motion section of the dashboard.
+- A person or vehicle detection (`VMDHumanVehicle`) now counts as motion: the
+  **Motion** sensor turns on and the motion counters grow for it, and a door station
+  that tells only those detections gets the motion entities. Events the door station
+  marks as past are ignored.
+- The **Access** event no longer misses entries the door station logged in the same
+  second, and reads to the end a log that lists its oldest entry first.
+- A snapshot the door station is too busy to take (HTTP 503) is asked for once more.
+- A DS-KV6113-WPE1(B) on firmware V2.2.53, which refuses two-way audio, no longer
+  offers to talk through its speaker outside a call. A DS-KB8113-IME1(B) on V2.2.60,
+  whose two-way audio leaves the factory off, has it turned on the first time you
+  talk through its speaker.
+- A door station added with an address it cannot be reached at takes up to 3
+  seconds longer to say so, while the library checks whether only its SDK port
+  answers.
 - A door station added from now on starts with its calls (SIP) off: check **Ring
   in Home Assistant** for its button to ring there. Those already added keep their
   calls on: nothing changes for them.

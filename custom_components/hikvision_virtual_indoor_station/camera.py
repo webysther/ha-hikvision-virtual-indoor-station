@@ -5,14 +5,7 @@ from __future__ import annotations
 import io
 from typing import TYPE_CHECKING, Final
 
-from aiohikvision import (
-    DeviceRejected,
-    HikvisionError,
-    Stream,
-    StreamId,
-    StreamKind,
-    Unsupported,
-)
+from aiohikvision import HikvisionError, Stream, StreamId, StreamKind
 from homeassistant.components.camera import Camera, CameraEntityFeature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -136,22 +129,13 @@ class StreamCamera(IndoorStationEntity, Camera):
         try:
             if video is None or not video.width or not video.height:
                 return await self.streaming.snapshot(self.door_stream.id)
-            picture = await self._sized_snapshot(video.width, video.height)
+            # A door station that refuses the size (a DS-KD8003 did while audio was sent
+            # to its speaker) is asked again without one by the library: its own size
+            picture = await self.streaming.snapshot(
+                self.door_stream.id, width=video.width, height=video.height
+            )
         except HikvisionError:
             return None
         return await self.hass.async_add_executor_job(
             shaped_like_stream, picture, video.width, video.height
         )
-
-    async def _sized_snapshot(self, width: int, height: int) -> bytes:
-        """Take a snapshot at a size, or at the door station's own when it refuses that.
-
-        It may refuse it for a moment only (a DS-KD8003 did while audio was sent to its
-        speaker), so the size is asked for each time.
-        """
-        try:
-            return await self.streaming.snapshot(
-                self.door_stream.id, width=width, height=height
-            )
-        except (Unsupported, DeviceRejected):
-            return await self.streaming.snapshot(self.door_stream.id)

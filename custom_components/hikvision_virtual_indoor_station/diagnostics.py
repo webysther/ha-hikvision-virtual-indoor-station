@@ -127,6 +127,11 @@ async def async_get_config_entry_diagnostics(
             f"{key}/{channel}": REDACTED if (key, channel) in texts else value.value
             for (key, channel), value in station.settings.data.values.items()
         },
+        # Every setting it offers, entities or not, without values: what a model offers
+        # that the integration does not use yet
+        "settings_offered": sorted(
+            f"{setting.key}/{setting.channel}" for setting in station.offered_settings
+        ),
         # How many visits, never when: their times tell the habits of a household
         "visits": {
             "kept": len(station.visits.recent()),

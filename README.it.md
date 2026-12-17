@@ -613,14 +613,19 @@ Come ogni parte del citofono arriva a Home Assistant:
   `aiohikvision`, e allega quelle righe a una segnalazione con la versione e il tipo
   di installazione di Home Assistant. La [diagnostica](#diagnostica) richiede il
   citofono configurato, quindi non esiste ancora.
-- **Il log dice "aiohikvision 0.1.6 is loaded, and this integration needs …".**
+- **Il log dice "aiohikvision 0.2.11 is loaded, and this integration needs …".**
   Un'altra integrazione ha installato la propria versione di aiohikvision, la
   libreria su cui si basa questa integrazione, e Home Assistant esegue tutte le
   integrazioni in un solo processo Python, con una versione di ogni libreria:
   quella caricata per prima resta fino al riavvio. Hikvision Bridge 0.9.26 e
-  precedenti richiedono aiohikvision 0.1.6; dalla 0.9.27b1 condivide quella di
-  questa integrazione. Aggiorna quell'integrazione, o disattivane le voci, poi
-  riavvia Home Assistant.
+  precedenti richiedono aiohikvision 0.1.6, e dalla 0.9.27b1 alla 0.9.29 richiedono
+  la 0.2.11 o precedente: condividono quella di questa integrazione fino alla
+  2026.12.15b1, non quella delle versioni successive, che richiedono aiohikvision
+  0.3. Aggiorna quell'integrazione a una versione che accetti quella di questa, o
+  disattivane le voci, poi riavvia Home Assistant. Nessuna versione di Hikvision
+  Bridge accetta ancora aiohikvision 0.3: finché una non lo fa, tieni questa
+  integrazione alla 2026.12.15b1 o precedente accanto a essa (Redownload a quella
+  versione, nel Marketplace), o disattiva una delle due.
 - **Una scheda mostra un errore di configurazione dopo un aggiornamento o un
   riavvio.** La pagina si è aperta mentre Home Assistant si avviava, prima che
   l'integrazione offrisse la sua scheda, e una pagina carica le schede delle

@@ -178,6 +178,9 @@ class IndoorStation:
         # hand its H.264 packets to a browser WebCodecs decoder.
         self.live: LiveHub | None = None
         self.settings: SettingsCoordinator | None = None
+        # Every setting it offers, entities or not: the diagnostics list them, as what
+        # a model offers that the integration does not use yet
+        self.offered_settings: tuple[Setting, ...] = ()
         # Its access log, when it keeps one: how its doors opened, its alarms
         self.access: AccessCoordinator | None = None
         # Its events (the alert stream) and, of them, the motion of its camera
@@ -443,7 +446,8 @@ class IndoorStation:
         )
         speaker = info.talk.codec if info.talk else "none"
         status = "read" if info.call_status else "not offered"
-        settings = len(self.settings.settings) if self.settings else 0
+        read = len(self.settings.settings) if self.settings else 0
+        settings = f"{len(self.offered_settings)} ({read} read)"
         sip = (
             "SIP server at {}:{}, hearing {}".format(*self.sip.contact, self.door_ip)
             if self.sip
@@ -969,11 +973,16 @@ class IndoorStation:
     async def async_set_setting(
         self, setting: Setting, value: bool | int | str
     ) -> None:
-        """Change a setting of the door station (it is read back); show it at once."""
+        """Change a setting of the door station (it is read back); show it at once.
+
+        A change may change other settings with it (an image feature switched off to
+        make room for this one, as WDR does to BLC): they are read again at once
+        rather than at the next poll.
+        """
         assert self.settings is not None  # created before the platforms
         current = self.settings.data.values.get(setting.ref)
         try:
-            await self.door.write_setting(setting, value, current=current)
+            others = await self.door.write_setting(setting, value, current=current)
         except HikvisionError as err:
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
@@ -986,6 +995,8 @@ class IndoorStation:
             setting.ref: SettingValue(field, setting.written(value)),
         }
         self.settings.async_set_updated_data(replace(self.settings.data, values=values))
+        if others:
+            await self.settings.async_request_refresh()
 
     def require_screen(self) -> ScreenCoordinator:
         """Return the touch screen, for an action; one without a screen is refused."""
